@@ -154,9 +154,7 @@
   <data name="Dialog.Filter.Json" xml:space="preserve"><value>JSON dosyaları (*.json)|*.json</value></data>
   <data name="Dialog.Filter.Csv" xml:space="preserve"><value>CSV dosyaları (*.csv)|*.csv</value></data>
   <data name="Error.StatusSuffix" xml:space="preserve"><value>durum {0}</value></data>
-  <data name="Duration.Day" xml:space="preserve"><value>1 gün</value></data>
   <data name="Duration.Days" xml:space="preserve"><value>{0} gün</value></data>
-  <data name="Duration.Year" xml:space="preserve"><value>1 yıl</value></data>
   <data name="Duration.Years" xml:space="preserve"><value>{0} yıl</value></data>
   <data name="Age.Bare" xml:space="preserve"><value>{0} önce</value></data>
   <data name="Chart.Range.Day" xml:space="preserve"><value>24 saat</value></data>
@@ -411,6 +409,7 @@
   <data name="Stats.Cache.Output" xml:space="preserve"><value>Çıktı</value></data>
   <data name="Stats.Chart.TopProjects" xml:space="preserve"><value>En çok kullanan projeler</value></data>
   <data name="Stats.Limits" xml:space="preserve"><value>Sınırlar</value></data>
+  <data name="Stats.Limits.ResetUsed" xml:space="preserve"><value>{0} sınır sıfırlaması kullanıldı, son {1}</value></data>
   <data name="Stats.Forecast" xml:space="preserve"><value>Abonelik tahmini</value></data>
   <data name="Stats.Forecast.Accounts" xml:space="preserve"><value>{0} hesap</value></data>
   <data name="Stats.Forecast.Window.FiveHour" xml:space="preserve"><value>5 saatlik pencere</value></data>
@@ -435,8 +434,6 @@
   <data name="Tip.Stats.Forecast.Average" xml:space="preserve"><value>Kullanım görülen ortalama bir penceredeki tokenlar ve ortalama ulaşılan kota zirvesi.</value></data>
   <data name="Tip.Stats.Limits.Detail" xml:space="preserve"><value>Zirve: aralıktaki en yüksek düzey. Ort. zirve: her pencerenin en yüksek düzeyinin ortalaması, çubukta bir çizgiyle işaretlenir.</value></data>
   <data name="Stats.Limits.Empty" xml:space="preserve"><value>Bu dönem için henüz kota geçmişi yok.</value></data>
-  <data name="Stats.Limits.ResetUsed.One" xml:space="preserve"><value>{0} sınır sıfırlaması kullanıldı, son {1}</value></data>
-  <data name="Stats.Limits.ResetUsed.Many" xml:space="preserve"><value>{0} sınır sıfırlaması kullanıldı, son {1}</value></data>
   <data name="Tip.Stats.Limits.ResetUsed" xml:space="preserve"><value>Sınır sıfırlaması, pencereyi vaktinden önce sıfırlar; istatistikler orada yeni bir dönem başlatır.</value></data>
   <data name="Stats.PerPercent.Tip" xml:space="preserve"><value>Tahmin, {0} saatlik kullanımına dayanır. Önbellek okumaları ayrı hesaplanır: kotanın %1’i ≈ {1} önbellek tokeni.</value></data>
   <data name="Stats.NoProject" xml:space="preserve"><value>Proje yok</value></data>
@@ -512,7 +509,6 @@
   <data name="Stats.PerActiveDay" xml:space="preserve"><value>Etkin gün başına</value></data>
   <data name="Tip.Stats.PerActiveDay" xml:space="preserve"><value>Toplamın, gerçekten token görülen günlere bölünmesi.</value></data>
   <data name="Stats.ActiveDaysOf" xml:space="preserve"><value>{1} günün {0} gününde</value></data>
-  <data name="Stats.ActiveDaysOf.One" xml:space="preserve"><value>1 günün {0} gününde</value></data>
   <data name="Stats.MonthGrid.Head" xml:space="preserve"><value>Günlük kullanım</value></data>
   <data name="Stats.MonthGrid.Empty" xml:space="preserve"><value>Bu dönem için henüz sayılan gün yok.</value></data>
   <data name="Stats.MonthGrid.LegendLess" xml:space="preserve"><value>az</value></data>
@@ -664,7 +660,6 @@
   <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>Henüz klasör seçilmedi</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Örneğin eski bir kopyadaki Claude Code oturum dosyalarını bir klasörden istatistiklere bir kez aktarır. Daha önce sayılan oturumlar iki kez sayılmaz.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{1} kaynağından {0} günlük token geçmişi içe aktarıldı.</value></data>
-  <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>{1} kaynağından 1 günlük token geçmişi içe aktarıldı.</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>Kaldır</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Şuradan geçmişi içerir: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} daha az istek istiyor</value></data>
@@ -694,7 +689,6 @@
   <data name="Tip.Settings.Backup.WeeklyCopy" xml:space="preserve"><value>stats-backups klasöründe üç kopya tutar. Bozulan bir dizin bunlardan geri yüklenir.</value></data>
   <data name="Stats.Indexing.Progress" xml:space="preserve"><value>Okunan oturum günlüğü dosyaları: {0}/{1}</value></data>
   <data name="Settings.Backup.Preview" xml:space="preserve"><value>{0} tarihli yedek. {3} hesap için {1} ile {2} arası geçmiş.</value></data>
-  <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>{0} tarihli yedek. 1 hesap için {1} ile {2} arası geçmiş.</value></data>
   <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>{0} tarihli yedek. Geçmiş yok.</value></data>
   <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>Sağlayıcı bir şeyi değiştirdi; değerler eksik olabilir.</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>Günlüğü aç</value></data>

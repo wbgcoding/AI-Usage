@@ -281,7 +281,7 @@ public sealed partial class StatsViewModel
         var vsCurrent = other is null ? "" : CapacityComparison(forecast, other, loc);
         return new StatsForecastProviderViewModel(
             forecast.ProviderId, providerName, brush, planText,
-            forecast.AccountCount > 1 ? loc.Format("Stats.Forecast.Accounts", forecast.AccountCount) : "",
+            forecast.AccountCount > 1 ? loc.FormatCount("Stats.Forecast.Accounts", forecast.AccountCount, forecast.AccountCount) : "",
             windows, ForecastMonthCard(forecast, cost, loc, rangeNote, brush, other, vsCurrent), forecast.Key, forecast.Plan, forecast.IsCurrent, oldLabel,
             oldUntil, vsCurrent);
     }
@@ -354,7 +354,7 @@ public sealed partial class StatsViewModel
             lines.Add(unpriced);
         lines.Add(rangeNote);
         return new StatsForecastWindowViewModel(
-            caption, true, loc.Format("Stats.Forecast.Capacity", ShortenTokens(window.CapacityTokens, loc)), api,
+            caption, true, loc.FormatCount("Stats.Forecast.Capacity", window.CapacityTokens, ShortenTokens(window.CapacityTokens, loc)), api,
             averageFraction, average, models.Count > 0 ? loc["Stats.Forecast.ModelsCaption"] : loc["Stats.Forecast.AllModels"], models,
             string.Join('\n', lines), loc["Tip.Stats.Forecast.Average"] + "\n" + rangeNote, brush);
     }

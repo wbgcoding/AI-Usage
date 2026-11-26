@@ -1925,9 +1925,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         if (summary is not { HistoryFrom: { } from, HistoryTo: { } to, AccountsWithHistory: > 0 and var accounts })
             return loc.Format("Settings.Backup.Preview.NoHistory", created);
 
-        if (accounts == 1)
-            return loc.Format("Settings.Backup.Preview.One", created, from.ToLocalTime().ToString("d", culture), to.ToLocalTime().ToString("d", culture));
-
         return loc.FormatCount("Settings.Backup.Preview", accounts,
             created, from.ToLocalTime().ToString("d", culture), to.ToLocalTime().ToString("d", culture), accounts);
     }
@@ -2039,7 +2036,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
                     _store.RequestSave(_settings);
                     await RebuildImportedPcsAsync();
                     Stats.StatsIndexerService.Shared?.RefreshSnapshotInBackground();
-                    _showMessage(days == 1 ? loc.Format("Settings.Backup.Imported.One", days, name) : loc.FormatCount("Settings.Backup.Imported", days, days, name));
+                    _showMessage(loc.FormatCount("Settings.Backup.Imported", days, days, name));
                     break;
                 default:
                     _showMessage(loc["Settings.Backup.Refused"]);

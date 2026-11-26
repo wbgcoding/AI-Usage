@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:element name="root" msdata:IsDataSet="true">
@@ -29,11 +29,13 @@
   <data name="Level.CritName" xml:space="preserve"><value>fast am Limit</value></data>
   <data name="Window.Other" xml:space="preserve"><value>Sonstiges</value></data>
   <data name="Window.TokensThisSession" xml:space="preserve"><value>{0} Token in diesem Zeitfenster</value></data>
+  <data name="Window.TokensThisSession.One" xml:space="preserve"><value>{0} Token in diesem Zeitfenster</value></data>
   <data name="Window.TokensInline" xml:space="preserve"><value>{0} Token</value></data>
+  <data name="Window.TokensInline.One" xml:space="preserve"><value>{0} Token</value></data>
   <data name="Window.ForecastFull" xml:space="preserve"><value>in etwa {0} voll</value></data>
   <data name="Window.ForecastEmpty" xml:space="preserve"><value>in etwa {0} aufgebraucht</value></data>
   <data name="Window.UsedPercent" xml:space="preserve"><value>{0} % genutzt</value></data>
-  <data name="Window.Allowance" xml:space="preserve"><value>{0} % von {2} {3} verbraucht ({1} bisher)</value></data>
+  <data name="Window.Allowance" xml:space="preserve"><value>{3}: {0} % von {2} verbraucht ({1} bisher)</value></data>
   <data name="Reset.InHoursMinutes" xml:space="preserve"><value>noch {0}h {1}m</value></data>
   <data name="Reset.InMinutes" xml:space="preserve"><value>noch {0}m</value></data>
   <data name="Reset.LessThanMinute" xml:space="preserve"><value>noch &lt;1m</value></data>
@@ -98,6 +100,7 @@
   <data name="Chart.Empty" xml:space="preserve"><value>Das Diagramm erscheint ab zwei Messpunkten.</value></data>
   <data name="Stats.Chart.Empty" xml:space="preserve"><value>Für diesen Zeitraum sind noch keine Token gezählt.</value></data>
   <data name="Chart.Summary" xml:space="preserve"><value>Verlauf {0}: {1} Werte, Höchstwert {2} %.</value></data>
+  <data name="Chart.Summary.One" xml:space="preserve"><value>Verlauf {0}: {1} Wert, Höchstwert {2} %.</value></data>
   <data name="Settings.ResetConfirm" xml:space="preserve"><value>Alle Einstellungen auf die Vorgaben zurücksetzen? Das lässt sich nicht rückgängig machen. Für eine Sicherung vorher „Exportieren…“ wählen.</value></data>
   <data name="Settings.NewerFile" xml:space="preserve"><value>Die Einstellungsdatei stammt aus einer neueren Version. Sie bleibt unangetastet, in dieser Sitzung wird nichts gespeichert; es gelten die Vorgaben.</value></data>
   <data name="Notify.Threshold" xml:space="preserve"><value>{0}: {1} bei {2} % ({3})</value></data>
@@ -154,10 +157,10 @@
   <data name="Dialog.Filter.Json" xml:space="preserve"><value>JSON-Dateien (*.json)|*.json</value></data>
   <data name="Dialog.Filter.Csv" xml:space="preserve"><value>CSV-Dateien (*.csv)|*.csv</value></data>
   <data name="Error.StatusSuffix" xml:space="preserve"><value>Status {0}</value></data>
-  <data name="Duration.Day" xml:space="preserve"><value>1 Tag</value></data>
   <data name="Duration.Days" xml:space="preserve"><value>{0} Tage</value></data>
-  <data name="Duration.Year" xml:space="preserve"><value>1 Jahr</value></data>
+  <data name="Duration.Days.One" xml:space="preserve"><value>{0} Tag</value></data>
   <data name="Duration.Years" xml:space="preserve"><value>{0} Jahre</value></data>
+  <data name="Duration.Years.One" xml:space="preserve"><value>{0} Jahr</value></data>
   <data name="Age.Bare" xml:space="preserve"><value>vor {0}</value></data>
   <data name="Chart.Range.Day" xml:space="preserve"><value>24 Stunden</value></data>
   <data name="Chart.Range.Week" xml:space="preserve"><value>7 Tage</value></data>
@@ -192,6 +195,7 @@
   <data name="Format.Pair" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="Eye.Menu" xml:space="preserve"><value>Anbieter und Darstellung</value></data>
   <data name="Eye.HiddenCount" xml:space="preserve"><value>{0} ausgeblendet</value></data>
+  <data name="Eye.HiddenCount.One" xml:space="preserve"><value>{0} ausgeblendet</value></data>
   <data name="Eye.MoveUp" xml:space="preserve"><value>Nach oben</value></data>
   <data name="Eye.MoveDown" xml:space="preserve"><value>Nach unten</value></data>
   <data name="Density.Auto" xml:space="preserve"><value>Automatisch</value></data>
@@ -410,11 +414,14 @@
   <data name="Stats.Cache.Output" xml:space="preserve"><value>Ausgabe</value></data>
   <data name="Stats.Chart.TopProjects" xml:space="preserve"><value>Stärkste Projekte</value></data>
   <data name="Stats.Limits" xml:space="preserve"><value>Limits</value></data>
+  <data name="Stats.Limits.ResetUsed" xml:space="preserve"><value>{0} Limit-Resets genutzt, zuletzt {1}</value></data>
   <data name="Stats.Forecast" xml:space="preserve"><value>Abo-Prognose</value></data>
   <data name="Stats.Forecast.Accounts" xml:space="preserve"><value>{0} Konten</value></data>
+  <data name="Stats.Forecast.Accounts.One" xml:space="preserve"><value>{0} Konto</value></data>
   <data name="Stats.Forecast.Window.FiveHour" xml:space="preserve"><value>5-Stunden-Fenster</value></data>
   <data name="Stats.Forecast.Window.Week" xml:space="preserve"><value>Woche</value></data>
   <data name="Stats.Forecast.Capacity" xml:space="preserve"><value>{0} Token</value></data>
+  <data name="Stats.Forecast.Capacity.One" xml:space="preserve"><value>{0} Token</value></data>
   <data name="Stats.Forecast.ApiCard" xml:space="preserve"><value>≈ {0} API-Wert</value></data>
   <data name="Stats.Forecast.AverageLine" xml:space="preserve"><value>Dein Schnitt: {0} ({1})</value></data>
   <data name="Stats.Forecast.ModelsCaption" xml:space="preserve"><value>Wenn nur ein Modell genutzt wird</value></data>
@@ -435,14 +442,17 @@
   <data name="Tip.Stats.Limits.Detail" xml:space="preserve"><value>Spitze: der höchste Stand im Zeitraum. Ø Spitze: der mittlere Höchststand je Zeitfenster, auf dem Balken als Strich markiert.</value></data>
   <data name="Stats.Limits.Empty" xml:space="preserve"><value>Für diesen Zeitraum gibt es noch keinen Kontingent-Verlauf.</value></data>
   <data name="Stats.Limits.ResetUsed.One" xml:space="preserve"><value>{0} Limit-Reset genutzt, zuletzt {1}</value></data>
-  <data name="Stats.Limits.ResetUsed.Many" xml:space="preserve"><value>{0} Limit-Resets genutzt, zuletzt {1}</value></data>
   <data name="Tip.Stats.Limits.ResetUsed" xml:space="preserve"><value>Ein Limit-Reset setzt das Fenster vorzeitig zurück; die Statistik beginnt dann einen neuen Zeitraum.</value></data>
-  <data name="Stats.PerPercent.Tip" xml:space="preserve"><value>Schätzung aus {0} Stunden deiner Nutzung. Cache-Lesezugriffe zählen getrennt: 1 % ≈ {1} Token aus dem Cache.</value></data>
+  <data name="Stats.PerPercent.Tip" xml:space="preserve"><value>Schätzung aus {0} Stunden deiner Nutzung. Cache-Lesezugriffe zählen getrennt. Token aus dem Cache je 1 %: etwa {1}.</value></data>
+  <data name="Stats.PerPercent.Tip.One" xml:space="preserve"><value>Schätzung aus {0} Stunde deiner Nutzung. Cache-Lesezugriffe zählen getrennt. Token aus dem Cache je 1 %: etwa {1}.</value></data>
   <data name="Stats.NoProject" xml:space="preserve"><value>Ohne Projekt</value></data>
   <data name="Stats.OtherProjects" xml:space="preserve"><value>Weitere Projekte</value></data>
   <data name="Stats.OtherProjects.Count" xml:space="preserve"><value>{0} Projekte</value></data>
+  <data name="Stats.OtherProjects.Count.One" xml:space="preserve"><value>{0} Projekt</value></data>
   <data name="Stats.Ring.SliceTooltip" xml:space="preserve"><value>{0}: {1} Token ({2})</value></data>
+  <data name="Stats.Ring.SliceTooltip.One" xml:space="preserve"><value>{0}: {1} Token ({2})</value></data>
   <data name="Stats.Ring.MoreCount" xml:space="preserve"><value>+{0} weitere</value></data>
+  <data name="Stats.Ring.MoreCount.One" xml:space="preserve"><value>+{0} weiteres</value></data>
   <data name="Stats.Project.Active" xml:space="preserve"><value>Aktiv</value></data>
   <data name="Stats.Project.Tip.Folder" xml:space="preserve"><value>Ordner: {0}</value></data>
   <data name="Stats.Project.Tip.Tokens" xml:space="preserve"><value>Token: {0} ({1} %)</value></data>
@@ -508,10 +518,11 @@
   <data name="SignIn.AlreadySignedIn.Head" xml:space="preserve"><value>Du bist schon angemeldet.</value></data>
   <data name="SignIn.AlreadySignedIn.Reason" xml:space="preserve"><value>Diese Sitzung ist bereits gültig angemeldet. Die Kachel holt ihre Zahlen ab der nächsten Aktualisierung darüber.</value></data>
   <data name="Stats.TokenUnit" xml:space="preserve"><value>Token</value></data>
+  <data name="Stats.TokenUnit.One" xml:space="preserve"><value>Token</value></data>
   <data name="Stats.PerActiveDay" xml:space="preserve"><value>Pro Aktivtag</value></data>
   <data name="Tip.Stats.PerActiveDay" xml:space="preserve"><value>Die Summe geteilt durch die Tage, an denen wirklich Token angefallen sind.</value></data>
   <data name="Stats.ActiveDaysOf" xml:space="preserve"><value>an {0} von {1} Tagen</value></data>
-  <data name="Stats.ActiveDaysOf.One" xml:space="preserve"><value>an {0} von 1 Tag</value></data>
+  <data name="Stats.ActiveDaysOf.One" xml:space="preserve"><value>an {0} von {1} Tag</value></data>
   <data name="Stats.MonthGrid.Head" xml:space="preserve"><value>Verbrauch je Tag</value></data>
   <data name="Stats.MonthGrid.Empty" xml:space="preserve"><value>Für diesen Zeitraum sind noch keine Tage gezählt.</value></data>
   <data name="Stats.MonthGrid.LegendLess" xml:space="preserve"><value>weniger</value></data>
@@ -548,6 +559,7 @@
   <data name="Settings.BarColor.Level" xml:space="preserve"><value>Auslastung</value></data>
   <data name="Settings.BarColor" xml:space="preserve"><value>Balkenfarbe</value></data>
   <data name="Window.TokensSinceReset" xml:space="preserve"><value>{0} Token seit dem letzten Reset dieses Zeitfensters</value></data>
+  <data name="Window.TokensSinceReset.One" xml:space="preserve"><value>{0} Token seit dem letzten Reset dieses Zeitfensters</value></data>
   <data name="Settings.TileOrder.Custom" xml:space="preserve"><value>Eigene</value></data>
   <data name="Settings.TileOrder.ByUsage" xml:space="preserve"><value>Auslastung</value></data>
   <data name="Settings.AccountName" xml:space="preserve"><value>Name</value></data>
@@ -568,8 +580,9 @@
   <data name="Stats.Cost.Column" xml:space="preserve"><value>API-Kosten:</value></data>
   <data name="Stats.Cost.Tip" xml:space="preserve"><value>Ungefähre Kosten, wenn diese Tokens zu den öffentlichen API-Listenpreisen abgerechnet würden (Preisliste von LiteLLM, Stand {0}). Abos werden anders abgerechnet.</value></data>
   <data name="Stats.Cost.Unpriced" xml:space="preserve"><value>* Kein Preis bekannt für: {0}. Nicht mitgezählt.</value></data>
-  <data name="Stats.Limits.ReachedShare" xml:space="preserve"><value>{0} von {1} Zyklen am Limit ({2})</value></data>
+  <data name="Stats.Limits.ReachedShare" xml:space="preserve"><value>Zyklen am Limit: {0} von {1} ({2})</value></data>
   <data name="Stats.Limits.NeverReachedOf" xml:space="preserve"><value>In {0} Zyklen nie am Limit</value></data>
+  <data name="Stats.Limits.NeverReachedOf.One" xml:space="preserve"><value>In {0} Zyklus nie am Limit</value></data>
   <data name="Stats.Limits.Detail2" xml:space="preserve"><value>Ø Spitze {0} · höchste {1}</value></data>
   <data name="Stats.Limits.LastReached" xml:space="preserve"><value>zuletzt am Limit {0} · gesperrt ca. {1}</value></data>
   <data name="Stats.Limits.Period" xml:space="preserve"><value>Messwerte {0} bis {1}</value></data>
@@ -607,6 +620,7 @@
   <data name="Stats.ByHour" xml:space="preserve"><value>Stunde</value></data>
   <data name="Stats.ByWeekdayHour" xml:space="preserve"><value>Wochentag × Stunde</value></data>
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}, {1}-{2}: {3} Token</value></data>
+  <data name="Stats.Heatmap.Tooltip.One" xml:space="preserve"><value>{0}, {1}-{2}: {3} Token</value></data>
   <data name="Tip.Stats.Chart.ByWeekdayHour" xml:space="preserve"><value>Auf welche Wochentage und Tagesstunden die Token fallen.</value></data>
   <data name="Stats.Heatmap.Leader" xml:space="preserve"><value>Meist {0} ({1})</value></data>
   <data name="Stats.ColorBy" xml:space="preserve"><value>Farben nach</value></data>
@@ -614,6 +628,7 @@
   <data name="Stats.ColorBy.Model" xml:space="preserve"><value>Modell</value></data>
   <data name="Stats.ColorBy.Agent" xml:space="preserve"><value>Haupt- oder Unteragent</value></data>
   <data name="Stats.Session.Tooltip" xml:space="preserve"><value>{0} · {1} · {2} · {3} Token · {4}</value></data>
+  <data name="Stats.Session.Tooltip.One" xml:space="preserve"><value>{0} · {1} · {2} · {3} Token · {4}</value></data>
   <data name="Stats.Col.Project" xml:space="preserve"><value>Projekt</value></data>
   <data name="Stats.Col.Start" xml:space="preserve"><value>Beginn</value></data>
   <data name="Stats.Col.Duration" xml:space="preserve"><value>Dauer</value></data>
@@ -663,7 +678,7 @@
   <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>Noch kein Ordner gewählt</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Liest die Sitzungsdateien von Claude Code aus einem Ordner einmal in die Statistik ein, z. B. eine alte Kopie. Bereits gezählte Sitzungen zählen nicht doppelt.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{0} Tage Token-Verlauf von {1} importiert.</value></data>
-  <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>1 Tag Token-Verlauf von {1} importiert.</value></data>
+  <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>{0} Tag Token-Verlauf von {1} importiert.</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Enthält Verlauf von: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} bremst die Abfragen</value></data>
@@ -691,9 +706,9 @@
   <data name="Tray.Note.AsOf" xml:space="preserve"><value>(Stand {0})</value></data>
   <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Token-Index wöchentlich sichern</value></data>
   <data name="Tip.Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Behält drei Kopien im Ordner stats-backups. Ein beschädigter Index wird daraus wiederhergestellt.</value></data>
-  <data name="Stats.Indexing.Progress" xml:space="preserve"><value>Sitzungsprotokolle werden gelesen: {0} von {1} Dateien</value></data>
+  <data name="Stats.Indexing.Progress" xml:space="preserve"><value>Sitzungsdateien werden gelesen: {0} von {1}</value></data>
   <data name="Settings.Backup.Preview" xml:space="preserve"><value>Sicherung vom {0}. Verlauf von {1} bis {2} für {3} Konten.</value></data>
-  <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>Sicherung vom {0}. Verlauf von {1} bis {2} für 1 Konto.</value></data>
+  <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>Sicherung vom {0}. Verlauf von {1} bis {2} für {3} Konto.</value></data>
   <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>Sicherung vom {0}. Ohne Verlauf.</value></data>
   <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>Der Anbieter hat etwas geändert, Werte evtl. unvollständig.</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>Protokoll öffnen</value></data>
@@ -723,7 +738,7 @@
   <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Ordner hinzufügen…</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>Sitzungsdateien einmalig einlesen…</value></data>
-  <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>{0} Sitzungsdateien gelesen, {1} neu</value></data>
+  <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>Gelesene Sitzungsdateien: {0}, davon neu: {1}</value></data>
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>Der Ordner konnte nicht gelesen werden. Prüfe, ob er noch da ist und du ihn öffnen darfst.</value></data>
   <data name="Settings.Section.Stats" xml:space="preserve"><value>Tokenverbrauch</value></data>
   <data name="Settings.Stats.OpenRange" xml:space="preserve"><value>Zeitraum beim Öffnen</value></data>
@@ -734,7 +749,7 @@
   <data name="Settings.Stats.WeekStart.Sunday" xml:space="preserve"><value>Sonntag</value></data>
   <data name="Tip.Settings.Stats.WeekStart" xml:space="preserve"><value>Reihenfolge der Wochentage in Tabelle und Monatsraster. Wochensummen bleiben Montag bis Sonntag.</value></data>
   <data name="Settings.Stats.Sections" xml:space="preserve"><value>Angezeigte Abschnitte</value></data>
-  <data name="Settings.Stats.IndexSize" xml:space="preserve"><value>Index: {0} Einträge, {1}</value></data>
+  <data name="Settings.Stats.IndexSize" xml:space="preserve"><value>Indexeinträge: {0}, Größe: {1}</value></data>
   <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Claude Console (API-Guthaben)</value></data>
   <data name="Settings.ConsoleStatus.SignedIn" xml:space="preserve"><value>Angemeldet</value></data>
   <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Über die Claude-Anmeldung angemeldet</value></data>

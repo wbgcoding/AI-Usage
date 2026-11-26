@@ -41,7 +41,9 @@ public class LocalizationParityTests
         foreach (var language in concreteLanguages.Where(l => l.Code != "en"))
         {
             var keys = LoadKeys(language.Resources!);
-            var missing = englishKeys.Except(keys).OrderBy(k => k).ToList();
+            var missing = englishKeys.Except(keys)
+                .Where(key => !IsUnusedOneForm(language.Code, key))
+                .OrderBy(k => k).ToList();
             var orphaned = keys.Except(englishKeys)
                 .Where(key => !IsFewForm(language.Code, key, englishKeys))
                 .OrderBy(k => k).ToList();
@@ -64,6 +66,12 @@ public class LocalizationParityTests
             && englishKeys.Contains(key[..^".Fraction".Length])
             && PluralRules.UsesFractionForm(language, 1.5);
     }
+
+    // A language whose noun never changes after a number (Japanese, Chinese, Turkish) never reads a
+    // "<key>.One" form, so it does not keep one.
+    private static bool IsUnusedOneForm(string languageCode, string key) =>
+        key.EndsWith(".One", StringComparison.Ordinal)
+        && !PluralRules.UsesOneForm(CultureInfo.GetCultureInfo(languageCode), 1);
 
     private static bool IsPluralVariant(string key) =>
         key.EndsWith(".Few", StringComparison.Ordinal) || key.EndsWith(".Fraction", StringComparison.Ordinal);

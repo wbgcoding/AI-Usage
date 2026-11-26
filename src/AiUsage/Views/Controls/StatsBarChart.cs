@@ -77,7 +77,7 @@ public sealed class StatsBarChart : FrameworkElement
     private static string FormatTotal(long value, string tokenWord)
     {
         var number = value.ToString("N0", LocalizationService.Instance.DisplayCulture);
-        return string.IsNullOrEmpty(tokenWord) ? number : TextCompose.NumberUnit(number, tokenWord);
+        return TextCompose.Tokens(number, tokenWord, value);
     }
 
     public static readonly DependencyProperty SeriesBrushesProperty = DependencyProperty.Register(

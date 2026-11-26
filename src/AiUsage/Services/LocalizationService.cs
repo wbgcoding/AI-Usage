@@ -204,19 +204,31 @@ public sealed class LocalizationService : INotifyPropertyChanged
     // format string follow the OS regional format, independent of which UI language is active.
     public string Format(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, this[key], args);
 
-    /// <summary>Formats a phrase whose noun depends on <paramref name="count"/>. A language that needs
-    /// a second plural form (<see cref="PluralRules"/>) keeps it under "<paramref name="key"/>.Few";
-    /// a fraction in Polish uses "<paramref name="key"/>.Fraction"; all other counts and languages
-    /// use the key itself.</summary>
-    public string FormatCount(string key, double count, params object[] args)
+    /// <summary>Formats a phrase whose noun depends on <paramref name="count"/>
+    /// (<see cref="CountWord"/> picks the form).</summary>
+    public string FormatCount(string key, double count, params object[] args) =>
+        string.Format(CultureInfo.CurrentCulture, CountWord(key, count), args);
+
+    /// <summary>The form of <paramref name="key"/> that <paramref name="count"/> needs
+    /// (<see cref="PluralRules"/>): the singular under "<paramref name="key"/>.One", a Polish fraction
+    /// under ".Fraction", the second plural form of Polish and Romanian under ".Few", every other
+    /// count the key itself. A language whose noun does not change keeps only the key.</summary>
+    public string CountWord(string key, double count)
     {
         var resources = s_scope.Value?.Resources ?? _active;
-        var suffix = PluralRules.UsesFractionForm(ActiveCulture, count) ? ".Fraction"
-            : PluralRules.UsesFewForm(ActiveCulture, count) ? ".Few"
+        var language = ActiveCulture;
+        var suffix = PluralRules.UsesFractionForm(language, count) ? ".Fraction"
+            : PluralRules.UsesOneForm(language, count) ? ".One"
+            : PluralRules.UsesFewForm(language, count) ? ".Few"
             : null;
-        var template = (suffix is null ? null : resources.GetString(key + suffix, CultureInfo.InvariantCulture)) ?? this[key];
-        return string.Format(CultureInfo.CurrentCulture, template, args);
+        return (suffix is null ? null : resources.GetString(key + suffix, CultureInfo.InvariantCulture)) ?? this[key];
     }
+
+    /// <summary><see cref="CountWord"/> for a unit word a control was handed as text: the form for
+    /// <paramref name="count"/> when <paramref name="word"/> is the active text of
+    /// <paramref name="key"/>, else <paramref name="word"/> unchanged (empty stays empty).</summary>
+    public string CountWord(string key, string word, double count) =>
+        word.Length > 0 && word == this[key] ? CountWord(key, count) : word;
 
     private static ResourceManager? Concrete(string code) =>
         Languages.FirstOrDefault(l => l.Resources is not null &&

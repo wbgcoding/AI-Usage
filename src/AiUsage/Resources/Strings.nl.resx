@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:element name="root" msdata:IsDataSet="true">
@@ -29,11 +29,13 @@
   <data name="Level.CritName" xml:space="preserve"><value>bijna aan de limiet</value></data>
   <data name="Window.Other" xml:space="preserve"><value>Overig</value></data>
   <data name="Window.TokensThisSession" xml:space="preserve"><value>{0} tokens in dit venster</value></data>
+  <data name="Window.TokensThisSession.One" xml:space="preserve"><value>{0} token in dit venster</value></data>
   <data name="Window.TokensInline" xml:space="preserve"><value>{0} tokens</value></data>
+  <data name="Window.TokensInline.One" xml:space="preserve"><value>{0} token</value></data>
   <data name="Window.ForecastFull" xml:space="preserve"><value>vol over ca. {0}</value></data>
   <data name="Window.ForecastEmpty" xml:space="preserve"><value>op over ca. {0}</value></data>
   <data name="Window.UsedPercent" xml:space="preserve"><value>{0}% gebruikt</value></data>
-  <data name="Window.Allowance" xml:space="preserve"><value>{0}% van {2} {3} gebruikt ({1} tot nu toe)</value></data>
+  <data name="Window.Allowance" xml:space="preserve"><value>{3}: {0}% van {2} gebruikt ({1} tot nu toe)</value></data>
   <data name="Reset.InHoursMinutes" xml:space="preserve"><value>reset over {0}u {1}m</value></data>
   <data name="Reset.InMinutes" xml:space="preserve"><value>reset over {0}m</value></data>
   <data name="Reset.LessThanMinute" xml:space="preserve"><value>reset over &lt;1m</value></data>
@@ -98,6 +100,7 @@
   <data name="Chart.Empty" xml:space="preserve"><value>De grafiek verschijnt zodra er twee metingen zijn.</value></data>
   <data name="Stats.Chart.Empty" xml:space="preserve"><value>Voor deze periode zijn nog geen tokens geteld.</value></data>
   <data name="Chart.Summary" xml:space="preserve"><value>Verloop {0}: {1} waarden, hoogste {2}%.</value></data>
+  <data name="Chart.Summary.One" xml:space="preserve"><value>Verloop {0}: {1} waarde, hoogste {2}%.</value></data>
   <data name="Settings.ResetConfirm" xml:space="preserve"><value>Alle instellingen terugzetten naar de standaardwaarden? Dit kan niet ongedaan worden gemaakt. Kies eerst Exporteren… als je een kopie wilt bewaren.</value></data>
   <data name="Settings.NewerFile" xml:space="preserve"><value>Het instellingenbestand komt van een nieuwere versie. Het blijft ongemoeid en er wordt deze sessie niets opgeslagen; de standaardwaarden zijn actief.</value></data>
   <data name="Notify.Threshold" xml:space="preserve"><value>{0}: {1} op {2}% ({3})</value></data>
@@ -154,10 +157,10 @@
   <data name="Dialog.Filter.Json" xml:space="preserve"><value>JSON-bestanden (*.json)|*.json</value></data>
   <data name="Dialog.Filter.Csv" xml:space="preserve"><value>CSV-bestanden (*.csv)|*.csv</value></data>
   <data name="Error.StatusSuffix" xml:space="preserve"><value>status {0}</value></data>
-  <data name="Duration.Day" xml:space="preserve"><value>1 dag</value></data>
   <data name="Duration.Days" xml:space="preserve"><value>{0} dagen</value></data>
-  <data name="Duration.Year" xml:space="preserve"><value>1 jaar</value></data>
+  <data name="Duration.Days.One" xml:space="preserve"><value>{0} dag</value></data>
   <data name="Duration.Years" xml:space="preserve"><value>{0} jaar</value></data>
+  <data name="Duration.Years.One" xml:space="preserve"><value>{0} jaar</value></data>
   <data name="Age.Bare" xml:space="preserve"><value>{0} geleden</value></data>
   <data name="Chart.Range.Day" xml:space="preserve"><value>24 uur</value></data>
   <data name="Chart.Range.Week" xml:space="preserve"><value>7 dagen</value></data>
@@ -192,6 +195,7 @@
   <data name="Format.Pair" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="Eye.Menu" xml:space="preserve"><value>Aanbieders en indeling</value></data>
   <data name="Eye.HiddenCount" xml:space="preserve"><value>{0} verborgen</value></data>
+  <data name="Eye.HiddenCount.One" xml:space="preserve"><value>{0} verborgen</value></data>
   <data name="Eye.MoveUp" xml:space="preserve"><value>Omhoog</value></data>
   <data name="Eye.MoveDown" xml:space="preserve"><value>Omlaag</value></data>
   <data name="Density.Auto" xml:space="preserve"><value>Automatisch</value></data>
@@ -377,8 +381,8 @@
   <data name="Duration.LessThanMinute" xml:space="preserve"><value>&lt;1 min</value></data>
   <data name="Duration.Hours" xml:space="preserve"><value>{0} u</value></data>
   <data name="Duration.HoursMinutes" xml:space="preserve"><value>{0} u {1} min</value></data>
-  <data name="Unit.Messages" xml:space="preserve"><value>berichten</value></data>
-  <data name="Unit.Requests" xml:space="preserve"><value>aanvragen</value></data>
+  <data name="Unit.Messages" xml:space="preserve"><value>Berichten</value></data>
+  <data name="Unit.Requests" xml:space="preserve"><value>Verzoeken</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Welkom bij AI-Usage</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>Deze widget toont hoeveel van je verbruiksvenster er bij elke aanbieder nog over is. Ook toont hij wanneer dat venster reset.</value></data>
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>Hij leest de verbruiksbestanden die deze tools al op deze pc bewaren. Waar je hieronder inlogt, leest hij ook je eigen verbruikspagina bij die aanbieder.</value></data>
@@ -411,11 +415,14 @@
   <data name="Stats.Cache.Output" xml:space="preserve"><value>Uitvoer</value></data>
   <data name="Stats.Chart.TopProjects" xml:space="preserve"><value>Top-projecten</value></data>
   <data name="Stats.Limits" xml:space="preserve"><value>Limieten</value></data>
+  <data name="Stats.Limits.ResetUsed" xml:space="preserve"><value>{0} limietresets gebruikt, voor het laatst: {1}</value></data>
   <data name="Stats.Forecast" xml:space="preserve"><value>Abonnementsprognose</value></data>
   <data name="Stats.Forecast.Accounts" xml:space="preserve"><value>{0} accounts</value></data>
+  <data name="Stats.Forecast.Accounts.One" xml:space="preserve"><value>{0} account</value></data>
   <data name="Stats.Forecast.Window.FiveHour" xml:space="preserve"><value>5-uursvenster</value></data>
   <data name="Stats.Forecast.Window.Week" xml:space="preserve"><value>Week</value></data>
   <data name="Stats.Forecast.Capacity" xml:space="preserve"><value>{0} tokens</value></data>
+  <data name="Stats.Forecast.Capacity.One" xml:space="preserve"><value>{0} token</value></data>
   <data name="Stats.Forecast.ApiCard" xml:space="preserve"><value>≈ {0} API-waarde</value></data>
   <data name="Stats.Forecast.AverageLine" xml:space="preserve"><value>Jouw gemiddelde: {0} ({1})</value></data>
   <data name="Stats.Forecast.ModelsCaption" xml:space="preserve"><value>Als er maar één model wordt gebruikt</value></data>
@@ -435,15 +442,18 @@
   <data name="Tip.Stats.Forecast.Average" xml:space="preserve"><value>Tokens in een gemiddeld venster met verbruik en de gemiddeld bereikte piek van het quotum.</value></data>
   <data name="Tip.Stats.Limits.Detail" xml:space="preserve"><value>Piek: het hoogste niveau in het bereik. Gem. piek: het gemiddelde van het hoogste niveau van elk venster, als lijn op de balk aangegeven.</value></data>
   <data name="Stats.Limits.Empty" xml:space="preserve"><value>Nog geen quotageschiedenis in deze periode.</value></data>
-  <data name="Stats.Limits.ResetUsed.One" xml:space="preserve"><value>{0} limietreset gebruikt, laatst {1}</value></data>
-  <data name="Stats.Limits.ResetUsed.Many" xml:space="preserve"><value>{0} limietresets gebruikt, laatst {1}</value></data>
+  <data name="Stats.Limits.ResetUsed.One" xml:space="preserve"><value>{0} limietreset gebruikt, voor het laatst: {1}</value></data>
   <data name="Tip.Stats.Limits.ResetUsed" xml:space="preserve"><value>Een limietreset maakt het venster voortijdig leeg; de statistieken beginnen dan een nieuwe periode.</value></data>
-  <data name="Stats.PerPercent.Tip" xml:space="preserve"><value>Schatting op basis van {0} uur eigen verbruik. Cache-leesacties tellen apart: 1% ≈ {1} gecachete tokens.</value></data>
+  <data name="Stats.PerPercent.Tip" xml:space="preserve"><value>Schatting op basis van {0} uur eigen verbruik. Cache-leesacties tellen apart. Gecachete tokens per 1%: ongeveer {1}.</value></data>
+  <data name="Stats.PerPercent.Tip.One" xml:space="preserve"><value>Schatting op basis van {0} uur eigen verbruik. Cache-leesacties tellen apart. Gecachete tokens per 1%: ongeveer {1}.</value></data>
   <data name="Stats.NoProject" xml:space="preserve"><value>Geen project</value></data>
   <data name="Stats.OtherProjects" xml:space="preserve"><value>Overige projecten</value></data>
   <data name="Stats.OtherProjects.Count" xml:space="preserve"><value>{0} projecten</value></data>
+  <data name="Stats.OtherProjects.Count.One" xml:space="preserve"><value>{0} project</value></data>
   <data name="Stats.Ring.SliceTooltip" xml:space="preserve"><value>{0}: {1} tokens ({2})</value></data>
+  <data name="Stats.Ring.SliceTooltip.One" xml:space="preserve"><value>{0}: {1} token ({2})</value></data>
   <data name="Stats.Ring.MoreCount" xml:space="preserve"><value>+{0} meer</value></data>
+  <data name="Stats.Ring.MoreCount.One" xml:space="preserve"><value>+{0} meer</value></data>
   <data name="Stats.Project.Active" xml:space="preserve"><value>Actief</value></data>
   <data name="Stats.Project.Tip.Folder" xml:space="preserve"><value>Map: {0}</value></data>
   <data name="Stats.Project.Tip.Tokens" xml:space="preserve"><value>Tokens: {0} ({1}%)</value></data>
@@ -509,10 +519,11 @@
   <data name="SignIn.AlreadySignedIn.Head" xml:space="preserve"><value>Je bent al ingelogd.</value></data>
   <data name="SignIn.AlreadySignedIn.Reason" xml:space="preserve"><value>Deze sessie bevat al een geldige aanmelding. De tegel leest er vanaf de volgende vernieuwing zijn cijfers mee.</value></data>
   <data name="Stats.TokenUnit" xml:space="preserve"><value>tokens</value></data>
+  <data name="Stats.TokenUnit.One" xml:space="preserve"><value>token</value></data>
   <data name="Stats.PerActiveDay" xml:space="preserve"><value>Per actieve dag</value></data>
   <data name="Tip.Stats.PerActiveDay" xml:space="preserve"><value>Het totaal gedeeld door de dagen waarop daadwerkelijk tokens zijn gebruikt.</value></data>
   <data name="Stats.ActiveDaysOf" xml:space="preserve"><value>op {0} van {1} dagen</value></data>
-  <data name="Stats.ActiveDaysOf.One" xml:space="preserve"><value>op {0} van 1 dag</value></data>
+  <data name="Stats.ActiveDaysOf.One" xml:space="preserve"><value>op {0} van {1} dag</value></data>
   <data name="Stats.MonthGrid.Head" xml:space="preserve"><value>Verbruik per dag</value></data>
   <data name="Stats.MonthGrid.Empty" xml:space="preserve"><value>Voor deze periode zijn nog geen dagen geteld.</value></data>
   <data name="Stats.MonthGrid.LegendLess" xml:space="preserve"><value>minder</value></data>
@@ -549,6 +560,7 @@
   <data name="Settings.BarColor.Level" xml:space="preserve"><value>Op verbruik</value></data>
   <data name="Settings.BarColor" xml:space="preserve"><value>Balkkleur</value></data>
   <data name="Window.TokensSinceReset" xml:space="preserve"><value>{0} tokens sinds de laatste reset van dit venster</value></data>
+  <data name="Window.TokensSinceReset.One" xml:space="preserve"><value>{0} token sinds de laatste reset van dit venster</value></data>
   <data name="Settings.TileOrder.Custom" xml:space="preserve"><value>Aangepast</value></data>
   <data name="Settings.TileOrder.ByUsage" xml:space="preserve"><value>Op verbruik</value></data>
   <data name="Settings.AccountName" xml:space="preserve"><value>Naam</value></data>
@@ -569,8 +581,9 @@
   <data name="Stats.Cost.Column" xml:space="preserve"><value>API-kosten:</value></data>
   <data name="Stats.Cost.Tip" xml:space="preserve"><value>Geschatte kosten als deze tokens tegen de openbare API-lijstprijzen waren gefactureerd (LiteLLM-prijslijst, stand {0}). Abonnementen worden anders gefactureerd.</value></data>
   <data name="Stats.Cost.Unpriced" xml:space="preserve"><value>* Geen prijs bekend voor: {0}. Niet meegeteld.</value></data>
-  <data name="Stats.Limits.ReachedShare" xml:space="preserve"><value>{0} van {1} cycli aan de limiet ({2})</value></data>
+  <data name="Stats.Limits.ReachedShare" xml:space="preserve"><value>Cycli aan de limiet: {0} van {1} ({2})</value></data>
   <data name="Stats.Limits.NeverReachedOf" xml:space="preserve"><value>In {0} cycli nooit aan de limiet</value></data>
+  <data name="Stats.Limits.NeverReachedOf.One" xml:space="preserve"><value>In {0} cyclus nooit aan de limiet</value></data>
   <data name="Stats.Limits.Detail2" xml:space="preserve"><value>Gem. piek {0} · hoogste {1}</value></data>
   <data name="Stats.Limits.LastReached" xml:space="preserve"><value>laatst aan de limiet {0} · geblokkeerd ca. {1}</value></data>
   <data name="Stats.Limits.Period" xml:space="preserve"><value>Metingen {0} t/m {1}</value></data>
@@ -608,6 +621,7 @@
   <data name="Stats.ByHour" xml:space="preserve"><value>Uur</value></data>
   <data name="Stats.ByWeekdayHour" xml:space="preserve"><value>Weekdag × uur</value></data>
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}, {1}-{2}: {3} tokens</value></data>
+  <data name="Stats.Heatmap.Tooltip.One" xml:space="preserve"><value>{0}, {1}-{2}: {3} token</value></data>
   <data name="Tip.Stats.Chart.ByWeekdayHour" xml:space="preserve"><value>Op welke weekdagen en uren van de dag de tokens vallen.</value></data>
   <data name="Stats.Heatmap.Leader" xml:space="preserve"><value>Vooral {0} ({1})</value></data>
   <data name="Stats.ColorBy" xml:space="preserve"><value>Kleur op</value></data>
@@ -615,6 +629,7 @@
   <data name="Stats.ColorBy.Model" xml:space="preserve"><value>Model</value></data>
   <data name="Stats.ColorBy.Agent" xml:space="preserve"><value>Hoofd- of subagent</value></data>
   <data name="Stats.Session.Tooltip" xml:space="preserve"><value>{0} · {1} · {2} · {3} tokens · {4}</value></data>
+  <data name="Stats.Session.Tooltip.One" xml:space="preserve"><value>{0} · {1} · {2} · {3} token · {4}</value></data>
   <data name="Stats.Col.Project" xml:space="preserve"><value>Project</value></data>
   <data name="Stats.Col.Start" xml:space="preserve"><value>Start</value></data>
   <data name="Stats.Col.Duration" xml:space="preserve"><value>Duur</value></data>
@@ -664,7 +679,7 @@
   <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>Nog geen map gekozen</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Leest de sessiebestanden van Claude Code uit een map eenmalig in de statistieken in, bijvoorbeeld een oude kopie. Sessies die al zijn geteld, worden niet dubbel geteld.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{0} dagen tokengeschiedenis van {1} geïmporteerd.</value></data>
-  <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>1 dag tokengeschiedenis van {1} geïmporteerd.</value></data>
+  <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>{0} dag tokengeschiedenis van {1} geïmporteerd.</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>Verwijderen</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Bevat geschiedenis van: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} vraagt om minder aanvragen</value></data>
@@ -692,9 +707,9 @@
   <data name="Tray.Note.AsOf" xml:space="preserve"><value>(per {0})</value></data>
   <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Tokenindex wekelijks back-uppen</value></data>
   <data name="Tip.Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Bewaart drie kopieën in de map stats-backups. Een beschadigde index wordt daaruit hersteld.</value></data>
-  <data name="Stats.Indexing.Progress" xml:space="preserve"><value>Sessielogs lezen: {0} van {1} bestanden</value></data>
+  <data name="Stats.Indexing.Progress" xml:space="preserve"><value>Sessielogbestanden lezen: {0} van {1}</value></data>
   <data name="Settings.Backup.Preview" xml:space="preserve"><value>Back-up van {0}. Geschiedenis van {1} tot {2} voor {3} accounts.</value></data>
-  <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>Back-up van {0}. Geschiedenis van {1} tot {2} voor 1 account.</value></data>
+  <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>Back-up van {0}. Geschiedenis van {1} tot {2} voor {3} account.</value></data>
   <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>Back-up van {0}. Geen geschiedenis.</value></data>
   <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>De aanbieder heeft iets gewijzigd; waarden kunnen onvolledig zijn.</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>Log openen</value></data>
@@ -724,7 +739,7 @@
   <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Map toevoegen…</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>Verwijderen</value></data>
   <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>Sessiebestanden eenmalig inlezen…</value></data>
-  <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>{0} sessiebestanden gelezen, {1} nieuw</value></data>
+  <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>Gelezen sessiebestanden: {0}, waarvan nieuw: {1}</value></data>
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>De map kon niet worden gelezen. Controleer of hij nog bestaat en of je hem mag openen.</value></data>
   <data name="Settings.Section.Stats" xml:space="preserve"><value>Tokengebruik</value></data>
   <data name="Settings.Stats.OpenRange" xml:space="preserve"><value>Periode bij openen</value></data>
@@ -735,7 +750,7 @@
   <data name="Settings.Stats.WeekStart.Sunday" xml:space="preserve"><value>Zondag</value></data>
   <data name="Tip.Settings.Stats.WeekStart" xml:space="preserve"><value>Volgorde van de weekdagrijen en maandrasters. Weektotalen blijven van maandag tot zondag.</value></data>
   <data name="Settings.Stats.Sections" xml:space="preserve"><value>Getoonde secties</value></data>
-  <data name="Settings.Stats.IndexSize" xml:space="preserve"><value>Index: {0} items, {1}</value></data>
+  <data name="Settings.Stats.IndexSize" xml:space="preserve"><value>Items in de index: {0}, grootte: {1}</value></data>
   <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Claude Console (API-tegoed)</value></data>
   <data name="Settings.ConsoleStatus.SignedIn" xml:space="preserve"><value>Ingelogd</value></data>
   <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Ingelogd via de Claude-login</value></data>

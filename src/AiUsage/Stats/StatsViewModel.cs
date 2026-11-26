@@ -810,8 +810,8 @@ public sealed partial class StatsViewModel : ObservableObject
         SelectedDayHeadText = string.Format(
             CultureInfo.CurrentCulture, loc["Stats.DayDetail.Title"],
             dayCostText.Length > 0
-                ? TextCompose.Pair(TextCompose.Pair(dateText, TextCompose.NumberUnit(shortened, loc["Stats.TokenUnit"])), dayCostText)
-                : TextCompose.Pair(dateText, TextCompose.NumberUnit(shortened, loc["Stats.TokenUnit"])));
+                ? TextCompose.Pair(TextCompose.Pair(dateText, TextCompose.Tokens(shortened, loc["Stats.TokenUnit"], dayTotal)), dayCostText)
+                : TextCompose.Pair(dateText, TextCompose.Tokens(shortened, loc["Stats.TokenUnit"], dayTotal)));
     }
 
     // Bumped by every call, so a slow resolution from an earlier, already-superseded period can
@@ -2050,7 +2050,7 @@ public sealed partial class StatsViewModel : ObservableObject
         o.PreviousPeriodTotalRaw = previous.Sum(record => record.TotalTokens);
         o.ActiveDayCountRaw = figures.ActiveDayCount;
         o.PeriodDayCountRaw = Math.Max(1, periodDayCount);
-        o.ActiveDaysOfText = string.Format(CultureInfo.CurrentCulture, loc[periodDayCount == 1 ? "Stats.ActiveDaysOf.One" : "Stats.ActiveDaysOf"], figures.ActiveDayCount, periodDayCount);
+        o.ActiveDaysOfText = loc.FormatCount("Stats.ActiveDaysOf", periodDayCount, figures.ActiveDayCount, periodDayCount);
         return o;
     }
 
@@ -2274,7 +2274,7 @@ public sealed partial class StatsViewModel : ObservableObject
                         row.ReachedCount > 0
                             ? loc.Format("Stats.Limits.ReachedShare", row.ReachedCount, row.PeriodCount,
                                 FormatLimitPercent(row.ReachedCount * 100.0 / row.PeriodCount))
-                            : loc.Format("Stats.Limits.NeverReachedOf", row.PeriodCount),
+                            : loc.FormatCount("Stats.Limits.NeverReachedOf", row.PeriodCount, row.PeriodCount),
                         highest,
                         averagePeak,
                         loc.Format("Stats.Limits.Detail2", averagePeak, highest),
@@ -2287,8 +2287,7 @@ public sealed partial class StatsViewModel : ObservableObject
                             : "",
                         row.WindowLabelKey,
                         row.LastEarlyResetAt is { } lastReset
-                            ? loc.Format(
-                                row.EarlyResetCount == 1 ? "Stats.Limits.ResetUsed.One" : "Stats.Limits.ResetUsed.Many",
+                            ? loc.FormatCount("Stats.Limits.ResetUsed", row.EarlyResetCount,
                                 row.EarlyResetCount, LimitDate(lastReset, loc))
                             : "",
                         row.LastEarlyResetAt is null ? "" : loc["Tip.Stats.Limits.ResetUsed"]);
@@ -2320,8 +2319,8 @@ public sealed partial class StatsViewModel : ObservableObject
     {
         var lines = new List<string>
         {
-            string.Format(
-                CultureInfo.CurrentCulture, loc["Stats.Ring.SliceTooltip"], name,
+            loc.FormatCount(
+                "Stats.Ring.SliceTooltip", slice.Total, name,
                 slice.Total.ToString("N0", CultureInfo.CurrentCulture),
                 StatusTextMap.FormatShare(slice.Percent, CultureInfo.CurrentCulture)),
         };
@@ -2335,7 +2334,7 @@ public sealed partial class StatsViewModel : ObservableObject
                 return StatusTextMap.LabelValue(member.Label, member.Total.ToString("N0", CultureInfo.CurrentCulture)) + (memberText.Length > 0 ? "  " + memberText : "");
             }));
             if (pooled.Count > OtherModelsTooltipNames)
-                lines.Add(string.Format(CultureInfo.CurrentCulture, loc["Stats.Ring.MoreCount"], pooled.Count - OtherModelsTooltipNames));
+                lines.Add(loc.FormatCount("Stats.Ring.MoreCount", pooled.Count - OtherModelsTooltipNames, pooled.Count - OtherModelsTooltipNames));
         }
 
         return string.Join('\n', lines);
@@ -2361,7 +2360,7 @@ public sealed partial class StatsViewModel : ObservableObject
         }
 
         if (pooled.Count > OtherProjectsTooltipNames)
-            lines.Add(string.Format(CultureInfo.CurrentCulture, loc["Stats.Ring.MoreCount"], pooled.Count - OtherProjectsTooltipNames));
+            lines.Add(loc.FormatCount("Stats.Ring.MoreCount", pooled.Count - OtherProjectsTooltipNames, pooled.Count - OtherProjectsTooltipNames));
         return string.Join('\n', lines);
     }
 
@@ -2386,7 +2385,7 @@ public sealed partial class StatsViewModel : ObservableObject
             var duration = DurationFormatter.Describe(session.Duration);
             var model = string.IsNullOrEmpty(session.MainModel) ? "" : ModelDisplayNames.Resolve(session.MainModel);
             var totalText = session.TotalTokens.ToString("N0", CultureInfo.CurrentCulture);
-            var tooltip = string.Format(CultureInfo.CurrentCulture, loc["Stats.Session.Tooltip"], project, start, duration, totalText, model);
+            var tooltip = loc.FormatCount("Stats.Session.Tooltip", session.TotalTokens, project, start, duration, totalText, model);
             var (costText, costUsd, unpricedLine) = SessionCost(session, costView);
             if (costText.Length > 1)
                 tooltip += "\n" + StatsCostView.ColumnLine(costText);

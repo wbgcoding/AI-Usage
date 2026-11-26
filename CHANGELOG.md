@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.4] - unreleased
+
+### Fixed
+- A number and the word it counts now agree in every language, for example "1 token" instead of "1 tokens", "1 day" instead of "1 days" and the right Polish and Romanian forms. Texts with two numbers read as labels, for example "Cycles at the limit: 1 of 2".
+
 ## [1.5.3] - 2026-11-26
 
 More reliable Claude credit and limit reads, easier to read warning colours and a set of fixes.

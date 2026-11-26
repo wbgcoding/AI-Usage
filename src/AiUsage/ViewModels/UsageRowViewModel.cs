@@ -396,8 +396,8 @@ public partial class UsageRowViewModel : ObservableObject
     public string InlineTokensText => _ownLabelText is not null
         ? _ownInlineText?.Invoke() ?? ""
         : InlineTokens is { } tokens
-            ? WithCost(Loc.Format(
-                "Window.TokensInline",
+            ? WithCost(Loc.FormatCount(
+                "Window.TokensInline", tokens,
                 StatsAggregator.ShortenTokenCount(tokens, Loc["Number.Thousand"], Loc["Number.Million"], Loc["Number.Billion"])))
             : "";
 
@@ -413,7 +413,7 @@ public partial class UsageRowViewModel : ObservableObject
         {
             if (_ownLabelText is not null || InlineTokens is not { } tokens)
                 return "";
-            return Loc.Format(WindowTokens is null ? "Window.TokensThisSession" : "Window.TokensSinceReset", tokens.ToString("N0", CultureInfo.CurrentCulture));
+            return Loc.FormatCount(WindowTokens is null ? "Window.TokensThisSession" : "Window.TokensSinceReset", tokens, tokens.ToString("N0", CultureInfo.CurrentCulture));
         }
     }
 

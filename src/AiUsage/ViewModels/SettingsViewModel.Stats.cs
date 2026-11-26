@@ -288,6 +288,6 @@ public sealed partial class SettingsViewModel
 
     internal static string FormatStatsIndexSize((long Entries, long Bytes)? info) =>
         info is { } known
-            ? LocalizationService.Instance.FormatCount("Settings.Stats.IndexSize", known.Entries, known.Entries.ToString("N0", CultureInfo.CurrentCulture), FormatHistorySize(known.Bytes))
+            ? LocalizationService.Instance.Format("Settings.Stats.IndexSize", known.Entries.ToString("N0", CultureInfo.CurrentCulture), FormatHistorySize(known.Bytes))
             : "";
 }

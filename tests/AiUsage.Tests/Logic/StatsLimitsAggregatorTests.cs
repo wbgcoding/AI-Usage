@@ -577,7 +577,7 @@ public class StatsLimitTextTests
 
             var group = Assert.Single(viewModel.LimitGroups);
             var row = Assert.Single(group.Rows);
-            Assert.Equal($"1 of 2 cycles hit the limit ({StatusTextMap.FormatPercent("50")})", row.ReachedText);
+            Assert.Equal($"Cycles at the limit: 1 of 2 ({StatusTextMap.FormatPercent("50")})", row.ReachedText);
             Assert.Equal(
                 $"Avg peak {StatusTextMap.FormatPercent("70")} · highest {StatusTextMap.FormatPercent("100")}", row.DetailText);
             Assert.Equal($"last at the limit {Date(lastHit)} · blocked about {DurationFormatter.Describe(TimeSpan.FromMinutes(90))}", row.LastReachedText);
@@ -602,7 +602,7 @@ public class StatsLimitTextTests
             var viewModel = Create([new HistoryPoint(1, DateTimeOffset.Now.AddHours(-3), WindowKind.Weekly, 40, DateTimeOffset.Now.AddDays(2))]);
 
             var row = Assert.Single(Assert.Single(viewModel.LimitGroups).Rows);
-            Assert.Equal("Never at the limit in 1 cycles", row.ReachedText);
+            Assert.Equal("Never at the limit in 1 cycle", row.ReachedText);
             Assert.Equal("", row.LastReachedText);
             Assert.False(row.HasLastReached);
             Assert.Equal("Ok", row.Level);

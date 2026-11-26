@@ -16,6 +16,12 @@ public static class TextCompose
     /// <summary>"{number} {unit}".</summary>
     public static string NumberUnit(string number, string unit) => Loc.Format("Text.NumberUnit", number, unit);
 
+    /// <summary>A token amount: "{number} {token word}", the word in the form <paramref name="count"/>
+    /// needs ("1 token", "5 tokens"). A word other than the active token word stays as given; an empty
+    /// one leaves the number alone.</summary>
+    public static string Tokens(string number, string tokenWord, double count) =>
+        string.IsNullOrEmpty(tokenWord) ? number : NumberUnit(number, Loc.CountWord("Stats.TokenUnit", tokenWord, count));
+
     /// <summary>"{name} {item}": a provider name followed by what it is about (a window label).</summary>
     public static string NameAndItem(string name, string item) => Loc.Format("Text.NameAndItem", name, item);
 

@@ -209,7 +209,8 @@ public sealed class StatsHeatmap : FrameworkElement
     /// <summary>The text of one cell: weekday, the hour it covers and the token count.</summary>
     internal static string BuildTooltip(string format, DayOfWeek day, int hour, long total, CultureInfo culture) =>
         string.Format(
-            culture, format, culture.DateTimeFormat.DayNames[(int)day], HourLabel(hour, culture), HourLabel(hour + 1, culture),
+            culture, LocalizationService.Instance.CountWord("Stats.Heatmap.Tooltip", format, total),
+            culture.DateTimeFormat.DayNames[(int)day], HourLabel(hour, culture), HourLabel(hour + 1, culture),
             total.ToString("N0", culture));
 
     /// <summary>The column labels: every third hour, as a plain number.</summary>

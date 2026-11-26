@@ -1299,7 +1299,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
             var combined = FiveHourValues.Concat(WeeklyValues).ToList();
             var highest = combined.Count > 0 ? combined.Max(p => p.Percent) : 0;
             var spanDays = Math.Max(1, (int)(RangeEnd - RangeStart).TotalDays);
-            return LocalizationService.Instance.Format("Chart.Summary",
+            return LocalizationService.Instance.FormatCount("Chart.Summary", combined.Count,
                 DurationFormatter.Describe(spanDays), combined.Count, StatusTextMap.UsagePercent(highest));
         }
     }

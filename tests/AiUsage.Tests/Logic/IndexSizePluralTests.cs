@@ -5,20 +5,19 @@ using Xunit;
 
 namespace AiUsage.Tests;
 
-/// <summary>The statistics index line of the settings names its entry count in the form the count needs.</summary>
+/// <summary>The statistics index line of the settings names its entry count as a label, so no noun has to agree with it.</summary>
 [Collection(SharedStateTestsCollection.Name)]
 [Trait("Layer", "Logic")]
 public class IndexSizePluralTests
 {
     [Theory]
-    [InlineData("pl", 2, "Indeks: 2 wpisy, ")]
-    [InlineData("pl", 5, "Indeks: 5 wpisów, ")]
-    [InlineData("pl", 12, "Indeks: 12 wpisów, ")]
-    [InlineData("pl", 22, "Indeks: 22 wpisy, ")]
-    [InlineData("ro", 2, "Index: 2 intrări, ")]
-    [InlineData("ro", 20, "Index: 20 de intrări, ")]
-    [InlineData("en", 20, "Index: 20 entries, ")]
-    public void The_index_line_keeps_the_formatted_count_and_picks_the_noun_form(string language, long entries, string expectedStart)
+    [InlineData("pl", 1, "Wpisy w indeksie: 1, ")]
+    [InlineData("pl", 2, "Wpisy w indeksie: 2, ")]
+    [InlineData("pl", 22, "Wpisy w indeksie: 22, ")]
+    [InlineData("ro", 20, "Intrări în index: 20, ")]
+    [InlineData("en", 1, "Index entries: 1, ")]
+    [InlineData("en", 20, "Index entries: 20, ")]
+    public void The_index_line_names_the_count_as_a_label(string language, long entries, string expectedStart)
     {
         var previous = CultureInfo.CurrentCulture;
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;

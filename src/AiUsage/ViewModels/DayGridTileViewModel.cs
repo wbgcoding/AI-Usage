@@ -323,7 +323,7 @@ public sealed partial class DayGridTileViewModel : ObservableObject, ITileRow
             var values = StatsAggregator.CacheShare(inRange).AsValues;
             text = _costView.Label(_costView.Sum(inRange));
             tooltip = _costView.TotalTooltip(
-                StatusTextMap.LabelValue(loc["Stats.Total"], TextCompose.NumberUnit(values.Sum().ToString("N0", CultureInfo.CurrentCulture), loc["Stats.TokenUnit"])),
+                StatusTextMap.LabelValue(loc["Stats.Total"], TextCompose.Tokens(values.Sum().ToString("N0", CultureInfo.CurrentCulture), loc["Stats.TokenUnit"], values.Sum())),
                 [loc["Stats.Cache.New"], loc["Stats.Cache.Write"], loc["Stats.Cache.Read"], loc["Stats.Cache.Output"]],
                 values, inRange);
         }

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:element name="root" msdata:IsDataSet="true">
@@ -97,7 +97,7 @@
   <data name="State.LimitReached" xml:space="preserve"><value>已达上限</value></data>
   <data name="Chart.Empty" xml:space="preserve"><value>有两次读数后才会显示图表。</value></data>
   <data name="Stats.Chart.Empty" xml:space="preserve"><value>此时间段内还没有统计到令牌。</value></data>
-  <data name="Chart.Summary" xml:space="preserve"><value>历史 {0}:{1} 个值,最高 {2}%。</value></data>
+  <data name="Chart.Summary" xml:space="preserve"><value>历史 {0}：{1} 个值，最高 {2}%。</value></data>
   <data name="Settings.ResetConfirm" xml:space="preserve"><value>将所有设置恢复为默认值吗?此操作无法撤销。若要保留副本,请先选择“导出…”。</value></data>
   <data name="Settings.NewerFile" xml:space="preserve"><value>设置文件来自更新的版本。它将保持原样,本次会话不会保存任何内容,并使用默认值。</value></data>
   <data name="Notify.Threshold" xml:space="preserve"><value>{0}:{1} 达到 {2}%({3})</value></data>
@@ -154,9 +154,7 @@
   <data name="Dialog.Filter.Json" xml:space="preserve"><value>JSON 文件 (*.json)|*.json</value></data>
   <data name="Dialog.Filter.Csv" xml:space="preserve"><value>CSV 文件 (*.csv)|*.csv</value></data>
   <data name="Error.StatusSuffix" xml:space="preserve"><value>状态 {0}</value></data>
-  <data name="Duration.Day" xml:space="preserve"><value>1 天</value></data>
   <data name="Duration.Days" xml:space="preserve"><value>{0} 天</value></data>
-  <data name="Duration.Year" xml:space="preserve"><value>1 年</value></data>
   <data name="Duration.Years" xml:space="preserve"><value>{0} 年</value></data>
   <data name="Age.Bare" xml:space="preserve"><value>{0}前</value></data>
   <data name="Chart.Range.Day" xml:space="preserve"><value>24 小时</value></data>
@@ -411,6 +409,7 @@
   <data name="Stats.Cache.Output" xml:space="preserve"><value>输出</value></data>
   <data name="Stats.Chart.TopProjects" xml:space="preserve"><value>热门项目</value></data>
   <data name="Stats.Limits" xml:space="preserve"><value>额度上限</value></data>
+  <data name="Stats.Limits.ResetUsed" xml:space="preserve"><value>已使用 {0} 次上限重置，最近一次 {1}</value></data>
   <data name="Stats.Forecast" xml:space="preserve"><value>套餐预测</value></data>
   <data name="Stats.Forecast.Accounts" xml:space="preserve"><value>{0} 个账号</value></data>
   <data name="Stats.Forecast.Window.FiveHour" xml:space="preserve"><value>5 小时窗口</value></data>
@@ -435,8 +434,6 @@
   <data name="Tip.Stats.Forecast.Average" xml:space="preserve"><value>有使用的平均窗口内的令牌数,以及平均达到的额度峰值。</value></data>
   <data name="Tip.Stats.Limits.Detail" xml:space="preserve"><value>峰值:该范围内的最高水平。平均峰值:各窗口最高水平的平均值,在进度条上以线标出。</value></data>
   <data name="Stats.Limits.Empty" xml:space="preserve"><value>此时间段内还没有额度历史。</value></data>
-  <data name="Stats.Limits.ResetUsed.One" xml:space="preserve"><value>已使用 {0} 次上限重置，最近一次 {1}</value></data>
-  <data name="Stats.Limits.ResetUsed.Many" xml:space="preserve"><value>已使用 {0} 次上限重置，最近一次 {1}</value></data>
   <data name="Tip.Stats.Limits.ResetUsed" xml:space="preserve"><value>上限重置会在窗口正常重置之前将其清零；统计从这里开始一个新的周期。</value></data>
   <data name="Stats.PerPercent.Tip" xml:space="preserve"><value>根据你在 {0} 小时内的用量估算。缓存读取单独统计：每消耗 1% 的配额，约对应 {1} 个从缓存读取的令牌。</value></data>
   <data name="Stats.NoProject" xml:space="preserve"><value>无项目</value></data>
@@ -512,7 +509,6 @@
   <data name="Stats.PerActiveDay" xml:space="preserve"><value>每活跃日</value></data>
   <data name="Tip.Stats.PerActiveDay" xml:space="preserve"><value>总数除以确实有令牌产生的天数。</value></data>
   <data name="Stats.ActiveDaysOf" xml:space="preserve"><value>{1} 天中的 {0} 天</value></data>
-  <data name="Stats.ActiveDaysOf.One" xml:space="preserve"><value>1 天中的 {0} 天</value></data>
   <data name="Stats.MonthGrid.Head" xml:space="preserve"><value>每日用量</value></data>
   <data name="Stats.MonthGrid.Empty" xml:space="preserve"><value>此时间段内还没有统计到任何一天。</value></data>
   <data name="Stats.MonthGrid.LegendLess" xml:space="preserve"><value>少</value></data>
@@ -607,7 +603,7 @@
   <data name="Stats.ByWeekday" xml:space="preserve"><value>星期</value></data>
   <data name="Stats.ByHour" xml:space="preserve"><value>小时</value></data>
   <data name="Stats.ByWeekdayHour" xml:space="preserve"><value>星期 × 小时</value></data>
-  <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0},{1}-{2}:{3} 个令牌</value></data>
+  <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}，{1}-{2}：{3} 个令牌</value></data>
   <data name="Tip.Stats.Chart.ByWeekdayHour" xml:space="preserve"><value>令牌落在星期几的哪些小时。</value></data>
   <data name="Stats.Heatmap.Leader" xml:space="preserve"><value>主要在 {0}({1})</value></data>
   <data name="Stats.ColorBy" xml:space="preserve"><value>着色依据</value></data>
@@ -664,7 +660,6 @@
   <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>尚未选择文件夹</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>一次性把文件夹中的 Claude Code 会话文件读入统计，例如旧的副本。已统计过的会话不会重复计算。</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>已从 {1} 导入 {0} 天的令牌历史。</value></data>
-  <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>已从 {1} 导入 1 天的令牌历史。</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>移除</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>包含来自以下电脑的历史:{0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} 要求减少请求</value></data>
@@ -694,7 +689,6 @@
   <data name="Tip.Settings.Backup.WeeklyCopy" xml:space="preserve"><value>在 stats-backups 文件夹中保留三份副本。索引损坏时会从中恢复。</value></data>
   <data name="Stats.Indexing.Progress" xml:space="preserve"><value>正在读取会话日志：{0}/{1} 个文件</value></data>
   <data name="Settings.Backup.Preview" xml:space="preserve"><value>备份时间：{0}。包含 {3} 个账号从 {1} 至 {2} 的历史记录。</value></data>
-  <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>备份时间：{0}。包含 1 个账号从 {1} 至 {2} 的历史记录。</value></data>
   <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>备份时间：{0}。没有历史记录。</value></data>
   <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>服务商做了更改,数值可能不完整。</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>打开日志</value></data>
