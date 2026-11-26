@@ -1528,6 +1528,24 @@ public class WebSessionScriptRunnerTests
     }
 
     [Fact]
+    public async Task A_finished_read_logs_the_process_count_and_private_size_of_the_whole_browser_tree()
+    {
+        // The test process itself stands in for the browser; the second id belongs to no process.
+        var fake = new FakeHiddenBrowserHost { ProcessId = Environment.ProcessId, ProcessIds = [Environment.ProcessId, int.MaxValue] };
+        var lines = new List<string>();
+        var runner = new WebSessionScriptRunner(() => fake, providerId: "claude", timingLog: new WebReadTimingLog(), writeTimingLine: lines.Add);
+        fake.CompleteNavigate(true);
+
+        var call = runner.ExecuteScriptAsync("script", CancellationToken.None);
+        while (fake.ExecuteCalls == 0)
+            await Task.Delay(5);
+        fake.CompleteScript("{}");
+        await call;
+
+        Assert.Matches("^web read claude: [0-9]+ ms, browser [0-9]+ MB, tree 1 processes [0-9]+ MB private$", Assert.Single(lines));
+    }
+
+    [Fact]
     public async Task A_read_without_a_browser_process_logs_the_time_only()
     {
         var fake = new FakeHiddenBrowserHost();
@@ -1569,6 +1587,10 @@ public class WebSessionScriptRunnerTests
         public int? ProcessId { get; init; }
 
         public int? BrowserProcessId => ProcessId;
+
+        public IReadOnlyList<int> ProcessIds { get; init; } = [];
+
+        public IReadOnlyList<int> BrowserProcessIds => ProcessIds;
 
         public int SuspendCalls { get; private set; }
 

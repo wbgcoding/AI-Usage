@@ -12,11 +12,17 @@ public enum SignOutResult { Removed, StillOpen, Refused }
 /// <summary>
 /// Owns one web-backed provider's own, persistent WebView2 session - separate from the user's real
 /// browser profile, never touching it, and separate from every other provider's own session (one
-/// subfolder per provider under the shared webview profile root). Created on demand, released after
-/// each use: no browser process runs while idle.
+/// subfolder per provider under the shared webview profile root). Created on demand and kept by the
+/// hidden session between reads; the hidden session releases it after 15 minutes without a read (see
+/// WebSessionScriptRunner).
 /// </summary>
 public sealed class WebViewHost : IAsyncDisposable
 {
+    /// <summary>The start options of every browser of this app, hidden session and sign-in window alike:
+    /// one profile must always be opened with identical options, or its creation fails. No GPU and no
+    /// extensions (a number-reading page needs neither), one renderer process for all pages.</summary>
+    internal const string BrowserArguments = "--disable-gpu --disable-extensions --renderer-process-limit=1";
+
     private readonly string _userDataFolder;
     private readonly Func<string, Task<CoreWebView2Environment>> _environmentFactory;
     // What SignOut() below writes to for its two rare guard branches. Real logging only for a real,
@@ -42,7 +48,9 @@ public sealed class WebViewHost : IAsyncDisposable
     /// <summary>Test seam: an already-resolved folder instead of deriving one from a provider's own
     /// profile folder name.</summary>
     internal WebViewHost(string userDataFolder)
-        : this(userDataFolder, userData => CoreWebView2Environment.CreateAsync(userDataFolder: userData))
+        : this(userDataFolder, userData => CoreWebView2Environment.CreateAsync(
+            userDataFolder: userData,
+            options: new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments = BrowserArguments }))
     {
     }
 

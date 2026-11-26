@@ -34,6 +34,18 @@ public class WebViewHostTests : IDisposable
     }
 
     [Fact]
+    public void Every_browser_starts_with_the_same_lean_option_string()
+    {
+        // One string for the hidden session and the sign-in window: one profile opened with two option
+        // sets fails to start. The production environment factory reads this constant and nothing else.
+        Assert.Equal("--disable-gpu --disable-extensions --renderer-process-limit=1", WebViewHost.BrowserArguments);
+
+        var source = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Web", "WebViewHost.cs"));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(source, "AdditionalBrowserArguments"));
+        Assert.Contains("AdditionalBrowserArguments = BrowserArguments", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_factory_that_throws_at_once_does_not_fail_every_later_call_too()
     {
         var calls = 0;

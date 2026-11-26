@@ -18,9 +18,9 @@ internal interface IShutdownDisposable : IAsyncDisposable
 /// Runs one web-backed provider's own discovery/fetch scripts (e.g.
 /// Providers/ClaudeDiscoveryScript.cs for Claude) in a hidden browser session that shares the
 /// sign-in window's persistent profile (see <see cref="WebViewHost"/>), so a session started there
-/// is what this reads from. Created on first use and kept for the process lifetime rather than per
-/// fetch: tearing down and rebuilding a WebView2 environment on every tick would be far more
-/// expensive than the memory of keeping it. Both navigation and script execution race against a
+/// is what this reads from. Created on first use and kept warm between reads rather than rebuilt per
+/// fetch (a WebView2 start on every tick would cost far more than keeping it), but released after 15
+/// minutes without a read; the next read starts a fresh one. Both navigation and script execution race against a
 /// timeout, and a failed start tears itself down completely, so a browser that never answers cannot
 /// hang every later fetch forever. One instance per web-backed provider.
 /// </summary>
@@ -212,7 +212,7 @@ public sealed class WebSessionScriptRunner : IShutdownDisposable
 
     /// <summary>One line per finished read for the first reads of a provider (see
     /// <see cref="WebReadTimingLog"/>): the time the read took and the working set of the browser
-    /// process. Never fails a read.</summary>
+    /// process and the size of the whole browser tree. Never fails a read.</summary>
     private void LogReadTiming(long elapsedMilliseconds)
     {
         if (_timingLog is null || _writeTimingLine is null)
@@ -221,6 +221,9 @@ public sealed class WebSessionScriptRunner : IShutdownDisposable
         try
         {
             long? browserBytes = null;
+            BrowserTreeSize? tree = null;
+            if (_host?.BrowserProcessIds is { Count: > 0 } treeIds)
+                tree = WebReadTimingLog.MeasureTree(treeIds);
             if (_host?.BrowserProcessId is { } processId)
             {
                 try
@@ -234,7 +237,7 @@ public sealed class WebSessionScriptRunner : IShutdownDisposable
                 }
             }
 
-            if (_timingLog.NextLine(_providerId, elapsedMilliseconds, browserBytes) is { } line)
+            if (_timingLog.NextLine(_providerId, elapsedMilliseconds, browserBytes, tree) is { } line)
                 _writeTimingLine(line);
         }
         catch (Exception)
@@ -784,6 +787,10 @@ internal interface IHiddenBrowserHost : IAsyncDisposable
     /// <summary>The id of the browser process behind this session; null when unknown.</summary>
     int? BrowserProcessId => null;
 
+    /// <summary>The ids of every process of this session's browser tree as of the last finished script
+    /// (taken on the browser's own thread, so the runner may read it from anywhere); empty when unknown.</summary>
+    IReadOnlyList<int> BrowserProcessIds => [];
+
     /// <summary>Whether a navigation of the page was sent to Google's traffic check and cancelled.
     /// Checked after every script: the check can come on a later navigation, not only the first.</summary>
     bool TrafficCheckSeen => false;
@@ -840,6 +847,10 @@ internal sealed class WebView2HiddenBrowserHost : IHiddenBrowserHost
     private int? _browserProcessId;
 
     public int? BrowserProcessId => _browserProcessId;
+
+    private volatile IReadOnlyList<int> _browserProcessIds = [];
+
+    public IReadOnlyList<int> BrowserProcessIds => _browserProcessIds;
 
     public event Action? ProcessFailed;
 
@@ -1067,7 +1078,22 @@ internal sealed class WebView2HiddenBrowserHost : IHiddenBrowserHost
             return envelope;
         }
 
+        RefreshBrowserProcessIds(core);
         return answer;
+    }
+
+    /// <summary>Remembers the ids of the browser tree for the timing line; the environment may only be
+    /// asked on this thread, the runner reads the result later from wherever it runs. Never fails a read.</summary>
+    private void RefreshBrowserProcessIds(Microsoft.Web.WebView2.Core.CoreWebView2 core)
+    {
+        try
+        {
+            _browserProcessIds = core.Environment.GetProcessInfos().Select(info => info.ProcessId).ToArray();
+        }
+        catch (Exception)
+        {
+            // The line then carries no tree part.
+        }
     }
 
     /// <summary>The script with a host check in front, evaluated in the same step as the script itself:

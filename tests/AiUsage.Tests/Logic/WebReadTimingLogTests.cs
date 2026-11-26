@@ -25,6 +25,29 @@ public class WebReadTimingLogTests
     }
 
     [Fact]
+    public void The_browser_tree_adds_its_process_count_and_private_megabytes()
+    {
+        var log = new WebReadTimingLog();
+
+        Assert.Equal(
+            "web read claude: 142 ms, browser 200 MB, tree 9 processes 640 MB private",
+            log.NextLine("claude", 142, TwoHundredMegabytes, new BrowserTreeSize(9, 640L * 1024 * 1024)));
+        Assert.Equal(
+            "web read codex: 87 ms, tree 4 processes 300 MB private",
+            log.NextLine("codex", 87, null, new BrowserTreeSize(4, 300L * 1024 * 1024)));
+    }
+
+    [Fact]
+    public void Measuring_a_tree_counts_the_readable_processes_and_skips_missing_ones()
+    {
+        var size = WebReadTimingLog.MeasureTree([Environment.ProcessId, int.MaxValue]);
+
+        Assert.Equal(1, size.ProcessCount);
+        Assert.True(size.PrivateBytes > 0);
+        Assert.Equal(new BrowserTreeSize(0, 0), WebReadTimingLog.MeasureTree([]));
+    }
+
+    [Fact]
     public void Only_the_first_ten_reads_of_a_provider_log_a_timing_line_then_one_notice_and_silence()
     {
         var log = new WebReadTimingLog();

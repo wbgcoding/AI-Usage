@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 
 namespace AiUsage.Web;
@@ -21,8 +22,9 @@ internal sealed class WebReadTimingLog
     /// <summary>The log line for one finished read, the one-time stop notice after the last timing line,
     /// or null once the provider used up its lines.
     /// <paramref name="browserBytes"/> is the working set of the browser process; null leaves the
-    /// browser part out.</summary>
-    public string? NextLine(string providerId, long elapsedMilliseconds, long? browserBytes)
+    /// browser part out. <paramref name="tree"/> is the whole browser tree (process count and summed
+    /// private bytes); null leaves that part out.</summary>
+    public string? NextLine(string providerId, long elapsedMilliseconds, long? browserBytes, BrowserTreeSize? tree = null)
     {
         lock (_gate)
         {
@@ -37,6 +39,34 @@ internal sealed class WebReadTimingLog
         var line = string.Create(CultureInfo.InvariantCulture, $"web read {providerId}: {elapsedMilliseconds} ms");
         if (browserBytes is { } bytes)
             line += string.Create(CultureInfo.InvariantCulture, $", browser {(bytes + BytesPerMegabyte / 2) / BytesPerMegabyte} MB");
+        if (tree is { } size)
+            line += string.Create(CultureInfo.InvariantCulture, $", tree {size.ProcessCount} processes {(size.PrivateBytes + BytesPerMegabyte / 2) / BytesPerMegabyte} MB private");
         return line;
     }
+
+    /// <summary>Process count and summed private bytes of the processes with the given ids; a process that
+    /// is already gone or cannot be read is skipped. Never throws.</summary>
+    public static BrowserTreeSize MeasureTree(IEnumerable<int> processIds)
+    {
+        var count = 0;
+        long bytes = 0;
+        foreach (var id in processIds)
+        {
+            try
+            {
+                using var process = Process.GetProcessById(id);
+                bytes += process.PrivateMemorySize64;
+                count++;
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+            {
+                // Gone between the snapshot and now, or not readable: left out of the sum.
+            }
+        }
+
+        return new BrowserTreeSize(count, bytes);
+    }
 }
+
+/// <summary>How many processes the hidden browser of one account has and what they hold privately.</summary>
+internal readonly record struct BrowserTreeSize(int ProcessCount, long PrivateBytes);
