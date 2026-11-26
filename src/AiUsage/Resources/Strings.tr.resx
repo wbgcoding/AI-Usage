@@ -62,9 +62,7 @@
   <data name="State.NotSignedIn.Head" xml:space="preserve"><value>Oturum açmak gerekiyor</value></data>
   <data name="State.NotSignedIn.Reason" xml:space="preserve"><value>Sınırlarını okumak için bir kez oturum aç. Oturum bu bilgisayarda kalır.</value></data>
   <data name="State.NotSignedIn.Action" xml:space="preserve"><value>Oturum aç</value></data>
-  <data name="State.NotSignedIn.ClaudeCode" xml:space="preserve"><value>Claude Code bu bilgisayarda oturum açmamış. Orada oturum aç, rakamlar burada görünür.</value></data>
   <data name="State.NotSignedIn.WebSession" xml:space="preserve"><value>Bu hesap tarayıcın üzerinden okunur. Oturum aç, rakamlar görünür.</value></data>
-  <data name="State.NotSignedIn.ClaudeExpired" xml:space="preserve"><value>Claude Code'un bu bilgisayardaki oturumunun süresi doldu. Claude Code bir sonraki çalışışında kendini yeniler; yalnızca bu olmazsa orada yeniden oturum aç.</value></data>
   <data name="State.Blocked.Head" xml:space="preserve"><value>İstek geri çevrildi</value></data>
   <data name="State.Blocked.Reason" xml:space="preserve"><value>Sağlayıcı isteği geri çevirdi, genellikle oturumun süresi dolduğu veya bir bot denetimi çıktığı için. Yeniden oturum açmak genelde sorunu çözer.</value></data>
   <data name="State.Offline.Reason" xml:space="preserve"><value>Bu bilgisayarın şu an internet bağlantısı yok. Bağlantı gelir gelmez kutucuk kendiliğinden dolar.</value></data>
@@ -112,7 +110,6 @@
   <data name="About.License" xml:space="preserve"><value>MIT lisansı</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>Tüm ayrıntıları kopyala</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>oturum açılmış bir web oturumu</value></data>
-  <data name="About.ReadLocationClaudeCode" xml:space="preserve"><value>bu bilgisayardaki Claude Code girişi</value></data>
   <data name="About.ReadLocationAntigravity" xml:space="preserve"><value>bu bilgisayardaki Antigravity CLI girişi</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>bu bilgisayardaki GitHub CLI girişi</value></data>
   <data name="About.WhatThisReads" xml:space="preserve"><value>Bu program ne okur</value></data>
@@ -281,7 +278,6 @@
   <data name="Settings.AddAccount" xml:space="preserve"><value>Başka hesap ekle</value></data>
   <data name="Settings.RemoveAccount" xml:space="preserve"><value>Bu hesabı kaldır</value></data>
   <data name="Settings.Via.WebSession" xml:space="preserve"><value>web oturumu ile</value></data>
-  <data name="Settings.Via.ClaudeCode" xml:space="preserve"><value>Claude Code ile</value></data>
   <data name="Settings.Via.Antigravity" xml:space="preserve"><value>Antigravity CLI ile</value></data>
   <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>GitHub CLI ile</value></data>
   <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>Codex oturum dosyaları ile</value></data>

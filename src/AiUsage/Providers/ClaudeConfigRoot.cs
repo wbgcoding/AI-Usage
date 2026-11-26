@@ -113,18 +113,4 @@ internal static class ClaudeConfigRoot
     /// first candidate's (so a diagnostic names a sensible place).</summary>
     internal static string ProjectsRoot(IReadOnlyList<string> candidates) =>
         ExistingProjectsRoots(candidates) is [var first, ..] ? first : Path.Combine(candidates[0], "projects");
-
-    /// <summary>The first candidate folder that holds <paramref name="fileName"/>, else the first
-    /// candidate's path for it.</summary>
-    internal static string FilePath(IReadOnlyList<string> candidates, string fileName)
-    {
-        foreach (var candidate in candidates)
-        {
-            var path = Path.Combine(candidate, fileName);
-            if (File.Exists(path))
-                return path;
-        }
-
-        return Path.Combine(candidates[0], fileName);
-    }
 }

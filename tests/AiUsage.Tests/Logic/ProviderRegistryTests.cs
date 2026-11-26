@@ -301,14 +301,13 @@ public class ProviderRegistryTests : IDisposable
 
     /// <summary>The About window's read-locations panel builds Claude through this same helper
     /// instead of a throwaway default-constructed instance, so it must name every source the
-    /// running primary account actually reads through: the local Claude Code sign-in and the web
-    /// session behind it.</summary>
+    /// running primary account actually reads through: the local session logs and the web
+    /// session.</summary>
     [Fact]
-    public void CreatePrimaryClaudeAccount_names_the_claude_code_sign_in_and_the_web_session()
+    public void CreatePrimaryClaudeAccount_names_the_web_session()
     {
         var provider = ProviderRegistry.CreatePrimaryClaudeAccount();
 
-        Assert.Contains(LocalizationService.Instance["About.ReadLocationClaudeCode"], provider.ReadLocations);
         Assert.Contains(LocalizationService.Instance["About.ReadLocationWebSession"], provider.ReadLocations);
         Assert.True(provider.SupportsInAppSignIn);
     }

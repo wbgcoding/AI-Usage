@@ -236,10 +236,10 @@ public class TokenSafetyTests
         Assert.True(LocalLoginHttp.IsAllowedUrl("https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist"));
         Assert.True(LocalLoginHttp.IsAllowedUrl("https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary"));
         Assert.True(LocalLoginHttp.IsAllowedUrl("https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuota"));
-        Assert.True(LocalLoginHttp.IsAllowedUrl("https://api.anthropic.com/api/oauth/usage"));
 
         // A chat/message/completion endpoint, or anything else, is refused before a socket opens.
         Assert.False(LocalLoginHttp.IsAllowedUrl("https://api.anthropic.com/v1/messages"));
+        Assert.False(LocalLoginHttp.IsAllowedUrl("https://api.anthropic.com/api/oauth/usage"));
         Assert.False(LocalLoginHttp.IsAllowedUrl("https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent"));
         Assert.False(LocalLoginHttp.IsAllowedUrl("https://example.com/"));
     }
@@ -371,6 +371,23 @@ public class TokenSafetyTests
             .ToList();
 
         Assert.True(offenders.Count == 0, "'auth logout' found in:\n" + string.Join('\n', offenders));
+    }
+
+    // Claude is read through the app's own browser session and the session logs only: no source file
+    // may name Claude Code's credentials file, its token-bearing usage address or its client name.
+    [Theory]
+    [InlineData(".credentials.json")]
+    [InlineData("api/oauth/usage")]
+    [InlineData("claude-code/1.0.0")]
+    [InlineData("ClaudeCodeLogin")]
+    public void No_source_file_reads_claude_codes_credentials_or_its_token_usage_address(string forbidden)
+    {
+        var offenders = SourceFiles()
+            .Where(f => File.ReadAllText(f).Contains(forbidden, StringComparison.OrdinalIgnoreCase))
+            .Select(RelativePath)
+            .ToList();
+
+        Assert.True(offenders.Count == 0, $"'{forbidden}' found in:\n" + string.Join('\n', offenders));
     }
 
     [Fact]

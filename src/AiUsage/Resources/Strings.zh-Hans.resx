@@ -62,9 +62,7 @@
   <data name="State.NotSignedIn.Head" xml:space="preserve"><value>需要登录</value></data>
   <data name="State.NotSignedIn.Reason" xml:space="preserve"><value>登录一次即可读取你的额度。会话只保存在这台电脑上。</value></data>
   <data name="State.NotSignedIn.Action" xml:space="preserve"><value>登录</value></data>
-  <data name="State.NotSignedIn.ClaudeCode" xml:space="preserve"><value>这台电脑上的 Claude Code 尚未登录。在那里登录后,数据就会显示在这里。</value></data>
   <data name="State.NotSignedIn.WebSession" xml:space="preserve"><value>此账号通过你的浏览器读取。登录后数据就会显示。</value></data>
-  <data name="State.NotSignedIn.ClaudeExpired" xml:space="preserve"><value>这台电脑上 Claude Code 的登录已过期。Claude Code 会在下次运行时自动续期;只有续期失败时,才需要在那里重新登录。</value></data>
   <data name="State.Blocked.Head" xml:space="preserve"><value>请求被拒绝</value></data>
   <data name="State.Blocked.Reason" xml:space="preserve"><value>服务商拒绝了该请求,通常是因为登录已过期或出现了机器人验证。重新登录通常可以解决。</value></data>
   <data name="State.Offline.Reason" xml:space="preserve"><value>这台电脑目前没有网络连接。网络恢复后,磁贴会自动更新。</value></data>
@@ -112,7 +110,6 @@
   <data name="About.License" xml:space="preserve"><value>MIT 许可证</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>复制全部详情</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>已登录的网页会话</value></data>
-  <data name="About.ReadLocationClaudeCode" xml:space="preserve"><value>这台电脑上的 Claude Code 登录</value></data>
   <data name="About.ReadLocationAntigravity" xml:space="preserve"><value>这台电脑上的 Antigravity CLI 登录</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>这台电脑上的 GitHub CLI 登录</value></data>
   <data name="About.WhatThisReads" xml:space="preserve"><value>本程序读取的内容</value></data>
@@ -281,7 +278,6 @@
   <data name="Settings.AddAccount" xml:space="preserve"><value>添加其他账号</value></data>
   <data name="Settings.RemoveAccount" xml:space="preserve"><value>移除此账号</value></data>
   <data name="Settings.Via.WebSession" xml:space="preserve"><value>通过网页会话</value></data>
-  <data name="Settings.Via.ClaudeCode" xml:space="preserve"><value>通过 Claude Code</value></data>
   <data name="Settings.Via.Antigravity" xml:space="preserve"><value>通过 Antigravity CLI</value></data>
   <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>通过 GitHub CLI</value></data>
   <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>通过 Codex 会话文件</value></data>

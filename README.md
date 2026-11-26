@@ -26,7 +26,7 @@ no API keys to paste, nothing to configure before the first number shows up.
 
 | Agent | What you see | Where the numbers come from |
 | --- | --- | --- |
-| **Claude** (Claude Code) | 5-hour and weekly limits, every extra window the account reports, token statistics, the API credit balance of your Claude Console and its free credit as a bar with expiry | The sign-in Claude Code already has on this PC and its local session logs; an optional browser session for further accounts and for the credit balance |
+| **Claude** (Claude Code) | 5-hour and weekly limits, every extra window the account reports, token statistics, the API credit balance of your Claude Console and its free credit as a bar with expiry | A signed-in browser session (claude.ai), also for further accounts and the credit balance, plus Claude Code's local session logs |
 | **OpenAI Codex** | 5-hour and weekly limits, token statistics | Codex's local session files; a signed-in browser session as a fallback |
 | **Cursor** | Monthly plan usage, split into Cursor's own models and API models where the plan reports it | A signed-in browser session |
 | **Google Gemini** (Antigravity) | Quota windows with their reset times, token statistics | The account the Antigravity CLI (`agy`) is signed in with, and Google's usage page through a signed-in browser session |
@@ -187,8 +187,8 @@ Codex 7% 5h (45m)
   each at most once a day. Nothing about you is sent.
 - **Project colors** come from app icons (`.ico`, `.png`) inside the project folders named in the
   session logs; only the main color is kept.
-- **Speaks like your CLI.** The Claude usage request identifies as Claude Code, and the Antigravity
-  token refresh uses the client id that ships inside your installed Antigravity CLI.
+- **Speaks like your CLI.** The Antigravity token refresh uses the client id that ships inside your
+  installed Antigravity CLI.
 
 ## Get started
 

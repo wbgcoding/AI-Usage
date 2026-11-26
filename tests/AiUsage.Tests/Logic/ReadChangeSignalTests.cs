@@ -226,27 +226,6 @@ public class ReadChangeSignalTests
     }
 
     [Fact]
-    public async Task Claude_marks_a_local_sign_in_answer_it_cannot_read()
-    {
-        NetworkStatus.Probe = () => true;
-        var usage = new ClaudeCodeUsage(LocalLoginOutcome.Failed, [], ClaudeCodeLoginReason.NonOkResponse, AnswerUnread: true);
-        var provider = new ClaudeProvider(NoProjects(), () => Now, localLogin: _ => Task.FromResult(usage));
-
-        Assert.True((await provider.FetchAsync(CancellationToken.None)).UnreadableAnswer);
-    }
-
-    [Fact]
-    public async Task Claude_does_not_mark_a_timed_out_local_request()
-    {
-        NetworkStatus.Probe = () => true;
-        var usage = new ClaudeCodeUsage(
-            LocalLoginOutcome.Failed, [], ClaudeCodeLoginReason.NonOkResponse, FailureKind: FailureKind.Timeout);
-        var provider = new ClaudeProvider(NoProjects(), () => Now, localLogin: _ => Task.FromResult(usage));
-
-        Assert.False((await provider.FetchAsync(CancellationToken.None)).UnreadableAnswer);
-    }
-
-    [Fact]
     public async Task Claude_marks_a_signed_in_web_answer_it_cannot_read_even_without_another_source()
     {
         NetworkStatus.Probe = () => true;

@@ -9,10 +9,9 @@ namespace AiUsage.Providers;
 /// <summary>
 /// One Claude account. The primary account reads the local session transcripts (there is no running
 /// percentage locally, only the last already-triggered rate limit's reset time while it is still in
-/// the future, and that is certain, so it wins) and the sign-in Claude Code already holds on this
-/// machine; the app's own web session is a further candidate (it answers on its own when Claude Code
-/// holds no token), only asked when the cheaper ones leave it worth a round trip. A further account has no local files and reads through its own web session
-/// only. A chooser picks between the candidates; the sources are never mixed into one window list.
+/// the future, and that is certain, so it wins) and, for the live numbers, the app's own web session.
+/// A further account has no local files and reads through its own web session only. The numbers
+/// never come from the sign-in of any other tool.
 /// </summary>
 public sealed class ClaudeProvider : IUsageProvider
 {
@@ -22,62 +21,27 @@ public sealed class ClaudeProvider : IUsageProvider
     private readonly AppSettings? _settings;
     private readonly Action<AppSettings>? _saveSettings;
     private readonly string _accountKey;
-    private readonly Func<CancellationToken, Task<ClaudeCodeUsage>>? _localLogin;
     private readonly Func<TimeSpan> _attentionMaxAge;
     private readonly Func<string?> _readAccountLabel;
     private readonly ClaudeSessionTokenReader _tokenReader = new();
-
-    // The last good read through the local Claude Code sign-in. Its token expires every few hours and
-    // only Claude Code itself renews it, on its next start; until then this answers with the last
-    // numbers and their real age instead of asking to sign in to a sign-in that is not gone.
-    private ProviderSnapshot? _lastLocalLogin;
-
-    /// <summary>Where a change in the Claude Code sign-in read is reported (the app log in
-    /// production). The web session can answer for the tile while that read fails, so without this
-    /// line a broken local read never shows up anywhere.</summary>
-    internal Action<string>? LocalLoginLog { get; init; }
-    private string? _lastLocalLoginWord;
+    private const string PrimaryId = "claude";
 
     public ClaudeProvider() : this(DefaultProjectsRoots(), now: null)
     {
     }
 
-    /// <summary>The primary account reads its usage through the sign-in Claude Code already holds on
-    /// this machine (see <see cref="ClaudeCodeLogin"/>) rather than the app's own web session -
-    /// <paramref name="localLogin"/> is that read. The local rate-limit scan below still runs first,
-    /// so a hit rate limit shows even when signed out. <paramref name="settings"/> is optional for
-    /// tests; production passes it so <see cref="MinRefreshInterval"/> can honour the settings floor for this read too (see
-    /// <see cref="Services.ProviderRegistry.CreateAll"/>).</summary>
-    internal ClaudeProvider(
-        string accountKey, Func<CancellationToken, Task<ClaudeCodeUsage>> localLogin, AppSettings? settings = null,
-        Func<TimeSpan>? attentionMaxAge = null, Func<string?>? readAccountLabel = null)
-        : this(DefaultProjectsRoots(), now: null, webSource: null, settings, saveSettings: null, accountKey, localLogin, attentionMaxAge, readAccountLabel)
-    {
-    }
-
-    /// <summary>Real construction once a web source exists: <paramref name="webSource"/> is asked
-    /// only when nothing local answers, <paramref name="settings"/>/<paramref name="saveSettings"/>
-    /// carry the cached usage endpoint (AppSettings.WebUsagePaths) across ticks. <paramref
-    /// name="accountKey"/> is this instance's own account (see <see cref="AccountKey"/>) - a further
-    /// account of this same provider gets its own <see cref="ClaudeProvider"/> instance, built the
-    /// same way, from <see cref="Services.ProviderRegistry"/>.</summary>
+    /// <summary>Real construction once a web source exists: <paramref name="webSource"/> answers the
+    /// live numbers, <paramref name="settings"/>/<paramref name="saveSettings"/> carry the cached usage
+    /// endpoint (AppSettings.WebUsageEndpoints) across ticks. <paramref name="accountKey"/> is this
+    /// instance's own account (see <see cref="AccountKey"/>) - a further account of this same provider gets
+    /// its own <see cref="ClaudeProvider"/> instance, built the same way, from
+    /// <see cref="Services.ProviderRegistry"/>. Only the primary account has local session files:
+    /// the transcripts on this machine never belong to a further web account, so a limit found there
+    /// must not show on that tile.</summary>
     public ClaudeProvider(
         string accountKey, AppSettings settings, Action<AppSettings> saveSettings, WebUsageSource webSource,
         Func<TimeSpan>? attentionMaxAge = null)
-        // No projects root: Claude Code's local transcripts belong to the account Claude Code is signed
-        // in with, never to a further web account, so a limit found there must not show on this tile.
-        : this(projectsRoots: [], now: null, webSource, settings, saveSettings, accountKey, localLogin: null, attentionMaxAge)
-    {
-    }
-
-    /// <summary>The primary account: the local transcripts (rate-limit scan, waiting mark) and the
-    /// sign-in Claude Code holds are read first, and the app's own web session answers when that
-    /// sign-in has no usable token. <paramref name="localLogin"/> is the Claude Code read; the rest is
-    /// the same as for the web-only constructor above.</summary>
-    internal ClaudeProvider(
-        string accountKey, AppSettings settings, Action<AppSettings> saveSettings, WebUsageSource webSource,
-        Func<CancellationToken, Task<ClaudeCodeUsage>> localLogin, Func<TimeSpan>? attentionMaxAge = null)
-        : this(DefaultProjectsRoots(), now: null, webSource, settings, saveSettings, accountKey, localLogin, attentionMaxAge)
+        : this(accountKey == PrimaryId ? DefaultProjectsRoots() : [], now: null, webSource, settings, saveSettings, accountKey, attentionMaxAge)
     {
     }
 
@@ -87,9 +51,8 @@ public sealed class ClaudeProvider : IUsageProvider
     internal ClaudeProvider(
         string projectsRoot, Func<DateTimeOffset>? now,
         WebUsageSource? webSource = null, AppSettings? settings = null, Action<AppSettings>? saveSettings = null,
-        Func<CancellationToken, Task<ClaudeCodeUsage>>? localLogin = null, Func<TimeSpan>? attentionMaxAge = null,
-        Func<string?>? readAccountLabel = null)
-        : this([projectsRoot], now, webSource, settings, saveSettings, localLogin, attentionMaxAge, readAccountLabel)
+        Func<TimeSpan>? attentionMaxAge = null, Func<string?>? readAccountLabel = null)
+        : this([projectsRoot], now, webSource, settings, saveSettings, attentionMaxAge, readAccountLabel)
     {
     }
 
@@ -97,9 +60,8 @@ public sealed class ClaudeProvider : IUsageProvider
     internal ClaudeProvider(
         IReadOnlyList<string> projectsRoots, Func<DateTimeOffset>? now,
         WebUsageSource? webSource = null, AppSettings? settings = null, Action<AppSettings>? saveSettings = null,
-        Func<CancellationToken, Task<ClaudeCodeUsage>>? localLogin = null, Func<TimeSpan>? attentionMaxAge = null,
-        Func<string?>? readAccountLabel = null)
-        : this(projectsRoots, now, webSource, settings, saveSettings, AppSettings.CreateDefaultAccounts().Keys.Single(), localLogin, attentionMaxAge, readAccountLabel)
+        Func<TimeSpan>? attentionMaxAge = null, Func<string?>? readAccountLabel = null)
+        : this(projectsRoots, now, webSource, settings, saveSettings, AppSettings.CreateDefaultAccounts().Keys.Single(), attentionMaxAge, readAccountLabel)
     {
     }
 
@@ -111,8 +73,7 @@ public sealed class ClaudeProvider : IUsageProvider
     private ClaudeProvider(
         IReadOnlyList<string> projectsRoots, Func<DateTimeOffset>? now,
         WebUsageSource? webSource, AppSettings? settings, Action<AppSettings>? saveSettings, string accountKey,
-        Func<CancellationToken, Task<ClaudeCodeUsage>>? localLogin = null, Func<TimeSpan>? attentionMaxAge = null,
-        Func<string?>? readAccountLabel = null)
+        Func<TimeSpan>? attentionMaxAge = null, Func<string?>? readAccountLabel = null)
     {
         _projectsRoots = projectsRoots.Where(root => root.Length > 0).ToList();
         _now = now ?? (() => DateTimeOffset.Now);
@@ -120,14 +81,12 @@ public sealed class ClaudeProvider : IUsageProvider
         _settings = settings;
         _saveSettings = saveSettings;
         _accountKey = accountKey;
-        _localLogin = localLogin;
         _attentionMaxAge = attentionMaxAge ?? (() => AttentionDetector.DefaultMaxAge);
-        // Only meaningful for the local Claude Code sign-in (see _localLogin) - a further, web-only
-        // account has no ~/.claude.json of its own to read, so this is never invoked for one.
+        // Only the primary account has local files; a further, web-only account never reads one.
         _readAccountLabel = readAccountLabel ?? ClaudeAccountLabelReader.Read;
     }
 
-    public string Id => "claude";
+    public string Id => PrimaryId;
 
     /// <summary>This provider's own id for a first/only account, or that id plus a "#2"/"#3"/...
     /// suffix for a further one - see <see cref="Services.IUsageProvider.AccountKey"/>. Everything
@@ -139,21 +98,18 @@ public sealed class ClaudeProvider : IUsageProvider
     public string DisplayName => "Claude";
 
     // Any account with a web session the app owns (see Web/WebViewHost.cs) can sign in through it,
-    // the primary one included: it reads Claude Code's sign-in first and falls back to that session
-    // when Claude Code holds no token. Whatever this says, the app never starts a provider program
-    // and never touches foreign credentials.
+    // the primary one included: the live numbers come from that session and nothing else. Whatever
+    // this says, the app never starts a provider program and never touches foreign credentials.
     public bool SupportsInAppSignIn => _webSource is not null && !LocalOnly;
 
-    // Only the primary account has a local sign-in to fall back on; a further account is web-only.
+    // Only the primary account has local files to fall back on; a further account is web-only.
     public bool CanSkipWebSession => _webSource is not null && _accountKey == Id;
 
     /// <summary>The settings switch that keeps this account off the web session; read live so a change
     /// applies to the very next read.</summary>
     private bool LocalOnly => CanSkipWebSession && _settings?.Providers.TryGetValue(_accountKey, out var own) == true && own.LocalOnly;
 
-    // Local-only drops the web sign-in but not Claude Code's: while that login exists the app can
-    // still be told to stop reading it.
-    public bool SupportsSignOut => (_webSource is not null && !LocalOnly) || _localLogin is not null;
+    public bool SupportsSignOut => _webSource is not null && !LocalOnly;
 
     // Claude is the one provider that can hold more than one account (a further web session).
     public bool SupportsMultipleAccounts => true;
@@ -167,18 +123,14 @@ public sealed class ClaudeProvider : IUsageProvider
 
     /// <summary>Settings-driven (this account's own value, else <see cref="AppSettings.RemoteRefreshMinutes"/>,
     /// default 5 min) rather than hardcoded, so <see cref="RefreshScheduler"/> picks up a change without ever knowing this
-    /// provider has a web path at all. The chosen value applies on both routes, down to <see
+    /// provider has a web path at all. The chosen value applies down to <see
     /// cref="SettingsRanges.MinRemoteRefreshMinutes"/>. No settings at all (the local-only test seam,
-    /// which reaches neither remote path) falls back to five minutes when a local login exists, or the
-    /// scheduler's per-tick default (null) otherwise.</summary>
+    /// which reaches no remote path) falls back to the scheduler's per-tick default (null).</summary>
     public TimeSpan? MinRefreshInterval
     {
         get
         {
-            if (_settings is null)
-                return _localLogin is not null ? ProviderRegistry.RemoteReadFloor : null;
-
-            return ProviderRegistry.ReadInterval(_settings, _accountKey);
+            return _settings is null ? null : ProviderRegistry.ReadInterval(_settings, _accountKey);
         }
     }
 
@@ -187,9 +139,7 @@ public sealed class ClaudeProvider : IUsageProvider
         get
         {
             var sources = new List<string>();
-            if (_localLogin is not null)
-                sources.Add(LocalizationService.Instance["About.ReadLocationClaudeCode"]);
-            if (_localLogin is null || (_webSource is not null && !LocalOnly))
+            if (!LocalOnly)
                 sources.Add(LocalizationService.Instance["About.ReadLocationWebSession"]);
             if (_projectsRoots.Count == 0)
                 return sources;
@@ -319,7 +269,6 @@ public sealed class ClaudeProvider : IUsageProvider
         var isWaitingForUser = false;
         DateTimeOffset? waitingSince = null;
         long? sessionTokens = null;
-        DateTimeOffset? sessionLastEventAt = null;
         var anyRootExists = false;
         try
         {
@@ -329,7 +278,7 @@ public sealed class ClaudeProvider : IUsageProvider
             // just this call (and the attention read and token sum below, on the same file) to the
             // thread pool keeps the UI thread free without touching the web path.
             if (_projectsRoots.Count > 0)
-            (limits, isWaitingForUser, waitingSince, sessionTokens, sessionLastEventAt, anyRootExists) = await Task.Run(() =>
+            (limits, isWaitingForUser, waitingSince, sessionTokens, anyRootExists) = await Task.Run(() =>
             {
                 var rootExists = _projectsRoots.Any(Directory.Exists);
                 var (found, newestFile) = ScanRoots(fetchedAt, ct);
@@ -337,12 +286,11 @@ public sealed class ClaudeProvider : IUsageProvider
 
                 // A transcript rotated away between the scan and the sum must not cost the limit found above.
                 long? tokens = null;
-                DateTimeOffset? lastEventAt = null;
                 if (newestFile is not null)
                 {
                     try
                     {
-                        tokens = _tokenReader.SumTokens(newestFile, out lastEventAt, ct);
+                        tokens = _tokenReader.SumTokens(newestFile, out _, ct);
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     {
@@ -350,7 +298,7 @@ public sealed class ClaudeProvider : IUsageProvider
                     }
                 }
 
-                return (found, since is not null, since, tokens, lastEventAt, rootExists);
+                return (found, since is not null, since, tokens, rootExists);
             }, ct);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -359,7 +307,6 @@ public sealed class ClaudeProvider : IUsageProvider
             isWaitingForUser = false;
             waitingSince = null;
             sessionTokens = null;
-            sessionLastEventAt = null;
             // The walk failed on a folder that is there.
             anyRootExists = true;
         }
@@ -367,43 +314,19 @@ public sealed class ClaudeProvider : IUsageProvider
         // Without a live reading to check against, the limit logged last is the one to show.
         UsageWindow? limitWindow = limits.Count == 0 ? null : LimitWindowOf(limits[0], sessionTokens);
 
-        // Every configured source builds its own candidate; SnapshotChooser picks between them
-        // instead of the first source winning, so a signed-out local login never hides a perfectly
-        // usable web session underneath it.
-        var candidates = new List<ProviderSnapshot>();
-        // Both remaining sources reach the network; a held fetch has only the transcripts above to go on.
+        // The web session is the only source of live numbers; a held fetch has only the transcripts above to go on.
         if (FetchContext.NetworkHeld)
             return limitWindow is not null
                 ? await LimitOnlySnapshot(limitWindow, fetchedAt, isWaitingForUser, waitingSince, ct)
                 : NoLocalDataSnapshot(fetchedAt, isWaitingForUser, waitingSince, anyRootExists);
 
-        if (_localLogin is not null)
-            candidates.Add(await BuildLocalLoginSnapshot(fetchedAt, ct));
+        ProviderSnapshot? webCandidate = null;
+        if (_webSource is not null && _settings is not null && _saveSettings is not null && !LocalOnly)
+            webCandidate = await BuildWebSnapshot(fetchedAt, ct);
 
-        var localCandidate = candidates.Count > 0 ? candidates[0] : null;
-
-        // Cheap before expensive: the web session is only worth a round trip when the local
-        // candidate cannot win on its own - unusable, or old enough that a fresher number matters.
-        var localIsFreshEnough = localCandidate is { Status: ProviderStatus.Ok, Windows.Count: > 0 }
-            && fetchedAt - (localCandidate.DataTimestamp ?? DateTimeOffset.MinValue)
-                < TimeSpan.FromMinutes(SettingsRanges.MinRemoteRefreshMinutes);
-
-        if (_webSource is not null && _settings is not null && _saveSettings is not null && !localIsFreshEnough && !LocalOnly)
+        if (webCandidate is not null)
         {
-            var web = await BuildWebSnapshot(fetchedAt, ct);
-            if (web is not null)
-                candidates.Add(web);
-        }
-
-        if (candidates.Count > 0)
-        {
-            var picked = SnapshotChooser.Pick(candidates);
-            // Neither source is signed in: the button opens the web sign-in, so the tile says that
-            // instead of pointing at Claude Code. The local reason word stays for the diagnostics.
-            if (picked.Status == ProviderStatus.NotSignedIn && _localLogin is not null
-                && candidates.Skip(1).FirstOrDefault(c => c.Status == ProviderStatus.NotSignedIn) is { } webNotSignedIn)
-                picked = webNotSignedIn with { SkipReasonWord = picked.SkipReasonWord };
-            var chosen = picked with { IsWaitingForUser = isWaitingForUser, WaitingSince = waitingSince };
+            var chosen = webCandidate with { IsWaitingForUser = isWaitingForUser, WaitingSince = waitingSince };
             if (limitWindow is not null)
             {
                 if (chosen is not { Status: ProviderStatus.Ok, Windows.Count: > 0 })
@@ -422,7 +345,7 @@ public sealed class ClaudeProvider : IUsageProvider
                 }
             }
 
-            return AttachSessionTokens(chosen, sessionTokens, sessionLastEventAt, fetchedAt);
+            return chosen;
         }
 
         return limitWindow is not null
@@ -468,7 +391,7 @@ public sealed class ClaudeProvider : IUsageProvider
     private async Task<ProviderSnapshot> LimitOnlySnapshot(
         UsageWindow limitWindow, DateTimeOffset fetchedAt, bool isWaitingForUser, DateTimeOffset? waitingSince, CancellationToken ct)
     {
-        var limitLabel = _localLogin is not null ? await Task.Run(_readAccountLabel, ct) : null;
+        var limitLabel = IsWebOnlyAccount ? null : await Task.Run(_readAccountLabel, ct);
         return new ProviderSnapshot(
             ProviderId: AccountKey,
             Windows: [limitWindow],
@@ -535,39 +458,6 @@ public sealed class ClaudeProvider : IUsageProvider
         return (ClaudeLocalLimitReader.OrderNewestFirst(all), newest);
     }
 
-    /// <summary>The local sign-in read has no token figure of its own; the newest session file does. The
-    /// sum goes onto the five-hour window of a local-sign-in snapshot, but only while that session spoke
-    /// inside the window - a file last written hours ago is not the session the percentage describes.
-    /// A web snapshot never borrows it: its numbers can belong to another machine.</summary>
-    private static ProviderSnapshot AttachSessionTokens(
-        ProviderSnapshot chosen, long? sessionTokens, DateTimeOffset? lastEventAt, DateTimeOffset fetchedAt)
-    {
-        if (chosen.SourceKind != SourceKind.LocalLogin || sessionTokens is not > 0 || lastEventAt is not { } last)
-            return chosen;
-
-        var index = -1;
-        for (var i = 0; i < chosen.Windows.Count; i++)
-        {
-            if (chosen.Windows[i].Kind == WindowKind.FiveHour)
-            {
-                index = i;
-                break;
-            }
-        }
-        if (index < 0)
-            return chosen;
-
-        var window = chosen.Windows[index];
-        if (last < fetchedAt - TimeSpan.FromMinutes(window.WindowMinutes ?? 300))
-            return chosen;
-
-        var windows = chosen.Windows.ToList();
-        windows[index] = new UsageWindow(
-            window.Label, window.Kind, window.UsedPercent, window.ResetsAt, window.WindowMinutes,
-            new TokenUsage(sessionTokens.Value), window.Allowance);
-        return chosen with { Windows = windows };
-    }
-
     /// <summary>Reads the newest classifiable turn out of <paramref name="sessionFile"/> - the same
     /// local transcript the rate-limit scan already opened - and asks <see cref="AttentionDetector"/>
     /// whether that leaves the agent waiting for the user right now. Runs on the same background hop
@@ -580,99 +470,10 @@ public sealed class ClaudeProvider : IUsageProvider
         return AttentionDetector.IsWaiting(kind, timestamp, fetchedAt, attentionMaxAge) ? timestamp : null;
     }
 
-    private async Task<ProviderSnapshot> BuildLocalLoginSnapshot(DateTimeOffset fetchedAt, CancellationToken ct)
-    {
-        // The credentials read and the account record parse are file work: both go to the pool, only
-        // the finished result comes back to the calling thread.
-        var login = _localLogin!;
-        var usage = await Task.Run(() => login(ct), ct);
-        ReportLocalLoginChange(usage);
-        var accountLabel = usage.Outcome == LocalLoginOutcome.Ok ? await Task.Run(_readAccountLabel, ct) : null;
-        if (usage.Outcome == LocalLoginOutcome.NotSignedIn && usage.Reason == ClaudeCodeLoginReason.TokenExpired
-            && _lastLocalLogin is { } last)
-            return HoldOverLastLogin(last, fetchedAt, ClaudeCodeLoginReason.TokenExpired);
-
-        // A credentials file caught mid-rewrite is no sign-out either: the numbers stay for this tick.
-        if (usage.Outcome == LocalLoginOutcome.Failed && usage.Reason == ClaudeCodeLoginReason.Unreadable
-            && _lastLocalLogin is { } lastGood)
-            return HoldOverLastLogin(lastGood, fetchedAt, ClaudeCodeLoginReason.Unreadable);
-
-        var snapshot = usage.Outcome switch
-        {
-            LocalLoginOutcome.Ok => new ProviderSnapshot(
-                ProviderId: AccountKey,
-                Windows: usage.Windows,
-                PlanType: usage.PlanType,
-                SourceKind: SourceKind.LocalLogin,
-                FetchedAt: fetchedAt,
-                DataTimestamp: fetchedAt,
-                Status: ProviderStatus.Ok,
-                Error: null,
-                AccountLabel: accountLabel,
-                SkipReasonWord: null,
-                Extra: usage.Extra),
-            LocalLoginOutcome.NotSignedIn => new ProviderSnapshot(
-                ProviderId: AccountKey, Windows: [], PlanType: null, SourceKind: SourceKind.None,
-                FetchedAt: fetchedAt, DataTimestamp: null, Status: ProviderStatus.NotSignedIn,
-                Error: new ProviderError(usage.Reason == ClaudeCodeLoginReason.TokenExpired
-                    ? "State.NotSignedIn.ClaudeExpired"
-                    : "State.NotSignedIn.ClaudeCode"),
-                SkipReasonWord: ReasonWord(usage.Reason)),
-            _ => ProviderSnapshots.Unavailable(
-                AccountKey, fetchedAt, ReasonWord(usage.Reason), usage.FailureKind, usage.HttpStatus, usage.AnswerUnread),
-        };
-
-        // A failed request keeps the last numbers for the next expiry; a sign-in that is really gone
-        // (no file, no token) drops them.
-        if (snapshot.Status == ProviderStatus.Ok)
-            _lastLocalLogin = snapshot;
-        else if (snapshot.Status == ProviderStatus.NotSignedIn)
-            _lastLocalLogin = null;
-        return snapshot;
-    }
-
-    private void ReportLocalLoginChange(ClaudeCodeUsage usage)
-    {
-        var word = LocalLoginWord(usage);
-        if (word == _lastLocalLoginWord)
-            return;
-        _lastLocalLoginWord = word;
-        LocalLoginLog?.Invoke($"Claude Code sign-in read: {word}.");
-    }
-
-    /// <summary>One read's outcome as the log names it: "ok", or the reason word with the failure
-    /// kind and HTTP code when there is one. Never a token or a path.</summary>
-    internal static string LocalLoginWord(ClaudeCodeUsage usage)
-    {
-        if (usage.Outcome == LocalLoginOutcome.Ok)
-            return "ok";
-        var word = ReasonWord(usage.Reason) ?? "failed";
-        if (usage.Outcome == LocalLoginOutcome.Failed && usage.FailureKind != FailureKind.Other)
-            word += $" [{usage.FailureKind}]";
-        return usage.HttpStatus is { } code ? $"{word} (HTTP {code})" : word;
-    }
-
-    /// <summary>The last good local read standing in while Claude Code's token is expired or its
-    /// credentials file cannot be read right now: windows
-    /// that reset since then start over at 0 %, and the data keeps its own timestamp, so the tile
-    /// shows how old the numbers are and turns stale after <see cref="ProviderFreshness.StaleAfter"/>.</summary>
-    private static ProviderSnapshot HoldOverLastLogin(ProviderSnapshot last, DateTimeOffset fetchedAt, ClaudeCodeLoginReason reason)
-    {
-        var dataTimestamp = last.DataTimestamp ?? last.FetchedAt;
-        return ProviderSnapshots.ExpirePastWindows(last, fetchedAt) with
-        {
-            FetchedAt = fetchedAt,
-            DataTimestamp = dataTimestamp,
-            Status = ProviderFreshness.IsStale(dataTimestamp, [], fetchedAt) ? ProviderStatus.Stale : ProviderStatus.Ok,
-            SkipReasonWord = ReasonWord(reason),
-            HeldOver = true,
-        };
-    }
-
     public bool HasLocalSource => !IsWebOnlyAccount;
 
-    // A further account: the transcripts and the Claude Code sign-in belong to the primary one.
-    private bool IsWebOnlyAccount => _projectsRoots.Count == 0 && _localLogin is null;
+    // A further account: the local transcripts belong to the primary one.
+    private bool IsWebOnlyAccount => _accountKey != PrimaryId;
 
     /// <summary>Null only when the web call failed while online with nothing else to say - the
     /// caller's own "nothing found" fallback already covers that honestly, so this does not compete
@@ -717,18 +518,6 @@ public sealed class ClaudeProvider : IUsageProvider
             _ => null,
         };
     }
-
-    // The same stable word for both the About window's diagnostic line and the one log line raised
-    // over this event - never localised, never a token, never a path.
-    private static string? ReasonWord(ClaudeCodeLoginReason reason) => reason switch
-    {
-        ClaudeCodeLoginReason.MissingFile => "missing_file",
-        ClaudeCodeLoginReason.NoToken => "no_token",
-        ClaudeCodeLoginReason.TokenExpired => "token_expired",
-        ClaudeCodeLoginReason.NonOkResponse => "non_ok_response",
-        ClaudeCodeLoginReason.Unreadable => "unreadable_file",
-        _ => null,
-    };
 
     private static WindowKind MapWindowKind(string rateLimitType) => rateLimitType switch
     {

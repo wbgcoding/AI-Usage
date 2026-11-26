@@ -405,7 +405,6 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         var key = (source, ProviderRegistry.BaseProviderId(RealProviderId)) switch
         {
             (SourceKind.WebSession, _) => "Settings.Via.WebSession",
-            (SourceKind.LocalLogin, "claude") => "Settings.Via.ClaudeCode",
             (SourceKind.LocalLogin or SourceKind.LocalFile or SourceKind.LocalDatabase, "gemini") => "Settings.Via.Antigravity",
             (SourceKind.LocalLogin, "copilot") => "Settings.Via.GitHubCli",
             (SourceKind.LocalFile, "codex") => "Settings.Via.CodexFiles",

@@ -2040,7 +2040,6 @@ public class ProviderTileViewModelTests
     [InlineData("claude", SourceKind.WebSession, "Settings.Via.WebSession")]
     [InlineData("codex", SourceKind.WebSession, "Settings.Via.WebSession")]
     [InlineData("gemini", SourceKind.WebSession, "Settings.Via.WebSession")]
-    [InlineData("claude", SourceKind.LocalLogin, "Settings.Via.ClaudeCode")]
     [InlineData("gemini", SourceKind.LocalLogin, "Settings.Via.Antigravity")]
     [InlineData("gemini", SourceKind.LocalFile, "Settings.Via.Antigravity")]
     [InlineData("gemini", SourceKind.LocalDatabase, "Settings.Via.Antigravity")]

@@ -4,7 +4,7 @@ using Xunit;
 namespace AiUsage.Tests;
 
 /// <summary>The signed-in Claude Code account's own email address, read from
-/// <c>~/.claude.json</c> - never the credentials file <see cref="ClaudeCodeLoginTests"/> covers.</summary>
+/// <c>~/.claude.json</c> - never a credentials file.</summary>
 [Trait("Layer", "Logic")]
 public class ClaudeAccountLabelReaderTests
 {

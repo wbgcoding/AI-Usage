@@ -62,9 +62,7 @@
   <data name="State.NotSignedIn.Head" xml:space="preserve"><value>サインインが必要</value></data>
   <data name="State.NotSignedIn.Reason" xml:space="preserve"><value>上限を読み取るには一度サインインしてください。セッションはこのPCにだけ保存されます。</value></data>
   <data name="State.NotSignedIn.Action" xml:space="preserve"><value>サインイン</value></data>
-  <data name="State.NotSignedIn.ClaudeCode" xml:space="preserve"><value>このPCのClaude Codeはサインインしていません。Claude Codeでサインインすると、ここに数値が表示されます。</value></data>
   <data name="State.NotSignedIn.WebSession" xml:space="preserve"><value>このアカウントはブラウザー経由で読み取ります。サインインすると数値が表示されます。</value></data>
-  <data name="State.NotSignedIn.ClaudeExpired" xml:space="preserve"><value>このPCのClaude Codeのサインインは期限切れです。Claude Codeは次回の実行時に自動で更新します。更新に失敗した場合のみ、Claude Codeで再度サインインしてください。</value></data>
   <data name="State.Blocked.Head" xml:space="preserve"><value>リクエストが拒否されました</value></data>
   <data name="State.Blocked.Reason" xml:space="preserve"><value>プロバイダーがリクエストを拒否しました。多くはサインインの期限切れかボット確認が原因です。再度サインインすると解決することがよくあります。</value></data>
   <data name="State.Offline.Reason" xml:space="preserve"><value>このPCは現在インターネットに接続されていません。接続が戻り次第、タイルが自動的に更新されます。</value></data>
@@ -112,7 +110,6 @@
   <data name="About.License" xml:space="preserve"><value>MITライセンス</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>詳細をすべてコピー</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>サインイン済みのWebセッション</value></data>
-  <data name="About.ReadLocationClaudeCode" xml:space="preserve"><value>このPCのClaude Codeのサインイン</value></data>
   <data name="About.ReadLocationAntigravity" xml:space="preserve"><value>このPCのAntigravity CLIのサインイン</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>このPCのGitHub CLIのサインイン</value></data>
   <data name="About.WhatThisReads" xml:space="preserve"><value>このプログラムが読み取るもの</value></data>
@@ -281,7 +278,6 @@
   <data name="Settings.AddAccount" xml:space="preserve"><value>アカウントを追加</value></data>
   <data name="Settings.RemoveAccount" xml:space="preserve"><value>このアカウントを削除</value></data>
   <data name="Settings.Via.WebSession" xml:space="preserve"><value>Webセッション経由</value></data>
-  <data name="Settings.Via.ClaudeCode" xml:space="preserve"><value>Claude Code経由</value></data>
   <data name="Settings.Via.Antigravity" xml:space="preserve"><value>Antigravity CLI経由</value></data>
   <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>GitHub CLI経由</value></data>
   <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>Codexのセッションファイル経由</value></data>

@@ -1,6 +1,5 @@
 using AiUsage.Models;
 using AiUsage.Providers;
-using AiUsage.Providers.LocalLogin;
 using AiUsage.Services;
 using AiUsage.Web;
 
@@ -12,25 +11,14 @@ public class ClaudeProviderTests : IDisposable
 {
     private static readonly ClaudeUsageEndpoint ClaudeEndpoint = new();
 
-    /// <summary>A provider whose local-login route is the one under test and whose local transcript
-    /// scan can find nothing. The scan runs first by design (a hit rate limit must show even while
-    /// signed out), so a provider pointed at the real ~/.claude/projects reports whatever the machine
-    /// happens to hold - which made these tests pass or fail depending on what the user did with
-    /// Claude Code that hour.</summary>
-    private static ClaudeProvider LocalLoginProviderWithoutTranscripts(
-        Func<CancellationToken, Task<ClaudeCodeUsage>> localLogin) => new(
-        projectsRoot: Path.Combine(FixturesDirectory, "does-not-exist"), now: null, webSource: null,
-        settings: null, saveSettings: null, localLogin: localLogin);
-
     [Fact]
-    public async Task The_local_login_is_not_asked_while_the_network_is_held()
+    public async Task The_web_session_is_not_asked_while_the_network_is_held()
     {
         var asked = 0;
-        var provider = LocalLoginProviderWithoutTranscripts(_ =>
-        {
-            asked++;
-            return Task.FromResult(ClaudeCodeUsage.NotSignedIn);
-        });
+        var provider = new ClaudeProvider(
+            projectsRoot: Path.Combine(FixturesDirectory, "does-not-exist"), now: () => Now,
+            new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => { asked++; return Task.FromResult(WebOkEnvelope); }),
+            new AppSettings(), _ => { });
 
         ProviderSnapshot held;
         using (FetchContext.HoldNetwork())
@@ -43,24 +31,13 @@ public class ClaudeProviderTests : IDisposable
     }
 
     [Fact]
-    public void A_local_login_account_holds_the_remote_refresh_floor_not_the_per_tick_default()
+    public void The_primary_account_holds_the_remote_refresh_floor_not_the_per_tick_default()
     {
-        var provider = new ClaudeProvider("claude", _ => Task.FromResult(ClaudeCodeUsage.NotSignedIn));
+        var provider = PrimaryWithWeb(WebOkEnvelope);
 
         // A per-tick (null) floor would poll the remote endpoint every RefreshSeconds; the primary
-        // account reads a remote endpoint just like the web path, so it keeps the 5-minute floor.
+        // account reads a remote endpoint through the web session, so it keeps the 5-minute floor.
         Assert.Equal(TimeSpan.FromMinutes(5), provider.MinRefreshInterval);
-    }
-
-    [Fact]
-    public void A_local_login_account_with_a_one_minute_setting_holds_no_five_minute_floor()
-    {
-        var settings = new AppSettings { RemoteRefreshMinutes = 1 };
-        var provider = new ClaudeProvider("claude", _ => Task.FromResult(ClaudeCodeUsage.NotSignedIn), settings);
-
-        // The local-login read pays only one plain request, unlike a web session's page load, so it
-        // may follow the settings value all the way down instead of holding the web path's floor.
-        Assert.Equal(TimeSpan.FromMinutes(1), provider.MinRefreshInterval);
     }
 
     [Fact]
@@ -75,14 +52,10 @@ public class ClaudeProviderTests : IDisposable
     }
 
     [Fact]
-    public async Task The_primary_account_keeps_the_chosen_interval_before_and_after_the_claude_code_sign_in_answers()
+    public async Task The_primary_account_keeps_the_chosen_interval_before_and_after_the_web_session_answers()
     {
         var settings = new AppSettings { RemoteRefreshMinutes = 1 };
-        var webSource = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => throw new InvalidOperationException("must not be called"));
-        var window = new UsageWindow("5h", WindowKind.FiveHour, 10, DateTimeOffset.Now.AddHours(2), 300);
-        var provider = new ClaudeProvider(
-            "claude", settings, _ => { }, webSource,
-            _ => Task.FromResult(new ClaudeCodeUsage(LocalLoginOutcome.Ok, [window], ClaudeCodeLoginReason.Ok)));
+        var provider = PrimaryWithWeb(WebOkEnvelope, settings);
 
         Assert.Equal(TimeSpan.FromMinutes(1), provider.MinRefreshInterval);
 
@@ -92,26 +65,23 @@ public class ClaudeProviderTests : IDisposable
     }
 
     [Fact]
-    public void A_ten_minute_setting_matches_for_local_login_and_web_session_alike()
+    public void A_ten_minute_setting_matches_for_the_primary_and_a_further_account()
     {
         var settings = new AppSettings { RemoteRefreshMinutes = 10 };
-        var localLoginProvider = new ClaudeProvider("claude", _ => Task.FromResult(ClaudeCodeUsage.NotSignedIn), settings);
-
-        var directory = SeedDirectory("claude-no-limits.jsonl");
         var webSource = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => throw new InvalidOperationException("must not be called"));
-        var webSessionProvider = new ClaudeProvider(directory, () => Now, webSource, settings, _ => { });
+        var primary = new ClaudeProvider("claude", settings, _ => { }, webSource);
+        var further = new ClaudeProvider("claude#2", settings, _ => { }, webSource);
 
-        Assert.Equal(TimeSpan.FromMinutes(10), localLoginProvider.MinRefreshInterval);
-        Assert.Equal(TimeSpan.FromMinutes(10), webSessionProvider.MinRefreshInterval);
+        Assert.Equal(TimeSpan.FromMinutes(10), primary.MinRefreshInterval);
+        Assert.Equal(TimeSpan.FromMinutes(10), further.MinRefreshInterval);
     }
 
-    // The primary account reads Claude Code's own sign-in: a browser sign-in would land in a profile
-    // nothing reads, so it offers none, but it can still be disconnected and resumed.
+    // The primary account is the one with local session files, so it alone can be kept off the web session.
     [Fact]
     public void Only_the_primary_account_can_skip_the_web_session()
     {
         var webSource = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => throw new InvalidOperationException("must not be called"));
-        var primary = new ClaudeProvider("claude", new AppSettings(), _ => { }, webSource, _ => Task.FromResult(ClaudeCodeUsage.NotSignedIn));
+        var primary = new ClaudeProvider("claude", new AppSettings(), _ => { }, webSource);
         var further = new ClaudeProvider("claude#2", new AppSettings(), _ => { }, webSource);
 
         Assert.True(primary.CanSkipWebSession);
@@ -119,46 +89,28 @@ public class ClaudeProviderTests : IDisposable
     }
 
     [Fact]
-    public void The_primary_account_offers_sign_out_but_no_browser_sign_in()
+    public void Every_account_signs_in_and_out_through_the_browser_session()
     {
-        var primary = new ClaudeProvider("claude", _ => Task.FromResult(ClaudeCodeUsage.NotSignedIn));
         var webSource = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => throw new InvalidOperationException("must not be called"));
+        var primary = new ClaudeProvider("claude", new AppSettings(), _ => { }, webSource);
         var further = new ClaudeProvider("claude#2", new AppSettings(), _ => { }, webSource);
 
-        Assert.False(primary.SupportsInAppSignIn);
+        Assert.True(primary.SupportsInAppSignIn);
         Assert.True(primary.SupportsSignOut);
         Assert.True(further.SupportsInAppSignIn);
         Assert.True(further.SupportsSignOut);
     }
 
     [Fact]
-    public async Task A_missing_local_credentials_file_names_claude_code_as_the_reason()
+    public async Task The_account_label_read_runs_on_a_pool_thread()
     {
-        var provider = LocalLoginProviderWithoutTranscripts(_ => Task.FromResult(ClaudeCodeUsage.NotSignedIn));
-
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Equal(ProviderStatus.NotSignedIn, snapshot.Status);
-        Assert.Equal("State.NotSignedIn.ClaudeCode", snapshot.Error?.ReasonKey);
-    }
-
-    [Fact]
-    public async Task The_local_login_and_account_label_reads_run_on_pool_threads()
-    {
-        var windows = new[] { new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42, null, null) };
-        var loginOnPool = new List<bool>();
         var labelOnPool = new List<bool>();
         var provider = new ClaudeProvider(
-            projectsRoot: "" /* no transcript scan, so no earlier hop to the pool */, now: () => Now,
-            localLogin: _ =>
-            {
-                loginOnPool.Add(Thread.CurrentThread.IsThreadPoolThread);
-                return Task.FromResult(new ClaudeCodeUsage(LocalLoginOutcome.Ok, windows));
-            },
+            projectsRoot: SeedDirectory("claude-429.jsonl"), now: () => Now,
             readAccountLabel: () =>
             {
                 labelOnPool.Add(Thread.CurrentThread.IsThreadPoolThread);
-                return null;
+                return "me@example";
             });
 
         // A dedicated thread stands in for the UI thread the scheduler awaits on.
@@ -167,24 +119,43 @@ public class ClaudeProviderTests : IDisposable
             CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default).Unwrap();
 
         Assert.Equal(ProviderStatus.Ok, snapshot.Status);
-        Assert.Equal([true], loginOnPool);
+        Assert.Equal("me@example", snapshot.AccountLabel);
         Assert.Equal([true], labelOnPool);
     }
 
     [Fact]
-    public async Task A_signed_in_local_login_read_reports_web_login_windows_as_a_local_login_source()
+    public async Task A_primary_account_without_a_web_profile_is_not_signed_in_and_reports_no_error()
     {
-        var windows = new[] { new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42, null, null) };
-        var provider = new ClaudeProvider(
-            projectsRoot: Path.Combine(FixturesDirectory, "does-not-exist"), now: () => Now,
-            localLogin: _ => Task.FromResult(new ClaudeCodeUsage(LocalLoginOutcome.Ok, windows)));
+        var provider = PrimaryWithWeb("{\"status\":\"not_signed_in\"}");
+
+        AiUsage.Services.NetworkStatus.Probe = () => true;
+        try
+        {
+            var snapshot = await provider.FetchAsync(CancellationToken.None);
+
+            Assert.Equal(ProviderStatus.NotSignedIn, snapshot.Status);
+            Assert.Equal("State.NotSignedIn.WebSession", snapshot.Error?.ReasonKey);
+            Assert.Empty(snapshot.Windows);
+            Assert.Null(snapshot.SkipReasonWord);
+        }
+        finally
+        {
+            AiUsage.Services.NetworkStatus.Probe = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable;
+        }
+    }
+
+    [Fact]
+    public async Task A_primary_account_with_a_web_profile_reads_the_web_session()
+    {
+        var provider = PrimaryWithWeb(WebOkEnvelope);
 
         var snapshot = await provider.FetchAsync(CancellationToken.None);
 
         Assert.Equal(ProviderStatus.Ok, snapshot.Status);
-        Assert.Equal(SourceKind.LocalLogin, snapshot.SourceKind);
-        Assert.Equal(42, snapshot.Windows.Single().UsedPercent);
+        Assert.Equal(SourceKind.WebSession, snapshot.SourceKind);
+        Assert.Equal(55, snapshot.Windows.Single().UsedPercent);
     }
+
     private static readonly string FixturesDirectory = Path.Combine(AppContext.BaseDirectory, "Fixtures");
     private static readonly DateTimeOffset Now = DateTimeOffset.Parse("2026-09-05T10:00:00Z");
     private static readonly WebSessionDescriptor Descriptor = new(
@@ -256,32 +227,9 @@ public class ClaudeProviderTests : IDisposable
     }
 
     [Fact]
-    public async Task A_local_rejection_keeps_the_local_login_windows_beside_the_full_bar()
-    {
-        var windows = new[]
-        {
-            new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 80, null, 300),
-            new UsageWindow("Window_Weekly", WindowKind.Weekly, 35, null, 10080),
-        };
-        var provider = new ClaudeProvider(
-            projectsRoot: SeedDirectory("claude-429.jsonl"), now: () => Now,
-            localLogin: _ => Task.FromResult(new ClaudeCodeUsage(LocalLoginOutcome.Ok, windows)));
-
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Equal(SourceKind.LocalLogin, snapshot.SourceKind);
-        Assert.Equal([WindowKind.FiveHour, WindowKind.Weekly], snapshot.Windows.Select(w => w.Kind));
-        Assert.Equal(100, snapshot.Windows[0].UsedPercent);
-        Assert.Equal(DateTimeOffset.Parse("2026-09-05T13:00:00Z"), snapshot.Windows[0].ResetsAt);
-        Assert.Equal(35, snapshot.Windows[1].UsedPercent);
-    }
-
-    [Fact]
     public async Task A_local_rejection_alone_still_shows_its_full_bar_when_no_source_answers()
     {
-        var provider = new ClaudeProvider(
-            projectsRoot: SeedDirectory("claude-429.jsonl"), now: () => Now,
-            localLogin: _ => Task.FromResult(ClaudeCodeUsage.NotSignedIn));
+        var provider = PrimaryWithWeb("{\"status\":\"not_signed_in\"}", projectsRoot: SeedDirectory("claude-429.jsonl"));
 
         var snapshot = await provider.FetchAsync(CancellationToken.None);
 
@@ -348,23 +296,21 @@ public class ClaudeProviderTests : IDisposable
     private const string WebOkEnvelope =
         "{\"status\":\"ok\",\"path\":\"/api/organizations/abc/usage\",\"body\":\"{\\\"five_hour\\\":{\\\"utilization\\\":55,\\\"resets_at\\\":1788624000}}\"}";
 
-    private static ClaudeProvider PrimaryWithBothSources(
-        Func<CancellationToken, Task<ClaudeCodeUsage>> localLogin, string webEnvelope) =>
-        new(projectsRoot: Path.Combine(FixturesDirectory, "does-not-exist"), now: () => Now,
+    private static ClaudeProvider PrimaryWithWeb(string webEnvelope, AppSettings? settings = null, string? projectsRoot = null) =>
+        new(projectsRoot: projectsRoot ?? Path.Combine(FixturesDirectory, "does-not-exist"), now: () => Now,
             new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult(webEnvelope)),
-            new AppSettings(), _ => { }, localLogin);
+            settings ?? new AppSettings(), _ => { });
 
     [Fact]
-    public void The_primary_account_with_both_sources_signs_in_through_the_web_session_and_names_both()
+    public void The_primary_account_signs_in_through_the_web_session_and_names_the_logs_and_the_session()
     {
         var provider = new ClaudeProvider(
             "claude", new AppSettings(), _ => { },
-            new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult(WebOkEnvelope)), SignedInLocalLogin());
+            new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult(WebOkEnvelope)));
 
         Assert.True(provider.SupportsInAppSignIn);
         Assert.True(provider.SupportsSignOut);
         Assert.True(provider.HasLocalSource);
-        Assert.Contains(LocalizationService.Instance["About.ReadLocationClaudeCode"], provider.ReadLocations);
         Assert.Contains(LocalizationService.Instance["About.ReadLocationWebSession"], provider.ReadLocations);
     }
 
@@ -376,14 +322,13 @@ public class ClaudeProviderTests : IDisposable
     }
 
     [Fact]
-    public async Task Local_only_never_asks_the_web_session_even_when_claude_code_holds_no_token()
+    public async Task Local_only_never_asks_the_web_session()
     {
         var webRuns = 0;
         var provider = new ClaudeProvider(
             projectsRoot: Path.Combine(FixturesDirectory, "does-not-exist"), now: () => Now,
             new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => { webRuns++; return Task.FromResult(WebOkEnvelope); }),
-            LocalOnlySettings("claude"), _ => { },
-            _ => Task.FromResult(new ClaudeCodeUsage(LocalLoginOutcome.NotSignedIn, [], ClaudeCodeLoginReason.NoToken)));
+            LocalOnlySettings("claude"), _ => { });
 
         var snapshot = await provider.FetchAsync(CancellationToken.None);
 
@@ -391,34 +336,34 @@ public class ClaudeProviderTests : IDisposable
         Assert.NotEqual(SourceKind.WebSession, snapshot.SourceKind);
         Assert.Empty(snapshot.Windows);
         Assert.False(provider.SupportsInAppSignIn);
+        Assert.False(provider.SupportsSignOut);
         Assert.True(provider.CanSkipWebSession);
         Assert.DoesNotContain(LocalizationService.Instance["About.ReadLocationWebSession"], provider.ReadLocations);
     }
 
     [Fact]
-    public async Task Local_only_still_reads_the_claude_code_sign_in()
+    public async Task Local_only_still_shows_a_limit_found_in_the_session_logs()
     {
         var provider = new ClaudeProvider(
-            projectsRoot: Path.Combine(FixturesDirectory, "does-not-exist"), now: () => Now,
+            projectsRoot: SeedDirectory("claude-429.jsonl"), now: () => Now,
             new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => throw new InvalidOperationException("must not be called")),
-            LocalOnlySettings("claude"), _ => { }, SignedInLocalLogin());
+            LocalOnlySettings("claude"), _ => { });
 
         var snapshot = await provider.FetchAsync(CancellationToken.None);
 
-        Assert.Equal(SourceKind.LocalLogin, snapshot.SourceKind);
-        Assert.Equal(42, snapshot.Windows.First(w => w.Kind == WindowKind.FiveHour).UsedPercent);
+        Assert.Equal(SourceKind.LocalFile, snapshot.SourceKind);
+        Assert.Equal(100, snapshot.Windows.Single().UsedPercent);
     }
 
     [Fact]
-    public void Local_only_keeps_the_sign_out_only_while_a_local_login_exists()
+    public void Local_only_takes_the_sign_in_and_the_sign_out_away_until_it_is_turned_off()
     {
         var web = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult(WebOkEnvelope));
-        var withLogin = new ClaudeProvider("claude", LocalOnlySettings("claude"), _ => { }, web, SignedInLocalLogin());
-        var withoutLogin = new ClaudeProvider("claude", LocalOnlySettings("claude"), _ => { }, web);
+        var localOnly = new ClaudeProvider("claude", LocalOnlySettings("claude"), _ => { }, web);
+        var normal = new ClaudeProvider("claude", new AppSettings(), _ => { }, web);
 
-        Assert.True(withLogin.SupportsSignOut);
-        Assert.False(withoutLogin.SupportsSignOut);
-        Assert.True(new ClaudeProvider("claude", new AppSettings(), _ => { }, web).SupportsSignOut);
+        Assert.False(localOnly.SupportsSignOut);
+        Assert.True(normal.SupportsSignOut);
     }
 
     [Fact]
@@ -427,7 +372,7 @@ public class ClaudeProviderTests : IDisposable
         var settings = LocalOnlySettings("claude");
         var provider = new ClaudeProvider(
             "claude", settings, _ => { },
-            new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult(WebOkEnvelope)), SignedInLocalLogin());
+            new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult(WebOkEnvelope)));
         Assert.False(provider.SupportsInAppSignIn);
 
         settings.Providers["claude"].LocalOnly = false;
@@ -435,312 +380,6 @@ public class ClaudeProviderTests : IDisposable
         Assert.True(provider.SupportsInAppSignIn);
         Assert.Contains(LocalizationService.Instance["About.ReadLocationWebSession"], provider.ReadLocations);
     }
-
-    [Fact]
-    public async Task The_web_session_answers_when_claude_code_holds_no_token()
-    {
-        var provider = PrimaryWithBothSources(
-            _ => Task.FromResult(new ClaudeCodeUsage(LocalLoginOutcome.NotSignedIn, [], ClaudeCodeLoginReason.NoToken)),
-            WebOkEnvelope);
-
-        AiUsage.Services.NetworkStatus.Probe = () => true;
-        try
-        {
-            var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-            Assert.Equal(ProviderStatus.Ok, snapshot.Status);
-            Assert.Equal(SourceKind.WebSession, snapshot.SourceKind);
-            Assert.Equal(55, snapshot.Windows.Single().UsedPercent);
-        }
-        finally
-        {
-            AiUsage.Services.NetworkStatus.Probe = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable;
-        }
-    }
-
-    [Fact]
-    public async Task A_fresh_claude_code_read_wins_and_the_web_session_is_not_asked()
-    {
-        var provider = new ClaudeProvider(
-            projectsRoot: Path.Combine(FixturesDirectory, "does-not-exist"), now: () => Now,
-            new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => throw new InvalidOperationException("must not be called")),
-            new AppSettings(), _ => { }, SignedInLocalLogin());
-
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Equal(SourceKind.LocalLogin, snapshot.SourceKind);
-        Assert.Equal(42, snapshot.Windows.First(w => w.Kind == WindowKind.FiveHour).UsedPercent);
-    }
-
-    [Fact]
-    public async Task With_neither_source_signed_in_the_tile_asks_for_the_web_sign_in_and_keeps_the_local_reason_word()
-    {
-        var provider = PrimaryWithBothSources(
-            _ => Task.FromResult(new ClaudeCodeUsage(LocalLoginOutcome.NotSignedIn, [], ClaudeCodeLoginReason.NoToken)),
-            """{"status":"not_signed_in"}""");
-
-        AiUsage.Services.NetworkStatus.Probe = () => true;
-        try
-        {
-            var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-            Assert.Equal(ProviderStatus.NotSignedIn, snapshot.Status);
-            Assert.Equal("State.NotSignedIn.WebSession", snapshot.Error?.ReasonKey);
-            Assert.Equal("no_token", snapshot.SkipReasonWord);
-        }
-        finally
-        {
-            AiUsage.Services.NetworkStatus.Probe = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable;
-        }
-    }
-
-    [Fact]
-    public async Task An_expired_local_token_names_the_expired_key_not_the_generic_one()
-    {
-        var provider = LocalLoginProviderWithoutTranscripts(
-            _ => Task.FromResult(new ClaudeCodeUsage(LocalLoginOutcome.NotSignedIn, [], ClaudeCodeLoginReason.TokenExpired)));
-
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Equal(ProviderStatus.NotSignedIn, snapshot.Status);
-        Assert.Equal("State.NotSignedIn.ClaudeExpired", snapshot.Error?.ReasonKey);
-        Assert.Equal("token_expired", snapshot.SkipReasonWord);
-    }
-
-    private sealed class ExpiringLogin
-    {
-        public ClaudeCodeUsage Next = new(LocalLoginOutcome.Ok,
-        [
-            new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42, Now.AddHours(2), 300),
-            new UsageWindow("Window_Weekly", WindowKind.Weekly, 63, Now.AddDays(3), 10080),
-        ]);
-
-        public Task<ClaudeCodeUsage> Read(CancellationToken _) => Task.FromResult(Next);
-
-        public void Expire() => Next = new(LocalLoginOutcome.NotSignedIn, [], ClaudeCodeLoginReason.TokenExpired);
-    }
-
-    private static ClaudeProvider LocalLoginProviderAt(Func<DateTimeOffset> now, ExpiringLogin login) => new(
-        projectsRoot: Path.Combine(FixturesDirectory, "does-not-exist"), now: now, webSource: null,
-        settings: null, saveSettings: null, localLogin: login.Read);
-
-    [Fact]
-    public async Task An_unreadable_credentials_file_after_a_good_read_keeps_the_last_numbers()
-    {
-        var login = new ExpiringLogin();
-        var provider = LocalLoginProviderAt(() => Now, login);
-        var good = await provider.FetchAsync(CancellationToken.None);
-
-        login.Next = new ClaudeCodeUsage(LocalLoginOutcome.Failed, [], ClaudeCodeLoginReason.Unreadable);
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Equal(ProviderStatus.Ok, snapshot.Status);
-        Assert.Equal(good.Windows.Select(w => w.UsedPercent), snapshot.Windows.Select(w => w.UsedPercent));
-        Assert.True(snapshot.HeldOver);
-
-        // The next good read carries on from there: nothing was forgotten.
-        login.Next = new ClaudeCodeUsage(LocalLoginOutcome.NotSignedIn, [], ClaudeCodeLoginReason.TokenExpired);
-        Assert.Equal(ProviderStatus.Ok, (await provider.FetchAsync(CancellationToken.None)).Status);
-    }
-
-    [Fact]
-    public async Task An_expired_token_after_a_good_read_keeps_the_last_numbers_with_their_age()
-    {
-        var clock = Now;
-        var login = new ExpiringLogin();
-        var provider = LocalLoginProviderAt(() => clock, login);
-        await provider.FetchAsync(CancellationToken.None);
-
-        login.Expire();
-        clock = Now.AddMinutes(30);
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Equal(ProviderStatus.Ok, snapshot.Status);
-        Assert.Null(snapshot.Error);
-        Assert.Equal(new double[] { 42, 63 }, snapshot.Windows.Select(window => window.UsedPercent));
-        Assert.Equal(Now, snapshot.DataTimestamp);
-        Assert.Equal(Now.AddMinutes(30), snapshot.FetchedAt);
-        Assert.Equal("token_expired", snapshot.SkipReasonWord);
-        Assert.True(snapshot.HeldOver);
-    }
-
-    [Fact]
-    public async Task A_held_window_that_reset_meanwhile_starts_over_at_zero()
-    {
-        var clock = Now;
-        var login = new ExpiringLogin();
-        var provider = LocalLoginProviderAt(() => clock, login);
-        await provider.FetchAsync(CancellationToken.None);
-
-        login.Expire();
-        clock = Now.AddHours(3);
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        var fiveHour = snapshot.Windows.Single(window => window.Kind == WindowKind.FiveHour);
-        Assert.Equal(0, fiveHour.UsedPercent);
-        Assert.Null(fiveHour.ResetsAt);
-        Assert.Equal(63, snapshot.Windows.Single(window => window.Kind == WindowKind.Weekly).UsedPercent);
-    }
-
-    [Fact]
-    public async Task Numbers_held_past_the_stale_limit_turn_stale()
-    {
-        var clock = Now;
-        var login = new ExpiringLogin();
-        var provider = LocalLoginProviderAt(() => clock, login);
-        await provider.FetchAsync(CancellationToken.None);
-
-        login.Expire();
-        clock = Now + ProviderFreshness.StaleAfter + TimeSpan.FromMinutes(1);
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Equal(ProviderStatus.Stale, snapshot.Status);
-        Assert.NotEmpty(snapshot.Windows);
-    }
-
-    [Fact]
-    public async Task A_sign_in_that_is_really_gone_drops_the_held_numbers()
-    {
-        var clock = Now;
-        var login = new ExpiringLogin();
-        var provider = LocalLoginProviderAt(() => clock, login);
-        await provider.FetchAsync(CancellationToken.None);
-
-        login.Next = ClaudeCodeUsage.NotSignedIn;
-        await provider.FetchAsync(CancellationToken.None);
-        login.Expire();
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Equal(ProviderStatus.NotSignedIn, snapshot.Status);
-        Assert.Equal("State.NotSignedIn.ClaudeExpired", snapshot.Error?.ReasonKey);
-        Assert.Empty(snapshot.Windows);
-    }
-
-    [Fact]
-    public async Task A_non_ok_response_from_the_usage_endpoint_reports_its_own_reason_word()
-    {
-        var provider = LocalLoginProviderWithoutTranscripts(
-            _ => Task.FromResult(new ClaudeCodeUsage(LocalLoginOutcome.Failed, [], ClaudeCodeLoginReason.NonOkResponse)));
-
-        AiUsage.Services.NetworkStatus.Probe = () => true;
-        try
-        {
-            var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-            Assert.Equal(ProviderStatus.Failed, snapshot.Status);
-            Assert.Equal("non_ok_response", snapshot.SkipReasonWord);
-            Assert.DoesNotContain("sk-ant", snapshot.ToString());
-        }
-        finally
-        {
-            AiUsage.Services.NetworkStatus.Probe = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable;
-        }
-    }
-
-    [Fact]
-    public async Task A_failed_web_source_falls_back_to_the_honest_no_local_data_snapshot()
-    {
-        var directory = SeedDirectory("claude-no-limits.jsonl");
-        var webSource = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult("""{"status":"failed"}"""));
-        var provider = new ClaudeProvider(directory, () => Now, webSource, new AppSettings(), _ => { });
-
-        AiUsage.Services.NetworkStatus.Probe = () => true;
-        try
-        {
-            var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-            Assert.Equal(ProviderStatus.NoLocalData, snapshot.Status);
-            Assert.NotEmpty(snapshot.Diagnostics!);
-        }
-        finally
-        {
-            AiUsage.Services.NetworkStatus.Probe = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable;
-        }
-    }
-
-    [Fact]
-    public async Task A_failed_web_read_of_a_web_only_account_reads_as_failed()
-    {
-        var webSource = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult("""{"status":"failed"}"""));
-        var provider = new ClaudeProvider(projectsRoot: "", () => Now, webSource, new AppSettings(), _ => { });
-
-        AiUsage.Services.NetworkStatus.Probe = () => true;
-        try
-        {
-            var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-            Assert.Equal(ProviderStatus.Failed, snapshot.Status);
-            Assert.Empty(snapshot.Windows);
-        }
-        finally
-        {
-            AiUsage.Services.NetworkStatus.Probe = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable;
-        }
-    }
-
-    [Fact]
-    public async Task A_failed_web_source_reports_offline_instead_of_no_local_data_when_the_machine_has_no_network()
-    {
-        var directory = SeedDirectory("claude-no-limits.jsonl");
-        var webSource = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult("""{"status":"failed"}"""));
-        var provider = new ClaudeProvider(directory, () => Now, webSource, new AppSettings(), _ => { });
-
-        AiUsage.Services.NetworkStatus.Probe = () => false;
-        try
-        {
-            var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-            Assert.Equal(ProviderStatus.Failed, snapshot.Status);
-            Assert.Equal("Status_Offline_Reason", snapshot.Error?.ReasonKey);
-        }
-        finally
-        {
-            AiUsage.Services.NetworkStatus.Probe = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable;
-        }
-    }
-
-    [Fact]
-    public async Task A_signed_out_local_login_still_falls_through_to_a_usable_web_session()
-    {
-        var webSource = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult(
-            """{"status":"ok","path":"/api/organizations/abc/usage","body":"{\"five_hour\":{\"utilization\":30,\"resets_at\":1788624000}}"}"""));
-        var provider = new ClaudeProvider(
-            projectsRoot: Path.Combine(FixturesDirectory, "does-not-exist"),
-            now: () => Now,
-            webSource: webSource,
-            settings: new AppSettings(),
-            saveSettings: _ => { },
-            localLogin: _ => Task.FromResult(ClaudeCodeUsage.NotSignedIn));
-
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Equal(ProviderStatus.Ok, snapshot.Status);
-        Assert.Equal(SourceKind.WebSession, snapshot.SourceKind);
-        Assert.Equal(30, snapshot.Windows.Single().UsedPercent);
-    }
-
-    [Fact]
-    public async Task FetchAsync_marks_the_snapshot_as_waiting_for_a_recent_finished_reply()
-    {
-        var provider = ProviderOverFile("claude-waiting.jsonl");
-
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.True(snapshot.IsWaitingForUser);
-    }
-
-    [Fact]
-    public async Task FetchAsync_reports_not_waiting_for_a_malformed_session_file_without_throwing()
-    {
-        var provider = ProviderOverFile("claude-corrupt.jsonl");
-
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.False(snapshot.IsWaitingForUser);
-    }
-
-    // The tile's "tokens this session" line: the five-hour window of the local sign-in carries the
-    // token sum of the newest Claude Code session file, same meaning as the Codex tile's figure.
 
     private static string UsageLine(DateTimeOffset at, long input, long output, string id) =>
         "{\"type\":\"assistant\",\"timestamp\":\"" + at.ToString("o") + "\",\"requestId\":\"req_" + id + "\",\"message\":{\"id\":\"msg_" + id +
@@ -752,43 +391,6 @@ public class ClaudeProviderTests : IDisposable
         _tempDirectories.Add(directory);
         File.WriteAllText(Path.Combine(directory, "session.jsonl"), string.Join("\n", lines) + "\n");
         return directory;
-    }
-
-    private static Func<CancellationToken, Task<ClaudeCodeUsage>> SignedInLocalLogin() =>
-        _ => Task.FromResult(new ClaudeCodeUsage(LocalLoginOutcome.Ok,
-        [
-            new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42, Now.AddHours(2), 300),
-            new UsageWindow("Window_Weekly", WindowKind.Weekly, 10, Now.AddDays(3), 10080),
-        ]));
-
-    [Fact]
-    public async Task A_signed_in_local_read_puts_the_session_token_sum_on_the_five_hour_window()
-    {
-        var directory = SeedSession(
-            UsageLine(Now.AddMinutes(-30), input: 100, output: 50, id: "1"),
-            UsageLine(Now.AddMinutes(-10), input: 20, output: 5, id: "2"));
-        var provider = new ClaudeProvider(directory, () => Now, localLogin: SignedInLocalLogin());
-
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Equal(SourceKind.LocalLogin, snapshot.SourceKind);
-        Assert.Equal(175, snapshot.Windows.Single(w => w.Kind == WindowKind.FiveHour).Tokens?.TotalTokens);
-        Assert.Null(snapshot.Windows.Single(w => w.Kind == WindowKind.Weekly).Tokens);
-
-        var row = new AiUsage.ViewModels.UsageRowViewModel(snapshot.Windows.Single(w => w.Kind == WindowKind.FiveHour), Now);
-        Assert.Equal(175, row.TokenCount);
-        Assert.Contains("175", row.InlineTokensText);
-    }
-
-    [Fact]
-    public async Task A_session_that_went_quiet_before_the_current_window_shows_no_token_count()
-    {
-        var directory = SeedSession(UsageLine(Now.AddHours(-9), input: 100, output: 50, id: "1"));
-        var provider = new ClaudeProvider(directory, () => Now, localLogin: SignedInLocalLogin());
-
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Null(snapshot.Windows.Single(w => w.Kind == WindowKind.FiveHour).Tokens);
     }
 
     [Fact]
@@ -811,18 +413,10 @@ public class ClaudeProviderTests : IDisposable
     {
         var directory = TestPaths.CreateDisposableDirectory("ai-usage-claude-provider-limits");
         _tempDirectories.Add(directory);
-        var clock = Now;
-        var login = new ExpiringLogin
-        {
-            Next = new ClaudeCodeUsage(LocalLoginOutcome.Ok,
-            [
-                new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42, Now.AddHours(4), 300),
-                new UsageWindow("Window_Weekly", WindowKind.Weekly, 10, Now.AddDays(3), 10080),
-            ]),
-        };
+        var envelope = "{\"status\":\"ok\",\"path\":\"/api/organizations/" + OrgId + "/usage\",\"body\":\"{\\\"five_hour\\\":{\\\"utilization\\\":42,\\\"resets_at\\\":1788624000},\\\"seven_day\\\":{\\\"utilization\\\":10,\\\"resets_at\\\":1789000000}}\"}";
         var provider = new ClaudeProvider(
-            directory, () => clock, webSource: null, settings: null, saveSettings: null, localLogin: login.Read);
-        await provider.FetchAsync(CancellationToken.None);
+            directory, () => Now, new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult(envelope)),
+            new AppSettings(), _ => { });
 
         // The weekly rejection was logged before that reading and the reading shows it lifted; the
         // five-hour rejection came after the reading, so only that one still holds.
@@ -832,8 +426,6 @@ public class ClaudeProviderTests : IDisposable
         File.WriteAllLines(Path.Combine(directory, "session.jsonl"), [
             Rejection("seven_day", Now.AddDays(3), Now.AddHours(-2)),
             Rejection("five_hour", Now.AddHours(5), Now.AddHours(1))]);
-        login.Expire();
-        clock = Now.AddHours(2);
 
         var snapshot = await provider.FetchAsync(CancellationToken.None);
 

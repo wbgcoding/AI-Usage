@@ -79,8 +79,8 @@ public static class StatusTextMap
             return "";
 
         // A provider may also hand over a resource key directly instead of one of the internal
-        // words above - ClaudeProvider does it for the sign-in hints (State.NotSignedIn.ClaudeCode,
-        // State.NotSignedIn.WebSession, State.NotSignedIn.ClaudeExpired). Those carry dots, so they do
+        // words above - ClaudeProvider does it for the sign-in hint (State.NotSignedIn.WebSession).
+        // Those carry dots, so they do
         // not match the internal key shape and would be passed through verbatim, putting the bare key
         // on the tile where the sentence belongs. Resolve it when the resource file
         // knows it; a value that is genuinely no resource key (a model display name from a provider

@@ -66,9 +66,7 @@
   <data name="State.NotSignedIn.Head" xml:space="preserve"><value>Conectare necesară</value></data>
   <data name="State.NotSignedIn.Reason" xml:space="preserve"><value>Conectează-te o dată pentru a citi limitele. Sesiunea rămâne pe acest PC.</value></data>
   <data name="State.NotSignedIn.Action" xml:space="preserve"><value>Conectare</value></data>
-  <data name="State.NotSignedIn.ClaudeCode" xml:space="preserve"><value>Claude Code nu este conectat pe acest PC. Conectează-te acolo și cifrele apar aici.</value></data>
   <data name="State.NotSignedIn.WebSession" xml:space="preserve"><value>Acest cont este citit prin browser. Conectează-te și cifrele apar.</value></data>
-  <data name="State.NotSignedIn.ClaudeExpired" xml:space="preserve"><value>Conectarea Claude Code de pe acest PC a expirat. Claude Code o reînnoiește singur la următoarea pornire; conectează-te acolo din nou doar dacă nu reușește.</value></data>
   <data name="State.Blocked.Head" xml:space="preserve"><value>Cerere respinsă</value></data>
   <data name="State.Blocked.Reason" xml:space="preserve"><value>Furnizorul a respins cererea, de obicei fiindcă conectarea a expirat sau a apărut o verificare anti-bot. Conectarea din nou rezolvă de obicei problema.</value></data>
   <data name="State.Offline.Reason" xml:space="preserve"><value>Acest PC nu are acum conexiune la internet. Cardul se completează singur imediat ce conexiunea revine.</value></data>
@@ -118,7 +116,6 @@
   <data name="About.License" xml:space="preserve"><value>Licență MIT</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>Copiază toate detaliile</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>o sesiune web conectată</value></data>
-  <data name="About.ReadLocationClaudeCode" xml:space="preserve"><value>conectarea Claude Code de pe acest PC</value></data>
   <data name="About.ReadLocationAntigravity" xml:space="preserve"><value>conectarea Antigravity CLI de pe acest PC</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>conectarea GitHub CLI de pe acest PC</value></data>
   <data name="About.WhatThisReads" xml:space="preserve"><value>Ce citește acest program</value></data>
@@ -293,7 +290,6 @@
   <data name="Settings.AddAccount" xml:space="preserve"><value>Adaugă alt cont</value></data>
   <data name="Settings.RemoveAccount" xml:space="preserve"><value>Elimină acest cont</value></data>
   <data name="Settings.Via.WebSession" xml:space="preserve"><value>prin sesiunea web</value></data>
-  <data name="Settings.Via.ClaudeCode" xml:space="preserve"><value>prin Claude Code</value></data>
   <data name="Settings.Via.Antigravity" xml:space="preserve"><value>prin Antigravity CLI</value></data>
   <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>prin GitHub CLI</value></data>
   <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>prin fișierele de sesiune Codex</value></data>

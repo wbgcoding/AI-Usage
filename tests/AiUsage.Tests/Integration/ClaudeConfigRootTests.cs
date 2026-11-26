@@ -86,7 +86,6 @@ public class ClaudeConfigRootTests
         var candidates = ClaudeConfigRoot.Candidates(value, profile);
         Assert.Equal([Path.Combine(custom, "projects")], ClaudeConfigRoot.ExistingProjectsRoots(candidates));
         Assert.Equal(Path.Combine(custom, "projects"), ClaudeConfigRoot.ProjectsRoot(candidates));
-        Assert.Equal(Path.Combine(custom, ".credentials.json"), ClaudeConfigRoot.FilePath(candidates, ".credentials.json"));
     }
 
     [Fact]
@@ -98,7 +97,6 @@ public class ClaudeConfigRootTests
         Assert.Equal([Path.Combine(profile, ".claude", "projects")], StatsIndexer.ClaudeProjectsRootsFor(null, profile));
         var candidates = ClaudeConfigRoot.Candidates(null, profile);
         Assert.Equal(Path.Combine(profile, ".claude", "projects"), ClaudeConfigRoot.ProjectsRoot(candidates));
-        Assert.Equal(Path.Combine(profile, ".claude", ".credentials.json"), ClaudeConfigRoot.FilePath(candidates, ".credentials.json"));
     }
 
     [Fact]

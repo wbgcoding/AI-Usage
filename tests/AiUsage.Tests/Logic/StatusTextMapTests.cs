@@ -133,11 +133,9 @@ public class StatusTextMapTests
     // A provider may hand a resource key straight to ProviderError instead of one of this class's
     // own internal words. Those keys carry dots, so they never matched the internal key shape and
     // used to be handed back verbatim - the Claude tile showed the bare text
-    // "State.NotSignedIn.ClaudeCode" where the sentence belongs.
+    // "State.NotSignedIn.WebSession" where the sentence belongs.
     [Theory]
-    [InlineData("State.NotSignedIn.ClaudeCode")]
     [InlineData("State.NotSignedIn.WebSession")]
-    [InlineData("State.NotSignedIn.ClaudeExpired")]
     public void AResourceKeyHandedOverDirectlyIsResolved(string key)
     {
         var text = StatusTextMap.Resolve(key);

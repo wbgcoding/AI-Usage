@@ -220,16 +220,10 @@ public static class ProviderRegistry
         });
         runner.AttachCompanion(credit);
 
-        return accountKey == ClaudeWebSession.ProviderId
-            ? new ClaudeProvider(accountKey, settings, saveSettings, webSource, ClaudeCodeLogin.FetchAsync, attentionMaxAge)
-            {
-                LocalLoginLog = LogService.Shared.LogInfo,
-                CreditSource = credit,
-            }
-            : new ClaudeProvider(accountKey, settings, saveSettings, webSource, attentionMaxAge)
-            {
-                CreditSource = credit,
-            };
+        return new ClaudeProvider(accountKey, settings, saveSettings, webSource, attentionMaxAge)
+        {
+            CreditSource = credit,
+        };
     }
 
     /// <summary>Codex's provider and its own web-session runner. <paramref name="accountKey"/>'s
@@ -291,7 +285,7 @@ public static class ProviderRegistry
     }
 
     /// <summary>The primary account's own provider, built the one way <see cref="CreateAll"/> builds
-    /// it (Claude Code's sign-in first, the web session as the fallback) - shared with
+    /// it (local session logs plus the web session) - shared with
     /// <see cref="Views.SettingsWindow"/>'s read-locations panel, so the panel names both sources.
     /// Nothing here is ever read: the runner behind the web source is never started.</summary>
     internal static IUsageProvider CreatePrimaryClaudeAccount(AppSettings? settings = null) =>
@@ -322,8 +316,8 @@ public static class ProviderRegistry
             if (providerId != "claude")
                 continue; // a further account of another provider - built below instead
 
-            // The primary account reads Claude Code's sign-in first and the app's web session when
-            // that has no token; a further account reads the web session only. Both own a runner.
+            // The primary account reads the app's web session for live numbers plus the local session
+            // logs; a further account reads the web session only. Both own a runner.
             var (provider, runner) = CreateClaudeAccount(accountKey, settings, store, logService);
             providers.Add(provider);
             runners[accountKey] = runner;

@@ -169,6 +169,8 @@ internal static class ReviewSurfaces
             context => ReviewSettings.RenderMoving(context, "settings.system-moving"), HasMinSize: true));
 
         list.Add(new Surface("tile.failed", GroupTiles, context => ReviewDialogs.RenderFailedTile(context, "tile.failed"), HasMinSize: true));
+        list.Add(new Surface("tile.notsignedin-claude", GroupTiles, context => ReviewDialogs.RenderNotSignedInTile(context, "tile.notsignedin-claude", "claude", "Claude"), HasMinSize: true));
+        list.Add(new Surface("tile.notsignedin-gemini", GroupTiles, context => ReviewDialogs.RenderNotSignedInTile(context, "tile.notsignedin-gemini", "gemini", "Gemini"), HasMinSize: true));
         list.Add(new Surface("tile.blocked", GroupTiles, context => ReviewDialogs.RenderBlockedTile(context, "tile.blocked"), HasMinSize: true));
         list.Add(new Surface("tile.readchange", GroupTiles, context => ReviewDialogs.RenderReadChangeTile(context, "tile.readchange"), HasMinSize: true));
 

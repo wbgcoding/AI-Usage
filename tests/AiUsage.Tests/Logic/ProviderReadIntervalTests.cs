@@ -164,14 +164,10 @@ public class ProviderReadIntervalTests
     }
 
     [Fact]
-    public void ClaudeHonoursTheChosenValueOnBothRoutesDownToTheMinimum()
+    public void ClaudeHonoursTheChosenValueDownToTheMinimum()
     {
         var withOwn = Settings(1, "claude", 15);
         var withoutOwn = Settings(2);
-        Task<ClaudeCodeUsage> NotSignedIn(CancellationToken _) => Task.FromResult(ClaudeCodeUsage.NotSignedIn);
-
-        Assert.Equal(TimeSpan.FromMinutes(15), new ClaudeProvider("claude", NotSignedIn, withOwn).MinRefreshInterval);
-        Assert.Equal(TimeSpan.FromMinutes(2), new ClaudeProvider("claude", NotSignedIn, withoutOwn).MinRefreshInterval);
 
         var webSource = new WebUsageSource(
             Descriptor with { ProviderId = "claude" }, new ClaudeUsageEndpoint(), (_, _) => throw new InvalidOperationException());

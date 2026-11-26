@@ -18,15 +18,14 @@ namespace AiUsage.Providers.LocalLogin;
 internal static class LocalLoginHttp
 {
     // Exact URLs (no query string) the local-login providers are permitted to call. Each is a
-    // read/telemetry-free endpoint: a Google token refresh, Antigravity's own usage/quota reads, and
-    // Claude Code's own usage read. Never a chat, completion or message endpoint.
+    // read/telemetry-free endpoint: a Google token refresh and Antigravity's own usage/quota reads.
+    // Never a chat, completion or message endpoint.
     private static readonly HashSet<string> AllowedUrls = new(StringComparer.Ordinal)
     {
         "https://oauth2.googleapis.com/token",
         "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist",
         "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary",
         "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuota",
-        "https://api.anthropic.com/api/oauth/usage",
     };
 
     /// <summary>Largest response body accepted; anything bigger is a failed read.</summary>

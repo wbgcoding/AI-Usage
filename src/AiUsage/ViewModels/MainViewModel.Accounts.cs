@@ -519,9 +519,8 @@ public sealed partial class MainViewModel
 
             // Only a web-backed account gets a fresh provider, and it gets one even when the teardown
             // above failed halfway: its old runner is gone either way, and a provider left on it
-            // could never read again. The primary Claude account is rebuilt the same way and keeps
-            // reading Claude Code's sign-in first; an account without any web session (Copilot) keeps
-            // its own provider.
+            // could never read again. The primary Claude account is rebuilt the same way; an account
+            // without any web session (Copilot) keeps its own provider.
             // Unless a removal overtook this sign-out meanwhile: that account must stay gone.
             if (hadWebSession && IsLiveAccount(accountKey))
             {
@@ -627,16 +626,6 @@ public sealed partial class MainViewModel
             return;
 
         _logService?.LogInfo($"Provider '{accountKey}' still {status} {SignInFollowUpDelay.TotalSeconds:0} s after the sign-in, reading again.");
-        _scheduler.RefreshNow(accountKey, _lifetimeCts.Token);
-    }
-
-    /// <summary>Claude Code just rewrote its sign-in file: the primary Claude account reads it now
-    /// instead of at its next scheduled read. Nothing for a disconnected or removed account.</summary>
-    public void RefreshClaudeCodeSignIn()
-    {
-        const string accountKey = "claude";
-        if (!IsLiveAccount(accountKey) || IsAccountDisconnected(accountKey))
-            return;
         _scheduler.RefreshNow(accountKey, _lifetimeCts.Token);
     }
 }

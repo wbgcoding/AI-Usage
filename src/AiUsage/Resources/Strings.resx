@@ -64,9 +64,7 @@
   <data name="State.NotSignedIn.Head" xml:space="preserve"><value>Sign-in needed</value></data>
   <data name="State.NotSignedIn.Reason" xml:space="preserve"><value>Sign in once to read your limits. The session stays on this PC.</value></data>
   <data name="State.NotSignedIn.Action" xml:space="preserve"><value>Sign in</value></data>
-  <data name="State.NotSignedIn.ClaudeCode" xml:space="preserve"><value>Claude Code is not signed in on this PC. Sign in there and the numbers appear here.</value></data>
   <data name="State.NotSignedIn.WebSession" xml:space="preserve"><value>This account is read through your browser. Sign in and the numbers appear.</value></data>
-  <data name="State.NotSignedIn.ClaudeExpired" xml:space="preserve"><value>Claude Code's sign-in on this PC has expired. Claude Code renews it by itself the next time it runs; only if that fails, sign in there again.</value></data>
   <data name="State.Blocked.Head" xml:space="preserve"><value>Request turned away</value></data>
   <data name="State.Blocked.Reason" xml:space="preserve"><value>The provider turned the request away, usually because the sign-in expired or a bot check appeared. Signing in again usually fixes it.</value></data>
   <data name="State.Offline.Reason" xml:space="preserve"><value>This PC has no internet connection right now. The tile fills itself in as soon as the connection is back.</value></data>
@@ -115,7 +113,6 @@
   <data name="About.License" xml:space="preserve"><value>MIT license</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>Copy all details</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>a signed-in web session</value></data>
-  <data name="About.ReadLocationClaudeCode" xml:space="preserve"><value>the Claude Code sign-in on this PC</value></data>
   <data name="About.ReadLocationAntigravity" xml:space="preserve"><value>the Antigravity CLI sign-in on this PC</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>the GitHub CLI sign-in on this PC</value></data>
   <data name="About.WhatThisReads" xml:space="preserve"><value>What this program reads</value></data>
@@ -287,7 +284,6 @@
   <data name="Settings.AddAccount" xml:space="preserve"><value>Add another account</value></data>
   <data name="Settings.RemoveAccount" xml:space="preserve"><value>Remove this account</value></data>
   <data name="Settings.Via.WebSession" xml:space="preserve"><value>via the web session</value></data>
-  <data name="Settings.Via.ClaudeCode" xml:space="preserve"><value>via Claude Code</value></data>
   <data name="Settings.Via.Antigravity" xml:space="preserve"><value>via the Antigravity CLI</value></data>
   <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>via the GitHub CLI</value></data>
   <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>via Codex session files</value></data>

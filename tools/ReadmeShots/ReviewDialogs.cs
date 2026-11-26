@@ -41,6 +41,15 @@ internal static class ReviewDialogs
             now, context.Pick(ReviewSurfaces.WidgetWidth, ReviewSurfaces.MinWidgetWidth), context.OutputPath(id));
     }
 
+    /// <summary>A provider that is read through its browser session only, before any sign-in.</summary>
+    internal static void RenderNotSignedInTile(SurfaceContext context, string id, string providerId, string displayName)
+    {
+        var now = DateTimeOffset.Now;
+        RenderTile(
+            new ProviderSnapshot(providerId, [], null, SourceKind.None, now, null, ProviderStatus.NotSignedIn, null),
+            now, context.Pick(ReviewSurfaces.WidgetWidth, ReviewSurfaces.MinWidgetWidth), context.OutputPath(id), displayName);
+    }
+
     internal static void RenderBlockedTile(SurfaceContext context, string id)
     {
         var now = DateTimeOffset.Now;
@@ -71,9 +80,10 @@ internal static class ReviewDialogs
         RenderWindowContent(window, window.Width, double.NaN, outputPath);
     }
 
-    private static void RenderTile(ProviderSnapshot snapshot, DateTimeOffset now, double width, string outputPath)
+    private static void RenderTile(ProviderSnapshot snapshot, DateTimeOffset now, double width, string outputPath,
+        string displayName = "Claude")
     {
-        var tile = new ProviderTileViewModel("claude", "Claude") { SupportsInAppSignIn = true, Density = TileDensity.Full };
+        var tile = new ProviderTileViewModel(snapshot.ProviderId, displayName) { SupportsInAppSignIn = true, Density = TileDensity.Full };
         tile.Apply(snapshot, now);
 
         var chrome = (Border)XamlReader.Parse(TileChromeXaml);

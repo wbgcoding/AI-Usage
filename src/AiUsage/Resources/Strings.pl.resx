@@ -66,9 +66,7 @@
   <data name="State.NotSignedIn.Head" xml:space="preserve"><value>Wymagane logowanie</value></data>
   <data name="State.NotSignedIn.Reason" xml:space="preserve"><value>Zaloguj się raz, aby odczytać swoje limity. Sesja zostaje na tym komputerze.</value></data>
   <data name="State.NotSignedIn.Action" xml:space="preserve"><value>Zaloguj</value></data>
-  <data name="State.NotSignedIn.ClaudeCode" xml:space="preserve"><value>Claude Code nie jest zalogowany na tym komputerze. Zaloguj się w nim, a liczby pojawią się tutaj.</value></data>
   <data name="State.NotSignedIn.WebSession" xml:space="preserve"><value>To konto jest odczytywane przez przeglądarkę. Zaloguj się, a liczby się pojawią.</value></data>
-  <data name="State.NotSignedIn.ClaudeExpired" xml:space="preserve"><value>Logowanie Claude Code na tym komputerze wygasło. Claude Code odnowi je samo przy następnym uruchomieniu; tylko jeśli to się nie uda, zaloguj się w nim ponownie.</value></data>
   <data name="State.Blocked.Head" xml:space="preserve"><value>Żądanie odrzucone</value></data>
   <data name="State.Blocked.Reason" xml:space="preserve"><value>Dostawca odrzucił żądanie, zwykle dlatego, że logowanie wygasło albo pojawiła się kontrola antybotowa. Ponowne zalogowanie zwykle to naprawia.</value></data>
   <data name="State.Offline.Reason" xml:space="preserve"><value>Ten komputer nie ma teraz połączenia z internetem. Kafelek uzupełni się sam, gdy tylko połączenie wróci.</value></data>
@@ -118,7 +116,6 @@
   <data name="About.License" xml:space="preserve"><value>Licencja MIT</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>Kopiuj wszystkie szczegóły</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>zalogowana sesja w sieci</value></data>
-  <data name="About.ReadLocationClaudeCode" xml:space="preserve"><value>logowanie Claude Code na tym komputerze</value></data>
   <data name="About.ReadLocationAntigravity" xml:space="preserve"><value>logowanie Antigravity CLI na tym komputerze</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>logowanie GitHub CLI na tym komputerze</value></data>
   <data name="About.WhatThisReads" xml:space="preserve"><value>Co odczytuje ten program</value></data>
@@ -294,7 +291,6 @@
   <data name="Settings.AddAccount" xml:space="preserve"><value>Dodaj kolejne konto</value></data>
   <data name="Settings.RemoveAccount" xml:space="preserve"><value>Usuń to konto</value></data>
   <data name="Settings.Via.WebSession" xml:space="preserve"><value>przez sesję w sieci</value></data>
-  <data name="Settings.Via.ClaudeCode" xml:space="preserve"><value>przez Claude Code</value></data>
   <data name="Settings.Via.Antigravity" xml:space="preserve"><value>przez Antigravity CLI</value></data>
   <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>przez GitHub CLI</value></data>
   <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>przez pliki sesji Codex</value></data>
