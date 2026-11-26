@@ -183,6 +183,21 @@ public class StatsPlanForecastTests
     }
 
     [Fact]
+    public void A_plan_without_a_five_hour_series_has_a_weekly_forecast_and_no_five_hour_one()
+    {
+        // Ultra has no five-hour limit: its history holds the weekly window only.
+        var account = new ForecastAccount("claude", "Ultra", Points(30, 0.5));
+
+        var forecast = StatsPlanForecast.BuildForPlan(
+            "claude", [account], "Ultra", Records(30), Price, DateTimeOffset.Now, TimeZoneInfo.Local)!;
+
+        Assert.Null(forecast.FiveHour);
+        Assert.Equal(PerPercentStatus.Total, forecast.Weekly!.Result.Status);
+        Assert.Equal(200_000, forecast.Weekly.CapacityTokens);
+        Assert.NotNull(forecast.MonthlyApiUsd);
+    }
+
+    [Fact]
     public void Too_few_hours_give_a_too_few_window_without_figures()
     {
         var account = new ForecastAccount("claude", null, Points(10, 0.5));

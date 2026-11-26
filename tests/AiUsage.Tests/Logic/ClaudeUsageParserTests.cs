@@ -26,6 +26,22 @@ public class ClaudeUsageParserTests
         Assert.Equal(68, weekly.UsedPercent);
     }
 
+    [Theory]
+    [InlineData("claude-usage-ultra-null-five-hour.json")]
+    [InlineData("claude-usage-ultra-no-five-hour.json")]
+    public void ClaudeUltraWithoutFiveHourParsesWeeklyOnly(string fixture)
+    {
+        var text = ReadFixture(fixture);
+
+        var result = ClaudeUsageParser.Parse(text);
+
+        Assert.Equal(ClaudeUsageOutcome.Ok, result.Outcome);
+        var weekly = Assert.Single(result.Windows);
+        Assert.Equal(WindowKind.Weekly, weekly.Kind);
+        Assert.Equal(31, weekly.UsedPercent);
+        Assert.Empty(ClaudeUsageParser.ChangeNotes(text));
+    }
+
     [Fact]
     public void A_challenge_page_is_recognised_by_its_leading_angle_bracket()
     {

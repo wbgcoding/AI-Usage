@@ -54,6 +54,20 @@ public sealed class StatusFileTests : IDisposable
     }
 
     [Fact]
+    public void AnAccountWithoutAFiveHourWindowListsOnlyItsWeeklyWindow()
+    {
+        var entry = new StatusEntry(
+            "claude", "Claude", null, ProviderStatus.Ok,
+            [new UsageWindow("Window_Weekly", WindowKind.Weekly, 31, Now.AddDays(3), 10080)]);
+
+        using var document = JsonDocument.Parse(StatusFileWriter.BuildJson([entry], Now));
+
+        var windows = document.RootElement.GetProperty("providers")[0].GetProperty("windows");
+        Assert.Equal(1, windows.GetArrayLength());
+        Assert.Equal("weekly", windows[0].GetProperty("kind").GetString());
+    }
+
+    [Fact]
     public void AMissingAccountNameAndResetTimeAreNull()
     {
         var entry = new StatusEntry("x", "X", null, ProviderStatus.Ok, [new UsageWindow("Other", WindowKind.Other, 1, null, null)]);

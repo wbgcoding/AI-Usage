@@ -920,6 +920,30 @@ public class ProviderTileViewModelTests
     }
 
     [Fact]
+    public void UltraTileWithoutFiveHourShowsWeeklyOnly()
+    {
+        // A verified Ultra account answers with "five_hour": null next to its weekly window.
+        var text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "claude-usage-ultra-null-five-hour.json"));
+        var parsed = AiUsage.Providers.Parsing.ClaudeUsageParser.Parse(text);
+        var tile = new ProviderTileViewModel("claude", "Claude");
+
+        tile.Apply(Snapshot(ProviderStatus.Ok) with { Windows = parsed.Windows, PlanType = "max20x" }, Now);
+        var weeklyPoints = new[]
+        {
+            new HistoryPoint(1, Now.AddHours(-2), WindowKind.Weekly, 29, null),
+            new HistoryPoint(1, Now, WindowKind.Weekly, 31, null),
+        };
+        tile.UpdateHistory(weeklyPoints, [], Now.AddDays(-1), Now);
+
+        var row = Assert.Single(tile.Rows);
+        Assert.Equal(WindowKind.Weekly, row.Kind);
+        Assert.Equal("Window_Weekly", row.Label);
+        Assert.Equal(["Window_Weekly"], tile.WindowToggles.Select(t => t.Label));
+        Assert.Empty(tile.FiveHourValues);
+        Assert.Equal([29, 31], tile.WeeklyValues.Select(p => p.Percent));
+    }
+
+    [Fact]
     public void ASingleOtherWindowProviderFillsOnlyTheFirstChartSlot()
     {
         // Copilot/Gemini/Antigravity's shape: one Other label, no FiveHour/Weekly points.
