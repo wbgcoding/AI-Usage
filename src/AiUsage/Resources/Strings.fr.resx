@@ -316,7 +316,7 @@
   <data name="Settings.WindowOpacity" xml:space="preserve"><value>Opacité de la fenêtre</value></data>
   <data name="Settings.WindowOpacityValue" xml:space="preserve"><value>{0} %</value></data>
   <data name="Settings.RefreshInterval" xml:space="preserve"><value>Intervalle d'actualisation</value></data>
-  <data name="Settings.RemoteInterval" xml:space="preserve"><value>Lecture en ligne au plus toutes les {0} min</value></data>
+  <data name="Settings.RemoteInterval" xml:space="preserve"><value>Lecture en ligne max. toutes les {0} min</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>Dernière mise à jour réussie</value></data>
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>jamais</value></data>
   <data name="Settings.On" xml:space="preserve"><value>Activé</value></data>
@@ -572,7 +572,7 @@
   <data name="Settings.ForecastLead.Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Settings.ForecastLead" xml:space="preserve"><value>Délai d'avertissement</value></data>
   <data name="Notify.Forecast" xml:space="preserve"><value>{0} : {1} sera probablement plein dans environ {2} (actuellement {3} %)</value></data>
-  <data name="Settings.AllDays" xml:space="preserve"><value>Autoriser les notifications tous les jours</value></data>
+  <data name="Settings.AllDays" xml:space="preserve"><value>Notifications tous les jours</value></data>
   <data name="Tip.Settings.AllDays" xml:space="preserve"><value>Désactive pour choisir des jours sans notifications : les jours décochés restent totalement silencieux.</value></data>
   <data name="Settings.ShowPaceMarker" xml:space="preserve"><value>Afficher le repère temporel</value></data>
   <data name="Tip.Settings.ShowPaceMarker" xml:space="preserve"><value>Un petit trait dans chaque barre indique quelle part de la fenêtre de temps s'est écoulée. Si le remplissage le dépasse, l'utilisation va plus vite que le temps.</value></data>
