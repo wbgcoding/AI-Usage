@@ -110,7 +110,6 @@
   <data name="About.License" xml:space="preserve"><value>MIT 许可证</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>复制全部详情</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>已登录的网页会话</value></data>
-  <data name="About.ReadLocationAntigravity" xml:space="preserve"><value>这台电脑上的 Antigravity CLI 登录</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>这台电脑上的 GitHub CLI 登录</value></data>
   <data name="About.WhatThisReads" xml:space="preserve"><value>本程序读取的内容</value></data>
   <data name="About.ProviderSource" xml:space="preserve"><value>{0}:{1}</value></data>
@@ -278,7 +277,6 @@
   <data name="Settings.AddAccount" xml:space="preserve"><value>添加其他账号</value></data>
   <data name="Settings.RemoveAccount" xml:space="preserve"><value>移除此账号</value></data>
   <data name="Settings.Via.WebSession" xml:space="preserve"><value>通过网页会话</value></data>
-  <data name="Settings.Via.Antigravity" xml:space="preserve"><value>通过 Antigravity CLI</value></data>
   <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>通过 GitHub CLI</value></data>
   <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>通过 Codex 会话文件</value></data>
   <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>通过 Claude Code 的文件</value></data>
@@ -376,7 +374,7 @@
   <data name="Welcome.Title" xml:space="preserve"><value>欢迎使用 AI-Usage</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>此小组件显示各服务商的用量窗口还剩多少,以及该窗口何时重置。</value></data>
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>它会读取这些工具已保存在这台电脑上的用量文件。在下方登录后,它还会读取你在该服务商处的个人用量页面。</value></data>
-  <data name="Welcome.WhatItNever" xml:space="preserve"><value>你的用量数据只保存在这台电脑上。AI-Usage 只会访问各服务商自己的用量页面,访问 Google 以续期过期的 Antigravity 登录,以及访问 GitHub 检查更新。它从不调用聊天接口,因此绝不会消耗你的任何额度。</value></data>
+  <data name="Welcome.WhatItNever" xml:space="preserve"><value>你的用量数据只保存在这台电脑上。AI-Usage 只会访问各服务商自己的用量页面,以及访问 GitHub 检查更新。它从不调用聊天接口,因此绝不会消耗你的任何额度。</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>完成</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>正在加载数据…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>范围</value></data>
@@ -592,7 +590,6 @@
   <data name="Tray.PausedUntil" xml:space="preserve"><value>已暂停至 {0}</value></data>
   <data name="Settings.Mica" xml:space="preserve"><value>Mica</value></data>
   <data name="Welcome.Found" xml:space="preserve"><value>已找到</value></data>
-  <data name="Welcome.GeminiHint" xml:space="preserve"><value>读取 Antigravity CLI(agy)的账号。请在那里登录,或在此通过浏览器登录。</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>需要已登录的 GitHub CLI(gh):运行 gh auth login。</value></data>
   <data name="About.Help" xml:space="preserve"><value>帮助和常见问题</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>帮助</value></data>

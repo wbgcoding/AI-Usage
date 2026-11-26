@@ -278,32 +278,6 @@ public class ProviderChangeNotesTests
         Assert.Contains("(Copilot usage read needs adapting): new quota id 'wizard'", Assert.Single(capture.Lines), StringComparison.Ordinal);
     }
 
-    // --- Gemini: the web summary --------------------------------------------------------------------
-
-    [Fact]
-    public void Gemini_the_web_summary_as_adapted_needs_no_note() =>
-        Assert.Empty(GeminiUsageParser.WebChangeNotes(
-            """{"groups":[{"displayName":"Gemini Models","buckets":[{"window":"5h","remainingFraction":1},{"window":"weekly","remainingFraction":0.5}]}]}"""));
-
-    [Fact]
-    public void Gemini_the_other_usage_addresses_with_their_own_shapes_say_nothing() =>
-        Assert.Empty(GeminiUsageParser.WebChangeNotes("""{"usage":{"requests":3}}"""));
-
-    [Fact]
-    public void Gemini_a_bucket_with_an_unknown_window_is_named() =>
-        Assert.Contains("unknown window 'daily'", Assert.Single(GeminiUsageParser.WebChangeNotes(
-            """{"groups":[{"displayName":"Gemini Models","buckets":[{"window":"daily","remainingFraction":0.5}]}]}""")), StringComparison.Ordinal);
-
-    [Fact]
-    public void Gemini_a_bucket_without_a_window_name_is_noted() =>
-        Assert.Contains("names no window", Assert.Single(GeminiUsageParser.WebChangeNotes(
-            """{"groups":[{"displayName":"Gemini Models","buckets":[{"remainingFraction":0.5}]}]}""")), StringComparison.Ordinal);
-
-    [Fact]
-    public void Gemini_a_bucket_with_an_unusable_fraction_is_noted() =>
-        Assert.Contains("'5h' bucket has a remainingFraction that is no number between 0 and 1", Assert.Single(GeminiUsageParser.WebChangeNotes(
-            """{"groups":[{"displayName":"Gemini Models","buckets":[{"window":"5h","remainingFraction":2}]}]}""")), StringComparison.Ordinal);
-
     // --- The endpoints report what their parser notes ---------------------------------------------------
 
     [Fact]

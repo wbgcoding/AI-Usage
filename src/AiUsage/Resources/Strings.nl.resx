@@ -113,7 +113,6 @@
   <data name="About.License" xml:space="preserve"><value>MIT-licentie</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>Alle details kopiëren</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>een aangemelde websessie</value></data>
-  <data name="About.ReadLocationAntigravity" xml:space="preserve"><value>de aanmelding van de Antigravity CLI op deze pc</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>de aanmelding van de GitHub CLI op deze pc</value></data>
   <data name="About.WhatThisReads" xml:space="preserve"><value>Wat dit programma leest</value></data>
   <data name="About.ProviderSource" xml:space="preserve"><value>{0}: {1}</value></data>
@@ -284,7 +283,6 @@
   <data name="Settings.AddAccount" xml:space="preserve"><value>Nog een account toevoegen</value></data>
   <data name="Settings.RemoveAccount" xml:space="preserve"><value>Dit account verwijderen</value></data>
   <data name="Settings.Via.WebSession" xml:space="preserve"><value>via de websessie</value></data>
-  <data name="Settings.Via.Antigravity" xml:space="preserve"><value>via de Antigravity CLI</value></data>
   <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>via de GitHub CLI</value></data>
   <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>via Codex-sessiebestanden</value></data>
   <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>via de bestanden van Claude Code</value></data>
@@ -382,7 +380,7 @@
   <data name="Welcome.Title" xml:space="preserve"><value>Welkom bij AI-Usage</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>Deze widget toont hoeveel van je verbruiksvenster er bij elke aanbieder nog over is. Ook toont hij wanneer dat venster reset.</value></data>
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>Hij leest de verbruiksbestanden die deze tools al op deze pc bewaren. Waar je hieronder inlogt, leest hij ook je eigen verbruikspagina bij die aanbieder.</value></data>
-  <data name="Welcome.WhatItNever" xml:space="preserve"><value>Je verbruiksgegevens blijven op deze pc. AI-Usage praat alleen met de eigen verbruikspagina van elke aanbieder, met Google om een verlopen Antigravity-aanmelding te vernieuwen en met GitHub voor de updatecontrole. Het roept nooit een chat-endpoint aan, dus het kan nooit iets van je quotum verbruiken.</value></data>
+  <data name="Welcome.WhatItNever" xml:space="preserve"><value>Je verbruiksgegevens blijven op deze pc. AI-Usage praat alleen met de eigen verbruikspagina van elke aanbieder en met GitHub voor de updatecontrole. Het roept nooit een chat-endpoint aan, dus het kan nooit iets van je quotum verbruiken.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Klaar</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Gegevens laden…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>Bereik</value></data>
@@ -609,7 +607,6 @@
   <data name="Tray.PausedUntil" xml:space="preserve"><value>Gepauzeerd tot {0}</value></data>
   <data name="Settings.Mica" xml:space="preserve"><value>Mica</value></data>
   <data name="Welcome.Found" xml:space="preserve"><value>Gevonden</value></data>
-  <data name="Welcome.GeminiHint" xml:space="preserve"><value>Leest het account van de Antigravity CLI (agy). Log daar in, of hier via de browser.</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>Vereist de aangemelde GitHub CLI (gh): voer gh auth login uit.</value></data>
   <data name="About.Help" xml:space="preserve"><value>Help en veelgestelde vragen</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>Help</value></data>

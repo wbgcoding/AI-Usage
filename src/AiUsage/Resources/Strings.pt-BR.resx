@@ -113,7 +113,6 @@
   <data name="About.License" xml:space="preserve"><value>Licença MIT</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>Copiar todos os detalhes</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>uma sessão web conectada</value></data>
-  <data name="About.ReadLocationAntigravity" xml:space="preserve"><value>o login da CLI do Antigravity neste PC</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>o login da CLI do GitHub neste PC</value></data>
   <data name="About.WhatThisReads" xml:space="preserve"><value>O que este programa lê</value></data>
   <data name="About.ProviderSource" xml:space="preserve"><value>{0}: {1}</value></data>
@@ -284,7 +283,6 @@
   <data name="Settings.AddAccount" xml:space="preserve"><value>Adicionar outra conta</value></data>
   <data name="Settings.RemoveAccount" xml:space="preserve"><value>Remover esta conta</value></data>
   <data name="Settings.Via.WebSession" xml:space="preserve"><value>pela sessão web</value></data>
-  <data name="Settings.Via.Antigravity" xml:space="preserve"><value>pela CLI do Antigravity</value></data>
   <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>pela CLI do GitHub</value></data>
   <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>pelos arquivos de sessão do Codex</value></data>
   <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>pelos arquivos do Claude Code</value></data>
@@ -382,7 +380,7 @@
   <data name="Welcome.Title" xml:space="preserve"><value>Boas-vindas ao AI-Usage</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>Este widget mostra quanto da sua janela de uso ainda resta em cada provedor. Ele também mostra quando essa janela é redefinida.</value></data>
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>Ele lê os arquivos de uso que essas ferramentas já mantêm neste PC. Onde você entrar abaixo, ele também lê a sua própria página de uso nesse provedor.</value></data>
-  <data name="Welcome.WhatItNever" xml:space="preserve"><value>Seus dados de uso ficam neste PC. O AI-Usage só se comunica com a página de uso de cada provedor, com o Google para renovar um login expirado do Antigravity e com o GitHub para verificar atualizações. Ele nunca chama um endpoint de chat, então nunca pode gastar nada da sua cota.</value></data>
+  <data name="Welcome.WhatItNever" xml:space="preserve"><value>Seus dados de uso ficam neste PC. O AI-Usage só se comunica com a página de uso de cada provedor e com o GitHub para verificar atualizações. Ele nunca chama um endpoint de chat, então nunca pode gastar nada da sua cota.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Pronto</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Carregando dados…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>Período</value></data>
@@ -609,7 +607,6 @@
   <data name="Tray.PausedUntil" xml:space="preserve"><value>Pausado até {0}</value></data>
   <data name="Settings.Mica" xml:space="preserve"><value>Mica</value></data>
   <data name="Welcome.Found" xml:space="preserve"><value>Encontrado</value></data>
-  <data name="Welcome.GeminiHint" xml:space="preserve"><value>Lê a conta da CLI do Antigravity (agy). Entre nela ou aqui pelo navegador.</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>Precisa da CLI do GitHub (gh) conectada: execute gh auth login.</value></data>
   <data name="About.Help" xml:space="preserve"><value>Ajuda e perguntas frequentes</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>Ajuda</value></data>

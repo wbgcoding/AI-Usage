@@ -83,15 +83,16 @@ public class WelcomeRowTests
     }
 
     [Fact]
-    public void Only_gemini_and_copilot_carry_a_hint()
+    public void Only_copilot_carries_a_hint()
     {
         var loc = LocalizationService.Instance;
 
-        Assert.Equal(loc["Welcome.GeminiHint"], WelcomeRow.HintFor("gemini"));
+        Assert.Null(WelcomeRow.HintFor("gemini"));
         Assert.Equal(loc["Welcome.CopilotHint"], WelcomeRow.HintFor("copilot"));
         Assert.Null(WelcomeRow.HintFor("claude"));
         Assert.Null(WelcomeRow.HintFor("codex"));
         Assert.Null(WelcomeRow.HintFor("cursor"));
-        Assert.True(new WelcomeRow(TileWith("gemini", ProviderStatus.NotSignedIn)).HasHint);
+        Assert.False(new WelcomeRow(TileWith("gemini", ProviderStatus.NotSignedIn)).HasHint);
+        Assert.True(new WelcomeRow(TileWith("copilot", ProviderStatus.NotSignedIn)).HasHint);
     }
 }

@@ -7,7 +7,7 @@ namespace AiUsage.Providers;
 /// Gemini's half of a web-backed read: the scripts in <see cref="GeminiDiscoveryScript"/> and the
 /// usage payload of the Gemini app <see cref="GeminiAppUsageParser"/> knows. Unlike
 /// <see cref="CodexUsageEndpoint"/> this needs no clock: the response's own reset instants already
-/// arrive as absolute timestamps. (<see cref="GeminiUsageParser"/> stays with the Antigravity read.)
+/// arrive as absolute timestamps.
 /// </summary>
 public sealed class GeminiUsageEndpoint : IWebUsageEndpoint
 {

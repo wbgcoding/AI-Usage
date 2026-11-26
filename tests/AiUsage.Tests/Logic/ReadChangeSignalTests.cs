@@ -170,31 +170,6 @@ public class ReadChangeSignalTests
     }
 
     [Fact]
-    public async Task Gemini_marks_a_local_answer_without_any_quota()
-    {
-        var usage = new AntigravityUsage(LocalLoginOutcome.Ok, """{"groups":[]}""", "Pro", ModelQuotaJson: """{"buckets":[]}""");
-        var provider = new GeminiProvider(_ => Task.FromResult(usage), () => Now, readAccountLabel: () => null);
-
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Equal(ProviderStatus.Failed, snapshot.Status);
-        Assert.True(snapshot.UnreadableAnswer);
-    }
-
-    [Theory]
-    [InlineData(FailureKind.Timeout, null)]
-    [InlineData(FailureKind.RateLimited, 429)]
-    [InlineData(FailureKind.Network, null)]
-    public async Task Gemini_does_not_mark_a_failed_request(FailureKind kind, int? status)
-    {
-        NetworkStatus.Probe = () => true;
-        var usage = new AntigravityUsage(LocalLoginOutcome.Failed, "", null, kind, status);
-        var provider = new GeminiProvider(_ => Task.FromResult(usage), () => Now, readAccountLabel: () => null);
-
-        Assert.False((await provider.FetchAsync(CancellationToken.None)).UnreadableAnswer);
-    }
-
-    [Fact]
     public async Task Copilot_marks_an_answer_without_the_quota_object()
     {
         var fetch = new CopilotFetch(GitHubCliOutcome.Ok, """{"login":"octocat","quotas":{}}""");

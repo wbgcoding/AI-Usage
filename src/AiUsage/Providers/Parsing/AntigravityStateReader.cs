@@ -65,22 +65,4 @@ public static class AntigravityStateReader
         {
         }
     }
-
-    /// <summary>Shortens whatever long plan-tier wording a producer's own source hands back to the
-    /// one short form the rest of the program ever shows on a tile; <see cref="LocalLogin.AntigravityLocalLogin"/>
-    /// applies it to the plan name it reads, so the long form never reaches anything downstream. A
-    /// name that names none of the known tiers passes through unchanged, so an unrecognised plan is
-    /// shown as it is rather than mislabeled.</summary>
-    public static string? ShortenPlanName(string? planName)
-    {
-        if (string.IsNullOrEmpty(planName))
-            return planName;
-        if (planName.Contains("ultra", StringComparison.OrdinalIgnoreCase))
-            return "Ultra";
-        if (planName.Contains("pro", StringComparison.OrdinalIgnoreCase))
-            return "Pro";
-        if (planName.Contains("free", StringComparison.OrdinalIgnoreCase))
-            return "Free";
-        return planName;
-    }
 }

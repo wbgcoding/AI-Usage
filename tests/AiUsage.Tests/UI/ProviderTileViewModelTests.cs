@@ -1132,7 +1132,7 @@ public class ProviderTileViewModelTests
 
     [Fact]
     public void TheRowOfALocalOnlyAccountNamesOnlyTheLocalSource() =>
-        Assert.Equal($"Work account · {Via("Settings.Via.Antigravity")}",
+        Assert.Equal($"Work account · {StatusTextMap.SourceBadge(SourceKind.LocalLogin)}",
             GeminiTile(GeminiSnapshot(SourceKind.LocalLogin, webSignedIn: false)).SettingsRowText);
 
     [Fact]
@@ -1142,7 +1142,7 @@ public class ProviderTileViewModelTests
 
     [Fact]
     public void TheRowOfAnAccountSignedInBothWaysNamesTheDeliveringSourceAndTheWebSignIn() =>
-        Assert.Equal($"Work account · {Via("Settings.Via.Antigravity")} · {Via("Settings.Via.WebAlsoSignedIn")}",
+        Assert.Equal($"Work account · {StatusTextMap.SourceBadge(SourceKind.LocalLogin)} · {Via("Settings.Via.WebAlsoSignedIn")}",
             GeminiTile(GeminiSnapshot(SourceKind.LocalLogin, webSignedIn: true)).SettingsRowText);
 
     [Fact]
@@ -1164,10 +1164,10 @@ public class ProviderTileViewModelTests
         var tile = GeminiTile(GeminiSnapshot(SourceKind.WebSession, webSignedIn: true));
         // A tick where the local read wins: the row follows, with the web sign-in beside it.
         tile.Apply(GeminiSnapshot(SourceKind.LocalLogin, webSignedIn: true), Now);
-        Assert.Contains(Via("Settings.Via.Antigravity"), tile.SettingsRowText);
+        Assert.Contains(StatusTextMap.SourceBadge(SourceKind.LocalLogin), tile.SettingsRowText);
         // A failed tick delivers nothing and leaves the row as it was.
         tile.Apply(Snapshot(ProviderStatus.Failed) with { Windows = [], SourceKind = SourceKind.None }, Now);
-        Assert.Contains(Via("Settings.Via.Antigravity"), tile.SettingsRowText);
+        Assert.Contains(StatusTextMap.SourceBadge(SourceKind.LocalLogin), tile.SettingsRowText);
     }
 
     [Fact]
@@ -2040,9 +2040,6 @@ public class ProviderTileViewModelTests
     [InlineData("claude", SourceKind.WebSession, "Settings.Via.WebSession")]
     [InlineData("codex", SourceKind.WebSession, "Settings.Via.WebSession")]
     [InlineData("gemini", SourceKind.WebSession, "Settings.Via.WebSession")]
-    [InlineData("gemini", SourceKind.LocalLogin, "Settings.Via.Antigravity")]
-    [InlineData("gemini", SourceKind.LocalFile, "Settings.Via.Antigravity")]
-    [InlineData("gemini", SourceKind.LocalDatabase, "Settings.Via.Antigravity")]
     [InlineData("copilot", SourceKind.LocalLogin, "Settings.Via.GitHubCli")]
     [InlineData("codex", SourceKind.LocalFile, "Settings.Via.CodexFiles")]
     [InlineData("claude", SourceKind.LocalFile, "Settings.Via.ClaudeFiles")]

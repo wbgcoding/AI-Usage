@@ -264,13 +264,10 @@ public static class ProviderRegistry
         return (provider, runner);
     }
 
-    /// <summary>Gemini's provider and its own web-session runner. <paramref name="accountKey"/>'s
-    /// primary account ("gemini") reads the Antigravity CLI's own sign-in whether or not anyone ever
-    /// signs into the app's own browser session, the web session adding the live numbers on top (see
-    /// <see cref="Providers.GeminiProvider"/>); a further account is a web session only - the CLI's
-    /// own local sign-in belongs to whichever account it is signed into, never to a further account
-    /// added here. Built the same way the Codex account above is, so sign-out can rebuild it through
-    /// the same dispatch.</summary>
+    /// <summary>Gemini's provider and its own web-session runner. Every account, the primary one
+    /// ("gemini") included, reads through its own browser session and nothing else (see
+    /// <see cref="Providers.GeminiProvider"/>). Built the same way the Codex account above is, so
+    /// sign-out can rebuild it through the same dispatch.</summary>
     internal static (IUsageProvider Provider, WebSessionScriptRunner Runner) CreateGeminiAccount(
         string accountKey, AppSettings settings, SettingsStore store, LogService? logService = null)
     {
@@ -278,9 +275,8 @@ public static class ProviderRegistry
         var runner = new WebSessionScriptRunner(descriptor);
         var webSource = new WebUsageSource(
             descriptor, new GeminiUsageEndpoint(), runner.ExecuteScriptAsync, logService == null ? null : logService.LogInfo);
-        var provider = accountKey == GeminiWebSession.ProviderId
-            ? new GeminiProvider(settings, store.RequestSave, webSource, () => TimeSpan.FromMinutes(settings.AttentionMaxAgeMinutes))
-            : GeminiProvider.ForWebOnlyAccount(accountKey, settings, store.RequestSave, webSource);
+        var provider = new GeminiProvider(
+            accountKey, settings, store.RequestSave, webSource, () => TimeSpan.FromMinutes(settings.AttentionMaxAgeMinutes));
         return (provider, runner);
     }
 

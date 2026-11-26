@@ -217,7 +217,10 @@ internal static partial class GitHubCliUsage
         }
     }
 
-    /// <summary>Reads at most <see cref="LocalLoginHttp.MaxBodyBytes"/> characters; null when gh writes
+    /// <summary>Largest output accepted from gh; anything bigger is a failed read.</summary>
+    private const int MaxOutputChars = 1024 * 1024;
+
+    /// <summary>Reads at most <see cref="MaxOutputChars"/> characters; null when gh writes
     /// more, after killing it so it does not sit blocked on a full pipe.</summary>
     private static async Task<string?> ReadBoundedAsync(StreamReader reader, Process process, CancellationToken ct)
     {
@@ -226,7 +229,7 @@ internal static partial class GitHubCliUsage
         int read;
         while ((read = await reader.ReadAsync(chunk.AsMemory(), ct)) > 0)
         {
-            if (text.Length + read > LocalLoginHttp.MaxBodyBytes)
+            if (text.Length + read > MaxOutputChars)
             {
                 TryKill(process);
                 return null;

@@ -110,7 +110,6 @@
   <data name="About.License" xml:space="preserve"><value>MIT lisansı</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>Tüm ayrıntıları kopyala</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>oturum açılmış bir web oturumu</value></data>
-  <data name="About.ReadLocationAntigravity" xml:space="preserve"><value>bu bilgisayardaki Antigravity CLI girişi</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>bu bilgisayardaki GitHub CLI girişi</value></data>
   <data name="About.WhatThisReads" xml:space="preserve"><value>Bu program ne okur</value></data>
   <data name="About.ProviderSource" xml:space="preserve"><value>{0}: {1}</value></data>
@@ -278,7 +277,6 @@
   <data name="Settings.AddAccount" xml:space="preserve"><value>Başka hesap ekle</value></data>
   <data name="Settings.RemoveAccount" xml:space="preserve"><value>Bu hesabı kaldır</value></data>
   <data name="Settings.Via.WebSession" xml:space="preserve"><value>web oturumu ile</value></data>
-  <data name="Settings.Via.Antigravity" xml:space="preserve"><value>Antigravity CLI ile</value></data>
   <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>GitHub CLI ile</value></data>
   <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>Codex oturum dosyaları ile</value></data>
   <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>Claude Code dosyaları ile</value></data>
@@ -376,7 +374,7 @@
   <data name="Welcome.Title" xml:space="preserve"><value>AI-Usage'a hoş geldin</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>Bu pencere öğesi, her sağlayıcıda kullanım pencerenden ne kadarının kaldığını gösterir. Ayrıca pencerenin ne zaman sıfırlanacağını da gösterir.</value></data>
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>Bu araçların bu bilgisayarda zaten tuttuğu kullanım dosyalarını okur. Aşağıda oturum açtığın yerlerde, o sağlayıcıdaki kendi kullanım sayfanı da okur.</value></data>
-  <data name="Welcome.WhatItNever" xml:space="preserve"><value>Kullanım verilerin bu bilgisayarda kalır. AI-Usage yalnızca her sağlayıcının kendi kullanım sayfasıyla, süresi dolmuş bir Antigravity oturumunu yenilemek için Google ile ve güncelleme denetimi için GitHub ile konuşur. Hiçbir zaman bir sohbet uç noktasını çağırmaz, bu yüzden kotanın hiçbir kısmını harcayamaz.</value></data>
+  <data name="Welcome.WhatItNever" xml:space="preserve"><value>Kullanım verilerin bu bilgisayarda kalır. AI-Usage yalnızca her sağlayıcının kendi kullanım sayfasıyla ve güncelleme denetimi için GitHub ile konuşur. Hiçbir zaman bir sohbet uç noktasını çağırmaz, bu yüzden kotanın hiçbir kısmını harcayamaz.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Bitti</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Veriler yükleniyor…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>Aralık</value></data>
@@ -592,7 +590,6 @@
   <data name="Tray.PausedUntil" xml:space="preserve"><value>{0} saatine kadar duraklatıldı</value></data>
   <data name="Settings.Mica" xml:space="preserve"><value>Mica</value></data>
   <data name="Welcome.Found" xml:space="preserve"><value>Bulundu</value></data>
-  <data name="Welcome.GeminiHint" xml:space="preserve"><value>Antigravity CLI'ın (agy) hesabını okur. Orada ya da burada tarayıcı üzerinden oturum aç.</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>Oturum açmış GitHub CLI (gh) gerekir: gh auth login çalıştır.</value></data>
   <data name="About.Help" xml:space="preserve"><value>Yardım ve SSS</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>Yardım</value></data>

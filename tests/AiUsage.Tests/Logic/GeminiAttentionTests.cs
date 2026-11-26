@@ -1,6 +1,5 @@
 using AiUsage.Models;
 using AiUsage.Providers;
-using AiUsage.Providers.LocalLogin;
 using AiUsage.Providers.Parsing;
 using AiUsage.Services;
 using Xunit;
@@ -88,10 +87,10 @@ public class GeminiAttentionTests : IDisposable
     }
 
     [Fact]
-    public async Task The_mark_also_shows_while_the_sign_in_read_has_no_numbers()
+    public async Task The_mark_also_shows_while_the_web_session_has_no_numbers()
     {
         Conversation("a", Now.UtcDateTime.AddMinutes(-10), (1, 14, 3), (2, 15, 3));
-        var provider = Provider(usage: AntigravityUsage.NotSignedIn);
+        var provider = Provider();
 
         var snapshot = await Fetch(provider);
 
@@ -104,7 +103,7 @@ public class GeminiAttentionTests : IDisposable
     {
         Conversation("a", Now.UtcDateTime.AddMinutes(-10), (1, 14, 3), (2, 15, 3));
         var provider = new GeminiProvider(
-            fetch: null, () => Now, accountKey: "gemini#2", conversationRoots: [_directory.Path]);
+            () => Now, accountKey: "gemini#2", conversationRoots: [_directory.Path]);
 
         Assert.False((await Fetch(provider)).IsWaitingForUser);
     }
@@ -116,10 +115,8 @@ public class GeminiAttentionTests : IDisposable
     private string Conversation(string id, DateTime writeTimeUtc, params (long Index, long Type, long Status)[] steps) =>
         AntigravityTurnReaderTests.CreateConversation(_directory.Path, id, writeTimeUtc, steps);
 
-    private GeminiProvider Provider(
-        AntigravityUsage? usage = null, IReadOnlyList<string>? roots = null, Func<TimeSpan>? attentionMaxAge = null) =>
+    private GeminiProvider Provider(IReadOnlyList<string>? roots = null, Func<TimeSpan>? attentionMaxAge = null) =>
         new(
-            _ => Task.FromResult(usage ?? new AntigravityUsage(LocalLoginOutcome.Ok, "{}", null)),
             () => Now,
             readAccountLabel: () => null,
             attentionMaxAge: attentionMaxAge ?? (() => TwoHours),

@@ -141,11 +141,11 @@ public class ProviderReadIntervalTests
         var source = new WebUsageSource(Descriptor with { ProviderId = "gemini" }, new GeminiUsageEndpoint(), (_, _) => throw new InvalidOperationException());
 
         Assert.Equal(TimeSpan.FromMinutes(60),
-            new GeminiProvider(Settings(5, "gemini", 60), _ => { }, source).MinRefreshInterval);
+            new GeminiProvider("gemini", Settings(5, "gemini", 60), _ => { }, source).MinRefreshInterval);
         Assert.Equal(TimeSpan.FromMinutes(20),
-            new GeminiProvider(Settings(20), _ => { }, source).MinRefreshInterval);
+            new GeminiProvider("gemini", Settings(20), _ => { }, source).MinRefreshInterval);
         Assert.Equal(TimeSpan.FromMinutes(1),
-            new GeminiProvider(Settings(1), _ => { }, source).MinRefreshInterval);
+            new GeminiProvider("gemini", Settings(1), _ => { }, source).MinRefreshInterval);
         Assert.Equal(TimeSpan.FromMinutes(5), new GeminiProvider().MinRefreshInterval);
     }
 

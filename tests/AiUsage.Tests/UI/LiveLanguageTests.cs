@@ -22,8 +22,8 @@ public sealed class LiveLanguageTests
         try
         {
             var now = DateTimeOffset.UtcNow;
-            var tile = new ProviderTileViewModel("gemini", "Gemini");
-            tile.Apply(new ProviderSnapshot("gemini", [], null, SourceKind.None, now, null, ProviderStatus.NoLocalData, null), now);
+            var tile = new ProviderTileViewModel("copilot", "Copilot");
+            tile.Apply(new ProviderSnapshot("copilot", [], null, SourceKind.None, now, null, ProviderStatus.NoLocalData, null), now);
             var row = new WelcomeRow(tile);
             var raised = new List<string?>();
             row.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
@@ -32,7 +32,7 @@ public sealed class LiveLanguageTests
             loc.SetLanguage("de");
 
             Assert.NotEqual(english, row.Hint);
-            Assert.Equal(loc["Welcome.GeminiHint"], row.Hint);
+            Assert.Equal(loc["Welcome.CopilotHint"], row.Hint);
             Assert.Contains(nameof(WelcomeRow.Hint), raised);
             row.Dispose();
         }
@@ -50,8 +50,8 @@ public sealed class LiveLanguageTests
         try
         {
             var now = DateTimeOffset.UtcNow;
-            var tile = new ProviderTileViewModel("gemini", "Gemini");
-            tile.Apply(new ProviderSnapshot("gemini", [], null, SourceKind.None, now, null, ProviderStatus.NoLocalData, null), now);
+            var tile = new ProviderTileViewModel("copilot", "Copilot");
+            tile.Apply(new ProviderSnapshot("copilot", [], null, SourceKind.None, now, null, ProviderStatus.NoLocalData, null), now);
             var row = new WelcomeRow(tile);
             var raised = new List<string?>();
             row.PropertyChanged += (_, e) => raised.Add(e.PropertyName);

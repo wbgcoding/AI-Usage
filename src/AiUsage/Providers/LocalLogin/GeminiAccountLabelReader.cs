@@ -5,8 +5,7 @@ namespace AiUsage.Providers.LocalLogin;
 /// <summary>
 /// Reads the signed-in Google account's email address out of <c>~/.gemini/google_accounts.json</c> -
 /// the CLI's own record of which account is active (<c>{"active": "...", "old": [...]}</c>), a plain
-/// profile field and not a secret itself; the token <see cref="AntigravityLocalLogin"/> uses lives
-/// elsewhere. Never throws, never guesses - a missing file, a missing field or a value that does not
+/// profile field and not a secret itself; no token is ever read. Never throws, never guesses - a missing file, a missing field or a value that does not
 /// look like an email address all read as no label at all.
 /// </summary>
 internal static class GeminiAccountLabelReader

@@ -29,7 +29,7 @@ no API keys to paste, nothing to configure before the first number shows up.
 | **Claude** (Claude Code) | 5-hour and weekly limits, every extra window the account reports, token statistics, the API credit balance of your Claude Console and its free credit as a bar with expiry | A signed-in browser session (claude.ai), also for further accounts and the credit balance, plus Claude Code's local session logs |
 | **OpenAI Codex** | 5-hour and weekly limits, token statistics | Codex's local session files; a signed-in browser session as a fallback |
 | **Cursor** | Monthly plan usage, split into Cursor's own models and API models where the plan reports it | A signed-in browser session |
-| **Google Gemini** (Antigravity) | Quota windows with their reset times, token statistics | The account the Antigravity CLI (`agy`) is signed in with, and Google's usage page through a signed-in browser session |
+| **Google Gemini** (Antigravity) | Quota windows with their reset times, token statistics | A signed-in browser session (Google's usage page); token statistics from the local Antigravity conversation files |
 | **GitHub Copilot** | Monthly premium requests | The GitHub CLI (`gh`) you are already signed in with |
 
 More than one account per agent? Add it, and it gets its own tile, name and history.
@@ -178,8 +178,7 @@ Codex 7% 5h (45m)
   disconnects AI-Usage.
 - **Stays on your machine.** Settings, history and index live in `%APPDATA%\AI-Usage\`, browser
   profiles in `%LOCALAPPDATA%\AI-Usage\webview\`. No telemetry. Network traffic beyond the usage
-  pages: the Google token refresh for an expired Antigravity CLI sign-in, the update check, and on
-  your consent Microsoft's WebView2 installer.
+  pages: the update check and, on your consent, Microsoft's WebView2 installer.
 - **Plan prices are built in.** The plan forecast compares against list prices stored in the app,
   taken from each provider's own pricing page; nothing is fetched for them.
 - **Cost estimate downloads.** Only while it is on: a public price list from
@@ -187,13 +186,11 @@ Codex 7% 5h (45m)
   each at most once a day. Nothing about you is sent.
 - **Project colors** come from app icons (`.ico`, `.png`) inside the project folders named in the
   session logs; only the main color is kept.
-- **Speaks like your CLI.** The Antigravity token refresh uses the client id that ships inside your
-  installed Antigravity CLI.
 
 ## Get started
 
 1. Download the installer or a portable exe from the [latest release](../../releases/latest).
-2. Run it. Agents you are already signed in to show up on their own.
+2. Run it. Agents installed on this PC show up on their own.
 3. For the rest, open **Settings > Providers** and sign in through the built-in browser.
 
 | File | What it is |
@@ -204,8 +201,7 @@ Codex 7% 5h (45m)
 
 **Requirements:** Windows 10 (build 17763) or 11, x64 or ARM64, and the .NET 10 Desktop Runtime (the
 installer sets it up; the portable exe shows a download link). Browser sign-in uses the WebView2
-runtime, which the app offers to install when missing. Copilot needs `gh` signed in, Gemini the
-Antigravity CLI (`agy`).
+runtime, which the app offers to install when missing. Copilot needs `gh` signed in.
 
 **Updates:** a notice bar offers each new release; the installer closes the running copy and
 updates it, the portable copy swaps its own exe. Switch the check off under **Settings > System**.
@@ -245,8 +241,7 @@ Claude Code often writes the same response to its log several times. AI-Usage co
 once; tools that add up every line count the repeats too.
 
 **An agent shows no numbers.**
-Sign in under **Settings > Providers**. Copilot needs `gh auth login`, Gemini the account of the
-Antigravity CLI (`agy`).
+Sign in under **Settings > Providers**. Copilot needs `gh auth login`.
 
 **A tile says an agent is not answering or having problems.**
 AI-Usage keeps the last numbers, dimmed, and retries on its own. If it lasts, pick **Check Claude

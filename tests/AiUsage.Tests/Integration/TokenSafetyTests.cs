@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using AiUsage.Models;
 using AiUsage.Providers;
-using AiUsage.Providers.LocalLogin;
 using AiUsage.Services;
 
 namespace AiUsage.Tests;
@@ -27,12 +26,7 @@ public class TokenSafetyTests
 {
     private const string UpdateCheckRelativePath = "src/AiUsage/Services/UpdateCheck.cs";
 
-    // The second, and only other, file permitted an HttpClient: the local-login providers' single
-    // HTTP surface. It enforces its own fixed allow-list of read-only usage/quota and token-refresh
-    // URLs (proven below), so a bug can never turn it into a general web client.
-    private const string LocalLoginHttpRelativePath = "src/AiUsage/Providers/LocalLogin/LocalLoginHttp.cs";
-
-    // The third and last: the one file downloader behind the update download and the one-time download
+    // The second and last: the one file downloader behind the update download and the one-time download
     // of Microsoft's WebView2 bootstrapper. It follows its redirects by hand and refuses every address
     // its caller's host list does not name (proven below).
     private const string DownloaderRelativePath = "src/AiUsage/Services/AllowListedDownloader.cs";
@@ -42,7 +36,7 @@ public class TokenSafetyTests
     private const string UpdateHostRelativePath = "src/AiUsage/Services/UpdateHost.cs";
 
     private static readonly string[] HttpClientAllowedFiles =
-        [UpdateCheckRelativePath, LocalLoginHttpRelativePath, DownloaderRelativePath];
+        [UpdateCheckRelativePath, DownloaderRelativePath];
 
     private static readonly Regex HttpClientType = new(
         @"\b(?:HttpClient|WebRequest|WebClient|TcpClient|SocketsHttpHandler)\b", RegexOptions.Compiled);
@@ -228,20 +222,30 @@ public class TokenSafetyTests
         }
     }
 
+    /// <summary>No provider is read through another tool's sign-in or a token any more: Claude and
+    /// Gemini answer through the app's own browser session only. The removed routes (Google's token
+    /// endpoint, the Antigravity quota host, the stored-credential reader) must not come back.</summary>
     [Fact]
-    public void LocalLoginHttp_allows_only_read_only_usage_and_token_urls_never_a_chat_endpoint()
+    public void No_source_file_names_a_token_endpoint_a_cli_quota_host_or_the_credential_reader()
     {
-        // The exact reads the local-login providers make.
-        Assert.True(LocalLoginHttp.IsAllowedUrl("https://oauth2.googleapis.com/token"));
-        Assert.True(LocalLoginHttp.IsAllowedUrl("https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist"));
-        Assert.True(LocalLoginHttp.IsAllowedUrl("https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary"));
-        Assert.True(LocalLoginHttp.IsAllowedUrl("https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuota"));
+        string[] banned =
+        [
+            "cloudcode" + "-pa",
+            "oauth2.google" + "apis.com",
+            "AntigravityLocal" + "Login",
+            "AntigravityOAuth" + "Client",
+            "Windows" + "Credential",
+            "Cred" + "ReadW",
+        ];
+        var offenders = SourceFiles()
+            .SelectMany(f =>
+            {
+                var text = File.ReadAllText(f);
+                return banned.Where(b => text.Contains(b, StringComparison.OrdinalIgnoreCase)).Select(b => RelativePath(f) + " -> " + b);
+            })
+            .ToList();
 
-        // A chat/message/completion endpoint, or anything else, is refused before a socket opens.
-        Assert.False(LocalLoginHttp.IsAllowedUrl("https://api.anthropic.com/v1/messages"));
-        Assert.False(LocalLoginHttp.IsAllowedUrl("https://api.anthropic.com/api/oauth/usage"));
-        Assert.False(LocalLoginHttp.IsAllowedUrl("https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent"));
-        Assert.False(LocalLoginHttp.IsAllowedUrl("https://example.com/"));
+        Assert.True(offenders.Count == 0, "removed token route(s) named in the source:\n" + string.Join('\n', offenders));
     }
 
     [Fact]

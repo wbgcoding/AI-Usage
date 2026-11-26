@@ -116,7 +116,6 @@
   <data name="About.License" xml:space="preserve"><value>Licență MIT</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>Copiază toate detaliile</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>o sesiune web conectată</value></data>
-  <data name="About.ReadLocationAntigravity" xml:space="preserve"><value>conectarea Antigravity CLI de pe acest PC</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>conectarea GitHub CLI de pe acest PC</value></data>
   <data name="About.WhatThisReads" xml:space="preserve"><value>Ce citește acest program</value></data>
   <data name="About.ProviderSource" xml:space="preserve"><value>{0}: {1}</value></data>
@@ -290,7 +289,6 @@
   <data name="Settings.AddAccount" xml:space="preserve"><value>Adaugă alt cont</value></data>
   <data name="Settings.RemoveAccount" xml:space="preserve"><value>Elimină acest cont</value></data>
   <data name="Settings.Via.WebSession" xml:space="preserve"><value>prin sesiunea web</value></data>
-  <data name="Settings.Via.Antigravity" xml:space="preserve"><value>prin Antigravity CLI</value></data>
   <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>prin GitHub CLI</value></data>
   <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>prin fișierele de sesiune Codex</value></data>
   <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>prin fișierele Claude Code</value></data>
@@ -388,7 +386,7 @@
   <data name="Welcome.Title" xml:space="preserve"><value>Bun venit în AI-Usage</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>Acest widget arată cât din fereastra ta de consum a mai rămas la fiecare furnizor. Arată și când se resetează acea fereastră.</value></data>
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>Citește fișierele de consum pe care aceste instrumente le păstrează deja pe acest PC. Acolo unde te conectezi mai jos, citește și propria ta pagină de consum la furnizorul respectiv.</value></data>
-  <data name="Welcome.WhatItNever" xml:space="preserve"><value>Datele tale de consum rămân pe acest PC. AI-Usage comunică doar cu pagina de consum a fiecărui furnizor, cu Google pentru a reînnoi o conectare Antigravity expirată și cu GitHub pentru verificarea actualizărilor. Nu apelează niciodată un endpoint de chat, deci nu poate consuma niciodată din cota ta.</value></data>
+  <data name="Welcome.WhatItNever" xml:space="preserve"><value>Datele tale de consum rămân pe acest PC. AI-Usage comunică doar cu pagina de consum a fiecărui furnizor și cu GitHub pentru verificarea actualizărilor. Nu apelează niciodată un endpoint de chat, deci nu poate consuma niciodată din cota ta.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Gata</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Se încarcă datele…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>Interval</value></data>
@@ -626,7 +624,6 @@
   <data name="Tray.PausedUntil" xml:space="preserve"><value>Pauză până la {0}</value></data>
   <data name="Settings.Mica" xml:space="preserve"><value>Mica</value></data>
   <data name="Welcome.Found" xml:space="preserve"><value>Găsit</value></data>
-  <data name="Welcome.GeminiHint" xml:space="preserve"><value>Citește contul din Antigravity CLI (agy). Conectează-te acolo sau aici prin browser.</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>Necesită GitHub CLI (gh) conectat: rulează gh auth login.</value></data>
   <data name="About.Help" xml:space="preserve"><value>Ajutor și întrebări frecvente</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>Ajutor</value></data>

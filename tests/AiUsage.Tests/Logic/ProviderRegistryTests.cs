@@ -383,7 +383,8 @@ public class ProviderRegistryTests : IDisposable
         Assert.DoesNotContain("~/.codex/sessions", codexExtra.ReadLocations); // no local file for a further account
 
         var geminiExtra = providers.Single(p => p.AccountKey == "gemini#2");
-        Assert.DoesNotContain(LocalizationService.Instance["About.ReadLocationAntigravity"], geminiExtra.ReadLocations);
+        Assert.False(geminiExtra.HasLocalSource);
+        Assert.Equal([LocalizationService.Instance["About.ReadLocationWebSession"]], geminiExtra.ReadLocations); // only its web session
 
         var copilotExtra = providers.Single(p => p.AccountKey == "copilot#2");
         Assert.True(copilotExtra.SupportsMultipleAccounts);

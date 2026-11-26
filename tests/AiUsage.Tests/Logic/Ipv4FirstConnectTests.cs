@@ -27,7 +27,7 @@ public class Ipv4FirstConnectTests
     public void Every_app_HTTP_handler_connects_through_the_IPv4_first_step()
     {
         var root = FindRepoRoot();
-        foreach (var file in new[] { "src/AiUsage/Providers/LocalLogin/LocalLoginHttp.cs", "src/AiUsage/Services/UpdateCheck.cs", "src/AiUsage/Services/AllowListedDownloader.cs" })
+        foreach (var file in new[] { "src/AiUsage/Services/UpdateCheck.cs", "src/AiUsage/Services/AllowListedDownloader.cs" })
             Assert.Contains("ConnectCallback = Ipv4FirstConnect.ConnectAsync", File.ReadAllText(Path.Combine(root, file)), StringComparison.Ordinal);
     }
 

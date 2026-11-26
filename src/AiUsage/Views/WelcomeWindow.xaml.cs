@@ -131,7 +131,6 @@ public sealed class WelcomeRow : System.ComponentModel.INotifyPropertyChanged, I
     /// <summary>The muted extra line for a provider that depends on another tool, null for the rest.</summary>
     public static string? HintFor(string providerId) => providerId switch
     {
-        "gemini" => LocalizationService.Instance["Welcome.GeminiHint"],
         "copilot" => LocalizationService.Instance["Welcome.CopilotHint"],
         _ => null,
     };
