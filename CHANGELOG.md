@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.5.4] - unreleased
 
 ### Fixed
+- The history chart and its forecast no longer draw a line for a window you hid on the tile (for example a model window, the 5-hour or the weekly limit); showing it again brings the line back. The previous-week line follows the same rule.
 - A number and the word it counts now agree in every language, for example "1 token" instead of "1 tokens", "1 day" instead of "1 days" and the right Polish and Romanian forms. Texts with two numbers read as labels, for example "Cycles at the limit: 1 of 2".
 
 ## [1.5.3] - 2026-11-26

@@ -845,6 +845,81 @@ public class ProviderTileViewModelTests
     }
 
     [Fact]
+    public void AHiddenOtherWindowGetsNoChartSlot()
+    {
+        // Claude's shape: a scoped model window next to a weekly series that has no points in range.
+        var tile = new ProviderTileViewModel("claude", "Claude") { HiddenWindows = ["Window_Fable"] };
+        var points = new[]
+        {
+            new HistoryPoint(1, Now, WindowKind.FiveHour, 10, null),
+            new HistoryPoint(1, Now.AddMinutes(5), WindowKind.FiveHour, 12, null),
+            new HistoryPoint(1, Now, WindowKind.Other, 70, null, Label: "Window_Fable"),
+            new HistoryPoint(1, Now.AddMinutes(5), WindowKind.Other, 71, null, Label: "Window_Fable"),
+        };
+
+        tile.UpdateHistory(points, [], Now.AddDays(-1), Now);
+
+        Assert.Equal([10, 12], tile.FiveHourValues.Select(p => p.Percent));
+        Assert.Empty(tile.WeeklyValues);
+        Assert.Equal(LocalizationService.Instance["Window.Weekly"], tile.WeeklyLabelText);
+    }
+
+    [Fact]
+    public void AHiddenFiveHourWindowDrawsNoLineAndFreesItsSlot()
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude") { ShowFiveHour = false };
+        var points = new[]
+        {
+            new HistoryPoint(1, Now, WindowKind.FiveHour, 10, null),
+            new HistoryPoint(1, Now.AddMinutes(5), WindowKind.FiveHour, 12, null),
+            new HistoryPoint(1, Now, WindowKind.Weekly, 40, null),
+            new HistoryPoint(1, Now, WindowKind.Other, 70, null, Label: "Window_Sonnet"),
+            new HistoryPoint(1, Now.AddMinutes(5), WindowKind.Other, 71, null, Label: "Window_Sonnet"),
+        };
+        var previousWeek = new[]
+        {
+            new HistoryPoint(1, Now, WindowKind.FiveHour, 5, null),
+            new HistoryPoint(1, Now.AddMinutes(5), WindowKind.FiveHour, 6, null),
+        };
+
+        tile.UpdateHistory(points, previousWeek, Now.AddDays(-1), Now);
+
+        Assert.Equal([70, 71], tile.FiveHourValues.Select(p => p.Percent));
+        Assert.Equal([40], tile.WeeklyValues.Select(p => p.Percent));
+        Assert.Empty(tile.PreviousWeekValues);
+    }
+
+    [Fact]
+    public void ShowingAHiddenWindowAgainRestoresItsLine()
+    {
+        var tile = new ProviderTileViewModel("cursor", "Cursor");
+        tile.Apply(ThreeWindowSnapshot(10, 20, 30), Now);
+        var points = new[]
+        {
+            new HistoryPoint(1, Now, WindowKind.FiveHour, 10, null),
+            new HistoryPoint(1, Now, WindowKind.Other, 20, null, Label: "Window_CursorModels"),
+            new HistoryPoint(1, Now, WindowKind.Other, 30, null, Label: "Window_OtherModels"),
+        };
+        tile.UpdateHistory(points, [], Now.AddDays(-1), Now);
+        Assert.Equal([10], tile.FiveHourValues.Select(p => p.Percent));
+        Assert.Equal([20], tile.WeeklyValues.Select(p => p.Percent));
+
+        tile.WindowToggles.Single(t => t.Label == "Window_FiveHour").IsVisible = false;
+        Assert.Equal([20], tile.FiveHourValues.Select(p => p.Percent));
+        Assert.Equal([30], tile.WeeklyValues.Select(p => p.Percent));
+
+        tile.WindowToggles.Single(t => t.Label == "Window_CursorModels").IsVisible = false;
+        Assert.Equal([30], tile.FiveHourValues.Select(p => p.Percent));
+        Assert.Empty(tile.WeeklyValues);
+
+        tile.WindowToggles.Single(t => t.Label == "Window_FiveHour").IsVisible = true;
+        tile.WindowToggles.Single(t => t.Label == "Window_CursorModels").IsVisible = true;
+
+        Assert.Equal([10], tile.FiveHourValues.Select(p => p.Percent));
+        Assert.Equal([20], tile.WeeklyValues.Select(p => p.Percent));
+    }
+
+    [Fact]
     public void ASingleOtherWindowProviderFillsOnlyTheFirstChartSlot()
     {
         // Copilot/Gemini/Antigravity's shape: one Other label, no FiveHour/Weekly points.

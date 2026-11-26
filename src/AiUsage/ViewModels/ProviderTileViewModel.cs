@@ -1136,12 +1136,14 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     {
         ShowFiveHourChanged?.Invoke(this, value);
         ReapplyRowsFromLastSnapshot();
+        ReapplyHistoryFromLastRead();
     }
 
     partial void OnShowWeeklyChanged(bool value)
     {
         ShowWeeklyChanged?.Invoke(this, value);
         ReapplyRowsFromLastSnapshot();
+        ReapplyHistoryFromLastRead();
     }
 
     /// <summary>"Claude: Show this provider"/"Claude: Hide this provider" for the two provider-toggle
@@ -1883,6 +1885,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         foreach (var toggle in WindowToggles)
             SetToggleVisibilitySilently(toggle, ResolveToggleVisibility(toggle.Kind, toggle.Label));
         ReapplyRowsFromLastSnapshot();
+        ReapplyHistoryFromLastRead();
     }
 
     /// <summary>Assigns <see cref="WindowToggleViewModel.IsVisible"/> without going through <see
@@ -1922,6 +1925,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
                 else
                     HiddenWindows.Add(toggle.Label);
                 ReapplyRowsFromLastSnapshot();
+                ReapplyHistoryFromLastRead();
                 OtherWindowVisibilityChanged?.Invoke(this, EventArgs.Empty);
                 break;
         }
@@ -2038,6 +2042,13 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         IReadOnlyList<HistoryPoint> points, IReadOnlyList<HistoryPoint> previousWeekPoints,
         DateTimeOffset rangeStart, DateTimeOffset rangeEnd)
     {
+        _lastHistory = (points, previousWeekPoints, rangeStart, rangeEnd);
+
+        // The chart follows the tile: a window the user hid draws no line, takes no slot and gets
+        // no forecast (the recorded history itself stays whole, so it reappears when shown again).
+        points = [.. points.Where(p => ResolveToggleVisibility(p.Window, p.Label ?? ""))];
+        previousWeekPoints = [.. previousWeekPoints.Where(p => ResolveToggleVisibility(p.Window, p.Label ?? ""))];
+
         var fiveHour = points.Where(p => p.Window == WindowKind.FiveHour)
             .Select(p => new HistoryChart.ChartPoint(p.Timestamp, p.Percent)).ToArray();
         var weekly = points.Where(p => p.Window == WindowKind.Weekly)
@@ -2082,8 +2093,12 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         // comparing a five-hour window against the same clock time a week ago is meaningful, but
         // comparing it against a weekly figure is not, so the two kinds are never mixed. Always the
         // real WindowKind.Weekly/FiveHour data, never a slot that borrowed an Other series above.
-        var mirrorKind = weekly.Length >= 2 ? WindowKind.Weekly : WindowKind.FiveHour;
-        PreviousWeekValues = previousWeekPoints.Where(p => p.Window == mirrorKind)
+        // A hidden window has no line to compare against, so nothing is mirrored then.
+        WindowKind? mirrorKind = weekly.Length >= 2 ? WindowKind.Weekly
+            : ShowFiveHour ? WindowKind.FiveHour
+            : ShowWeekly ? WindowKind.Weekly
+            : null;
+        PreviousWeekValues = mirrorKind is null ? [] : previousWeekPoints.Where(p => p.Window == mirrorKind)
             .Select(p => new HistoryChart.ChartPoint(p.Timestamp, p.Percent)).ToArray();
 
         _forecastFiveHour = fiveHour;
@@ -2130,6 +2145,16 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
                 padded.Add(new HistoryChart.ChartPoint(end, series[^1].Percent));
             return padded;
         }
+    }
+
+    // The unfiltered input of the last history read, so a visibility change redraws the chart and
+    // its forecasts at once instead of waiting for the next read.
+    private (IReadOnlyList<HistoryPoint> Points, IReadOnlyList<HistoryPoint> PreviousWeek, DateTimeOffset Start, DateTimeOffset End)? _lastHistory;
+
+    private void ReapplyHistoryFromLastRead()
+    {
+        if (_lastHistory is { } last)
+            UpdateHistory(last.Points, last.PreviousWeek, last.Start, last.End);
     }
 
     // The five-hour and weekly series of the last history read, so a row rebuild or a density switch
