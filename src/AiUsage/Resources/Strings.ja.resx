@@ -324,7 +324,6 @@
   <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>その他の枠</value></data>
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>このしきい値を削除</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>個別のしきい値はありません。すべてのエージェントが上の値を使います。</value></data>
-  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>このエージェントには、この枠の個別の値がすでにあります。</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>毎日アップデートを確認</value></data>
   <data name="Settings.AutoUpdate" xml:space="preserve"><value>画面ロック中に自動で更新</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>通知しない時間帯</value></data>
@@ -778,6 +777,7 @@
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>このプロバイダーのすべての通知をオンまたはオフにします。</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>このプロバイダーのウィンドウが警告後に再び使えるようになったときに通知します。</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>このウィンドウの使用量がスライダーの値に達すると通知します。</value></data>
+  <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>すべてのアカウントで、各ウィンドウの個別のしきい値が設定済みです。</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>プロバイダーのタイルにあるこのウィンドウのバーを表示または非表示にします。</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>このプロバイダーのデータをこのPC上のファイルからのみ読み取り、Webセッションは使いません。オフにすると、再サインインなしでWebからの読み取りを再開します。</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>このプロバイダーを読み取らない</value></data>

@@ -2365,7 +2365,7 @@ public class ProviderTileViewModelTests
     {
         var tile = new ProviderTileViewModel("claude", "Claude");
         var agents = new[] { Choice.WithFixedLabel("Claude", "claude") };
-        var thresholdRow = new ThresholdOverrideRowViewModel(agents, "claude", OverrideWindow.Weekly, 80, true, true, true, () => { }, _ => { });
+        var thresholdRow = new ThresholdOverrideRowViewModel(agents, "claude", OverrideWindow.Weekly, 80, true, true, true, _ => { }, _ => { });
         var choice = new Choice<string>("Settings.Section.Display", "Display");
 
         foreach (var text in new[] { tile.ToString(), thresholdRow.ToString(), choice.ToString() })

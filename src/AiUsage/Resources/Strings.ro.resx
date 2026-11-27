@@ -336,7 +336,6 @@
   <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Alte ferestre</value></data>
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Elimină acest prag</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Niciun prag propriu. Fiecare agent folosește valorile de mai sus.</value></data>
-  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Acest agent are deja o valoare proprie pentru această fereastră.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Caută zilnic actualizări</value></data>
   <data name="Settings.AutoUpdate" xml:space="preserve"><value>Actualizează când ecranul e blocat</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Fără notificări între</value></data>
@@ -820,6 +819,7 @@
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Pornește sau oprește toate notificările acestui furnizor.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Notifică atunci când o fereastră a acestui furnizor este din nou liberă după un avertisment.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Notifică atunci când consumul acestei ferestre atinge valoarea de pe cursor.</value></data>
+  <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>Fiecare cont are deja un prag propriu pentru fiecare fereastră.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Arată sau ascunde bara acestei ferestre în cardul furnizorului.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Citește datele acestui furnizor doar din fișierele de pe acest PC și omite sesiunea web. Dezactivează opțiunea pentru a relua citirea online fără o nouă autentificare.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Nu interoga acest furnizor</value></data>

@@ -574,7 +574,7 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public void TheAddButtonAddsAFiveHourRowAtTheCurrentDefaultForTheFirstAccountWithoutOne()
+    public void TheAddButtonAddsARowAtTheCurrentDefaultForTheFirstAccountsFirstFreeWindow()
     {
         var (vm, settings) = Build();
         vm.DefaultThreshold = 72;
@@ -584,13 +584,13 @@ public partial class SettingsViewModelTests : IDisposable
         vm.AddThresholdOverrideCommand.Execute(null);
 
         Assert.False(vm.HasNoOverrides);
-        Assert.Equal(2, vm.OverrideRows.Count);
-        Assert.Equal(first, vm.OverrideRows[0].AgentId);
-        Assert.NotEqual(first, vm.OverrideRows[1].AgentId);
-        Assert.All(vm.OverrideRows, r => Assert.Equal((OverrideWindow.FiveHour, 72.0, true), (r.Window, r.Percent, r.Enabled)));
-        Assert.All(vm.OverrideRows, r => Assert.False(r.IsDuplicate));
-        var own = Assert.Single(settings.Providers[first].ThresholdOverrides);
-        Assert.Equal((WindowKind.FiveHour, 72.0), (own.KindValue, own.Percent));
+        Assert.Equal(
+            [(first, OverrideWindow.FiveHour), (first, OverrideWindow.Weekly)],
+            vm.OverrideRows.Select(r => (r.AgentId, r.Window)).ToList());
+        Assert.All(vm.OverrideRows, r => Assert.Equal((72.0, true), (r.Percent, r.Enabled)));
+        Assert.Equal(
+            [(WindowKind.FiveHour, 72.0), (WindowKind.Weekly, 72.0)],
+            settings.Providers[first].ThresholdOverrides.Select(own => (own.KindValue, own.Percent)).ToList());
     }
 
     [Fact]
@@ -607,24 +607,91 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.Empty(settings.Providers["claude"].ThresholdOverrides);
     }
 
+    // Two accounts the person gave the same own name still read apart: the login comes first.
     [Fact]
-    public void ARowForTheSameAgentAndWindowIsFlaggedAndNotStored()
+    public void AnAgentChoiceNamesTheAccountsLoginRatherThanItsOwnName()
+    {
+        var settings = new AppSettings();
+        settings.Accounts["claude#2"] = "claude";
+        var (vm, _) = Build(settings, providers: [new("codex"), new("claude"), new("claude", "claude#2"), new("gemini"), new("copilot")]);
+        var tile = vm.Main.Tiles.Single(t => t.ProviderId == "claude#2");
+        tile.AccountName = "Work";
+
+        tile.Apply(
+            new ProviderSnapshot("claude#2", [], null, SourceKind.None, Now, null, ProviderStatus.NoLocalData, null) with { AccountLabel = "user@example" }, Now);
+
+        Assert.Equal(tile.AccountChoiceText, vm.AgentChoices.Single(c => c.Value == "claude#2").Label);
+        Assert.Contains("user@example", tile.AccountChoiceText, StringComparison.Ordinal);
+    }
+
+    // Each account and window pair has at most one row: a pair another row holds is not offered.
+    [Fact]
+    public void ARowsWindowListLeavesOutTheWindowsItsAccountHasAnotherRowFor()
     {
         var (vm, settings) = Build();
         var first = AddOwnRow(vm, "claude", OverrideWindow.Weekly);
         first.Percent = 60;
-        var second = AddOwnRow(vm, "claude", OverrideWindow.Weekly);
-        second.Percent = 90;
+        var second = AddOwnRow(vm, "claude", OverrideWindow.FiveHour);
 
-        Assert.False(first.IsDuplicate);
-        Assert.True(second.IsDuplicate);
-        var own = Assert.Single(settings.Providers["claude"].ThresholdOverrides);
-        Assert.Equal(60, own.Percent);
-
-        second.SelectedWindow = second.Windows.Single(w => w.Value == OverrideWindow.Other);
-
-        Assert.False(second.IsDuplicate);
+        Assert.DoesNotContain(second.Windows, w => w.Value == OverrideWindow.Weekly);
+        Assert.DoesNotContain(first.Windows, w => w.Value == OverrideWindow.FiveHour);
+        Assert.Contains(first.Windows, w => w.Value == OverrideWindow.Weekly);
         Assert.Equal(2, settings.Providers["claude"].ThresholdOverrides.Count);
+
+        second.RemoveCommand.Execute(null);
+
+        Assert.Contains(first.Windows, w => w.Value == OverrideWindow.FiveHour);
+    }
+
+    [Fact]
+    public void AnAccountWithARowForEveryWindowIsNotOfferedToAnotherRow()
+    {
+        var (vm, _) = Build();
+        foreach (var window in Enum.GetValues<OverrideWindow>())
+            AddOwnRow(vm, "claude", window);
+        var other = AddOwnRow(vm, "codex", OverrideWindow.FiveHour);
+
+        Assert.DoesNotContain(other.Agents, a => a.Value == "claude");
+        Assert.All(vm.OverrideRows.Where(r => r.AgentId == "claude"), r => Assert.Contains(r.Agents, a => a.Value == "claude"));
+    }
+
+    // Picking another account for a row whose window that account already uses moves the row to the
+    // account's first free window instead of making a second row for the same pair.
+    [Fact]
+    public void PickingAnAccountThatUsesTheRowsWindowMovesTheRowToAFreeWindow()
+    {
+        var (vm, settings) = Build();
+        AddOwnRow(vm, "claude", OverrideWindow.FiveHour).Percent = 60;
+        var row = AddOwnRow(vm, "codex", OverrideWindow.FiveHour);
+        row.Percent = 70;
+
+        row.SelectedAgent = vm.AgentChoices.Single(c => c.Value == "claude");
+
+        Assert.Equal(OverrideWindow.Weekly, row.Window);
+        Assert.Contains(row.Windows, w => w.Value == OverrideWindow.Weekly);
+        Assert.Equal(
+            [(WindowKind.FiveHour, 60.0), (WindowKind.Weekly, 70.0)],
+            settings.Providers["claude"].ThresholdOverrides.Select(o => (o.KindValue, o.Percent)).ToList());
+    }
+
+    [Fact]
+    public void TheAddButtonIsDisabledWithATipOnceEveryAccountHasARowForEveryWindow()
+    {
+        var (vm, _) = Build(providers: [new("claude"), new("codex")]);
+        Assert.True(vm.AddThresholdOverrideCommand.CanExecute(null));
+        Assert.Null(vm.AddThresholdOverrideTip);
+
+        for (var i = 0; i < 2 * Enum.GetValues<OverrideWindow>().Length; i++)
+            vm.AddThresholdOverrideCommand.Execute(null);
+
+        Assert.Equal(8, vm.OverrideRows.Select(r => (r.AgentId, r.Window)).Distinct().Count());
+        Assert.False(vm.AddThresholdOverrideCommand.CanExecute(null));
+        Assert.Equal(LocalizationService.Instance["Tip.Settings.Threshold.AddNone"], vm.AddThresholdOverrideTip);
+
+        vm.OverrideRows[^1].RemoveCommand.Execute(null);
+
+        Assert.True(vm.AddThresholdOverrideCommand.CanExecute(null));
+        Assert.Null(vm.AddThresholdOverrideTip);
     }
 
     [Fact]

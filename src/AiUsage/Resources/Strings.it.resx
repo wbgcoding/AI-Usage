@@ -330,7 +330,6 @@
   <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Altre finestre</value></data>
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Rimuovi questa soglia</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Nessuna soglia personalizzata. Ogni agente usa i valori qui sopra.</value></data>
-  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Questo agente ha già un valore personalizzato per questa finestra.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Cerca aggiornamenti ogni giorno</value></data>
   <data name="Settings.AutoUpdate" xml:space="preserve"><value>Aggiorna a schermo bloccato</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Nessuna notifica tra le</value></data>
@@ -799,6 +798,7 @@
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Attiva o disattiva tutte le notifiche di questo provider.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Avvisa quando una finestra di questo provider è di nuovo libera dopo un avviso.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Avvisa quando l'utilizzo di questa finestra raggiunge il valore del cursore.</value></data>
+  <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>Ogni account ha già una soglia personalizzata per ogni finestra.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Mostra o nasconde la barra di questa finestra nel riquadro del provider.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Legge questo provider solo da file su questo PC e salta la sua sessione web. Disattivandolo, la lettura web riprende senza un nuovo accesso.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Non leggere questo provider</value></data>

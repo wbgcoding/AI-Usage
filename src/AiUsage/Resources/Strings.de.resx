@@ -329,7 +329,6 @@
   <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Weitere Fenster</value></data>
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Diese Schwelle entfernen</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Keine eigenen Schwellen. Jeder Agent nutzt die Werte oben.</value></data>
-  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Für dieses Fenster hat der Agent schon einen eigenen Wert.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Täglich nach Updates suchen</value></data>
   <data name="Settings.AutoUpdate" xml:space="preserve"><value>Bei gesperrtem Bildschirm updaten</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Keine Meldungen zwischen</value></data>
@@ -798,6 +797,7 @@
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Schaltet alle Meldungen dieses Anbieters ein oder aus.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Meldet sich, wenn ein Fenster dieses Anbieters nach einer Warnung wieder frei ist.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Meldet sich, wenn die Auslastung dieses Fensters den Wert am Regler erreicht.</value></data>
+  <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>Jedes Konto hat schon für jedes Fenster eine eigene Schwelle.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Blendet den Balken dieses Fensters in der Kachel des Anbieters ein oder aus.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Liest diesen Anbieter nur aus Dateien auf diesem PC und lässt seine Websitzung aus. Ausschalten nimmt das Lesen im Web ohne neue Anmeldung wieder auf.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Diesen Anbieter nicht abfragen</value></data>

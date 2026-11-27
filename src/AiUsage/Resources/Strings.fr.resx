@@ -330,7 +330,6 @@
   <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Autres fenêtres</value></data>
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Supprimer ce seuil</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Aucun seuil personnalisé. Chaque agent utilise les valeurs ci-dessus.</value></data>
-  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Cet agent a déjà une valeur personnalisée pour cette fenêtre.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Chercher les mises à jour chaque jour</value></data>
   <data name="Settings.AutoUpdate" xml:space="preserve"><value>Mettre à jour pendant le verrouillage</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Pas de notifications entre</value></data>
@@ -799,6 +798,7 @@
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Active ou désactive toutes les notifications de ce fournisseur.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Prévient quand une fenêtre de ce fournisseur est de nouveau libre après un avertissement.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Prévient quand l'utilisation de cette fenêtre atteint la valeur du curseur.</value></data>
+  <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>Chaque compte a déjà un seuil personnalisé pour chaque fenêtre.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Affiche ou masque la barre de cette fenêtre dans la tuile du fournisseur.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Lit les données de ce fournisseur uniquement dans les fichiers de ce PC et ignore la session web. Désactive cette option pour reprendre la lecture en ligne sans te reconnecter.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Ne pas interroger ce fournisseur</value></data>

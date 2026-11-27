@@ -276,11 +276,19 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// two defaults; <see cref="PersistOverrides"/> turns them into the stored settings.</summary>
     public ObservableCollection<ThresholdOverrideRowViewModel> OverrideRows { get; } = [];
 
-    /// <summary>The agents an own-threshold row can pick, one per account.</summary>
+    /// <summary>Every account an own-threshold row can name, one choice per account; each row offers
+    /// the part of it that still has a free window.</summary>
     public ObservableCollection<Choice<string>> AgentChoices { get; } = [];
 
     /// <summary>True while the list is empty: it shows a one-line hint instead.</summary>
     public bool HasNoOverrides => OverrideRows.Count == 0;
+
+    /// <summary>False once every account has a row for every window: the add button is disabled then.</summary>
+    public bool CanAddThresholdOverride => FirstFreeOverride() is not null;
+
+    /// <summary>The disabled add button's tooltip; none while it can add.</summary>
+    public string? AddThresholdOverrideTip =>
+        CanAddThresholdOverride ? null : LocalizationService.Instance["Tip.Settings.Threshold.AddNone"];
 
     /// <summary>The closed tray-popup account list: how many accounts the popup shows.</summary>
     public string TrayPopupSummary => TrayPopupSummaryText(Main.Tiles.Count(tile => tile.ShowInTrayPopup), Main.Tiles.Count);
@@ -819,12 +827,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         if (e.PropertyName == nameof(ProviderTileViewModel.ShowInTrayPopup))
             RaiseTrayPopupSummary();
-        if (sender is not ProviderTileViewModel tile || e.PropertyName != nameof(ProviderTileViewModel.HeaderDisplayName))
+        if (sender is not ProviderTileViewModel tile || e.PropertyName != nameof(ProviderTileViewModel.AccountChoiceText))
             return;
         foreach (var choice in AgentChoices)
         {
             if (choice.Value == tile.ProviderId)
-                choice.Label = tile.HeaderDisplayName;
+                choice.Label = tile.AccountChoiceText;
         }
 
         foreach (var row in OverrideRows)
@@ -857,7 +865,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
                 _watchedTiles.Add(tile);
                 if (!_settings.Providers.ContainsKey(tile.ProviderId))
                     _settings.Providers[tile.ProviderId] = new ProviderSettings();
-                AgentChoices.Add(Choice.WithFixedLabel(tile.HeaderDisplayName, tile.ProviderId));
+                AgentChoices.Add(Choice.WithFixedLabel(tile.AccountChoiceText, tile.ProviderId));
             }
 
             foreach (var tile in Main.Tiles)
@@ -882,7 +890,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             _loadingOverrideRows = false;
         }
 
-        MarkDuplicateOverrides();
+        NarrowOverrideChoices();
         OnPropertyChanged(nameof(HasNoOverrides));
         RaiseTrayPopupSummary();
     }
@@ -905,21 +913,101 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     private ThresholdOverrideRowViewModel NewOverrideRow(
         string agentId, OverrideWindow window, double percent, bool enabled, bool notificationsEnabled, bool notifyOnResetEnabled) =>
-        new(AgentChoices, agentId, window, percent, enabled, notificationsEnabled, notifyOnResetEnabled, PersistOverrides, RemoveOverrideRow);
+        new(AgentChoices, agentId, window, percent, enabled, notificationsEnabled, notifyOnResetEnabled, OnOverrideRowChanged, RemoveOverrideRow);
 
-    /// <summary>Adds an own threshold for the first visible account's 5-hour window at the current
-    /// default (an account that has none yet is preferred, so the new row is not a duplicate at once).</summary>
-    [RelayCommand]
+    private static readonly OverrideWindow[] OverrideWindows = Enum.GetValues<OverrideWindow>();
+
+    // Set while the rows' lists are narrowed or a row is moved to a free window, so those changes do
+    // not start another round.
+    private bool _narrowingOverrideChoices;
+
+    /// <summary>The (account, window) pairs that already have a row, leaving out <paramref name="except"/>.</summary>
+    private HashSet<(string AgentId, OverrideWindow Window)> UsedOverridePairs(ThresholdOverrideRowViewModel? except) =>
+        OverrideRows.Where(row => row != except).Select(row => (row.AgentId, row.Window)).ToHashSet();
+
+    private static OverrideWindow? FirstFreeWindow(string agentId, HashSet<(string AgentId, OverrideWindow Window)> used)
+    {
+        foreach (var window in OverrideWindows)
+        {
+            if (!used.Contains((agentId, window)))
+                return window;
+        }
+
+        return null;
+    }
+
+    /// <summary>The first account with a window that has no row yet (a visible account first), and
+    /// that window; null when every account has a row for every window.</summary>
+    private (string AgentId, OverrideWindow Window)? FirstFreeOverride()
+    {
+        var used = UsedOverridePairs(null);
+        var accounts = Main.Tiles.Where(tile => !tile.IsHidden).Concat(Main.Tiles).Select(tile => tile.ProviderId);
+        foreach (var agentId in accounts)
+        {
+            if (FirstFreeWindow(agentId, used) is { } window)
+                return (agentId, window);
+        }
+
+        return null;
+    }
+
+    /// <summary>Lets each row offer only the accounts and windows no other row holds, so every
+    /// (account, window) pair has at most one row, and updates the add button.</summary>
+    private void NarrowOverrideChoices()
+    {
+        _narrowingOverrideChoices = true;
+        try
+        {
+            foreach (var row in OverrideRows)
+            {
+                var used = UsedOverridePairs(row);
+                row.OfferOnly(agentId => FirstFreeWindow(agentId, used) is not null, window => !used.Contains((row.AgentId, window)));
+            }
+        }
+        finally
+        {
+            _narrowingOverrideChoices = false;
+        }
+
+        AddThresholdOverrideCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(CanAddThresholdOverride));
+        OnPropertyChanged(nameof(AddThresholdOverrideTip));
+    }
+
+    /// <summary>A row's value changed. A row pointed at an account that already has a row for its window
+    /// moves to that account's first free window (the account list only offers accounts with one).</summary>
+    private void OnOverrideRowChanged(ThresholdOverrideRowViewModel row)
+    {
+        if (_loadingOverrideRows || _narrowingOverrideChoices)
+            return;
+        var used = UsedOverridePairs(row);
+        if (used.Contains((row.AgentId, row.Window)) && FirstFreeWindow(row.AgentId, used) is { } free)
+        {
+            _narrowingOverrideChoices = true;
+            try
+            {
+                row.SelectWindow(free);
+            }
+            finally
+            {
+                _narrowingOverrideChoices = false;
+            }
+        }
+
+        NarrowOverrideChoices();
+        PersistOverrides();
+    }
+
+    /// <summary>Adds an own threshold at the current default for the first account that has a window
+    /// without one (a visible account first), on that window.</summary>
+    [RelayCommand(CanExecute = nameof(CanAddThresholdOverride))]
     private void AddThresholdOverride()
     {
-        if (AgentChoices.Count == 0)
+        if (FirstFreeOverride() is not { } free)
             return;
-        var visible = Main.Tiles.Where(tile => !tile.IsHidden).Select(tile => tile.ProviderId).ToList();
-        var candidates = visible.Count > 0 ? visible : Main.Tiles.Select(tile => tile.ProviderId).ToList();
-        var agentId = candidates.FirstOrDefault(id => !OverrideRows.Any(row => row.AgentId == id && row.Window == OverrideWindow.FiveHour))
-            ?? candidates[0];
-        OverrideRows.Add(NewOverrideRow(agentId, OverrideWindow.FiveHour, _settings.DefaultThreshold, true, true, true));
+        OverrideRows.Add(NewOverrideRow(free.AgentId, free.Window, _settings.DefaultThreshold, true, true, true));
         OnPropertyChanged(nameof(HasNoOverrides));
+        NarrowOverrideChoices();
         PersistOverrides();
     }
 
@@ -927,29 +1015,21 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         OverrideRows.Remove(row);
         OnPropertyChanged(nameof(HasNoOverrides));
+        NarrowOverrideChoices();
         PersistOverrides();
     }
 
-    private void MarkDuplicateOverrides()
-    {
-        var seen = new HashSet<(string, OverrideWindow)>();
-        foreach (var row in OverrideRows)
-            row.IsDuplicate = !seen.Add((row.AgentId, row.Window));
-    }
-
-    /// <summary>Writes the listed rows into the live settings: per account its own thresholds (the
-    /// first row per window only, a repeated one is shown with a notice and not stored) and its two
-    /// notification switches (from the "All windows" row, or back to on when it has none).</summary>
+    /// <summary>Writes the listed rows into the live settings: per account its own thresholds and its
+    /// two notification switches (from the "All windows" row, or back to on when it has none).</summary>
     private void PersistOverrides()
     {
         if (_loadingOverrideRows)
             return;
-        MarkDuplicateOverrides();
         foreach (var tile in Main.Tiles)
         {
             if (!_settings.Providers.TryGetValue(tile.ProviderId, out var providerSettings))
                 continue;
-            var own = OverrideRows.Where(row => !row.IsDuplicate && row.AgentId == tile.ProviderId).ToList();
+            var own = OverrideRows.Where(row => row.AgentId == tile.ProviderId).DistinctBy(row => row.Window).ToList();
             providerSettings.ThresholdOverrides = own
                 .Where(row => !row.IsAllWindows)
                 .Select(row => new ThresholdOverride { Kind = ToWindowKind(row.Window).ToString(), Percent = row.Percent, Enabled = row.Enabled })
@@ -1048,6 +1128,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Main.RefreshProviderIntervalLabels();
         foreach (var row in OverrideRows)
             row.RefreshLabels();
+        OnPropertyChanged(nameof(AddThresholdOverrideTip));
         RaiseTrayPopupSummary();
         OnPropertyChanged(nameof(RefreshSecondsLabel));
         OnPropertyChanged(nameof(RetentionLabel));

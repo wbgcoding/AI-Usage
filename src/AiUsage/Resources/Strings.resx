@@ -330,7 +330,6 @@
   <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Other windows</value></data>
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Remove this threshold</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>No own thresholds. Every agent uses the values above.</value></data>
-  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>This agent already has an own value for this window.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Check for updates daily</value></data>
   <data name="Settings.AutoUpdate" xml:space="preserve"><value>Install updates when the screen locks</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>No notifications between</value></data>
@@ -799,6 +798,7 @@
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Turns all notifications for this provider on or off.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Notifies when this provider's window is free again after a warning.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Notifies when this window's usage reaches the value on the slider.</value></data>
+  <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>Every account already has its own threshold for each window.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Shows or hides this window's bar in the provider's tile.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Reads this provider only from files on this PC and skips its web session. Turning it off resumes the web read without a new sign-in.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Don't read this provider</value></data>

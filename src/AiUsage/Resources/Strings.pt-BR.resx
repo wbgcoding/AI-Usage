@@ -330,7 +330,6 @@
   <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Outras janelas</value></data>
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Remover este limite</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Nenhum limite próprio. Todos os agentes usam os valores acima.</value></data>
-  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Este agente já tem um valor próprio para esta janela.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Verificar atualizações todo dia</value></data>
   <data name="Settings.AutoUpdate" xml:space="preserve"><value>Atualizar com a tela bloqueada</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Sem avisos entre</value></data>
@@ -799,6 +798,7 @@
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Liga ou desliga todos os avisos deste provedor.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Avisa quando uma janela deste provedor fica livre de novo após um alerta.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Avisa quando o uso desta janela atinge o valor do controle deslizante.</value></data>
+  <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>Cada conta já tem um limite próprio para cada janela.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Mostra ou oculta a barra desta janela no bloco do provedor.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Lê os dados deste provedor somente dos arquivos neste PC e ignora a sessão web. Ao desativar a opção, a leitura pela web é retomada sem novo login.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Não consultar este provedor</value></data>

@@ -330,7 +330,6 @@
   <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Andere vensters</value></data>
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Deze drempel verwijderen</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Geen eigen drempels. Elke agent gebruikt de waarden hierboven.</value></data>
-  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Deze agent heeft al een eigen waarde voor dit venster.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Dagelijks op updates controleren</value></data>
   <data name="Settings.AutoUpdate" xml:space="preserve"><value>Bijwerken als het scherm vergrendeld is</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Geen meldingen tussen</value></data>
@@ -799,6 +798,7 @@
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Zet alle meldingen van deze aanbieder aan of uit.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Meldt wanneer een venster van deze aanbieder na een waarschuwing weer vrij is.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Meldt wanneer het verbruik van dit venster de waarde op de schuifregelaar bereikt.</value></data>
+  <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>Elk account heeft al een eigen drempel voor elk venster.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Toont of verbergt de balk van dit venster in de tegel van de aanbieder.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Leest deze aanbieder alleen uit bestanden op deze pc en slaat de websessie over. Uitzetten hervat het lezen via het web zonder nieuwe aanmelding.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Deze aanbieder niet uitlezen</value></data>

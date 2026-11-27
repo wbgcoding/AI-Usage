@@ -330,7 +330,6 @@
   <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Otras ventanas</value></data>
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Quitar este umbral</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Sin umbrales propios. Todos los agentes usan los valores de arriba.</value></data>
-  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Este agente ya tiene un valor propio para esta ventana.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Buscar actualizaciones a diario</value></data>
   <data name="Settings.AutoUpdate" xml:space="preserve"><value>Actualizar con la pantalla bloqueada</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Sin avisos entre las</value></data>
@@ -799,6 +798,7 @@
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Activa o desactiva todos los avisos de este proveedor.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Avisa cuando una ventana de este proveedor vuelve a estar libre tras una alerta.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Avisa cuando el uso de esta ventana alcanza el valor del control deslizante.</value></data>
+  <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>Cada cuenta ya tiene su propio umbral para cada ventana.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Muestra u oculta la barra de esta ventana en el mosaico del proveedor.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Lee este proveedor solo desde archivos de este PC y omite su sesión web. Al desactivarlo se reanuda la lectura web sin un nuevo inicio de sesión.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>No consultar este proveedor</value></data>

@@ -755,7 +755,8 @@
                                Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,4"
                                Visibility="{Binding HasNoOverrides, Converter={StaticResource BoolToVis}}"/>
                     <!-- One line per own threshold: agent, window, then its value; the "All windows" choice has
-                         no value, it carries the agent's two notification switches instead. -->
+                         no value, it carries the agent's two notification switches instead. Each account and
+                         window pair has at most one line: a line's two lists offer only free pairs. -->
                     <ItemsControl ItemsSource="{Binding OverrideRows}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -797,13 +798,12 @@
                                         <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.NotifyOnReset]}" IsChecked="{Binding NotifyOnResetEnabled}" IsEnabled="{Binding NotificationsEnabled}"
                                                   ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotifyOnResetForProvider]}" AutomationProperties.Name="{Binding NotifyOnResetFullLabel}"/>
                                     </WrapPanel>
-                                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Duplicate]}" FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Level.Crit}"
-                                               TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding IsDuplicate, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Add]}" Command="{Binding AddThresholdOverrideCommand}" Style="{StaticResource AiUsageQuietButton}"
+                            ToolTip="{Binding AddThresholdOverrideTip}" ToolTipService.ShowOnDisabled="True"
                             HorizontalAlignment="Left" Margin="0,2,0,0" Cursor="Hand"/>
                 </StackPanel>
             </Border>
