@@ -56,7 +56,8 @@ public sealed class WebUsageSource
     // The direct read (see DirectReadRoutes): the cookies one browser read handed over, in memory only,
     // and the last state a line was written for, so a steady direct read logs once, not every tick.
     private DirectReadOptions? _direct;
-    private CapturedSession? _session;
+    // Volatile: a companion read (the Claude Console credit) borrows it from another thread.
+    private volatile CapturedSession? _session;
     private string? _loggedDirectState;
 
     /// <summary>What a route needs to read without a browser: its own requests, the way to take the
@@ -75,6 +76,20 @@ public sealed class WebUsageSource
     {
         _direct = options;
         return this;
+    }
+
+    /// <summary>A client on the provider's own site with the cookies the last browser read handed over,
+    /// for a companion read of the same account (the Claude Console credit) that must not start the
+    /// released browser again. Null while no session is held or the session's runner is closed. The
+    /// cookies stay in memory; a refused answer there is the companion's to judge, the usage read keeps
+    /// its own fallback.</summary>
+    internal DirectWebHttp? HeldSessionHttp()
+    {
+        var options = _direct;
+        if (options is null || !DirectReadRoutes.IsEnabled(Descriptor.ProviderId) || options.IsClosed?.Invoke() == true)
+            return null;
+
+        return _session is { } session ? new DirectWebHttp(options.Reader.BaseUri, session, options.Handler) : null;
     }
 
     /// <summary>Which provider this instance reads for - carried mainly so callers and future

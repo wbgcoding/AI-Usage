@@ -33,7 +33,21 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         Failed,
     }
 
+    /// <summary>The two requests of one read: the organisation list and the credit address of one
+    /// organisation, each answering with the envelope of <see cref="ClaudeConsoleCreditScript"/>.</summary>
+    private sealed record Requests(
+        Func<CancellationToken, Task<string>> ListOrganizations, Func<string, CancellationToken, Task<string>> FetchCredits);
+
+    private static Requests ViaScripts(Func<string, CancellationToken, Task<string>> run) => new(
+        ct => run(ClaudeConsoleCreditScript.ListOrganizations(), ct),
+        (path, ct) => run(ClaudeConsoleCreditScript.FetchCredits(path), ct));
+
+    private static Requests ViaHeldSession(DirectWebHttp http) => new(
+        ct => ClaudeConsoleCreditDirect.ListOrganizationsAsync(http, ct),
+        (path, ct) => ClaudeConsoleCreditDirect.FetchCreditsAsync(http, path, ct));
+
     private readonly Func<string, CancellationToken, Task<string>>? _siteRun;
+    private readonly Func<DirectWebHttp?>? _siteDirect;
     private readonly Func<ConsoleRunner>? _createConsoleRunner;
     private readonly TimeProvider _time;
     private readonly object _gate = new();
@@ -62,11 +76,16 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
     /// only when the first route did not deliver; null when no console route exists.</param>
     /// <param name="hasProfile">False while the account has no browser profile at all: no sign-in exists on
     /// either site, so no hidden browser is started just to learn that.</param>
+    /// <param name="siteDirect">The claude.ai session the usage read holds without a browser (see
+    /// <see cref="WebUsageSource.HeldSessionHttp"/>); while it returns one, the claude.ai route asks
+    /// through it and never through <paramref name="siteRun"/>, so the released browser stays closed.</param>
     internal ClaudeConsoleCreditSource(
         Func<string, CancellationToken, Task<string>>? siteRun, Func<ConsoleRunner>? createConsoleRunner, TimeProvider? time = null,
-        Func<bool>? hasProfile = null, Func<StoredApiCredit?>? loadStored = null, Action<StoredApiCredit?>? saveStored = null)
+        Func<bool>? hasProfile = null, Func<StoredApiCredit?>? loadStored = null, Action<StoredApiCredit?>? saveStored = null,
+        Func<DirectWebHttp?>? siteDirect = null)
     {
         _siteRun = siteRun;
+        _siteDirect = siteDirect;
         _createConsoleRunner = createConsoleRunner;
         _time = time ?? TimeProvider.System;
         _hasProfile = hasProfile ?? (() => true);
@@ -335,10 +354,18 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
 
     private async Task<Step> ReadViaSiteAsync(List<string> outcome, CancellationToken ct)
     {
+        // The usage read released its browser and holds the cookies: the credit is asked the same way.
+        if (_siteDirect?.Invoke() is { } http)
+        {
+            var (directStep, directStage) = await TryReadAsync(ViaHeldSession(http), ClaudeCreditRoute.ClaudeSignIn, ct);
+            outcome.Add("claude.ai direct " + Word(directStep) + directStage);
+            return directStep;
+        }
+
         if (_siteRun is null)
             return Step.NotSignedIn;
 
-        var (step, stage) = await TryReadAsync(_siteRun, ClaudeCreditRoute.ClaudeSignIn, ct);
+        var (step, stage) = await TryReadAsync(ViaScripts(_siteRun), ClaudeCreditRoute.ClaudeSignIn, ct);
         outcome.Add("claude.ai " + Word(step) + stage);
         return step;
     }
@@ -366,7 +393,7 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
             console = _console ??= _createConsoleRunner();
         }
 
-        var (step, stage) = await TryReadAsync(console.Run, ClaudeCreditRoute.Console, ct);
+        var (step, stage) = await TryReadAsync(ViaScripts(console.Run), ClaudeCreditRoute.Console, ct);
         outcome.Add("console " + Word(step) + stage);
         if (step == Step.NotSignedIn)
         {
@@ -431,12 +458,12 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
     /// <summary>One route's answer, and for a failure which of its two requests it came from (" at
     /// organizations" or " at credits"), for the log line.</summary>
     private async Task<(Step Step, string Stage)> TryReadAsync(
-        Func<string, CancellationToken, Task<string>> run, ClaudeCreditRoute route, CancellationToken ct)
+        Requests requests, ClaudeCreditRoute route, CancellationToken ct)
     {
         const string AtOrganizations = " at organizations";
         const string AtCredits = " at credits";
         const int MaxOrganizations = 5;
-        var organizations = ReadEnvelope(await run(ClaudeConsoleCreditScript.ListOrganizations(), ct));
+        var organizations = ReadEnvelope(await requests.ListOrganizations(ct));
         if (organizations.Step != Step.Ok)
             return (organizations.Step, AtOrganizations + CodeSuffix(organizations.Code));
 
@@ -455,7 +482,7 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         (Step Step, string Stage) last = (Step.Failed, AtCredits);
         foreach (var id in ids.Take(MaxOrganizations))
         {
-            var credits = ReadEnvelope(await run(ClaudeConsoleCreditScript.FetchCredits(ClaudeConsoleCreditScript.CreditPath(id)), ct));
+            var credits = ReadEnvelope(await requests.FetchCredits(ClaudeConsoleCreditScript.CreditPath(id), ct));
             if (credits.Step != Step.Ok)
             {
                 last = (credits.Step, AtCredits + CodeSuffix(credits.Code));

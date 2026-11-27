@@ -97,6 +97,14 @@ internal sealed class DirectWebHttp
         _client = handler is null ? SharedClient.Value : new HttpClient(handler, disposeHandler: false) { Timeout = Timeout.InfiniteTimeSpan };
     }
 
+    /// <summary>The value of one cookie of the held session that <paramref name="pattern"/> captures in its
+    /// first group (a page script reads the same one from <c>document.cookie</c>); null when absent.</summary>
+    internal string? CookieValue(System.Text.RegularExpressions.Regex pattern)
+    {
+        var match = pattern.Match(_session.CookieHeader);
+        return match.Success ? match.Groups[1].Value : null;
+    }
+
     /// <summary>A GET of <paramref name="path"/> on the fixed site. The path must start with a single
     /// slash; the request can never leave the site's host. <paramref name="headers"/> are added on top
     /// (the bearer token of Codex's session route, for that one call).</summary>

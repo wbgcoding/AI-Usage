@@ -41,6 +41,7 @@ public class TokenSafetyTests
     private const string DirectReadRelativePath = "src/AiUsage/Providers/DirectWebHttp.cs";
     private const string ClaudeDirectReaderRelativePath = "src/AiUsage/Providers/ClaudeDirectReader.cs";
     private const string CodexDirectReaderRelativePath = "src/AiUsage/Providers/CodexDirectReader.cs";
+    private const string ClaudeCreditDirectRelativePath = "src/AiUsage/Providers/ClaudeConsoleCreditDirect.cs";
 
     private static readonly string[] HttpClientAllowedFiles =
         [UpdateCheckRelativePath, DownloaderRelativePath, DirectReadRelativePath];
@@ -251,6 +252,23 @@ public class TokenSafetyTests
         var codex = File.ReadAllText(Path.Combine(FindRepoRoot(), CodexDirectReaderRelativePath));
         Assert.Equal(["https://claude.ai"], Regex.Matches(claude, @"https://[A-Za-z0-9.\-]+").Select(m => m.Value).Distinct());
         Assert.Equal(["https://chatgpt.com"], Regex.Matches(codex, @"https://[A-Za-z0-9.\-]+").Select(m => m.Value).Distinct());
+    }
+
+    [Fact]
+    public void The_direct_credit_read_asks_only_the_organisation_list_and_the_allow_listed_credit_address()
+    {
+        var text = File.ReadAllText(Path.Combine(FindRepoRoot(), ClaudeCreditDirectRelativePath));
+
+        Assert.False(HasForbiddenRequestShape(text));
+        Assert.DoesNotContain("Post", text, StringComparison.Ordinal);
+        // No path and no host of its own: both requests name the script's fixed list address or a
+        // credit path that passed the script's allow-list gate, on the session's own site.
+        Assert.Empty(Regex.Matches(text, "(?<![\\w=])\"(/[^\"\\r\\n]*)\""));
+        Assert.DoesNotMatch(@"https://[A-Za-z0-9.\-]+", text);
+        Assert.Contains("ClaudeConsoleCreditScript.OrganizationsPath", text, StringComparison.Ordinal);
+        Assert.Contains("ClaudeConsoleCreditScript.IsAllowedCreditPath(path)", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("LogService", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("File.", text, StringComparison.Ordinal);
     }
 
     [Fact]

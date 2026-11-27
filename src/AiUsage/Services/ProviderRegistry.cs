@@ -206,8 +206,9 @@ public static class ProviderRegistry
             .WithDirectRead(DirectReadFor(new ClaudeDirectReader(), runner));
         Func<TimeSpan> attentionMaxAge = () => TimeSpan.FromMinutes(settings.AttentionMaxAgeMinutes);
 
-        // The balance of the account's Claude Console: asked through the claude.ai session first, the
-        // console's own session (built only when needed) second. It is closed with the account's runner.
+        // The balance of the account's Claude Console: asked through the claude.ai session first (with the
+        // cookies the usage read holds while its browser is released, else in that browser), the console's
+        // own session (built only when needed) second. It is closed with the account's runner.
         var credit = new ClaudeConsoleCreditSource(runner.ExecuteScriptAsync, () =>
         {
             var consoleRunner = new WebSessionScriptRunner(ConsoleSessionFor(accountKey));
@@ -223,7 +224,8 @@ public static class ProviderRegistry
                 own.ApiCredit = stored;
                 saveSettings(settings);
             }
-        });
+        },
+        siteDirect: webSource.HeldSessionHttp);
         runner.AttachCompanion(credit);
 
         return new ClaudeProvider(accountKey, settings, saveSettings, webSource, attentionMaxAge)
