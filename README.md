@@ -6,7 +6,7 @@ Claude, Codex, Cursor, Gemini and Copilot side by side, with a countdown to ever
 so the next "usage limit reached" never catches you mid-flow.
 
 [![Release](https://img.shields.io/github/v/release/wbgcoding/AI-Usage?label=release&color=2EA043)](../../releases/latest)
-![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
+![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?logo=windows&logoColor=white)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 ![x64 | ARM64](https://img.shields.io/badge/arch-x64%20%7C%20ARM64-555555)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2EA043)](LICENSE)
@@ -199,7 +199,7 @@ Codex 7% 5h (45m)
 | `AI-Usage.exe`, `AI-Usage-arm64.exe` | Portable for x64 or ARM64, no installation |
 | `SHA256SUMS.txt`, `*.exe.sig` | Checksums, and the signatures the in-app update checks |
 
-**Requirements:** Windows 10 (build 17763) or 11, x64 or ARM64, and the .NET 10 Desktop Runtime (the
+**Requirements:** Windows 11 (22H2 or later), x64 or ARM64, and the .NET 10 Desktop Runtime (the
 installer sets it up; the portable exe shows a download link). Browser sign-in uses the WebView2
 runtime, which the app offers to install when missing. Copilot needs `gh` signed in.
 

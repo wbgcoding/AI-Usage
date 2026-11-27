@@ -115,7 +115,7 @@ WizardStyle=modern
 ; own temp copy is gone once the process exits.
 SetupLogging=yes
 
-MinVersion=10.0.17763
+MinVersion=10.0.22621
 ArchitecturesAllowed=x64compatible arm64
 ArchitecturesInstallIn64BitMode=x64compatible arm64
 

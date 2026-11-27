@@ -36,14 +36,13 @@ public class NativeWindowStyleTests
     }
 
     [Theory]
-    [InlineData(26200, true, 3, true, true, true)]
-    [InlineData(19045, true, 3, true, true, false)] // Windows 10 has no system rounding
-    [InlineData(26200, false, 3, true, true, false)] // composition off
-    [InlineData(26200, true, 0, true, true, false)] // software rendering: rounding is switched off
-    [InlineData(26200, true, 3, false, true, false)] // the preference did not stick
-    [InlineData(26200, true, 2, true, false, false)] // a virtual adapter: WPF reports a tier, Windows does not round
-    public void SystemRoundsCorners_needs_every_condition(int build, bool composition, int tier, bool preference, bool hardware, bool expected) =>
-        Assert.Equal(expected, NativeWindowStyle.SystemRoundsCorners(build, composition, tier, preference, hardware));
+    [InlineData(true, 3, true, true, true)]
+    [InlineData(false, 3, true, true, false)] // composition off
+    [InlineData(true, 0, true, true, false)] // software rendering: rounding is switched off
+    [InlineData(true, 3, false, true, false)] // the preference did not stick
+    [InlineData(true, 2, true, false, false)] // a virtual adapter: WPF reports a tier, Windows does not round
+    public void SystemRoundsCorners_needs_every_condition(bool composition, int tier, bool preference, bool hardware, bool expected) =>
+        Assert.Equal(expected, NativeWindowStyle.SystemRoundsCorners(composition, tier, preference, hardware));
 
     [Theory]
     [InlineData("Microsoft Hyper-V Video", true)]
