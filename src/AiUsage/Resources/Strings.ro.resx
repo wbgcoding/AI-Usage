@@ -144,6 +144,8 @@
   <data name="Slider.Decrease" xml:space="preserve"><value>Scade valoarea</value></data>
   <data name="Slider.Increase" xml:space="preserve"><value>Crește valoarea</value></data>
   <data name="Tile.Menu.OpenUsagePage" xml:space="preserve"><value>Deschide pagina de consum</value></data>
+  <data name="Tile.Menu.StatusPage" xml:space="preserve"><value>Deschide pagina de stare</value></data>
+  <data name="Tile.Menu.TokenStats" xml:space="preserve"><value>Consum de tokeni pentru {0}</value></data>
   <data name="Tile.Menu.Details" xml:space="preserve"><value>Arată detaliile</value></data>
   <data name="Tile.Menu.HideDetails" xml:space="preserve"><value>Ascunde detaliile</value></data>
   <data name="Tile.CopyDetails" xml:space="preserve"><value>Copiază detaliile</value></data>

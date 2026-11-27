@@ -141,6 +141,8 @@
   <data name="Slider.Decrease" xml:space="preserve"><value>Reducir el valor</value></data>
   <data name="Slider.Increase" xml:space="preserve"><value>Aumentar el valor</value></data>
   <data name="Tile.Menu.OpenUsagePage" xml:space="preserve"><value>Abrir página de uso</value></data>
+  <data name="Tile.Menu.StatusPage" xml:space="preserve"><value>Abrir página de estado</value></data>
+  <data name="Tile.Menu.TokenStats" xml:space="preserve"><value>Uso de tokens de {0}</value></data>
   <data name="Tile.Menu.Details" xml:space="preserve"><value>Mostrar detalles</value></data>
   <data name="Tile.Menu.HideDetails" xml:space="preserve"><value>Ocultar detalles</value></data>
   <data name="Tile.CopyDetails" xml:space="preserve"><value>Copiar detalles</value></data>

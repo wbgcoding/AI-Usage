@@ -238,6 +238,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     /// focuses) the statistics window and selects this day there.</summary>
     public event EventHandler<DateOnly>? DayGridDaySelected;
 
+    /// <summary>Forwarded from a tile's "Token usage of" menu entry with its provider id - MainWindow
+    /// opens the statistics window limited to that provider for this one open.</summary>
+    public event EventHandler<string>? TokenStatsRequested;
+
     /// <summary>Drives the title bar's own refresh button spinner - true while any tile is fetching,
     /// not only the one a per-tile button started. Re-raised from each tile's own PropertyChanged
     /// (wired up next to the HideRequested/RefreshRequested subscriptions below), since IsFetching
@@ -748,6 +752,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         tile.RefreshChoiceLabels(_settings.RemoteRefreshMinutes);
         tile.HideRequested += (_, _) => ToggleHidden(tile.ProviderId);
         tile.RefreshRequested += (_, _) => RefreshProvider(tile.ProviderId);
+        tile.TokenStatsRequested += (_, _) => TokenStatsRequested?.Invoke(this, tile.RealProviderId);
         tile.ShowFiveHourChanged += (_, value) => SetShowFiveHour(tile.ProviderId, value);
         tile.ShowWeeklyChanged += (_, value) => SetShowWeekly(tile.ProviderId, value);
         tile.ChartHiddenChanged += (_, value) => SetChartHidden(tile.ProviderId, value);

@@ -59,7 +59,8 @@ public class ContextMenuOrderTests
 
         Assert.Equal(
         [
-            "{Binding RefreshCommand}", "{Binding OpenUsagePageCommand}", "{Binding ToggleDetailsCommand}",
+            "{Binding RefreshCommand}", "{Binding OpenUsagePageCommand}", "{Binding OpenStatusPageCommand}",
+            "{Binding ShowTokenStatsCommand}", "{Binding ToggleDetailsCommand}",
             "{Binding CopyDetailsCommand}", "{Binding ToggleChartCommand}", "(click)",
             "{Binding HideCommand}", "{Binding SignOutCommand}",
         ], commands);

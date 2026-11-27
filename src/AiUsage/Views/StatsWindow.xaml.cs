@@ -37,6 +37,10 @@ public partial class StatsWindow : Window
     private double _rememberedScrollOffset;
     private bool _reloadingFromSettings;
 
+    // True while the window shows one provider for this open only (a tile's "Token usage of"):
+    // the provider filter is then not remembered, so the saved one comes back on the next open.
+    private bool _providerForThisOpen;
+
     // True once the window has really been shown. A window built ahead of time and never shown must not
     // write its XAML default size over the remembered one when it is discarded.
     private bool _opened;
@@ -410,6 +414,7 @@ public partial class StatsWindow : Window
             return;
 
         _reloadingFromSettings = true;
+        _providerForThisOpen = false;
         try
         {
             _dragController.Cancel();
@@ -420,6 +425,32 @@ public partial class StatsWindow : Window
             _viewModel.RestoreSelection(
                 _settings.StatsRange, _settings.StatsGrouping, _settings.StatsColorBy, _settings.StatsCustomFrom, _settings.StatsCustomTo,
                 _settings.StatsProvider);
+        }
+        finally
+        {
+            _reloadingFromSettings = false;
+        }
+    }
+
+    /// <summary>Limits the figures to <paramref name="providerId"/> for this open only, before the
+    /// window is shown: the saved provider filter stays as it is (<see cref="RestoreSavedProvider"/>).</summary>
+    internal void ShowOnlyProviderForThisOpen(string providerId)
+    {
+        _providerForThisOpen = true;
+        _viewModel.SetProviderCommand.Execute(providerId);
+    }
+
+    /// <summary>A normal open after one limited to a single provider: the saved provider filter again.</summary>
+    internal void RestoreSavedProvider()
+    {
+        if (!_providerForThisOpen)
+            return;
+
+        _providerForThisOpen = false;
+        _reloadingFromSettings = true;
+        try
+        {
+            _viewModel.SetProviderCommand.Execute(_settings?.StatsProvider ?? "");
         }
         finally
         {
@@ -717,7 +748,8 @@ public partial class StatsWindow : Window
         _settings.StatsRange = _viewModel.SelectedRange;
         _settings.StatsGrouping = _viewModel.SelectedGrouping.ToString();
         _settings.StatsColorBy = _viewModel.SelectedColorBy.ToString();
-        _settings.StatsProvider = _viewModel.SelectedProvider;
+        if (!_providerForThisOpen)
+            _settings.StatsProvider = _viewModel.SelectedProvider;
         if (_viewModel.SelectedRange == StatsViewModel.CustomRange)
         {
             (_settings.StatsCustomFrom, _settings.StatsCustomTo) = _viewModel.CustomPeriod;

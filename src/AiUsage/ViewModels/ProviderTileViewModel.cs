@@ -1404,6 +1404,10 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// status' action happens to be.</summary>
     public event EventHandler? SignOutRequested;
 
+    /// <summary>Raised by the tile menu's "Token usage of ..." entry: the statistics window opens
+    /// limited to this provider, for that one open only.</summary>
+    public event EventHandler? TokenStatsRequested;
+
     /// <param name="providerId">This tile's own account key (see <see cref="ProviderId"/>).</param>
     /// <param name="displayName">The provider's own display name, e.g. "Claude".</param>
     /// <param name="realProviderId">Which provider this actually is (see <see
@@ -1516,6 +1520,20 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// <summary>"Check Claude status" - the label of the status page link.</summary>
     public string StatusLinkText => LocalizationService.Instance.Format("Tile.CheckStatus", DisplayName);
 
+    /// <summary>Whether the tile menu offers the provider's status page: whenever it has one, not
+    /// only on a failure.</summary>
+    public bool ShowStatusPageMenuItem => ProviderLinks.StatusPage(RealProviderId) is not null;
+
+    /// <summary>Whether the tile menu offers this provider's token usage: only for a provider whose
+    /// own local token counts the statistics read (<see cref="ProviderCoverage"/>).</summary>
+    public bool ShowTokenStatsMenuItem => ProviderCoverage.HasLocalTokenData(RealProviderId);
+
+    /// <summary>"Token usage of Claude" - the tile menu entry.</summary>
+    public string TokenStatsMenuHeader => LocalizationService.Instance.Format("Tile.Menu.TokenStats", DisplayName);
+
+    [RelayCommand]
+    private void ShowTokenStats() => TokenStatsRequested?.Invoke(this, EventArgs.Empty);
+
     /// <summary>Opens the provider's status page in the system browser.</summary>
     [RelayCommand]
     private void OpenStatusPage()
@@ -1551,6 +1569,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
             ShowKeptFailure(keptFailure, DateTimeOffset.Now);
         OnPropertyChanged(nameof(ToggleVisibilityActionText));
         OnPropertyChanged(nameof(StatusLinkText));
+        OnPropertyChanged(nameof(TokenStatsMenuHeader));
         OnPropertyChanged(nameof(ChartMenuHeader));
         OnPropertyChanged(nameof(NameTooltipText));
         OnPropertyChanged(nameof(SettingsRowText));

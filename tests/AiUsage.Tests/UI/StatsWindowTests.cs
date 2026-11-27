@@ -851,6 +851,35 @@ public class StatsWindowTests
     }
 
     [Fact]
+    public void An_open_for_one_provider_shows_only_it_and_leaves_the_saved_provider_filter_alone()
+    {
+        var settings = new AppSettings { StatsProvider = "codex,gemini", StatsRange = "Week" };
+        RunInWindow(settings, (window, _) =>
+        {
+            var viewModel = (StatsViewModel)window.DataContext;
+
+            window.ShowOnlyProviderForThisOpen("claude");
+
+            Assert.Equal(["claude"], viewModel.SelectedProviders);
+            Assert.Equal("codex,gemini", settings.StatsProvider);
+
+            // Another choice in that open is remembered as usual, the provider filter still is not.
+            viewModel.SelectedRange = "Month";
+            Assert.Equal("Month", settings.StatsRange);
+            Assert.Equal("codex,gemini", settings.StatsProvider);
+
+            // The next normal open shows the saved filter again.
+            window.RestoreSavedProvider();
+            Assert.Equal(["codex", "gemini"], viewModel.SelectedProviders);
+            Assert.Equal("codex,gemini", settings.StatsProvider);
+
+            // And from then on a pill click is remembered again.
+            viewModel.ToggleProviderCommand.Execute("gemini");
+            Assert.Equal("codex", settings.StatsProvider);
+        }, withStore: true);
+    }
+
+    [Fact]
     public void A_ready_snapshot_fills_the_opening_window_without_reading_the_store()
     {
         RunInWindow(null, (window, _) =>

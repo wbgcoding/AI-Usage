@@ -138,6 +138,8 @@
   <data name="Slider.Decrease" xml:space="preserve"><value>Değeri azalt</value></data>
   <data name="Slider.Increase" xml:space="preserve"><value>Değeri artır</value></data>
   <data name="Tile.Menu.OpenUsagePage" xml:space="preserve"><value>Kullanım sayfasını aç</value></data>
+  <data name="Tile.Menu.StatusPage" xml:space="preserve"><value>Durum sayfasını aç</value></data>
+  <data name="Tile.Menu.TokenStats" xml:space="preserve"><value>{0} token kullanımı</value></data>
   <data name="Tile.Menu.Details" xml:space="preserve"><value>Ayrıntıları göster</value></data>
   <data name="Tile.Menu.HideDetails" xml:space="preserve"><value>Ayrıntıları gizle</value></data>
   <data name="Tile.CopyDetails" xml:space="preserve"><value>Ayrıntıları kopyala</value></data>

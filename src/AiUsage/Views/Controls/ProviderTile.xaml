@@ -175,6 +175,12 @@
                           Command="{Binding RefreshCommand}"/>
                 <MenuItem Header="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.Menu.OpenUsagePage]}"
                           Command="{Binding OpenUsagePageCommand}"/>
+                <MenuItem x:Name="StatusPageMenuItem"
+                          Header="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.Menu.StatusPage]}"
+                          Command="{Binding OpenStatusPageCommand}"
+                          Visibility="{Binding ShowStatusPageMenuItem, Converter={StaticResource BoolToVis}}"/>
+                <MenuItem x:Name="TokenStatsMenuItem" Header="{Binding TokenStatsMenuHeader}" Command="{Binding ShowTokenStatsCommand}"
+                          Visibility="{Binding ShowTokenStatsMenuItem, Converter={StaticResource BoolToVis}}"/>
                 <MenuItem Header="{Binding DetailsMenuHeader}"
                           Command="{Binding ToggleDetailsCommand}"
                           Visibility="{Binding HasDiagnostics, Converter={StaticResource BoolToVis}}"/>

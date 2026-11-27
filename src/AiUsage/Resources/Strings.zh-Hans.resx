@@ -138,6 +138,8 @@
   <data name="Slider.Decrease" xml:space="preserve"><value>调低</value></data>
   <data name="Slider.Increase" xml:space="preserve"><value>调高</value></data>
   <data name="Tile.Menu.OpenUsagePage" xml:space="preserve"><value>打开用量页面</value></data>
+  <data name="Tile.Menu.StatusPage" xml:space="preserve"><value>打开状态页面</value></data>
+  <data name="Tile.Menu.TokenStats" xml:space="preserve"><value>{0} 的令牌用量</value></data>
   <data name="Tile.Menu.Details" xml:space="preserve"><value>显示详情</value></data>
   <data name="Tile.Menu.HideDetails" xml:space="preserve"><value>隐藏详情</value></data>
   <data name="Tile.CopyDetails" xml:space="preserve"><value>复制详情</value></data>

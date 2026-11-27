@@ -198,6 +198,7 @@ public partial class MainWindow : Window, IDisposable
         _tray.PauseRequested += (_, _) => ViewModel.TogglePause();
         _tray.SettingsRequested += (_, _) => TitleBarControl_SettingsRequested(this, EventArgs.Empty);
         _tray.StatsRequested += (_, _) => TitleBarControl_StatsRequested(this, EventArgs.Empty);
+        ViewModel.TokenStatsRequested += (_, providerId) => OpenStats(providerId);
         _tray.ResetPositionRequested += (_, _) => ResetPosition();
         _tray.ExitRequested += (_, _) => ShutdownFromTray();
         _tray.WindowLayerChanged += (_, layer) => ViewModel.WindowLayer = layer;
@@ -1752,7 +1753,11 @@ public partial class MainWindow : Window, IDisposable
     /// click (<see cref="TakePreparedStatsWindow"/>) and hidden instead of closed, so reopening it
     /// reuses the same window with its size, layout and selection; a closed one is rebuilt on the
     /// next click.</summary>
-    private void TitleBarControl_StatsRequested(object? sender, EventArgs e)
+    private void TitleBarControl_StatsRequested(object? sender, EventArgs e) => OpenStats(onlyProvider: null);
+
+    /// <summary>Shows the statistics window: with the saved provider filter, or limited to
+    /// <paramref name="onlyProvider"/> for this one open (a tile's "Token usage of"), set before it shows.</summary>
+    private void OpenStats(string? onlyProvider)
     {
         var clicked = Stopwatch.GetTimestamp();
         if (_statsWindow is null)
@@ -1775,6 +1780,10 @@ public partial class MainWindow : Window, IDisposable
             _statsWindow.PlaceOnOwner();
             _statsWindow.BeginOpenMeasurement(clicked);
         }
+        if (onlyProvider is null)
+            _statsWindow.RestoreSavedProvider();
+        else
+            _statsWindow.ShowOnlyProviderForThisOpen(onlyProvider);
         _statsWindow.Show();
         WindowActivation.TryActivate(_statsWindow.Activate);
     }

@@ -138,6 +138,8 @@
   <data name="Slider.Decrease" xml:space="preserve"><value>値を下げる</value></data>
   <data name="Slider.Increase" xml:space="preserve"><value>値を上げる</value></data>
   <data name="Tile.Menu.OpenUsagePage" xml:space="preserve"><value>使用状況ページを開く</value></data>
+  <data name="Tile.Menu.StatusPage" xml:space="preserve"><value>稼働状況ページを開く</value></data>
+  <data name="Tile.Menu.TokenStats" xml:space="preserve"><value>{0}のトークン使用量</value></data>
   <data name="Tile.Menu.Details" xml:space="preserve"><value>詳細を表示</value></data>
   <data name="Tile.Menu.HideDetails" xml:space="preserve"><value>詳細を非表示</value></data>
   <data name="Tile.CopyDetails" xml:space="preserve"><value>詳細をコピー</value></data>

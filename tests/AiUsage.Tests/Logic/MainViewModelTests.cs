@@ -1246,6 +1246,18 @@ public partial class MainViewModelTests : IDisposable
         Assert.True(settings.Providers["claude"].ShowInTrayPopup);
     }
 
+    [Fact]
+    public void A_tile_asking_for_its_token_usage_names_its_provider_to_the_window()
+    {
+        var (vm, _) = BuildOrdered("Custom");
+        var asked = new List<string>();
+        vm.TokenStatsRequested += (_, providerId) => asked.Add(providerId);
+
+        vm.Tiles.Single(t => t.ProviderId == "codex").ShowTokenStatsCommand.Execute(null);
+
+        Assert.Equal(["codex"], asked);
+    }
+
     private static void SetPercent(ProviderTileViewModel tile, double percent) =>
         tile.Apply(new ProviderSnapshot(
             tile.ProviderId, [new UsageWindow("Window_FiveHour", WindowKind.FiveHour, percent, Now.AddHours(2), 300)],
