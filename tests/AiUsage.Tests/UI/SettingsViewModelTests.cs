@@ -184,17 +184,18 @@ public class SettingsViewModelTests : IDisposable
     {
         var (vm, settings) = Build();
         Assert.Equal(WindowLayers.Normal, vm.SelectedWindowLayerChoice?.Value);
-        Assert.False(vm.WindowLayerIsDesktop);
+        Assert.False(vm.WindowLayerIsOverlay);
+        Assert.Equal([WindowLayers.Normal, WindowLayers.OnTop, WindowLayers.Overlay], vm.WindowLayerChoices.Select(c => c.Value));
 
-        vm.SelectedWindowLayerChoice = vm.WindowLayerChoices.Single(c => c.Value == WindowLayers.Desktop);
-        Assert.Equal(WindowLayers.Desktop, vm.Main.WindowLayer);
-        Assert.Equal(WindowLayers.Desktop, settings.WindowLayer);
-        Assert.True(vm.WindowLayerIsDesktop);
+        vm.SelectedWindowLayerChoice = vm.WindowLayerChoices.Single(c => c.Value == WindowLayers.Overlay);
+        Assert.Equal(WindowLayers.Overlay, vm.Main.WindowLayer);
+        Assert.Equal(WindowLayers.Overlay, settings.WindowLayer);
+        Assert.True(vm.WindowLayerIsOverlay);
 
-        // The tray or the title bar menu changes it while the window is open.
+        // The tray, the title bar menu or the hotkey changes it while the window is open.
         vm.Main.WindowLayer = WindowLayers.OnTop;
         Assert.Equal(WindowLayers.OnTop, vm.SelectedWindowLayerChoice?.Value);
-        Assert.False(vm.WindowLayerIsDesktop);
+        Assert.False(vm.WindowLayerIsOverlay);
     }
 
     [Theory]

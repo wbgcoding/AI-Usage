@@ -47,7 +47,7 @@ internal static class ReviewMenus
 
     /// <summary>The tray icon's menu, from the same factory the tray service builds it with.</summary>
     internal static void RenderTrayMenu(SurfaceContext context, string id) =>
-        RenderMenu(TrayService.BuildMenu(windowLayer: WindowLayers.OnTop, clickThrough: false, hotkeyShortcutText: null), null, context.OutputPath(id));
+        RenderMenu(TrayService.BuildMenu(windowLayer: WindowLayers.OnTop, hotkeyShortcutText: null), null, context.OutputPath(id));
 
     /// <summary>The popup that opens when the pointer rests on the tray icon: every provider with its
     /// five-hour and weekly percentages and reset times, from the same lines the tray text is built from.</summary>

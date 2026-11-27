@@ -214,7 +214,6 @@
   <data name="Tray.Short.FiveHour" xml:space="preserve"><value>5 h</value></data>
   <data name="Tray.Short.Week" xml:space="preserve"><value>7 d</value></data>
   <data name="Tray.ResetPosition" xml:space="preserve"><value>Przenieś na środek ekranu</value></data>
-  <data name="Tray.ClickThrough" xml:space="preserve"><value>Przepuszczanie kliknięć</value></data>
   <data name="Chart.PreviousWeek" xml:space="preserve"><value>Zeszły tydzień</value></data>
   <data name="Tray.Widget" xml:space="preserve"><value>Widżet</value></data>
   <data name="Tray.Hide" xml:space="preserve"><value>Ukryj widżet</value></data>
@@ -280,8 +279,7 @@
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Poziom okna</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Zawsze na wierzchu</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normalnie</value></data>
-  <data name="WindowLayer.Desktop" xml:space="preserve"><value>Na pulpicie</value></data>
-  <data name="WindowLayer.Desktop.Hint" xml:space="preserve"><value>Zostaje za wszystkimi oknami, widoczne po spojrzeniu na pulpit.</value></data>
+  <data name="WindowLayer.Overlay" xml:space="preserve"><value>Nakładka (przepuszcza kliknięcia)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Ukryj przy aplikacji pełnoekranowej</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>Rozmiar</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>Obszar powiadomień</value></data>
@@ -305,8 +303,7 @@
   <data name="Settings.RemoveAccount.HistoryFailed" xml:space="preserve"><value>Konto zostało usunięte, ale nie udało się skasować jego zapisanej historii.</value></data>
   <data name="Settings.RemoveAccount.Failed" xml:space="preserve"><value>Konto nie zostało usunięte: nie udało się skasować plików logowania. Spróbuj ponownie za chwilę.</value></data>
   <data name="Settings.TileDensity" xml:space="preserve"><value>Gęstość kafelków</value></data>
-  <data name="Settings.ClickThrough" xml:space="preserve"><value>Przepuszczanie kliknięć</value></data>
-  <data name="Settings.ClickThroughHint" xml:space="preserve"><value>Gdy ta opcja jest włączona, widżet ignoruje mysz. Wyłączysz ją z ikony w obszarze powiadomień.</value></data>
+  <data name="Settings.ClickThroughHint" xml:space="preserve"><value>W nakładce widżet ignoruje mysz. Aby znów z niego korzystać, wybierz inny poziom okna z ikony w obszarze powiadomień.</value></data>
   <data name="Settings.ChartRange" xml:space="preserve"><value>Zakres wykresu</value></data>
   <data name="Settings.TrayProvider" xml:space="preserve"><value>Ikona pokazuje</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>Automatycznie</value></data>
@@ -786,9 +783,8 @@
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Ile historii pokazuje wykres w oknie głównym.</value></data>
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Rysuje użycie z zeszłego tygodnia jako cienką linię na wykresie, dla porównania.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Pokazuje wykres użycia tego dostawcy w oknie głównym.</value></data>
-  <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Ustawia widżet zawsze na wierzchu, w trybie zwykłego okna lub na pulpicie za wszystkimi oknami.</value></data>
+  <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Pokazuje widżet jako zwykłe okno, zawsze na wierzchu lub jako nakładkę: lekko przezroczystą, ponad wszystkim, przepuszczającą kliknięcia myszą do okna za nią.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Ukrywa widżet, gdy gra, film lub inna aplikacja wypełnia cały ekran, a potem pokazuje go ponownie.</value></data>
-  <data name="Tip.Settings.ClickThrough" xml:space="preserve"><value>Kliknięcia myszą przechodzą przez widżet do okna za nim. Wyłączysz to ponownie z ikony w obszarze powiadomień.</value></data>
   <data name="Tip.Settings.RefreshInterval" xml:space="preserve"><value>Określa, jak często odczytywane są dane o użyciu z tego komputera. Do danych pobieranych przez internet stosuje się ustawienie poniżej.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Powiadamia, gdy użycie okna osiągnie tę wartość. Każdy dostawca może niżej ustawić własną wartość.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Ostrzega, gdy przy obecnym tempie limit zostanie prawdopodobnie osiągnięty w czasie wyprzedzenia podanym poniżej.</value></data>

@@ -14,9 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings has a new checkbox per provider, "Don't read this provider": while it is on, the app makes no read for that provider and shows no values, notifications or history for it, and its hidden browser is closed at once. Switching it off reads again.
 - The first build of the statistics index runs in Windows' efficiency mode (on the efficient cores), so the fans stay quiet right after the first start.
 - `AI-Usage.exe --status` answers without starting the interface, so the Claude Code status line updates noticeably faster.
+- The window level is one list with Normal, Always on top and Overlay (click-through, slightly transparent, always on top). The separate click-through switch is gone: choosing another level in Settings, the tray or the title bar menu, or pressing the hotkey, ends the overlay. A previous click-through setting opens as Overlay.
 
 ### Removed
 - The window opacity setting is gone: the widget is always fully opaque. The click-through overlay keeps its own fixed transparency.
+- The window level "On the desktop" is gone; a widget that used it opens as a normal window.
 - The widget no longer remembers a separate place for up to three display setups. It keeps one place and, when its monitor is gone, moves to the main one.
 
 ### Fixed

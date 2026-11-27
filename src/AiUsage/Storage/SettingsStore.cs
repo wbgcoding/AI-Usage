@@ -295,11 +295,15 @@ public sealed class SettingsStore : IDisposable
 
     /// <summary>A file that does not name a window level yet takes it from the old always-on-top flag
     /// (no flag either: a normal window); the flag is cleared so it is never written back. A named level
-    /// that is not one of the three falls back to a normal window.</summary>
+    /// that is not one of the three (the retired desktop level among them) falls back to a normal window.
+    /// A file that had click-through on opens with the overlay level, which is what that switch became.</summary>
     internal static void MigrateWindowLayer(AppSettings settings)
     {
         settings.WindowLayer = WindowLayers.Normalize(settings.WindowLayer ?? WindowLayers.FromLegacy(settings.LegacyAlwaysOnTop));
         settings.LegacyAlwaysOnTop = null;
+        if (settings.LegacyClickThrough == true)
+            settings.WindowLayer = WindowLayers.Overlay;
+        settings.LegacyClickThrough = null;
     }
 
     /// <summary>A file with the old "quiet all weekend" switch on opens with Saturday and Sunday unchecked

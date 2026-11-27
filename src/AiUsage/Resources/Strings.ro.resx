@@ -213,7 +213,6 @@
   <data name="Tray.Short.FiveHour" xml:space="preserve"><value>5h</value></data>
   <data name="Tray.Short.Week" xml:space="preserve"><value>7z</value></data>
   <data name="Tray.ResetPosition" xml:space="preserve"><value>Mută în centrul ecranului</value></data>
-  <data name="Tray.ClickThrough" xml:space="preserve"><value>Transparent la clic</value></data>
   <data name="Chart.PreviousWeek" xml:space="preserve"><value>Săptămâna trecută</value></data>
   <data name="Tray.Widget" xml:space="preserve"><value>Widget</value></data>
   <data name="Tray.Hide" xml:space="preserve"><value>Ascunde widgetul</value></data>
@@ -279,8 +278,7 @@
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Nivelul ferestrei</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Mereu deasupra</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normal</value></data>
-  <data name="WindowLayer.Desktop" xml:space="preserve"><value>Pe desktop</value></data>
-  <data name="WindowLayer.Desktop.Hint" xml:space="preserve"><value>Rămâne în spatele tuturor ferestrelor, vizibil când te uiți la desktop.</value></data>
+  <data name="WindowLayer.Overlay" xml:space="preserve"><value>Suprapunere (clicurile trec prin)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Ascunde în modul ecran complet</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>Dimensiune</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>Zona de notificare</value></data>
@@ -304,8 +302,7 @@
   <data name="Settings.RemoveAccount.HistoryFailed" xml:space="preserve"><value>Contul a fost eliminat, dar istoricul înregistrat nu a putut fi șters.</value></data>
   <data name="Settings.RemoveAccount.Failed" xml:space="preserve"><value>Contul nu a fost eliminat: fișierele lui de conectare nu au putut fi șterse. Încearcă din nou peste puțin timp.</value></data>
   <data name="Settings.TileDensity" xml:space="preserve"><value>Densitatea cardurilor</value></data>
-  <data name="Settings.ClickThrough" xml:space="preserve"><value>Transparent la clic</value></data>
-  <data name="Settings.ClickThroughHint" xml:space="preserve"><value>Cât timp este activat, widgetul ignoră mouse-ul. Dezactivează-l din nou din pictograma din zona de notificare.</value></data>
+  <data name="Settings.ClickThroughHint" xml:space="preserve"><value>În suprapunere, widgetul ignoră mouse-ul. Alege alt nivel de fereastră din pictograma din zona de notificare ca să-l folosești din nou.</value></data>
   <data name="Settings.ChartRange" xml:space="preserve"><value>Intervalul graficului</value></data>
   <data name="Settings.TrayProvider" xml:space="preserve"><value>Pictograma arată</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>Automat</value></data>
@@ -785,9 +782,8 @@
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Cât istoric arată graficul din fereastra principală.</value></data>
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Desenează consumul săptămânii trecute ca o linie subțire în grafic, pentru comparație.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Arată graficul de consum al acestui furnizor în fereastra principală.</value></data>
-  <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Afișează widgetul permanent în prim-plan, în modul fereastră obișnuită sau pe desktop, în spatele tuturor ferestrelor.</value></data>
+  <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Afișează widgetul ca fereastră obișnuită, mereu deasupra sau ca suprapunere: ușor transparentă, deasupra tuturor și lăsând clicurile de mouse să treacă spre fereastra din spate.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Ascunde widgetul cât timp un joc, un videoclip sau altă aplicație ocupă tot ecranul și îl afișează din nou după aceea.</value></data>
-  <data name="Tip.Settings.ClickThrough" xml:space="preserve"><value>Clicurile de mouse trec prin widget către fereastra din spate. Oprește-l din nou din pictograma din zona de notificare.</value></data>
   <data name="Tip.Settings.RefreshInterval" xml:space="preserve"><value>Frecvența citirii datelor de consum din sursele de pe acest PC. Pentru datele preluate prin internet se aplică setarea de mai jos.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Notifică atunci când consumul unei ferestre atinge această valoare. Fiecare furnizor își poate seta mai jos propria valoare.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Avertizează când ritmul actual va atinge probabil o limită în intervalul de avans de mai jos.</value></data>

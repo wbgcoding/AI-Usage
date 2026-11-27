@@ -207,7 +207,6 @@
   <data name="Tray.Short.FiveHour" xml:space="preserve"><value>5h</value></data>
   <data name="Tray.Short.Week" xml:space="preserve"><value>7g</value></data>
   <data name="Tray.ResetPosition" xml:space="preserve"><value>Sposta al centro dello schermo</value></data>
-  <data name="Tray.ClickThrough" xml:space="preserve"><value>Click passante</value></data>
   <data name="Chart.PreviousWeek" xml:space="preserve"><value>Settimana scorsa</value></data>
   <data name="Tray.Widget" xml:space="preserve"><value>Widget</value></data>
   <data name="Tray.Hide" xml:space="preserve"><value>Nascondi widget</value></data>
@@ -273,8 +272,7 @@
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Livello finestra</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Sempre in primo piano</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normale</value></data>
-  <data name="WindowLayer.Desktop" xml:space="preserve"><value>Sul desktop</value></data>
-  <data name="WindowLayer.Desktop.Hint" xml:space="preserve"><value>Resta dietro a tutte le finestre, visibile quando guardi il desktop.</value></data>
+  <data name="WindowLayer.Overlay" xml:space="preserve"><value>Sovrapposizione (click passante)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Nascondi durante un'app a schermo intero</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>Dimensione</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>Area di notifica</value></data>
@@ -298,8 +296,7 @@
   <data name="Settings.RemoveAccount.HistoryFailed" xml:space="preserve"><value>L'account è stato rimosso, ma non è stato possibile eliminare la sua cronologia registrata.</value></data>
   <data name="Settings.RemoveAccount.Failed" xml:space="preserve"><value>L'account non è stato rimosso: non è stato possibile eliminare i suoi file di accesso. Riprova tra un attimo.</value></data>
   <data name="Settings.TileDensity" xml:space="preserve"><value>Densità dei riquadri</value></data>
-  <data name="Settings.ClickThrough" xml:space="preserve"><value>Click passante</value></data>
-  <data name="Settings.ClickThroughHint" xml:space="preserve"><value>Finché è attivo, il widget ignora il mouse. Disattivalo di nuovo dall'icona nell'area di notifica.</value></data>
+  <data name="Settings.ClickThroughHint" xml:space="preserve"><value>Nella sovrapposizione il widget ignora il mouse. Scegli un altro livello finestra dall'icona nell'area di notifica per usarlo di nuovo.</value></data>
   <data name="Settings.ChartRange" xml:space="preserve"><value>Intervallo del grafico</value></data>
   <data name="Settings.TrayProvider" xml:space="preserve"><value>L'icona mostra</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>Automatico</value></data>
@@ -764,9 +761,8 @@
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Quanta cronologia mostra il grafico nella finestra principale.</value></data>
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Disegna l'utilizzo della settimana scorsa come linea sottile nel grafico, per confronto.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Mostra il grafico di utilizzo di questo provider nella finestra principale.</value></data>
-  <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Posiziona il widget sempre in primo piano, in modalità finestra normale o sul desktop dietro tutte le finestre.</value></data>
+  <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Mostra il widget come finestra normale, sempre in primo piano o come sovrapposizione: leggermente trasparente, sopra a tutto e con i clic del mouse che passano alla finestra dietro.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Nasconde il widget finché un gioco, un video o un'altra app occupa tutto lo schermo, e lo mostra di nuovo dopo.</value></data>
-  <data name="Tip.Settings.ClickThrough" xml:space="preserve"><value>I clic del mouse attraversano il widget e arrivano alla finestra dietro. Disattivalo di nuovo dall'icona nell'area di notifica.</value></data>
   <data name="Tip.Settings.RefreshInterval" xml:space="preserve"><value>Frequenza di lettura dei dati di utilizzo su questo PC. Per i dati recuperati via Internet si applica l’impostazione qui sotto.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Avvisa quando l'utilizzo di una finestra raggiunge questo valore. Ogni provider può impostare un proprio valore più in basso.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Avvisa quando, al ritmo attuale, un limite verrà probabilmente raggiunto entro l'anticipo indicato qui sotto.</value></data>

@@ -17,7 +17,7 @@ public class TrayMenuTests
     {
         var headers = StaTestRunner.Run(() =>
         {
-            var menu = TrayService.BuildMenu(WindowLayers.Normal, clickThrough: false, hotkeyShortcutText: null);
+            var menu = TrayService.BuildMenu(WindowLayers.Normal, hotkeyShortcutText: null);
             Assert.All(menu.Items.Cast<object>(), item => Assert.IsType<MenuItem>(item));
             return menu.Items.Cast<MenuItem>().Select(item => (string)item.Header).ToArray();
         });
@@ -28,11 +28,11 @@ public class TrayMenuTests
     }
 
     [Fact]
-    public void The_widget_submenu_holds_the_three_levels_then_click_through_then_reset_position()
+    public void The_widget_submenu_holds_the_three_levels_then_reset_position()
     {
         var (headers, tags, checkable) = StaTestRunner.Run(() =>
         {
-            var menu = TrayService.BuildMenu(WindowLayers.Desktop, clickThrough: true, hotkeyShortcutText: null);
+            var menu = TrayService.BuildMenu(WindowLayers.Overlay, hotkeyShortcutText: null);
             var widget = menu.Items.Cast<MenuItem>().Single(item => (string)item.Header == Text("Tray.Widget"));
             Assert.All(widget.Items.Cast<object>(), item => Assert.IsType<MenuItem>(item));
             var items = widget.Items.Cast<MenuItem>().ToList();
@@ -41,13 +41,12 @@ public class TrayMenuTests
                 items.Select(item => (item.IsCheckable, item.IsChecked)).ToArray());
         });
 
-        Assert.Equal(5, headers.Length);
-        Assert.Equal(new string?[] { WindowLayers.OnTop, WindowLayers.Normal, WindowLayers.Desktop, null, null }, tags);
-        Assert.Equal(Text("Tray.ClickThrough"), headers[3]);
-        Assert.Equal(Text("Tray.ResetPosition"), headers[4]);
-        Assert.Equal((true, true), checkable[2]);
-        Assert.Equal((true, true), checkable[3]);
-        Assert.False(checkable[4].IsCheckable);
+        Assert.Equal(4, headers.Length);
+        Assert.Equal(new string?[] { WindowLayers.Normal, WindowLayers.OnTop, WindowLayers.Overlay, null }, tags);
+        Assert.Equal(Text("WindowLayer.Overlay"), headers[2]);
+        Assert.Equal(Text("Tray.ResetPosition"), headers[3]);
+        Assert.Equal([(true, false), (true, false), (true, true)], checkable.Take(3));
+        Assert.False(checkable[3].IsCheckable);
     }
 
     [Theory]
@@ -57,7 +56,7 @@ public class TrayMenuTests
     {
         var (header, weight, gesture) = StaTestRunner.Run(() =>
         {
-            var menu = TrayService.BuildMenu(WindowLayers.Normal, clickThrough: false, hotkeyShortcutText: "Ctrl+Alt+U", widgetVisible: widgetVisible);
+            var menu = TrayService.BuildMenu(WindowLayers.Normal, hotkeyShortcutText: "Ctrl+Alt+U", widgetVisible: widgetVisible);
             var first = (MenuItem)menu.Items[0];
             return ((string)first.Header, first.FontWeight, first.InputGestureText);
         });

@@ -207,7 +207,6 @@
   <data name="Tray.Short.FiveHour" xml:space="preserve"><value>5h</value></data>
   <data name="Tray.Short.Week" xml:space="preserve"><value>7d</value></data>
   <data name="Tray.ResetPosition" xml:space="preserve"><value>Move to screen center</value></data>
-  <data name="Tray.ClickThrough" xml:space="preserve"><value>Click-through</value></data>
   <data name="Chart.PreviousWeek" xml:space="preserve"><value>Last week</value></data>
   <data name="Tray.Widget" xml:space="preserve"><value>Widget</value></data>
   <data name="Tray.Hide" xml:space="preserve"><value>Hide widget</value></data>
@@ -273,8 +272,7 @@
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Window level</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Always on top</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normal</value></data>
-  <data name="WindowLayer.Desktop" xml:space="preserve"><value>On the desktop</value></data>
-  <data name="WindowLayer.Desktop.Hint" xml:space="preserve"><value>Stays behind all windows, visible when you look at the desktop.</value></data>
+  <data name="WindowLayer.Overlay" xml:space="preserve"><value>Overlay (click-through)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Hide while a full-screen app runs</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>Size</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>Notification area</value></data>
@@ -298,8 +296,7 @@
   <data name="Settings.RemoveAccount.HistoryFailed" xml:space="preserve"><value>The account is removed, but its recorded history could not be deleted.</value></data>
   <data name="Settings.RemoveAccount.Failed" xml:space="preserve"><value>The account was not removed: its sign-in files could not be deleted. Try again in a moment.</value></data>
   <data name="Settings.TileDensity" xml:space="preserve"><value>Tile density</value></data>
-  <data name="Settings.ClickThrough" xml:space="preserve"><value>Click-through</value></data>
-  <data name="Settings.ClickThroughHint" xml:space="preserve"><value>While this is on, the widget ignores the mouse. Switch it off again from the tray icon.</value></data>
+  <data name="Settings.ClickThroughHint" xml:space="preserve"><value>In the overlay the widget ignores the mouse. Pick another window level from the tray icon to use it again.</value></data>
   <data name="Settings.ChartRange" xml:space="preserve"><value>Chart range</value></data>
   <data name="Settings.TrayProvider" xml:space="preserve"><value>Tray icon shows</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>Automatic</value></data>
@@ -764,9 +761,8 @@
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>How much history the chart in the main window shows.</value></data>
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Draws last week's usage as a thin line in the chart, for comparison.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Shows this provider's usage chart in the main window.</value></data>
-  <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Shows the widget always on top, as a normal window, or on the desktop behind all windows.</value></data>
+  <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Shows the widget as a normal window, always on top, or as an overlay: slightly transparent, on top of everything and letting mouse clicks through to the window behind.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Hides the widget while a game, video or other app fills the whole screen, and shows it again afterwards.</value></data>
-  <data name="Tip.Settings.ClickThrough" xml:space="preserve"><value>Mouse clicks pass through the widget to the window behind it. Switch it off again from the tray icon.</value></data>
   <data name="Tip.Settings.RefreshInterval" xml:space="preserve"><value>How often usage is read from the sources on this PC. Providers read over the internet follow the setting below.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Notifies when a window's usage reaches this value. Each provider can set its own value further down.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Warns when the current pace will likely reach a limit within the lead time below.</value></data>

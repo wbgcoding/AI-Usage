@@ -95,9 +95,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// <summary>The window levels offered in the Window group, in the order they are listed.</summary>
     public ObservableCollection<Choice<string>> WindowLayerChoices { get; } =
     [
-        new("WindowLayer.OnTop", WindowLayers.OnTop),
         new("WindowLayer.Normal", WindowLayers.Normal),
-        new("WindowLayer.Desktop", WindowLayers.Desktop),
+        new("WindowLayer.OnTop", WindowLayers.OnTop),
+        new("WindowLayer.Overlay", WindowLayers.Overlay),
     ];
 
     /// <summary>Same shape as <see cref="SelectedLayoutChoice"/>, for the window-level ComboBox.</summary>
@@ -111,16 +111,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Whether the "stays behind all windows" hint shows under the window-level picker.</summary>
-    public bool WindowLayerIsDesktop => Main.WindowLayer == WindowLayers.Desktop;
+    /// <summary>Whether the "the overlay ignores the mouse" hint shows under the window-level picker.</summary>
+    public bool WindowLayerIsOverlay => Main.WindowLayer == WindowLayers.Overlay;
 
-    /// <summary>The tray, the title bar menu or click-through changed the level while this window is
+    /// <summary>The tray, the title bar menu or the hotkey changed the level while this window is
     /// open: the picker follows.</summary>
     private void OnMainWindowLayerChanged(object? sender, string layer)
     {
         Choice.Select(WindowLayerChoices, layer);
         OnPropertyChanged(nameof(SelectedWindowLayerChoice));
-        OnPropertyChanged(nameof(WindowLayerIsDesktop));
+        OnPropertyChanged(nameof(WindowLayerIsOverlay));
     }
 
     public ObservableCollection<Choice<string>> LayoutChoices { get; } =
@@ -2194,7 +2194,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.QuietHoursEnd = source.QuietHoursEnd;
         _settings.HotkeyEnabled = source.HotkeyEnabled;
         _settings.Hotkey = source.Hotkey;
-        _settings.ClickThrough = source.ClickThrough;
         _settings.TrayProvider = source.TrayProvider;
         _settings.TrayWindow = source.TrayWindow;
         // Statistics window arrangement and view choices: an open window reads them again on SettingsReplaced.
@@ -2225,7 +2224,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         SetLayout(_settings.Layout);
         SetTileOrder(_settings.TileOrderMode);
         Main.WindowLayer = WindowLayers.Normalize(_settings.WindowLayer);
-        Main.ClickThrough = _settings.ClickThrough;
         Main.ReloadTraySelection();
         Main.HotkeyEnabled = _settings.HotkeyEnabled;
         Main.HotkeyText = _settings.Hotkey;

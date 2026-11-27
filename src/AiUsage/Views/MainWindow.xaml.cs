@@ -33,7 +33,6 @@ public partial class MainWindow : Window, IDisposable
     private readonly AlertBundler _alerts;
     private readonly MonitorAreaCache _monitorAreas = new(() => NativeMonitors.WorkAreas());
     private readonly TrayTooltipMemo _trayTooltipMemo = new();
-    private DesktopLayer? _desktopLayer;
     // The widget's own zoom on top of the Windows scaling (1 = 100 %). Everything inside the chrome is
     // drawn at this factor, so the window's own measures (minimum size, snap distance, the room the
     // content takes) are this factor times what the content measures at 100 %.
@@ -42,9 +41,6 @@ public partial class MainWindow : Window, IDisposable
     // True while the widget is hidden only because a full-screen app is in front. The window's own
     // shown/hidden state, the tray and the saved placement are not touched meanwhile.
     private bool _hiddenByFullscreen;
-    // True from the title bar's own minimize until the window is restored, so that showing the
-    // desktop can tell a minimize by the person from one Show Desktop did.
-    private bool _minimizedByUser;
     private double _uncollapsedHeight;
 
     // The one place that carries the "is the height automatic" meaning: SizeToContent itself does not
@@ -190,7 +186,7 @@ public partial class MainWindow : Window, IDisposable
         LocationChanged += MainWindow_LocationChanged;
         PreviewKeyDown += MainWindow_PreviewKeyDown;
 
-        _tray = new TrayService(WindowLayers.Normalize(_settings.WindowLayer), _settings.ClickThrough);
+        _tray = new TrayService(WindowLayers.Normalize(_settings.WindowLayer));
         _toasts = new ToastNotifier(new WinRtToastBackend(), line => (logService ?? LogService.Shared).LogInfo(line));
         // A click arrives on a platform thread; everything it triggers runs on the UI thread.
         _alerts = new AlertBundler(
@@ -212,8 +208,6 @@ public partial class MainWindow : Window, IDisposable
             TitleBarControl.SetWindowLayer(layer);
         };
         TitleBarControl.SetWindowLayer(ViewModel.WindowLayer);
-        _tray.ClickThroughChanged += (_, value) => ViewModel.ClickThrough = value;
-        ViewModel.ClickThroughChanged += (_, value) => ApplyClickThrough(value);
         ViewModel.NotificationRaised += ViewModel_NotificationRaised;
         ViewModel.ResetRaised += ViewModel_ResetRaised;
         ViewModel.BeforeResetRaised += ViewModel_BeforeResetRaised;
@@ -1124,7 +1118,7 @@ public partial class MainWindow : Window, IDisposable
         ThemeService.Apply(ThemeService.ParseTheme(_settings.Theme));
         // A translucent window is exactly wrong once the user is relying on system colours for
         // readability - forced fully opaque while high contrast is on, restored the instant it is not.
-        WindowOpacity.ApplyToAllOpenWindows(SystemParameters.HighContrast ? 100 : ClickThroughPolicy.OpacityFor(ViewModel.ClickThrough));
+        WindowOpacity.ApplyToAllOpenWindows(SystemParameters.HighContrast ? 100 : ClickThroughPolicy.OpacityFor(ViewModel.WindowLayer));
     }
 
     /// <summary>Windows raises "General" for a light/dark theme switch (there is no more specific
@@ -1173,7 +1167,9 @@ public partial class MainWindow : Window, IDisposable
         WindowChromeNative.Bootstrap(this, followsOpacity: true);
         SchedulePreparedStatsWindow();
 
-        _desktopLayer = new DesktopLayer(hwndSource.Handle, () => Visibility != Visibility.Visible || _minimizedByUser || _hiddenByFullscreen);
+        // The extended window style of the overlay only exists on the real HWND SourceInitialized just
+        // handed over - a fresh window otherwise starts fully clickable even when the setting says
+        // otherwise.
         ApplyWindowLayer(ViewModel.WindowLayer);
 
         _fullscreenWatcher = new FullscreenWatcher(hwndSource.Handle);
@@ -1187,12 +1183,6 @@ public partial class MainWindow : Window, IDisposable
         // Fixed, never user-configurable, and never colliding with the one hotkey above. They are
         // system-wide while registered, so they only exist while the widget is the window in front.
         SyncSnapHotkeys();
-
-        // The extended window style itself only exists on the real HWND SourceInitialized just
-        // handed over - a fresh window otherwise starts fully clickable even when the setting says
-        // otherwise. Idempotent: re-running the window-level/opacity implications against values a
-        // previous session already resolved never changes anything.
-        ApplyClickThrough(_settings.ClickThrough);
     }
 
     /// <summary>The snap shortcuts are wanted only while the widget is both visible and the active
@@ -1315,32 +1305,23 @@ public partial class MainWindow : Window, IDisposable
         Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, Repaint);
     }
 
-    /// <summary>Puts the real window on the chosen level: above everything, an ordinary window, or
-    /// behind everything on the desktop (see <see cref="DesktopLayer"/>).</summary>
+    /// <summary>Puts the real window on the chosen level: an ordinary window, above everything, or the
+    /// overlay (above everything, slightly transparent, ignoring the mouse).</summary>
     private void ApplyWindowLayer(string layer)
     {
-        var desktop = layer == WindowLayers.Desktop;
-        if (!desktop)
-            _desktopLayer?.SetActive(false);
-        Topmost = layer == WindowLayers.OnTop;
-        if (desktop)
-            _desktopLayer?.SetActive(true);
+        Topmost = layer != WindowLayers.Normal;
+        ApplyOverlay(layer == WindowLayers.Overlay);
     }
 
-    /// <summary>Applies click-through both ways: the extended window style itself, and the
-    /// window-level/opacity implications <see cref="ClickThroughPolicy"/> resolves purely. Called
-    /// once at startup and again every time <see cref="MainViewModel.ClickThrough"/> changes, so the
-    /// live window is never out of sync with the setting.</summary>
-    private void ApplyClickThrough(bool clickThrough)
+    /// <summary>Applies the overlay both ways: the extended window style that lets clicks through, and
+    /// the transparency that goes with it. Runs every time the window level changes, so the live window
+    /// is never out of sync with the setting.</summary>
+    private void ApplyOverlay(bool overlay)
     {
         // Resolve first, so the window changes once: the final opacity is current before the one
         // style write that sets click-through and layering. Mica steps aside before a window turns
         // translucent and comes back only once it is no longer layered.
-        var resolution = ClickThroughPolicy.Resolve(clickThrough, ViewModel.WindowLayer);
-        if (resolution.WindowLayer != ViewModel.WindowLayer)
-            ViewModel.WindowLayer = resolution.WindowLayer;
-
-        var resolvedOpacity = resolution.OpacityPercent;
+        var resolvedOpacity = ClickThroughPolicy.OpacityFor(overlay ? WindowLayers.Overlay : WindowLayers.Normal);
         var opacityChanged = resolvedOpacity != WindowOpacity.CurrentPercent;
         if (opacityChanged)
         {
@@ -1350,16 +1331,14 @@ public partial class MainWindow : Window, IDisposable
         }
 
         if (WindowChromeNative.SourceOf(this) is { } hwndSource)
-            NativeWindowStyle.SetClickThrough(hwndSource.Handle, clickThrough);
+            NativeWindowStyle.SetClickThrough(hwndSource.Handle, overlay);
 
         if (opacityChanged && resolvedOpacity >= 100)
             MicaBackdrop.Reevaluate();
 
-        _tray.UpdateClickThrough(clickThrough);
-
         // The one-shot warning: nobody has to have read the Settings text to learn how to get the
         // mouse back, same "shown once, ever" contract as HideToTrayFlow's own tray balloon.
-        if (clickThrough && !_settings.ClickThroughHintShown)
+        if (overlay && !_settings.ClickThroughHintShown)
         {
             _settings.ClickThroughHintShown = true;
             _settingsStore.SaveNow(_settings);
@@ -1367,20 +1346,17 @@ public partial class MainWindow : Window, IDisposable
         }
     }
 
-    // The window's own messages: the hotkey, the desktop layer, snapping and the end of a title-bar
+    // The window's own messages: the hotkey, snapping and the end of a title-bar
     // move. Resizing never reaches it - see the resize Thumbs below for why that runs in managed code.
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == DesktopLayer.WmWindowPosChanging)
-            _desktopLayer?.OnWindowPosChanging(lParam);
-
         if (_globalHotkey is not null && msg == GlobalHotkey.WM_HOTKEY && GlobalHotkey.Matches(wParam))
         {
-            // One of click-through's three ways out: the window is already visible and ignoring the
+            // One of the overlay's three ways out: the window is already visible and ignoring the
             // mouse, so the usual show/hide toggle would only hide a window nobody could have clicked
-            // to begin with. Switching click-through off instead is the actually useful outcome.
-            if (ViewModel.ClickThrough)
-                ViewModel.ClickThrough = false;
+            // to begin with. Leaving the overlay for the on-top level is the actually useful outcome.
+            if (ViewModel.WindowLayer == WindowLayers.Overlay)
+                ViewModel.WindowLayer = WindowLayers.OnTop;
             else
                 ToggleVisibility();
             handled = true;
@@ -1864,7 +1840,6 @@ public partial class MainWindow : Window, IDisposable
 
     private void TitleBarControl_MinimizeRequested(object? sender, EventArgs e)
     {
-        _minimizedByUser = true;
         WindowState = WindowState.Minimized;
     }
 
@@ -1877,8 +1852,6 @@ public partial class MainWindow : Window, IDisposable
         // A state change while the constructor still runs happens before the view model exists.
         if (ViewModel is null)
             return;
-        if (WindowState != WindowState.Minimized)
-            _minimizedByUser = false;
 
         if (WindowState == WindowState.Minimized)
         {
@@ -2056,7 +2029,6 @@ public partial class MainWindow : Window, IDisposable
         ViewModel.Tiles.CollectionChanged -= ViewModel_Tiles_CollectionChanged;
         _updateTimer?.Stop();
         _globalHotkey?.Dispose();
-        _desktopLayer?.Dispose();
         _fullscreenWatcher?.Dispose();
         _alerts.FlushAll();
         _tray.Dispose();

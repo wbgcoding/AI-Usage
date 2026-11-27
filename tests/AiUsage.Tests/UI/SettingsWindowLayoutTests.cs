@@ -148,12 +148,10 @@ public class SettingsWindowLayoutTests
 
             root = Lay(window, 480);
             var viewport = window.ContentScroll.ViewportWidth;
-            foreach (var box in new[] { window.HideOnFullscreenCheck, window.ClickThroughCheck })
-            {
-                var right = box.TranslatePoint(new Point(box.ActualWidth, 0), window.ContentScroll).X;
-                Assert.True(right <= viewport + 0.5, $"{box.Name} reaches {right} but the viewport is {viewport}");
-                Assert.True(box.ActualWidth >= 90, $"{box.Name} is only {box.ActualWidth} wide");
-            }
+            var box = window.HideOnFullscreenCheck;
+            var right = box.TranslatePoint(new Point(box.ActualWidth, 0), window.ContentScroll).X;
+            Assert.True(right <= viewport + 0.5, $"{box.Name} reaches {right} but the viewport is {viewport}");
+            Assert.True(box.ActualWidth >= 90, $"{box.Name} is only {box.ActualWidth} wide");
         });
     }
 

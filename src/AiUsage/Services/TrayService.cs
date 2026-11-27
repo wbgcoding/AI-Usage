@@ -97,7 +97,6 @@ public sealed class TrayService : IDisposable
     private readonly uint _taskbarCreatedMessage;
     private readonly ContextMenu _menu;
     private readonly WindowLayerMenu _windowLayerMenu;
-    private readonly MenuItem _clickThroughItem;
     private readonly MenuItem _showHideItem;
     private readonly MenuItem _refreshItem;
     private readonly MenuItem _pauseItem;
@@ -119,7 +118,6 @@ public sealed class TrayService : IDisposable
     private readonly MemoryStream _critIconStream;
     private readonly MemoryStream _appIconStream;
     private readonly System.ComponentModel.PropertyChangedEventHandler _localizationChanged;
-    private bool _suppressCheckEvents;
     private string _tooltipText = AppInfo.ProductName;
     private UsageLevel? _lastLevel;
     private int? _lastPercent;
@@ -167,9 +165,8 @@ public sealed class TrayService : IDisposable
     public event EventHandler? ResetPositionRequested;
     public event EventHandler? ExitRequested;
     public event EventHandler<string>? WindowLayerChanged;
-    public event EventHandler<bool>? ClickThroughChanged;
 
-    public TrayService(string windowLayer, bool clickThrough)
+    public TrayService(string windowLayer)
     {
         (_okIcon, _okIconStream) = LoadIcon("tray-ok.ico");
         (_warnIcon, _warnIconStream) = LoadIcon("tray-warn.ico");
@@ -191,13 +188,12 @@ public sealed class TrayService : IDisposable
         _taskbarCreatedMessage = RegisterWindowMessage("TaskbarCreated");
 
         var loc = LocalizationService.Instance;
-        var parts = CreateMenu(windowLayer, clickThrough, hotkeyShortcutText: null, pausedUntil: null, widgetVisible: true);
+        var parts = CreateMenu(windowLayer, hotkeyShortcutText: null, pausedUntil: null, widgetVisible: true);
         _menu = parts.Menu;
         _showHideItem = parts.ShowHide;
         _refreshItem = parts.Refresh;
         _pauseItem = parts.Pause;
         _windowLayerMenu = parts.WindowLayer;
-        _clickThroughItem = parts.ClickThrough;
         _settingsItem = parts.Settings;
         _statsItem = parts.Stats;
         _resetPositionItem = parts.ResetPosition;
@@ -205,8 +201,6 @@ public sealed class TrayService : IDisposable
         _exitItem = parts.Exit;
 
         _windowLayerMenu.Chosen += (_, layer) => WindowLayerChanged?.Invoke(this, layer);
-        _clickThroughItem.Checked += (_, _) => RaiseCheckChanged(ClickThroughChanged, true);
-        _clickThroughItem.Unchecked += (_, _) => RaiseCheckChanged(ClickThroughChanged, false);
         _showHideItem.Click += (_, _) => ShowHideRequested?.Invoke(this, EventArgs.Empty);
         _refreshItem.Click += (_, _) => RefreshRequested?.Invoke(this, EventArgs.Empty);
         _pauseItem.Click += (_, _) => PauseRequested?.Invoke(this, EventArgs.Empty);
@@ -236,19 +230,9 @@ public sealed class TrayService : IDisposable
         loc.PropertyChanged += _localizationChanged;
     }
 
-    /// <summary>Suppresses the Checked/Unchecked event while a caller-driven update
-    /// (<see cref="UpdateClickThrough"/>) sets the checkbox, so that
-    /// update never loops back out as a fake user click.</summary>
-    private void RaiseCheckChanged(EventHandler<bool>? handler, bool value)
-    {
-        if (_suppressCheckEvents)
-            return;
-        handler?.Invoke(this, value);
-    }
-
     private void RefreshMenuText() =>
         RefreshMenuText(
-            new MenuParts(_menu, _showHideItem, _refreshItem, _pauseItem, _windowLayerMenu, _clickThroughItem,
+            new MenuParts(_menu, _showHideItem, _refreshItem, _pauseItem, _windowLayerMenu,
                 _settingsItem, _statsItem, _resetPositionItem, _widgetItem, _exitItem),
             _hotkeyShortcutText, _pausedUntil, WidgetVisible?.Invoke() ?? true);
 
@@ -263,7 +247,6 @@ public sealed class TrayService : IDisposable
             : loc["Tray.Pause"];
         parts.WindowLayer.RefreshText();
         parts.Widget.Header = loc["Tray.Widget"];
-        parts.ClickThrough.Header = loc["Tray.ClickThrough"];
         parts.Settings.Header = loc["Tray.Settings"];
         parts.Stats.Header = loc["Tray.Stats"];
         parts.ResetPosition.Header = loc["Tray.ResetPosition"];
@@ -271,17 +254,17 @@ public sealed class TrayService : IDisposable
     }
 
     private sealed record MenuParts(
-        ContextMenu Menu, MenuItem ShowHide, MenuItem Refresh, MenuItem Pause, WindowLayerMenu WindowLayer, MenuItem ClickThrough,
+        ContextMenu Menu, MenuItem ShowHide, MenuItem Refresh, MenuItem Pause, WindowLayerMenu WindowLayer,
         MenuItem Settings, MenuItem Stats, MenuItem ResetPosition, MenuItem Widget, MenuItem Exit);
 
-    /// <summary>The right-click menu with its texts in the current language and the two check marks
-    /// set, without any click handler. Separate from the constructor so a tool can draw the menu
+    /// <summary>The right-click menu with its texts in the current language and the window level
+    /// checked, without any click handler. Separate from the constructor so a tool can draw the menu
     /// without creating a notify icon.</summary>
-    internal static ContextMenu BuildMenu(string windowLayer, bool clickThrough, string? hotkeyShortcutText,
+    internal static ContextMenu BuildMenu(string windowLayer, string? hotkeyShortcutText,
         DateTimeOffset? pausedUntil = null, bool widgetVisible = true) =>
-        CreateMenu(windowLayer, clickThrough, hotkeyShortcutText, pausedUntil, widgetVisible).Menu;
+        CreateMenu(windowLayer, hotkeyShortcutText, pausedUntil, widgetVisible).Menu;
 
-    private static MenuParts CreateMenu(string windowLayer, bool clickThrough, string? hotkeyShortcutText, DateTimeOffset? pausedUntil,
+    private static MenuParts CreateMenu(string windowLayer, string? hotkeyShortcutText, DateTimeOffset? pausedUntil,
         bool widgetVisible)
     {
         var parts = new MenuParts(
@@ -290,7 +273,6 @@ public sealed class TrayService : IDisposable
             new MenuItem(),
             new MenuItem(),
             new WindowLayerMenu(windowLayer),
-            new MenuItem { IsCheckable = true, IsChecked = clickThrough },
             new MenuItem(),
             new MenuItem(),
             new MenuItem(),
@@ -298,7 +280,6 @@ public sealed class TrayService : IDisposable
             new MenuItem());
         parts.ShowHide.FontWeight = FontWeights.SemiBold;
         parts.WindowLayer.MoveEntriesTo(parts.Widget);
-        parts.Widget.Items.Add(parts.ClickThrough);
         parts.Widget.Items.Add(parts.ResetPosition);
         parts.Menu.Items.Add(parts.ShowHide);
         parts.Menu.Items.Add(parts.Stats);
@@ -422,17 +403,6 @@ public sealed class TrayService : IDisposable
     /// <summary>Keeps the checked window level in sync when it was changed from the Settings window
     /// or the title bar menu instead of the tray menu itself.</summary>
     public void UpdateWindowLayer(string layer) => _windowLayerMenu.Select(layer);
-
-    /// <summary>Keeps the tray checkbox in sync when click-through was changed from Settings or the
-    /// global hotkey instead of the tray menu itself.</summary>
-    public void UpdateClickThrough(bool value) => SetChecked(_clickThroughItem, value);
-
-    private void SetChecked(MenuItem item, bool value)
-    {
-        _suppressCheckEvents = true;
-        item.IsChecked = value;
-        _suppressCheckEvents = false;
-    }
 
     /// <summary>Switches the pause entry between "pause" and "resume (paused until ...)" when a pause
     /// starts or ends; null when no pause runs.</summary>

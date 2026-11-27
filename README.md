@@ -63,7 +63,7 @@ More than one account per agent? Add it, and it gets its own tile, name and hist
 
 **Made for your desktop**
 - Tiles stacked or side by side; the window sizes itself and switches between full and small layout
-- Always on top, on the desktop, click-through overlay; hides during full-screen
+- Normal, always on top or a click-through overlay; hides during full-screen
   games, videos and presentations
 - Widget size 90 to 150 %; themes System (light/dark, accent color, optional Mica), Nebula,
   Terminal, Dark, Light and high contrast

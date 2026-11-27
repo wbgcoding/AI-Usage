@@ -50,16 +50,6 @@ public class Win32DeclarationTests
         }
     }
 
-    [Theory]
-    [InlineData(0x0004u, true)] // NOZORDER alone: a resize
-    [InlineData(0x0004u | 0x0001u, false)] // NOZORDER + NOSIZE: a plain move
-    [InlineData(0u, true)] // nothing set: the order may change
-    [InlineData(0x0001u, true)] // NOSIZE only: the order may change
-    public void The_stack_is_only_listed_for_a_change_that_can_move_the_window_in_it(uint flags, bool expected)
-    {
-        Assert.Equal(expected, DesktopLayer.NeedsSlotCheck(flags));
-    }
-
     [Fact]
     public void The_full_screen_watcher_has_no_hook_on_window_movement_and_polls_while_on()
     {
@@ -70,14 +60,5 @@ public class Win32DeclarationTests
         var enabled = SourceScan.Member(source, "public bool Enabled");
         Assert.Contains("_poll.Start()", enabled, StringComparison.Ordinal);
         Assert.Contains("_poll.Stop()", enabled, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void The_desktop_walk_stops_at_the_first_desktop_window()
-    {
-        var source = SourceScan.Read("src", "AiUsage", "Services", "DesktopLayer.cs");
-        var slot = SourceScan.Member(source, "private Slot CurrentSlot()");
-
-        Assert.Contains("return !(desktop && hwnd != _hwnd);", slot, StringComparison.Ordinal);
     }
 }

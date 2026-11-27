@@ -207,7 +207,6 @@
   <data name="Tray.Short.FiveHour" xml:space="preserve"><value>5h</value></data>
   <data name="Tray.Short.Week" xml:space="preserve"><value>7d</value></data>
   <data name="Tray.ResetPosition" xml:space="preserve"><value>Mover para o centro da tela</value></data>
-  <data name="Tray.ClickThrough" xml:space="preserve"><value>Cliques atravessam</value></data>
   <data name="Chart.PreviousWeek" xml:space="preserve"><value>Semana passada</value></data>
   <data name="Tray.Widget" xml:space="preserve"><value>Widget</value></data>
   <data name="Tray.Hide" xml:space="preserve"><value>Ocultar widget</value></data>
@@ -273,8 +272,7 @@
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Nível da janela</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Sempre no topo</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normal</value></data>
-  <data name="WindowLayer.Desktop" xml:space="preserve"><value>Na área de trabalho</value></data>
-  <data name="WindowLayer.Desktop.Hint" xml:space="preserve"><value>Fica atrás de todas as janelas, visível quando você olha para a área de trabalho.</value></data>
+  <data name="WindowLayer.Overlay" xml:space="preserve"><value>Sobreposição (cliques atravessam)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Ocultar com app em tela cheia</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>Tamanho</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>Área de notificação</value></data>
@@ -298,8 +296,7 @@
   <data name="Settings.RemoveAccount.HistoryFailed" xml:space="preserve"><value>A conta foi removida, mas não foi possível apagar o histórico registrado.</value></data>
   <data name="Settings.RemoveAccount.Failed" xml:space="preserve"><value>A conta não foi removida: não foi possível apagar os arquivos de login. Tente novamente em instantes.</value></data>
   <data name="Settings.TileDensity" xml:space="preserve"><value>Densidade dos blocos</value></data>
-  <data name="Settings.ClickThrough" xml:space="preserve"><value>Cliques atravessam</value></data>
-  <data name="Settings.ClickThroughHint" xml:space="preserve"><value>Enquanto estiver ativado, o widget ignora o mouse. Desative-o novamente pelo ícone da bandeja.</value></data>
+  <data name="Settings.ClickThroughHint" xml:space="preserve"><value>Na sobreposição, o widget ignora o mouse. Escolha outro nível de janela pelo ícone da bandeja para usá-lo de novo.</value></data>
   <data name="Settings.ChartRange" xml:space="preserve"><value>Período do gráfico</value></data>
   <data name="Settings.TrayProvider" xml:space="preserve"><value>O ícone mostra</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>Automático</value></data>
@@ -764,9 +761,8 @@
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Quanto histórico o gráfico da janela principal mostra.</value></data>
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Desenha o uso da semana passada como uma linha fina no gráfico, para comparar.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Mostra o gráfico de uso deste provedor na janela principal.</value></data>
-  <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Posiciona o widget sempre no topo, no modo de janela normal ou na área de trabalho atrás de todas as janelas.</value></data>
+  <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Mostra o widget como janela normal, sempre no topo ou como sobreposição: levemente transparente, acima de tudo e deixando os cliques do mouse passarem para a janela de trás.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Oculta o widget enquanto um jogo, vídeo ou outro app ocupa a tela inteira e o mostra de novo depois.</value></data>
-  <data name="Tip.Settings.ClickThrough" xml:space="preserve"><value>Os cliques do mouse atravessam o widget e chegam à janela de trás. Desative de novo pelo ícone na área de notificação.</value></data>
   <data name="Tip.Settings.RefreshInterval" xml:space="preserve"><value>Frequência de leitura dos dados de uso neste PC. Para dados consultados pela internet, vale a configuração abaixo.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Avisa quando o uso de uma janela atinge este valor. Cada provedor pode definir o próprio valor mais abaixo.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Avisa quando o ritmo atual provavelmente atingirá um limite dentro da antecedência indicada abaixo.</value></data>

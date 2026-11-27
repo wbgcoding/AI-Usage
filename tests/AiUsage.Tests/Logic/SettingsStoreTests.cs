@@ -256,7 +256,7 @@ public class SettingsStoreTests : IDisposable
         var original = new AppSettings
         {
             RefreshSeconds = 30,
-            WindowLayer = WindowLayers.Desktop,
+            WindowLayer = WindowLayers.Overlay,
             Layout = "Horizontal",
             Theme = "Terminal",
             Language = "de",
@@ -277,7 +277,7 @@ public class SettingsStoreTests : IDisposable
         var loaded = reloadStore.Load();
 
         Assert.Equal(30, loaded.RefreshSeconds);
-        Assert.Equal(WindowLayers.Desktop, loaded.WindowLayer);
+        Assert.Equal(WindowLayers.Overlay, loaded.WindowLayer);
         Assert.Equal("Horizontal", loaded.Layout);
         Assert.Equal("Terminal", loaded.Theme);
         Assert.Equal("de", loaded.Language);

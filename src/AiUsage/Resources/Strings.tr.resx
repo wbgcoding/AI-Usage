@@ -201,7 +201,6 @@
   <data name="Tray.Short.FiveHour" xml:space="preserve"><value>5sa</value></data>
   <data name="Tray.Short.Week" xml:space="preserve"><value>7g</value></data>
   <data name="Tray.ResetPosition" xml:space="preserve"><value>Ekranın ortasına taşı</value></data>
-  <data name="Tray.ClickThrough" xml:space="preserve"><value>Tıklama geçirme</value></data>
   <data name="Chart.PreviousWeek" xml:space="preserve"><value>Geçen hafta</value></data>
   <data name="Tray.Widget" xml:space="preserve"><value>Pencere öğesi</value></data>
   <data name="Tray.Hide" xml:space="preserve"><value>Pencere öğesini gizle</value></data>
@@ -267,8 +266,7 @@
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Pencere düzeyi</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Her zaman üstte</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normal</value></data>
-  <data name="WindowLayer.Desktop" xml:space="preserve"><value>Masaüstünde</value></data>
-  <data name="WindowLayer.Desktop.Hint" xml:space="preserve"><value>Tüm pencerelerin arkasında kalır, masaüstüne bakınca görünür.</value></data>
+  <data name="WindowLayer.Overlay" xml:space="preserve"><value>Yer paylaşımı (tıklamaları geçirir)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Tam ekran uygulama çalışırken gizle</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>Boyut</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>Bildirim alanı</value></data>
@@ -292,8 +290,7 @@
   <data name="Settings.RemoveAccount.HistoryFailed" xml:space="preserve"><value>Hesap kaldırıldı, ancak kaydedilmiş geçmişi silinemedi.</value></data>
   <data name="Settings.RemoveAccount.Failed" xml:space="preserve"><value>Hesap kaldırılmadı: oturum dosyaları silinemedi. Biraz sonra yeniden dene.</value></data>
   <data name="Settings.TileDensity" xml:space="preserve"><value>Kutucuk yoğunluğu</value></data>
-  <data name="Settings.ClickThrough" xml:space="preserve"><value>Tıklama geçirme</value></data>
-  <data name="Settings.ClickThroughHint" xml:space="preserve"><value>Bu açıkken pencere öğesi fareyi yok sayar. Bildirim alanı simgesinden yeniden kapat.</value></data>
+  <data name="Settings.ClickThroughHint" xml:space="preserve"><value>Yer paylaşımında widget fareyi yok sayar. Yeniden kullanmak için bildirim alanı simgesinden başka bir pencere düzeyi seç.</value></data>
   <data name="Settings.ChartRange" xml:space="preserve"><value>Grafik aralığı</value></data>
   <data name="Settings.TrayProvider" xml:space="preserve"><value>Simge şunu gösterir</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>Otomatik</value></data>
@@ -743,9 +740,8 @@
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Ana penceredeki grafiğin ne kadar geçmiş gösterdiği.</value></data>
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Geçen haftanın kullanımını, karşılaştırma için grafikte ince bir çizgi olarak çizer.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Bu sağlayıcının kullanım grafiğini ana pencerede gösterir.</value></data>
-  <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Widget'ı her zaman üstte, normal pencere olarak veya masaüstünde tüm pencerelerin arkasında gösterir.</value></data>
+  <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Widget'ı normal pencere, her zaman üstte veya yer paylaşımı olarak gösterir: hafif saydam, her şeyin üstünde ve fare tıklamalarını arkasındaki pencereye geçirir.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Bir oyun, video veya başka bir uygulama tüm ekranı kaplarken widget'ı gizler, sonra yeniden gösterir.</value></data>
-  <data name="Tip.Settings.ClickThrough" xml:space="preserve"><value>Fare tıklamaları widget'ın içinden geçip arkasındaki pencereye ulaşır. Bildirim alanındaki simgeden yeniden kapatabilirsin.</value></data>
   <data name="Tip.Settings.RefreshInterval" xml:space="preserve"><value>Kullanım verilerinin bu bilgisayardaki kaynaklardan ne sıklıkta okunduğu. İnternetten alınan veriler için aşağıdaki ayar geçerlidir.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Bir pencerenin kullanımı bu değere ulaştığında bildirir. Her sağlayıcı aşağıda kendi değerini belirleyebilir.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Mevcut hızla bir sınıra aşağıdaki önceden bildirim süresi içinde ulaşılacağı tahmin edildiğinde uyarır.</value></data>

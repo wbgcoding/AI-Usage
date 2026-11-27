@@ -275,12 +275,13 @@ public sealed class AppSettings
     /// local sources (see <see cref="Services.RefreshScheduler"/>).</summary>
     public bool SaveEnergyOnBattery { get; set; } = true;
 
-    /// <summary>Off by default: makes the window ignore the mouse entirely (<c>WS_EX_TRANSPARENT</c>).
-    /// See <see cref="Services.ClickThroughPolicy"/> for the window-level/opacity implications this
-    /// forces while it is on.</summary>
-    public bool ClickThrough { get; set; }
+    /// <summary>The old click-through switch: read once from an older file (on becomes the overlay window
+    /// level, see <see cref="WindowLayers.Overlay"/>) and then cleared, so it is never written back.</summary>
+    [System.Text.Json.Serialization.JsonPropertyName("ClickThrough")]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? LegacyClickThrough { get; set; }
 
-    /// <summary>True once the one-time click-through warning balloon has been shown.</summary>
+    /// <summary>True once the one-time overlay warning balloon has been shown.</summary>
     public bool ClickThroughHintShown { get; set; }
 
     /// <summary>Null until the first check ever runs. <see cref="Services.UpdateCheck.CheckIfDueAsync"/>

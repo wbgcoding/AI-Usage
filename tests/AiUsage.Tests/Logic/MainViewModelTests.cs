@@ -3738,12 +3738,12 @@ public partial class MainViewModelTests : IDisposable
     public void TheWindowLevelStartsFromTheSettingAndAChangeIsStoredAndAnnounced()
     {
         var settings = SettingsWithVisibility(("codex", true), ("claude", true), ("gemini", true), ("copilot", true));
-        settings.WindowLayer = WindowLayers.Desktop;
+        settings.WindowLayer = WindowLayers.Overlay;
         var (vm, _, _) = Build(settings);
         var announced = new List<string>();
         vm.WindowLayerChanged += (_, layer) => announced.Add(layer);
 
-        Assert.Equal(WindowLayers.Desktop, vm.WindowLayer);
+        Assert.Equal(WindowLayers.Overlay, vm.WindowLayer);
 
         vm.WindowLayer = WindowLayers.OnTop;
         vm.WindowLayer = WindowLayers.OnTop;

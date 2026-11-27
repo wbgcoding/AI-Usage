@@ -25,7 +25,7 @@ public class SettingsCoverageTests
         nameof(AppSettings.StatsOpenRange), nameof(AppSettings.StatsWeekStart), nameof(AppSettings.StatsHiddenSections),
         nameof(AppSettings.QuietHoursEnabled), nameof(AppSettings.AllDaysAllowed), nameof(AppSettings.QuietDays),
         nameof(AppSettings.QuietHoursStart), nameof(AppSettings.QuietHoursEnd), nameof(AppSettings.HotkeyEnabled),
-        nameof(AppSettings.Hotkey), nameof(AppSettings.ClickThrough), nameof(AppSettings.TrayProvider),
+        nameof(AppSettings.Hotkey), nameof(AppSettings.TrayProvider),
         nameof(AppSettings.TrayWindow), nameof(AppSettings.StatsSectionLayout), nameof(AppSettings.StatsSectionsCollapsed),
         nameof(AppSettings.Providers),
         nameof(AppSettings.NotifyBeforeReset), nameof(AppSettings.ShowTileTokenCost),
@@ -42,6 +42,7 @@ public class SettingsCoverageTests
         nameof(AppSettings.LegacyAlwaysOnTop), // read once on load, never written
         nameof(AppSettings.LegacyStatsPerDayView), // read once on load, never written
         nameof(AppSettings.LegacyQuietWeekend), // read once on load, never written
+        nameof(AppSettings.LegacyClickThrough), // read once on load, never written
         nameof(AppSettings.TrayHintShown), // one-time hint already seen on this PC
         nameof(AppSettings.WelcomeShown), // one-time hint already seen on this PC
         nameof(AppSettings.ClickThroughHintShown), // one-time hint already seen on this PC

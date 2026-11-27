@@ -529,13 +529,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty]
     private string windowLayer = WindowLayers.Normal;
 
-    /// <summary>The click-through overlay mode (persisted in <see
-    /// cref="Models.AppSettings.ClickThrough"/>) - MainWindow alone applies the actual extended
-    /// window style and the window-level/opacity implications (<see cref="Services.ClickThroughPolicy"/>),
-    /// same split as <see cref="WindowLayer"/>.</summary>
-    [ObservableProperty]
-    private bool clickThrough;
-
     [ObservableProperty]
     private bool hotkeyEnabled;
 
@@ -630,7 +623,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         heightAutomatic = CurrentSizes.Height is null;
         widthAutomatic = !CurrentSizes.WidthIsManual;
         windowLayer = WindowLayers.Normalize(settings.WindowLayer);
-        clickThrough = settings.ClickThrough;
         hotkeyEnabled = settings.HotkeyEnabled;
         hotkeyText = settings.Hotkey;
         UpdateDensitySelection();
@@ -2348,10 +2340,11 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public event EventHandler<bool>? WidthAutomaticChanged;
 
     /// <summary>
-    /// Single source of truth for the window level: the tray menu, the title bar menu and the
-    /// Settings window all write here, and all are kept in sync via <see cref="WindowLayerChanged"/> -
-    /// MainWindow is the only place that actually applies it to the window and the menus, so no
-    /// surface can ever drift from another.
+    /// Single source of truth for the window level (the overlay included): the tray menu, the title bar
+    /// menu, the Settings window and the global hotkey all write here, and all are kept in sync via
+    /// <see cref="WindowLayerChanged"/> - MainWindow is the only place that actually applies it to the
+    /// window (level, click-through style, transparency) and the menus, so no surface can ever drift
+    /// from another.
     /// </summary>
     partial void OnWindowLayerChanged(string value)
     {
@@ -2361,19 +2354,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     }
 
     public event EventHandler<string>? WindowLayerChanged;
-
-    /// <summary>Single source of truth for click-through: the tray checkbox, the Settings checkbox
-    /// and the global hotkey (see MainWindow.WndProc) all write here, and MainWindow is the only
-    /// place that actually flips the extended window style or resolves the window-level/opacity
-    /// implications - same split as <see cref="OnWindowLayerChanged"/>.</summary>
-    partial void OnClickThroughChanged(bool value)
-    {
-        _settings.ClickThrough = value;
-        _settingsStore.RequestSave(_settings);
-        ClickThroughChanged?.Invoke(this, value);
-    }
-
-    public event EventHandler<bool>? ClickThroughChanged;
 
     /// <summary>Raised whenever the hotkey's enabled flag or its combination text changes -
     /// MainWindow is the only thing that ever actually registers/unregisters the native hotkey
