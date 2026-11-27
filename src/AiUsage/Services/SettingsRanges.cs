@@ -43,26 +43,27 @@ public static class SettingsRanges
     public static double ClampStatsWindowHeight(double height) =>
         double.IsFinite(height) ? Math.Max(MinStatsWindowHeight, height) : MinStatsWindowHeight;
 
-    /// <summary>The threshold/enabled pair that actually applies to one provider's window: its own
-    /// value when that provider's <see cref="ThresholdSettings.UseCustom"/> is set, otherwise
-    /// <see cref="AppSettings.DefaultThreshold"/>/<see cref="AppSettings.DefaultThresholdEnabled"/> -
+    /// <summary>The threshold/enabled pair that actually applies to one provider's window: the
+    /// account's own value for that window kind when it has one, otherwise the default of the kind
+    /// (<see cref="AppSettings.DefaultThreshold"/> for the 5-hour window, <see
+    /// cref="AppSettings.DefaultThresholdWeekly"/> for the week and every other window) -
     /// the single decision point <see cref="ViewModels.MainViewModel.OnSnapshotReady"/> asks before
     /// calling <see cref="NotificationService.Evaluate"/>, so that method itself never needs to know
     /// where a number came from.</summary>
     public static (double Threshold, bool Enabled) ResolveThreshold(AppSettings settings, string providerId, WindowKind kind)
     {
-        if (settings.Providers.TryGetValue(providerId, out var providerSettings) && providerSettings.Thresholds.UseCustom)
+        if (settings.Providers.TryGetValue(providerId, out var providerSettings))
         {
-            var t = providerSettings.Thresholds;
-            return kind switch
+            foreach (var own in providerSettings.ThresholdOverrides)
             {
-                WindowKind.FiveHour => (t.FiveHour, t.FiveHourEnabled),
-                WindowKind.Weekly => (t.Weekly, t.WeeklyEnabled),
-                _ => (t.Other, t.OtherEnabled),
-            };
+                if (own.KindValue == kind)
+                    return (own.Percent, own.Enabled);
+            }
         }
 
-        return (settings.DefaultThreshold, settings.DefaultThresholdEnabled);
+        return kind == WindowKind.FiveHour
+            ? (settings.DefaultThreshold, settings.DefaultThresholdEnabled)
+            : (settings.DefaultThresholdWeekly, settings.DefaultThresholdWeeklyEnabled);
     }
 
     /// <summary>The retention slider's rungs: days below a year, then every whole year from one to

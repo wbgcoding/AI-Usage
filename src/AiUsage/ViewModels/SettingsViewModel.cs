@@ -272,9 +272,15 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
-    public ObservableCollection<ThresholdRowViewModel> ThresholdRows { get; } = [];
+    /// <summary>The own thresholds (and per-agent notification switches) as they are listed under the
+    /// two defaults; <see cref="PersistOverrides"/> turns them into the stored settings.</summary>
+    public ObservableCollection<ThresholdOverrideRowViewModel> OverrideRows { get; } = [];
 
-    public ObservableCollection<NotificationRowViewModel> NotificationRows { get; } = [];
+    /// <summary>The agents an own-threshold row can pick, one per account.</summary>
+    public ObservableCollection<Choice<string>> AgentChoices { get; } = [];
+
+    /// <summary>True while the list is empty: it shows a one-line hint instead.</summary>
+    public bool HasNoOverrides => OverrideRows.Count == 0;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RefreshSecondsLabel))]
@@ -421,6 +427,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private bool defaultThresholdEnabled;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DefaultThresholdWeeklyLabelText))]
+    [NotifyPropertyChangedFor(nameof(DefaultThresholdWeeklyValueText))]
+    [NotifyPropertyChangedFor(nameof(DefaultThresholdWeeklyEnabledFullLabel))]
+    private double defaultThresholdWeekly;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DefaultThresholdWeeklyEnabledFullLabel))]
+    private bool defaultThresholdWeeklyEnabled;
+
+    [ObservableProperty]
     private bool notifyOnReset;
 
     [ObservableProperty]
@@ -526,10 +542,17 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     public string DefaultThresholdValueText => StatusTextMap.FormatPercent(DefaultThreshold.ToString("0", CultureInfo.CurrentCulture));
 
-    public string DefaultThresholdLabelText => LocalizationService.Instance.Format("Settings.DefaultThreshold", $"{DefaultThreshold:0}");
+    public string DefaultThresholdLabelText => LocalizationService.Instance.Format("Settings.Threshold.Default5h", $"{DefaultThreshold:0}");
 
-    /// <summary>Names what the global on/off check box (Settings.On) actually toggles - the same reasoning as
-    /// <see cref="ThresholdRowViewModel.FiveHourEnabledFullLabel"/> and its siblings.</summary>
+    public string DefaultThresholdWeeklyValueText => StatusTextMap.FormatPercent(DefaultThresholdWeekly.ToString("0", CultureInfo.CurrentCulture));
+
+    public string DefaultThresholdWeeklyLabelText => LocalizationService.Instance.Format("Settings.Threshold.DefaultWeekly", $"{DefaultThresholdWeekly:0}");
+
+    public string DefaultThresholdWeeklyEnabledFullLabel =>
+        LocalizationService.Instance.Format("Format.LabelValue", DefaultThresholdWeeklyLabelText, LocalizationService.Instance["Settings.On"]);
+
+    /// <summary>Names what the on/off check box (Settings.On) next to a default actually toggles, which a
+    /// screen reader otherwise announces as a bare "On".</summary>
     public string DefaultThresholdEnabledFullLabel => LocalizationService.Instance.Format("Format.LabelValue", DefaultThresholdLabelText, LocalizationService.Instance["Settings.On"]);
 
     /// <summary>Names the two real colour boundaries <see cref="UsageRowViewModel.Classify"/> uses -
@@ -672,6 +695,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         showTooltips = settings.ShowTooltips;
         defaultThreshold = settings.DefaultThreshold;
         defaultThresholdEnabled = settings.DefaultThresholdEnabled;
+        defaultThresholdWeekly = settings.DefaultThresholdWeekly;
+        defaultThresholdWeeklyEnabled = settings.DefaultThresholdWeeklyEnabled;
         notifyOnReset = settings.NotifyOnReset;
         notifyBeforeReset = settings.NotifyBeforeReset;
         showTileTokenCost = settings.ShowTileTokenCost;
@@ -751,62 +776,150 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _watchedTiles.Clear();
     }
 
-    /// <summary>An extra account's real name, or the real name of its Other window, arrives with a
-    /// snapshot, possibly while this window is open: the row's captions follow it instead of keeping
-    /// the placeholder.</summary>
+    /// <summary>An extra account's real name arrives with a snapshot, possibly while this window is
+    /// open: the agent lists follow it instead of keeping the placeholder.</summary>
     private void OnTilePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (sender is not ProviderTileViewModel tile
-            || e.PropertyName is not (nameof(ProviderTileViewModel.HeaderDisplayName) or nameof(ProviderTileViewModel.OtherWindowName)))
+        if (sender is not ProviderTileViewModel tile || e.PropertyName != nameof(ProviderTileViewModel.HeaderDisplayName))
             return;
-        foreach (var row in NotificationRows)
+        foreach (var choice in AgentChoices)
         {
-            if (row.Tile != tile)
-                continue;
-            if (e.PropertyName == nameof(ProviderTileViewModel.OtherWindowName))
-                row.Threshold.RefreshLabels();
-            else
-                row.SetHeaderDisplayName(tile.HeaderDisplayName);
+            if (choice.Value == tile.ProviderId)
+                choice.Label = tile.HeaderDisplayName;
         }
+
+        foreach (var row in OverrideRows)
+            row.RefreshAgentName();
     }
 
     private void OnTilesChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
     {
-        // A reordered tile moves its rows along, so a row being edited keeps its state.
-        if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Move
-            && e.OldItems is { Count: 1 }
-            && e.OldStartingIndex is >= 0 && e.OldStartingIndex < NotificationRows.Count
-            && e.NewStartingIndex is >= 0 && e.NewStartingIndex < NotificationRows.Count
-            && NotificationRows.Count == ThresholdRows.Count)
-        {
-            NotificationRows.Move(e.OldStartingIndex, e.NewStartingIndex);
-            ThresholdRows.Move(e.OldStartingIndex, e.NewStartingIndex);
+        // A reordered tile changes nothing about the own thresholds, so a row being edited stays as it is.
+        if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Move)
             return;
-        }
 
         RebuildProviderRows();
     }
 
-    /// <summary>One notification and threshold row per tile, each bound to that account's own entry
-    /// in the live settings - created when an import or an older file has none for it.</summary>
+    /// <summary>Lists the own thresholds from the live settings: one row per stored own threshold, plus
+    /// one "All windows" row for an account whose notification switches differ from the defaults. An
+    /// account's entry is created when an import or an older file has none for it.</summary>
     private void RebuildProviderRows()
     {
-        ThresholdRows.Clear();
-        NotificationRows.Clear();
-        UnwatchTileNames();
+        _loadingOverrideRows = true;
+        try
+        {
+            OverrideRows.Clear();
+            AgentChoices.Clear();
+            UnwatchTileNames();
+            foreach (var tile in Main.Tiles)
+            {
+                tile.PropertyChanged += OnTilePropertyChanged;
+                _watchedTiles.Add(tile);
+                if (!_settings.Providers.ContainsKey(tile.ProviderId))
+                    _settings.Providers[tile.ProviderId] = new ProviderSettings();
+                AgentChoices.Add(Choice.WithFixedLabel(tile.HeaderDisplayName, tile.ProviderId));
+            }
+
+            foreach (var tile in Main.Tiles)
+            {
+                var providerSettings = _settings.Providers[tile.ProviderId];
+                foreach (var own in providerSettings.ThresholdOverrides)
+                {
+                    if (own.KindValue is { } kind)
+                        OverrideRows.Add(NewOverrideRow(tile.ProviderId, ToOverrideWindow(kind), own.Percent, own.Enabled, true, true));
+                }
+
+                if (!providerSettings.NotificationsEnabled || !providerSettings.NotifyOnResetEnabled)
+                {
+                    OverrideRows.Add(NewOverrideRow(
+                        tile.ProviderId, OverrideWindow.AllWindows, SettingsRanges.ClampThreshold(_settings.DefaultThreshold), true,
+                        providerSettings.NotificationsEnabled, providerSettings.NotifyOnResetEnabled));
+                }
+            }
+        }
+        finally
+        {
+            _loadingOverrideRows = false;
+        }
+
+        MarkDuplicateOverrides();
+        OnPropertyChanged(nameof(HasNoOverrides));
+    }
+
+    private bool _loadingOverrideRows;
+
+    private static OverrideWindow ToOverrideWindow(WindowKind kind) => kind switch
+    {
+        WindowKind.FiveHour => OverrideWindow.FiveHour,
+        WindowKind.Weekly => OverrideWindow.Weekly,
+        _ => OverrideWindow.Other,
+    };
+
+    private static WindowKind ToWindowKind(OverrideWindow window) => window switch
+    {
+        OverrideWindow.FiveHour => WindowKind.FiveHour,
+        OverrideWindow.Weekly => WindowKind.Weekly,
+        _ => WindowKind.Other,
+    };
+
+    private ThresholdOverrideRowViewModel NewOverrideRow(
+        string agentId, OverrideWindow window, double percent, bool enabled, bool notificationsEnabled, bool notifyOnResetEnabled) =>
+        new(AgentChoices, agentId, window, percent, enabled, notificationsEnabled, notifyOnResetEnabled, PersistOverrides, RemoveOverrideRow);
+
+    /// <summary>Adds an own threshold for the first visible account's 5-hour window at the current
+    /// default (an account that has none yet is preferred, so the new row is not a duplicate at once).</summary>
+    [RelayCommand]
+    private void AddThresholdOverride()
+    {
+        if (AgentChoices.Count == 0)
+            return;
+        var visible = Main.Tiles.Where(tile => !tile.IsHidden).Select(tile => tile.ProviderId).ToList();
+        var candidates = visible.Count > 0 ? visible : Main.Tiles.Select(tile => tile.ProviderId).ToList();
+        var agentId = candidates.FirstOrDefault(id => !OverrideRows.Any(row => row.AgentId == id && row.Window == OverrideWindow.FiveHour))
+            ?? candidates[0];
+        OverrideRows.Add(NewOverrideRow(agentId, OverrideWindow.FiveHour, _settings.DefaultThreshold, true, true, true));
+        OnPropertyChanged(nameof(HasNoOverrides));
+        PersistOverrides();
+    }
+
+    private void RemoveOverrideRow(ThresholdOverrideRowViewModel row)
+    {
+        OverrideRows.Remove(row);
+        OnPropertyChanged(nameof(HasNoOverrides));
+        PersistOverrides();
+    }
+
+    private void MarkDuplicateOverrides()
+    {
+        var seen = new HashSet<(string, OverrideWindow)>();
+        foreach (var row in OverrideRows)
+            row.IsDuplicate = !seen.Add((row.AgentId, row.Window));
+    }
+
+    /// <summary>Writes the listed rows into the live settings: per account its own thresholds (the
+    /// first row per window only, a repeated one is shown with a notice and not stored) and its two
+    /// notification switches (from the "All windows" row, or back to on when it has none).</summary>
+    private void PersistOverrides()
+    {
+        if (_loadingOverrideRows)
+            return;
+        MarkDuplicateOverrides();
         foreach (var tile in Main.Tiles)
         {
-            tile.PropertyChanged += OnTilePropertyChanged;
-            _watchedTiles.Add(tile);
             if (!_settings.Providers.TryGetValue(tile.ProviderId, out var providerSettings))
-            {
-                providerSettings = new ProviderSettings();
-                _settings.Providers[tile.ProviderId] = providerSettings;
-            }
-            var notificationRow = new NotificationRowViewModel(tile.ProviderId, tile.HeaderDisplayName, providerSettings, SaveProviderSettings, tile);
-            NotificationRows.Add(notificationRow);
-            ThresholdRows.Add(notificationRow.Threshold);
+                continue;
+            var own = OverrideRows.Where(row => !row.IsDuplicate && row.AgentId == tile.ProviderId).ToList();
+            providerSettings.ThresholdOverrides = own
+                .Where(row => !row.IsAllWindows)
+                .Select(row => new ThresholdOverride { Kind = ToWindowKind(row.Window).ToString(), Percent = row.Percent, Enabled = row.Enabled })
+                .ToList();
+            var allWindows = own.FirstOrDefault(row => row.IsAllWindows);
+            providerSettings.NotificationsEnabled = allWindows?.NotificationsEnabled ?? true;
+            providerSettings.NotifyOnResetEnabled = allWindows?.NotifyOnResetEnabled ?? true;
         }
+
+        SaveProviderSettings();
     }
 
     /// <summary>Test seam: lets a test await the background load below instead of polling for
@@ -893,9 +1006,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         foreach (var choice in ZoomChoices)
             choice.Label = ZoomLabel(choice.Value);
         Main.RefreshProviderIntervalLabels();
-        foreach (var row in ThresholdRows)
-            row.RefreshLabels();
-        foreach (var row in NotificationRows)
+        foreach (var row in OverrideRows)
             row.RefreshLabels();
         OnPropertyChanged(nameof(RefreshSecondsLabel));
         OnPropertyChanged(nameof(RetentionLabel));
@@ -904,6 +1015,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(RemoteIntervalLabelText));
         OnPropertyChanged(nameof(DefaultThresholdLabelText));
         OnPropertyChanged(nameof(DefaultThresholdEnabledFullLabel));
+        OnPropertyChanged(nameof(DefaultThresholdWeeklyLabelText));
+        OnPropertyChanged(nameof(DefaultThresholdWeeklyEnabledFullLabel));
         OnPropertyChanged(nameof(LevelExplainerText));
         OnPropertyChanged(nameof(DataFolderKindText));
         RefreshHistorySizeText();
@@ -1105,6 +1218,26 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     partial void OnDefaultThresholdEnabledChanged(bool value)
     {
         _settings.DefaultThresholdEnabled = value;
+        _store.RequestSave(_settings);
+        Main.ApplyThresholdsToAllTiles();
+    }
+
+    partial void OnDefaultThresholdWeeklyChanged(double value)
+    {
+        var clamped = SettingsRanges.ClampThreshold(value);
+        if (Math.Abs(clamped - value) > 0.001)
+        {
+            DefaultThresholdWeekly = clamped; // re-enters this setter once more with the clamped value
+            return;
+        }
+        _settings.DefaultThresholdWeekly = clamped;
+        _store.RequestSave(_settings);
+        Main.ApplyThresholdsToAllTiles();
+    }
+
+    partial void OnDefaultThresholdWeeklyEnabledChanged(bool value)
+    {
+        _settings.DefaultThresholdWeeklyEnabled = value;
         _store.RequestSave(_settings);
         Main.ApplyThresholdsToAllTiles();
     }
@@ -2170,6 +2303,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.DayGridShownOnce = source.DayGridShownOnce;
         _settings.DefaultThreshold = source.DefaultThreshold;
         _settings.DefaultThresholdEnabled = source.DefaultThresholdEnabled;
+        _settings.DefaultThresholdWeekly = source.DefaultThresholdWeekly;
+        _settings.DefaultThresholdWeeklyEnabled = source.DefaultThresholdWeeklyEnabled;
         _settings.NotifyOnReset = source.NotifyOnReset;
         _settings.NotifyBeforeReset = source.NotifyBeforeReset;
         _settings.ShowTileTokenCost = source.ShowTileTokenCost;
@@ -2271,6 +2406,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         ShowTooltips = _settings.ShowTooltips;
         DefaultThreshold = _settings.DefaultThreshold;
         DefaultThresholdEnabled = _settings.DefaultThresholdEnabled;
+        DefaultThresholdWeekly = _settings.DefaultThresholdWeekly;
+        DefaultThresholdWeeklyEnabled = _settings.DefaultThresholdWeeklyEnabled;
         NotifyOnReset = _settings.NotifyOnReset;
         NotifyBeforeReset = _settings.NotifyBeforeReset;
         ShowTileTokenCost = _settings.ShowTileTokenCost;

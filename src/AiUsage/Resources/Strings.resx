@@ -311,20 +311,24 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>never</value></data>
   <data name="Settings.On" xml:space="preserve"><value>On</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>Free again after a warning</value></data>
-  <data name="Settings.NotificationsForProvider" xml:space="preserve"><value>Notifications for {0}</value></data>
-  <data name="Settings.PerProvider" xml:space="preserve"><value>Per provider</value></data>
-  <data name="Settings.NotificationsForThisProvider" xml:space="preserve"><value>Notifications for this provider</value></data>
-  <data name="Settings.NotifySummary.Off" xml:space="preserve"><value>Off</value></data>
-  <data name="Settings.NotifySummary.Default" xml:space="preserve"><value>Default value</value></data>
-  <data name="Settings.NotifySummary.Custom" xml:space="preserve"><value>Own values</value></data>
-  <data name="Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Also notify when it is free again</value></data>
+  <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>All windows</value></data>
+  <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Notify on reset</value></data>
+  <data name="Settings.Threshold.Default5h" xml:space="preserve"><value>5-hour window: notify from {0}%</value></data>
+  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>Week and other windows: notify from {0}%</value></data>
+  <data name="Settings.Threshold.OwnHeader" xml:space="preserve"><value>Own thresholds</value></data>
+  <data name="Settings.Threshold.Add" xml:space="preserve"><value>+ Add own threshold</value></data>
+  <data name="Settings.Threshold.Agent" xml:space="preserve"><value>Agent</value></data>
+  <data name="Settings.Threshold.Window" xml:space="preserve"><value>Window</value></data>
+  <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Other windows</value></data>
+  <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Remove this threshold</value></data>
+  <data name="Settings.Threshold.Empty" xml:space="preserve"><value>No own thresholds. Every agent uses the values above.</value></data>
+  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>This agent already has an own value for this window.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Check for updates daily</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>No notifications between</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>and</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>24-hour time, e.g. 22:00</value></data>
-  <data name="Settings.DefaultThreshold" xml:space="preserve"><value>Notify from {0}%</value></data>
-  <data name="Settings.OwnThreshold" xml:space="preserve"><value>Own value for this provider</value></data>
   <data name="Settings.LevelExplainer" xml:space="preserve"><value>The bar turns yellow above {0} and red above {1}. The default notification matches red.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Start with Windows</value></data>
@@ -773,7 +777,6 @@
   <data name="Tip.Settings.QuietDay" xml:space="preserve"><value>Checked days allow notifications; unchecked days stay quiet.</value></data>
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Turns all notifications for this provider on or off.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Notifies when this provider's window is free again after a warning.</value></data>
-  <data name="Tip.Settings.OwnThreshold" xml:space="preserve"><value>Uses its own notification values for this provider instead of the default above.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Notifies when this window's usage reaches the value on the slider.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Shows or hides this window's bar in the provider's tile.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Reads this provider only from files on this PC and skips its web session. Turning it off resumes the web read without a new sign-in.</value></data>

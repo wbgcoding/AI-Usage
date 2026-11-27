@@ -810,7 +810,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _applyingLastReading = true;
         try
         {
-            var thresholds = ResolvedThresholds(tile.ProviderId);
+            var thresholds = ThresholdMarkers(tile.ProviderId);
             tile.Apply(reading, DateTimeOffset.Now, thresholds, _settings.ShowAttentionMark, advanceSilenceClock: false);
             if (failureToKeep is not null)
                 tile.Apply(failureToKeep, DateTimeOffset.Now, thresholds, _settings.ShowAttentionMark, advanceSilenceClock: false);
@@ -1715,25 +1715,16 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         TileLayoutChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>The thresholds notifications actually use (global default unless the provider has its
-    /// own), so the bar's marker never shows a different number than the balloon fires at. A tile whose
-    /// own notifications are off gets every window disabled, so it shows no marker at all.</summary>
-    internal ThresholdSettings ResolvedThresholds(string providerId)
+    /// <summary>Where a bar's threshold marker sits for one window kind, read through the same <see
+    /// cref="SettingsRanges.ResolveThreshold"/> the balloons use, so the marker never shows a different
+    /// number than the balloon fires at. Null (no marker) when that threshold is off or the tile's own
+    /// notifications are off.</summary>
+    internal Func<WindowKind, double?> ThresholdMarkers(string providerId) => kind =>
     {
         var tileOn = !_settings.Providers.TryGetValue(providerId, out var providerSettings) || providerSettings.NotificationsEnabled;
-        var (fiveHour, fiveHourEnabled) = SettingsRanges.ResolveThreshold(_settings, providerId, WindowKind.FiveHour);
-        var (weekly, weeklyEnabled) = SettingsRanges.ResolveThreshold(_settings, providerId, WindowKind.Weekly);
-        var (other, otherEnabled) = SettingsRanges.ResolveThreshold(_settings, providerId, WindowKind.Other);
-        return new ThresholdSettings
-        {
-            FiveHour = fiveHour,
-            FiveHourEnabled = tileOn && fiveHourEnabled,
-            Weekly = weekly,
-            WeeklyEnabled = tileOn && weeklyEnabled,
-            Other = other,
-            OtherEnabled = tileOn && otherEnabled,
-        };
-    }
+        var (percent, enabled) = SettingsRanges.ResolveThreshold(_settings, providerId, kind);
+        return tileOn && enabled ? percent : null;
+    };
 
     private ProviderSettings GetOrCreateProviderSettings(string providerId)
     {
@@ -1825,7 +1816,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
             // A sign-out from this app forgets the numbers; any other lost sign-in keeps them on show.
             tile.Apply(
-                snapshot, now, ResolvedThresholds(snapshot.ProviderId), _settings.ShowAttentionMark,
+                snapshot, now, ThresholdMarkers(snapshot.ProviderId), _settings.ShowAttentionMark,
                 refreshInterval: TimeSpan.FromSeconds(_settings.RefreshSeconds),
                 keepLastValues: !IsAccountNotRead(snapshot.ProviderId));
             if (OrderedByUsage)
@@ -2235,7 +2226,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     internal void ApplyThresholdsToAllTiles()
     {
         foreach (var tile in Tiles)
-            tile.ApplyThresholds(ResolvedThresholds(tile.ProviderId));
+            tile.ApplyThresholds(ThresholdMarkers(tile.ProviderId));
     }
 
     /// <summary>Settings window's "show the time marker" check box calls this so every bar's marker

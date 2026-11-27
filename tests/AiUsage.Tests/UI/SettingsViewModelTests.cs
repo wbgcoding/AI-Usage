@@ -215,12 +215,55 @@ public class SettingsViewModelTests : IDisposable
         "codex", [new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 40, Now.AddHours(2), 300)], null, SourceKind.LocalFile,
         Now, Now, ProviderStatus.Ok, null);
 
+    private static ProviderSnapshot WeeklySnapshot() => new(
+        "codex", [new UsageWindow("Window_Weekly", WindowKind.Weekly, 40, Now.AddDays(2), 10080)], null, SourceKind.LocalFile,
+        Now, Now, ProviderStatus.Ok, null);
+
+    /// <summary>Adds an own-threshold row through the add button and points it at the given account
+    /// and window, the way the user does in the window.</summary>
+    private static ThresholdOverrideRowViewModel AddOwnRow(SettingsViewModel vm, string agentId, OverrideWindow window)
+    {
+        vm.AddThresholdOverrideCommand.Execute(null);
+        var row = vm.OverrideRows[^1];
+        row.SelectedAgent = vm.AgentChoices.Single(choice => choice.Value == agentId);
+        row.SelectedWindow = row.Windows.Single(choice => choice.Value == window);
+        return row;
+    }
+
+    [Fact]
+    public void MovingTheWeeklyDefaultMovesOnlyTheWeeklyBarMarkers()
+    {
+        var (vm, settings) = Build();
+        var tile = vm.Main.Tiles.Single(t => t.ProviderId == "codex");
+        tile.Apply(WeeklySnapshot(), Now, kind => kind == WindowKind.Weekly ? 99 : null);
+
+        vm.DefaultThresholdWeekly = 62;
+
+        Assert.Equal(62, tile.Rows.Single().ThresholdPercent);
+        Assert.Equal(62, settings.DefaultThresholdWeekly);
+        Assert.Equal(AppSettings.DefaultThresholdPercent, settings.DefaultThreshold);
+        vm.DefaultThresholdWeeklyEnabled = false;
+        Assert.False(tile.Rows.Single().ShowThresholdMarker);
+        Assert.True(vm.DefaultThresholdEnabled);
+    }
+
+    [Fact]
+    public void TheWeeklyDefaultClampsIntoTheSliderRange()
+    {
+        var (vm, settings) = Build();
+
+        vm.DefaultThresholdWeekly = 20;
+
+        Assert.Equal(SettingsRanges.MinThresholdPercent, vm.DefaultThresholdWeekly);
+        Assert.Equal(SettingsRanges.MinThresholdPercent, settings.DefaultThresholdWeekly);
+    }
+
     [Fact]
     public void MovingTheDefaultThresholdMovesTheBarMarkersWithoutAnotherFetch()
     {
         var (vm, settings) = Build();
         var tile = vm.Main.Tiles.Single(t => t.ProviderId == "codex");
-        tile.Apply(FiveHourSnapshot(), Now, new ThresholdSettings { FiveHour = 80, FiveHourEnabled = true });
+        tile.Apply(FiveHourSnapshot(), Now, kind => kind == WindowKind.FiveHour ? 80 : null);
 
         vm.DefaultThreshold = 70;
 
@@ -234,8 +277,8 @@ public class SettingsViewModelTests : IDisposable
     {
         var (vm, _) = Build();
         var tile = vm.Main.Tiles.Single(t => t.ProviderId == "codex");
-        tile.Apply(FiveHourSnapshot(), Now, new ThresholdSettings { FiveHour = 80, FiveHourEnabled = true });
-        var row = vm.NotificationRows.Single(r => r.ProviderId == "codex");
+        tile.Apply(FiveHourSnapshot(), Now, kind => kind == WindowKind.FiveHour ? 80 : null);
+        var row = AddOwnRow(vm, "codex", OverrideWindow.AllWindows);
 
         row.NotificationsEnabled = false;
         Assert.False(tile.Rows.Single().ShowThresholdMarker);
@@ -250,11 +293,10 @@ public class SettingsViewModelTests : IDisposable
     {
         var (vm, _) = Build();
         var tile = vm.Main.Tiles.Single(t => t.ProviderId == "codex");
-        tile.Apply(FiveHourSnapshot(), Now, new ThresholdSettings { FiveHour = 80, FiveHourEnabled = true });
-        var row = vm.ThresholdRows.Single(r => r.ProviderId == "codex");
+        tile.Apply(FiveHourSnapshot(), Now, kind => kind == WindowKind.FiveHour ? 80 : null);
+        var row = AddOwnRow(vm, "codex", OverrideWindow.FiveHour);
 
-        row.UseCustom = true;
-        row.FiveHour = 55;
+        row.Percent = 55;
 
         Assert.Equal(55, tile.Rows.Single().ThresholdPercent);
     }
@@ -263,15 +305,14 @@ public class SettingsViewModelTests : IDisposable
     public async Task ImportingAnotherCustomThresholdMovesTheBarMarkerAtOnce()
     {
         var sourceSettings = new AppSettings();
-        sourceSettings.Providers["codex"].Thresholds.UseCustom = true;
-        sourceSettings.Providers["codex"].Thresholds.FiveHour = 55;
+        sourceSettings.Providers["codex"].ThresholdOverrides = [new ThresholdOverride { Kind = nameof(WindowKind.FiveHour), Percent = 55 }];
         var exportPath = Path.Combine(TempDirectory(), "export-settings.json");
         var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
         sourceVm.ExportSettingsCommand.Execute(null);
 
         var (targetVm, _) = Build(askForSettingsImportPath: () => exportPath);
         var tile = targetVm.Main.Tiles.Single(t => t.ProviderId == "codex");
-        tile.Apply(FiveHourSnapshot(), Now, new ThresholdSettings { FiveHour = 85, FiveHourEnabled = true });
+        tile.Apply(FiveHourSnapshot(), Now, kind => kind == WindowKind.FiveHour ? 85 : null);
 
         await targetVm.ImportSettingsCommand.ExecuteAsync(null);
 
@@ -279,38 +320,23 @@ public class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public void AnExtraAccountsNameArrivingWhileTheWindowIsOpenReachesItsRows()
+    public void AnExtraAccountsNameArrivingWhileTheWindowIsOpenReachesItsAgentChoiceAndRows()
     {
         var settings = new AppSettings();
         settings.Accounts["claude#2"] = "claude";
         var (vm, _) = Build(settings, providers: [new("codex"), new("claude"), new("claude", "claude#2"), new("gemini"), new("copilot")]);
-        var row = vm.NotificationRows.Single(r => r.ProviderId == "claude#2");
         var tile = vm.Main.Tiles.Single(t => t.ProviderId == "claude#2");
-        Assert.Contains("(2)", row.HeaderDisplayName, StringComparison.Ordinal);
+        var row = AddOwnRow(vm, "claude#2", OverrideWindow.Weekly);
+        var choice = vm.AgentChoices.Single(c => c.Value == "claude#2");
+        Assert.Contains("(2)", choice.Label, StringComparison.Ordinal);
 
         tile.Apply(
             new ProviderSnapshot("claude#2", [], null, SourceKind.None, Now, null, ProviderStatus.NoLocalData, null) with { AccountLabel = "work" }, Now);
 
-        Assert.Contains("work", row.HeaderDisplayName, StringComparison.Ordinal);
-        Assert.Contains("work", row.Threshold.HeaderDisplayName, StringComparison.Ordinal);
-        Assert.Contains("work", row.NotificationsForProviderText, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void ANewSnapshotsOtherWindowNameReachesTheThresholdRowLive()
-    {
-        var (vm, _) = Build();
-        var row = vm.NotificationRows.Single(r => r.ProviderId == "claude");
-        var tile = vm.Main.Tiles.Single(t => t.ProviderId == "claude");
-        var changed = new List<string?>();
-        row.Threshold.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
-
-        tile.Apply(
-            new ProviderSnapshot("claude", [new UsageWindow("Fable", WindowKind.Other, 12, Now.AddDays(3), null)], null,
-                SourceKind.WebSession, Now, Now, ProviderStatus.Ok, null), Now);
-
-        Assert.Equal("Fable", row.Threshold.OtherWindowLabel);
-        Assert.Contains(nameof(ThresholdRowViewModel.OtherWindowLabel), changed);
+        Assert.Contains("work", choice.Label, StringComparison.Ordinal);
+        Assert.Contains("work", row.AgentName, StringComparison.Ordinal);
+        Assert.Contains("work", row.PercentFullLabel, StringComparison.Ordinal);
+        Assert.Contains("work", row.RemoveFullLabel, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -369,33 +395,31 @@ public class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public void ThresholdRowFiveHourAndWeeklyLabelsShowTheBarePercentValue()
+    public void AnOwnThresholdRowShowsTheBarePercentValue()
     {
         var (vm, _) = Build();
-        var row = vm.ThresholdRows.Single(r => r.ProviderId == "claude");
+        var row = AddOwnRow(vm, "claude", OverrideWindow.FiveHour);
 
-        row.FiveHour = 72;
-        row.Weekly = 63;
+        row.Percent = 72;
 
-        Assert.Equal("72 %", row.FiveHourLabel);
-        Assert.Equal("63 %", row.WeeklyLabel);
+        Assert.Equal("72 %", row.PercentLabel);
     }
 
     [Fact]
-    public void NotificationRowLabelNamesItsOwnProviderNotSomeOtherRows()
+    public void AnOwnThresholdRowNamesItsOwnAgentNotSomeOtherRows()
     {
         var providers = new List<FakeProvider> { new("claude"), new("codex") };
         var (vm, _) = Build(providers: providers);
+        var claudeRow = AddOwnRow(vm, "claude", OverrideWindow.AllWindows);
+        var codexRow = AddOwnRow(vm, "codex", OverrideWindow.AllWindows);
 
-        var claudeRow = vm.NotificationRows.Single(r => r.ProviderId == "claude");
-        var codexRow = vm.NotificationRows.Single(r => r.ProviderId == "codex");
-
-        Assert.Contains(claudeRow.HeaderDisplayName, claudeRow.NotificationsForProviderText);
-        Assert.DoesNotContain(codexRow.HeaderDisplayName, claudeRow.NotificationsForProviderText);
+        Assert.Contains(claudeRow.AgentName, claudeRow.NotificationsFullLabel);
+        Assert.DoesNotContain(codexRow.AgentName, claudeRow.NotificationsFullLabel);
+        Assert.Contains(claudeRow.AgentName, claudeRow.NotifyOnResetFullLabel);
     }
 
     [Fact]
-    public void Reordering_a_tile_moves_its_rows_instead_of_rebuilding_them()
+    public void Reordering_a_tile_leaves_the_own_threshold_rows_as_they_are()
     {
         var settings = new AppSettings();
         settings.Providers["claude"].Order = 0;
@@ -403,15 +427,14 @@ public class SettingsViewModelTests : IDisposable
         settings.Providers["gemini"].Order = 2;
         settings.Providers["copilot"].Order = 3;
         var (vm, _) = Build(settings);
-        var before = vm.NotificationRows.Select(r => r.ProviderId).ToList();
-        var codexRow = vm.NotificationRows.Single(r => r.ProviderId == "codex");
+        var row = AddOwnRow(vm, "codex", OverrideWindow.Weekly);
+        row.Percent = 66;
 
         vm.Main.MoveProviderUpCommand.Execute("codex");
 
-        var codexIndex = before.IndexOf("codex") - 1;
-        Assert.Same(codexRow, vm.NotificationRows[codexIndex]);
-        Assert.Same(codexRow.Threshold, vm.ThresholdRows[codexIndex]);
-        Assert.Equal(vm.Main.Tiles.Select(t => t.ProviderId), vm.NotificationRows.Select(r => r.ProviderId));
+        Assert.Same(row, Assert.Single(vm.OverrideRows));
+        Assert.Equal(66, row.Percent);
+        Assert.Equal(vm.Main.Tiles.Select(t => t.ProviderId).Order(), vm.AgentChoices.Select(c => c.Value).Order());
     }
 
     [Fact]
@@ -457,63 +480,159 @@ public class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public void ThresholdBelow50ClampsTo50AndWritesTheSharedThresholdSettings()
+    public void ThresholdBelow50ClampsTo50AndWritesTheOwnThresholdIntoTheSettings()
     {
         var (vm, settings) = Build();
-        var row = vm.ThresholdRows.Single(r => r.ProviderId == "claude");
+        var row = AddOwnRow(vm, "claude", OverrideWindow.FiveHour);
 
-        row.FiveHour = 40;
+        row.Percent = 40;
 
-        Assert.Equal(50, row.FiveHour);
-        Assert.Equal(50, settings.Providers["claude"].Thresholds.FiveHour);
+        Assert.Equal(50, row.Percent);
+        var own = Assert.Single(settings.Providers["claude"].ThresholdOverrides);
+        Assert.Equal((WindowKind.FiveHour, 50.0), (own.KindValue, own.Percent));
     }
 
     [Fact]
-    public void TwoClaudeAccountsGetTwoDifferentThresholdRowNames()
+    public void TwoClaudeAccountsGetTwoDifferentAgentNames()
     {
         var providers = new List<FakeProvider> { new("claude"), new("claude", accountKey: "claude#2") };
         var (vm, _) = Build(providers: providers);
 
-        var first = vm.ThresholdRows.Single(r => r.ProviderId == "claude");
-        var second = vm.ThresholdRows.Single(r => r.ProviderId == "claude#2");
+        var first = vm.AgentChoices.Single(c => c.Value == "claude");
+        var second = vm.AgentChoices.Single(c => c.Value == "claude#2");
 
-        Assert.NotEqual(first.HeaderDisplayName, second.HeaderDisplayName);
+        Assert.NotEqual(first.Label, second.Label);
     }
 
     [Fact]
-    public void NotificationRowsAreBuiltOncePerTileAndDefaultToBothSwitchesOn()
-    {
-        var (vm, _) = Build();
-
-        var row = vm.NotificationRows.Single(r => r.ProviderId == "claude");
-
-        Assert.True(row.NotificationsEnabled);
-        Assert.True(row.NotifyOnResetEnabled);
-    }
-
-    [Fact]
-    public void TwoClaudeAccountsGetTwoDifferentNotificationRowNames()
-    {
-        var providers = new List<FakeProvider> { new("claude"), new("claude", accountKey: "claude#2") };
-        var (vm, _) = Build(providers: providers);
-
-        var first = vm.NotificationRows.Single(r => r.ProviderId == "claude");
-        var second = vm.NotificationRows.Single(r => r.ProviderId == "claude#2");
-
-        Assert.NotEqual(first.HeaderDisplayName, second.HeaderDisplayName);
-    }
-
-    [Fact]
-    public void TurningANotificationRowSwitchOffWritesTheSharedProviderSettings()
+    public void ANewWindowHasNoOwnThresholdsAndBothNotificationSwitchesOn()
     {
         var (vm, settings) = Build();
-        var row = vm.NotificationRows.Single(r => r.ProviderId == "claude");
+
+        Assert.Empty(vm.OverrideRows);
+        Assert.True(vm.HasNoOverrides);
+        Assert.True(settings.Providers["claude"].NotificationsEnabled);
+        Assert.True(settings.Providers["claude"].NotifyOnResetEnabled);
+    }
+
+    [Fact]
+    public void TheAddButtonAddsAFiveHourRowAtTheCurrentDefaultForTheFirstAccountWithoutOne()
+    {
+        var (vm, settings) = Build();
+        vm.DefaultThreshold = 72;
+        var first = vm.Main.Tiles.First(t => !t.IsHidden).ProviderId;
+
+        vm.AddThresholdOverrideCommand.Execute(null);
+        vm.AddThresholdOverrideCommand.Execute(null);
+
+        Assert.False(vm.HasNoOverrides);
+        Assert.Equal(2, vm.OverrideRows.Count);
+        Assert.Equal(first, vm.OverrideRows[0].AgentId);
+        Assert.NotEqual(first, vm.OverrideRows[1].AgentId);
+        Assert.All(vm.OverrideRows, r => Assert.Equal((OverrideWindow.FiveHour, 72.0, true), (r.Window, r.Percent, r.Enabled)));
+        Assert.All(vm.OverrideRows, r => Assert.False(r.IsDuplicate));
+        var own = Assert.Single(settings.Providers[first].ThresholdOverrides);
+        Assert.Equal((WindowKind.FiveHour, 72.0), (own.KindValue, own.Percent));
+    }
+
+    [Fact]
+    public void RemovingARowDropsItsOwnThresholdFromTheSettings()
+    {
+        var (vm, settings) = Build();
+        var row = AddOwnRow(vm, "claude", OverrideWindow.Weekly);
+        Assert.Single(settings.Providers["claude"].ThresholdOverrides);
+
+        row.RemoveCommand.Execute(null);
+
+        Assert.Empty(vm.OverrideRows);
+        Assert.True(vm.HasNoOverrides);
+        Assert.Empty(settings.Providers["claude"].ThresholdOverrides);
+    }
+
+    [Fact]
+    public void ARowForTheSameAgentAndWindowIsFlaggedAndNotStored()
+    {
+        var (vm, settings) = Build();
+        var first = AddOwnRow(vm, "claude", OverrideWindow.Weekly);
+        first.Percent = 60;
+        var second = AddOwnRow(vm, "claude", OverrideWindow.Weekly);
+        second.Percent = 90;
+
+        Assert.False(first.IsDuplicate);
+        Assert.True(second.IsDuplicate);
+        var own = Assert.Single(settings.Providers["claude"].ThresholdOverrides);
+        Assert.Equal(60, own.Percent);
+
+        second.SelectedWindow = second.Windows.Single(w => w.Value == OverrideWindow.Other);
+
+        Assert.False(second.IsDuplicate);
+        Assert.Equal(2, settings.Providers["claude"].ThresholdOverrides.Count);
+    }
+
+    [Fact]
+    public void EachWindowChoiceStoresItsOwnWindowKind()
+    {
+        var (vm, settings) = Build();
+        AddOwnRow(vm, "claude", OverrideWindow.FiveHour).Percent = 61;
+        AddOwnRow(vm, "claude", OverrideWindow.Weekly).Percent = 62;
+        AddOwnRow(vm, "claude", OverrideWindow.Other).Percent = 63;
+
+        var stored = settings.Providers["claude"].ThresholdOverrides.ToDictionary(o => o.KindValue!.Value, o => o.Percent);
+
+        Assert.Equal(
+            new Dictionary<WindowKind, double> { [WindowKind.FiveHour] = 61, [WindowKind.Weekly] = 62, [WindowKind.Other] = 63 }, stored);
+    }
+
+    [Fact]
+    public void ChangingARowsWindowAwayFromAllWindowsTurnsTheNotificationSwitchesBackOn()
+    {
+        var (vm, settings) = Build();
+        var row = AddOwnRow(vm, "claude", OverrideWindow.AllWindows);
+        row.NotificationsEnabled = false;
+        row.NotifyOnResetEnabled = false;
+        Assert.False(settings.Providers["claude"].NotificationsEnabled);
+
+        row.SelectedWindow = row.Windows.Single(w => w.Value == OverrideWindow.Weekly);
+
+        Assert.True(settings.Providers["claude"].NotificationsEnabled);
+        Assert.True(settings.Providers["claude"].NotifyOnResetEnabled);
+        Assert.Single(settings.Providers["claude"].ThresholdOverrides);
+    }
+
+    [Fact]
+    public void AnAccountWhoseNotificationsAreOffInTheSettingsShowsAnAllWindowsRow()
+    {
+        var settings = new AppSettings();
+        settings.Providers["claude"].NotificationsEnabled = false;
+        settings.Providers["codex"].NotifyOnResetEnabled = false;
+        settings.Providers["codex"].ThresholdOverrides = [new ThresholdOverride { Kind = nameof(WindowKind.Weekly), Percent = 55 }];
+
+        var (vm, _) = Build(settings);
+
+        Assert.Equal(3, vm.OverrideRows.Count);
+        var claude = vm.OverrideRows.Single(r => r.AgentId == "claude");
+        Assert.Equal((OverrideWindow.AllWindows, false, true), (claude.Window, claude.NotificationsEnabled, claude.NotifyOnResetEnabled));
+        var codexAll = vm.OverrideRows.Single(r => r.AgentId == "codex" && r.IsAllWindows);
+        Assert.Equal((true, false), (codexAll.NotificationsEnabled, codexAll.NotifyOnResetEnabled));
+        Assert.Equal(55, vm.OverrideRows.Single(r => r.AgentId == "codex" && r.Window == OverrideWindow.Weekly).Percent);
+    }
+
+    [Fact]
+    public void TurningARowsNotificationSwitchOffWritesTheSharedProviderSettings()
+    {
+        var (vm, settings) = Build();
+        var row = AddOwnRow(vm, "claude", OverrideWindow.AllWindows);
 
         row.NotificationsEnabled = false;
         row.NotifyOnResetEnabled = false;
 
         Assert.False(settings.Providers["claude"].NotificationsEnabled);
         Assert.False(settings.Providers["claude"].NotifyOnResetEnabled);
+
+        row.RemoveCommand.Execute(null);
+
+        Assert.True(settings.Providers["claude"].NotificationsEnabled);
+        Assert.True(settings.Providers["claude"].NotifyOnResetEnabled);
     }
 
     [Fact]
@@ -668,7 +787,8 @@ public class SettingsViewModelTests : IDisposable
     public void ResetToDefaultsRestoresEveryKnownSettingAndReappliesThemLive()
     {
         var settings = new AppSettings { RefreshSeconds = 300, HistoryRetentionDays = 30, Language = "en" };
-        settings.Providers["claude"].Thresholds.FiveHour = 99;
+        settings.Providers["claude"].ThresholdOverrides = [new ThresholdOverride { Kind = nameof(WindowKind.FiveHour), Percent = 99 }];
+        settings.DefaultThresholdWeekly = 60;
         var (vm, _) = Build(settings);
         vm.Main.ToggleHiddenCommand.Execute("claude");
         Assert.True(vm.Main.Tiles.Single(t => t.ProviderId == "claude").IsHidden);
@@ -678,7 +798,10 @@ public class SettingsViewModelTests : IDisposable
         Assert.Equal(new AppSettings().RefreshSeconds, settings.RefreshSeconds);
         Assert.Equal(new AppSettings().HistoryRetentionDays, settings.HistoryRetentionDays);
         Assert.Equal(new AppSettings().Language, settings.Language);
-        Assert.Equal(85, settings.Providers["claude"].Thresholds.FiveHour);
+        Assert.Empty(settings.Providers["claude"].ThresholdOverrides);
+        Assert.Empty(vm.OverrideRows);
+        Assert.Equal(AppSettings.DefaultThresholdWeeklyPercent, settings.DefaultThresholdWeekly);
+        Assert.Equal(AppSettings.DefaultThresholdWeeklyPercent, vm.DefaultThresholdWeekly);
         Assert.False(vm.Main.Tiles.Single(t => t.ProviderId == "claude").IsHidden);
     }
 
@@ -745,16 +868,16 @@ public class SettingsViewModelTests : IDisposable
     {
         var settings = new AppSettings();
         var (vm, _) = Build(settings);
-        var before = vm.NotificationRows.Count;
+        var before = vm.AgentChoices.Count;
 
         vm.Main.CreateWebAccount = key => (new FakeProvider("claude", key), new NoopRunner());
         vm.Main.AddAccountCommand.Execute("claude");
-        Assert.Equal(before + 1, vm.NotificationRows.Count);
-        Assert.Equal(before + 1, vm.ThresholdRows.Count);
+        Assert.Equal(before + 1, vm.AgentChoices.Count);
+        Assert.Contains(vm.AgentChoices, c => c.Value == vm.Main.Tiles[^1].ProviderId);
 
         vm.ResetToDefaults();
 
-        Assert.Equal(before + 1, vm.NotificationRows.Count);
+        Assert.Equal(before + 1, vm.AgentChoices.Count);
         Assert.True(settings.Providers.ContainsKey(vm.Main.Tiles[^1].ProviderId));
         vm.Dispose();
     }
@@ -923,7 +1046,8 @@ public class SettingsViewModelTests : IDisposable
     public async Task ExportSettingsThenImportRoundTripsEveryNonWindowSetting()
     {
         var sourceSettings = new AppSettings { RefreshSeconds = 300, Language = "en", DefaultThreshold = 77, HistoryRetentionDays = 90 };
-        sourceSettings.Providers["claude"].Thresholds.FiveHour = 60;
+        sourceSettings.DefaultThresholdWeekly = 64;
+        sourceSettings.Providers["claude"].ThresholdOverrides = [new ThresholdOverride { Kind = nameof(WindowKind.FiveHour), Percent = 60 }];
         var exportPath = Path.Combine(TempDirectory(), "export-settings.json");
         var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
 
@@ -940,7 +1064,9 @@ public class SettingsViewModelTests : IDisposable
         Assert.Equal("en", targetSettings.Language);
         Assert.Equal(77, targetSettings.DefaultThreshold);
         Assert.Equal(90, targetSettings.HistoryRetentionDays);
-        Assert.Equal(60, targetSettings.Providers["claude"].Thresholds.FiveHour);
+        Assert.Equal(64, targetSettings.DefaultThresholdWeekly);
+        Assert.Equal(60, Assert.Single(targetSettings.Providers["claude"].ThresholdOverrides).Percent);
+        Assert.Equal(60, Assert.Single(targetVm.OverrideRows).Percent);
         Assert.Equal(555, targetSettings.Window.Left); // window block is never imported
     }
 
@@ -1298,7 +1424,7 @@ public class SettingsViewModelTests : IDisposable
         var sourceSettings = new AppSettings();
         sourceSettings.Accounts["claude#3"] = "claude";
         sourceSettings.Providers["claude#3"] = new ProviderSettings { AccountName = "Foreign", Order = 0 };
-        sourceSettings.Providers["codex"].Thresholds.FiveHour = 55;
+        sourceSettings.Providers["codex"].ThresholdOverrides = [new ThresholdOverride { Kind = nameof(WindowKind.FiveHour), Percent = 55 }];
         var exportPath = Path.Combine(TempDirectory(), "export-foreign-account.json");
         var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
         sourceVm.ExportSettingsCommand.Execute(null);
@@ -1310,7 +1436,7 @@ public class SettingsViewModelTests : IDisposable
 
         await targetVm.ImportSettingsCommand.ExecuteAsync(null);
 
-        Assert.Equal(55, targetSettings.Providers["codex"].Thresholds.FiveHour);
+        Assert.Equal(55, Assert.Single(targetSettings.Providers["codex"].ThresholdOverrides).Percent);
         Assert.Equal("Work", targetSettings.Providers["claude#2"].AccountName);
         Assert.Equal("Work", targetVm.Main.Tiles.Single(t => t.ProviderId == "claude#2").AccountName);
         Assert.DoesNotContain("claude#3", targetSettings.Providers.Keys);

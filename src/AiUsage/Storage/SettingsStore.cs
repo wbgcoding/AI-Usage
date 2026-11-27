@@ -286,11 +286,80 @@ public sealed class SettingsStore : IDisposable
 
         FillMissingProviders(loaded, onDroppedAccount);
         LegacyWindowLabels.Migrate(loaded, MainViewModel.TrayWindowLabelPrefix);
+        MigrateThresholds(loaded, HasProperty(json, nameof(AppSettings.DefaultThresholdWeekly)),
+            HasProperty(json, nameof(AppSettings.DefaultThresholdWeeklyEnabled)));
         MigrateWindowLayer(loaded);
         MigrateStatsPerDayView(loaded);
         MigrateQuietWeekend(loaded);
         ClampToValidRanges(loaded);
         return (loaded, null);
+    }
+
+    /// <summary>Keeps the first own threshold per window kind, clamps its percentage and drops an entry
+    /// that is missing or names no window kind.</summary>
+    internal static List<ThresholdOverride> CleanThresholdOverrides(List<ThresholdOverride>? overrides)
+    {
+        var clean = new List<ThresholdOverride>();
+        foreach (var own in overrides ?? [])
+        {
+            if (own?.KindValue is not { } kind || clean.Any(kept => kept.KindValue == kind))
+                continue;
+            clean.Add(new ThresholdOverride { Kind = kind.ToString(), Percent = SettingsRanges.ClampThreshold(own.Percent), Enabled = own.Enabled });
+        }
+
+        return clean;
+    }
+
+    private static bool HasProperty(string json, string name)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.EnumerateObject().Any(property => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>A file from before the two thresholds: the weekly default (and its switch) takes the
+    /// old single default, so every window keeps firing where it did; each account that had its own
+    /// values switched on keeps the kinds that differ from the default of that kind as own thresholds,
+    /// and the old block is cleared so it is never written back.</summary>
+    internal static void MigrateThresholds(AppSettings settings, bool hasWeeklyDefault, bool hasWeeklyDefaultEnabled)
+    {
+        if (!hasWeeklyDefault)
+            settings.DefaultThresholdWeekly = settings.DefaultThreshold;
+        if (!hasWeeklyDefaultEnabled)
+            settings.DefaultThresholdWeeklyEnabled = settings.DefaultThresholdEnabled;
+
+        var fiveHour = SettingsRanges.ClampThreshold(settings.DefaultThreshold);
+        var weekly = SettingsRanges.ClampThreshold(settings.DefaultThresholdWeekly);
+        foreach (var provider in settings.Providers.Values)
+        {
+            var legacy = provider.LegacyThresholds;
+            provider.LegacyThresholds = null;
+            if (legacy is not { UseCustom: true })
+                continue;
+
+            provider.ThresholdOverrides ??= [];
+            AddOwnIfDiffers(provider, WindowKind.FiveHour, legacy.FiveHour, legacy.FiveHourEnabled, fiveHour, settings.DefaultThresholdEnabled);
+            AddOwnIfDiffers(provider, WindowKind.Weekly, legacy.Weekly, legacy.WeeklyEnabled, weekly, settings.DefaultThresholdWeeklyEnabled);
+            AddOwnIfDiffers(provider, WindowKind.Other, legacy.Other, legacy.OtherEnabled, weekly, settings.DefaultThresholdWeeklyEnabled);
+        }
+    }
+
+    private static void AddOwnIfDiffers(
+        ProviderSettings provider, WindowKind kind, double percent, bool enabled, double defaultPercent, bool defaultEnabled)
+    {
+        var clamped = SettingsRanges.ClampThreshold(percent);
+        if (Math.Abs(clamped - defaultPercent) < 0.001 && enabled == defaultEnabled)
+            return;
+        if (provider.ThresholdOverrides.Any(own => own.KindValue == kind))
+            return;
+        provider.ThresholdOverrides.Add(new ThresholdOverride { Kind = kind.ToString(), Percent = clamped, Enabled = enabled });
     }
 
     /// <summary>A file that does not name a window level yet takes it from the old always-on-top flag
@@ -690,6 +759,7 @@ public sealed class SettingsStore : IDisposable
         settings.AttentionMaxAgeMinutes = SettingsRanges.ClampAttentionMaxAgeMinutes(settings.AttentionMaxAgeMinutes);
         settings.HistoryRetentionDays = SettingsRanges.SnapRetentionDays(settings.HistoryRetentionDays);
         settings.DefaultThreshold = SettingsRanges.ClampThreshold(settings.DefaultThreshold);
+        settings.DefaultThresholdWeekly = SettingsRanges.ClampThreshold(settings.DefaultThresholdWeekly);
 
         var availableRanges = SettingsRanges.AvailableChartRanges(settings.HistoryRetentionDays);
         if (availableRanges.Count > 0 && availableRanges.All(option => option.Value != settings.ChartRange))
@@ -725,10 +795,7 @@ public sealed class SettingsStore : IDisposable
 
         foreach (var provider in settings.Providers.Values)
         {
-            provider.Thresholds ??= new ThresholdSettings();
-            provider.Thresholds.FiveHour = SettingsRanges.ClampThreshold(provider.Thresholds.FiveHour);
-            provider.Thresholds.Weekly = SettingsRanges.ClampThreshold(provider.Thresholds.Weekly);
-            provider.Thresholds.Other = SettingsRanges.ClampThreshold(provider.Thresholds.Other);
+            provider.ThresholdOverrides = CleanThresholdOverrides(provider.ThresholdOverrides);
             provider.HiddenWindows ??= [];
             provider.AccountName = ProviderSettings.NormalizeAccountName(provider.AccountName);
             provider.RefreshMinutes = ProviderSettings.NormalizeRefreshMinutes(provider.RefreshMinutes);

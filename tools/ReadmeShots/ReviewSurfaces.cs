@@ -165,6 +165,8 @@ internal static class ReviewSurfaces
         }
         list.Add(new Surface("settings.notifications-days", GroupSettings,
             context => ReviewSettings.RenderNotificationDays(context, "settings.notifications-days"), HasMinSize: true));
+        list.Add(new Surface("settings.notifications-own", GroupSettings,
+            context => ReviewSettings.RenderOwnThresholds(context, "settings.notifications-own"), HasMinSize: true));
         list.Add(new Surface("settings.system-moving", GroupSettings,
             context => ReviewSettings.RenderMoving(context, "settings.system-moving"), HasMinSize: true));
 

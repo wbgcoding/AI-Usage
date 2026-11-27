@@ -547,9 +547,6 @@
             </StackPanel.Style>
             <!-- 3. Notifications -->
             <Border Style="{StaticResource Card}">
-                <Border.Resources>
-                    <ResourceDictionary Source="Controls/CollapsibleSection.xaml"/>
-                </Border.Resources>
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Section.Notifications]}" Style="{StaticResource CardHeading}"/>
 
@@ -571,6 +568,26 @@
                         <Slider Grid.Column="0" Minimum="50" Maximum="100" Value="{Binding DefaultThreshold, Mode=TwoWay}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.DefaultThreshold]}"
                                 AutomationProperties.Name="{Binding DefaultThresholdLabelText}"/>
                         <TextBlock Grid.Column="1" Text="{Binding DefaultThresholdValueText}" FontSize="{StaticResource Font.Size.Small}"
+                                   VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding DefaultThresholdWeeklyLabelText}" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                        <CheckBox Grid.Column="1" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.On]}"
+                                  IsChecked="{Binding DefaultThresholdWeeklyEnabled}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.DefaultThreshold]}" Margin="0,8,0,0"
+                                  AutomationProperties.Name="{Binding DefaultThresholdWeeklyEnabledFullLabel}"/>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Slider Grid.Column="0" Minimum="50" Maximum="100" Value="{Binding DefaultThresholdWeekly, Mode=TwoWay}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.DefaultThreshold]}"
+                                AutomationProperties.Name="{Binding DefaultThresholdWeeklyLabelText}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding DefaultThresholdWeeklyValueText}" FontSize="{StaticResource Font.Size.Small}"
                                    VerticalAlignment="Center" Margin="8,0,0,0"/>
                     </Grid>
                     <TextBlock Text="{Binding LevelExplainerText}" FontSize="{StaticResource Font.Size.Small}"
@@ -718,98 +735,61 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.PerProvider]}"
-                               FontWeight="SemiBold" Margin="0,16,0,4"/>
-                    <!-- One collapsible row per tile (keyed by account key, so a second account gets its own row):
-                         collapsed it names the provider and a one-word summary, expanded it holds that provider's
-                         own switches and threshold override. -->
-                    <ItemsControl ItemsSource="{Binding NotificationRows}" Focusable="False">
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.OwnHeader]}" FontWeight="SemiBold" Margin="0,16,0,4"/>
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Empty]}" FontSize="{StaticResource Font.Size.Small}"
+                               Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,4"
+                               Visibility="{Binding HasNoOverrides, Converter={StaticResource BoolToVis}}"/>
+                    <!-- One line per own threshold: agent, window, then its value; the "All windows" choice has
+                         no value, it carries the agent's two notification switches instead. -->
+                    <ItemsControl ItemsSource="{Binding OverrideRows}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <controls:CollapsibleSection Title="{Binding HeaderDisplayName}" Summary="{Binding SummaryText}"
-                                                             IsExpanded="{Binding IsExpanded, Mode=TwoWay}" Margin="0,0,0,4">
-                                    <StackPanel Margin="16,0,0,8">
-                                        <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotificationsForThisProvider]}"
-                                                  IsChecked="{Binding NotificationsEnabled}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotificationsForThisProvider]}"
-                                                  AutomationProperties.Name="{Binding NotificationsEnabledFullLabel}"/>
-                                        <StackPanel IsEnabled="{Binding NotificationsEnabled}">
-                                            <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyOnResetForProvider]}"
-                                                      IsChecked="{Binding NotifyOnResetEnabled}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotifyOnResetForProvider]}" Style="{StaticResource CheckBox.GapS}"
-                                                      AutomationProperties.Name="{Binding NotifyOnResetEnabledFullLabel}"/>
-                                            <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.OwnThreshold]}"
-                                                      IsChecked="{Binding Threshold.UseCustom}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.OwnThreshold]}" Style="{StaticResource CheckBox.GapS}"
-                                                      AutomationProperties.Name="{Binding Threshold.OwnThresholdFullLabel}"/>
-                                            <StackPanel Visibility="{Binding Threshold.UseCustom, Converter={StaticResource BoolToVis}}">
-                                                <StackPanel Style="{StaticResource Gap.Top8}" Visibility="{Binding Tile.HasFiveHourWindow, Converter={StaticResource BoolToVis}, FallbackValue=Visible}">
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="Auto"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Window.FiveHour]}" FontSize="{StaticResource Font.Size.Small}" VerticalAlignment="Center"/>
-                                                        <CheckBox Grid.Column="1" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.On]}" IsChecked="{Binding Threshold.FiveHourEnabled}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowThreshold]}"
-                                                                  AutomationProperties.Name="{Binding Threshold.FiveHourEnabledFullLabel}"/>
-                                                    </Grid>
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="Auto"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <Slider Grid.Column="0" Minimum="50" Maximum="100" Value="{Binding Threshold.FiveHour, Mode=TwoWay}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowThreshold]}"
-                                                                AutomationProperties.Name="{Binding Threshold.FiveHourFullLabel}"/>
-                                                        <TextBlock Grid.Column="1" Text="{Binding Threshold.FiveHourLabel}" FontSize="{StaticResource Font.Size.Small}"
-                                                                   VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                                    </Grid>
-                                                </StackPanel>
-                                                <StackPanel Style="{StaticResource Gap.Top8}" Visibility="{Binding Tile.HasWeeklyWindow, Converter={StaticResource BoolToVis}, FallbackValue=Visible}">
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="Auto"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Window.Weekly]}" FontSize="{StaticResource Font.Size.Small}" VerticalAlignment="Center"/>
-                                                        <CheckBox Grid.Column="1" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.On]}" IsChecked="{Binding Threshold.WeeklyEnabled}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowThreshold]}"
-                                                                  AutomationProperties.Name="{Binding Threshold.WeeklyEnabledFullLabel}"/>
-                                                    </Grid>
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="Auto"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <Slider Grid.Column="0" Minimum="50" Maximum="100" Value="{Binding Threshold.Weekly, Mode=TwoWay}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowThreshold]}"
-                                                                AutomationProperties.Name="{Binding Threshold.WeeklyFullLabel}"/>
-                                                        <TextBlock Grid.Column="1" Text="{Binding Threshold.WeeklyLabel}" FontSize="{StaticResource Font.Size.Small}"
-                                                                   VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                                    </Grid>
-                                                </StackPanel>
-                                                <StackPanel Style="{StaticResource Gap.Top8}" Visibility="{Binding Tile.HasOtherWindow, Converter={StaticResource BoolToVis}, FallbackValue=Visible}">
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="Auto"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" Text="{Binding Threshold.OtherWindowLabel}" FontSize="{StaticResource Font.Size.Small}" VerticalAlignment="Center"/>
-                                                        <CheckBox Grid.Column="1" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.On]}" IsChecked="{Binding Threshold.OtherEnabled}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowThreshold]}"
-                                                                  AutomationProperties.Name="{Binding Threshold.OtherEnabledFullLabel}"/>
-                                                    </Grid>
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="Auto"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <Slider Grid.Column="0" Minimum="50" Maximum="100" Value="{Binding Threshold.Other, Mode=TwoWay}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowThreshold]}"
-                                                                AutomationProperties.Name="{Binding Threshold.OtherFullLabel}"/>
-                                                        <TextBlock Grid.Column="1" Text="{Binding Threshold.OtherLabel}" FontSize="{StaticResource Font.Size.Small}"
-                                                                   VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                                    </Grid>
-                                                </StackPanel>
-                                            </StackPanel>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </controls:CollapsibleSection>
+                                <StackPanel Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox Grid.Column="0" ItemsSource="{Binding Agents}" SelectedItem="{Binding SelectedAgent, Mode=TwoWay}"
+                                                  AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Agent]}" Margin="0,0,8,0"/>
+                                        <ComboBox Grid.Column="1" ItemsSource="{Binding Windows}" SelectedItem="{Binding SelectedWindow, Mode=TwoWay}"
+                                                  AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Window]}" MinWidth="120" Margin="0,0,8,0"/>
+                                        <Button Grid.Column="2" Command="{Binding RemoveCommand}"
+                                                Style="{StaticResource AiUsageQuietButton}" Padding="8,4" MinWidth="0" Cursor="Hand"
+                                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Remove]}" AutomationProperties.Name="{Binding RemoveFullLabel}">
+                                            <Path Width="10" Height="10" Stretch="Uniform" Data="{StaticResource Icon.Close}"
+                                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                        </Button>
+                                    </Grid>
+                                    <Grid Margin="0,4,0,0" Visibility="{Binding IsSingleWindow, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.On]}" IsChecked="{Binding Enabled}" Margin="0,0,12,0"
+                                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowThreshold]}" AutomationProperties.Name="{Binding EnabledFullLabel}"/>
+                                        <Slider Grid.Column="1" Minimum="50" Maximum="100" Value="{Binding Percent, Mode=TwoWay}"
+                                                IsEnabled="{Binding Enabled}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowThreshold]}"
+                                                AutomationProperties.Name="{Binding PercentFullLabel}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding PercentLabel}" FontSize="{StaticResource Font.Size.Small}"
+                                                   VerticalAlignment="Center" Margin="8,0,0,0" MinWidth="36"/>
+                                    </Grid>
+                                    <WrapPanel Margin="0,4,0,0" Visibility="{Binding IsAllWindows, Converter={StaticResource BoolToVis}}">
+                                        <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Notifications]}" IsChecked="{Binding NotificationsEnabled}" Margin="0,0,16,0"
+                                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotificationsForThisProvider]}" AutomationProperties.Name="{Binding NotificationsFullLabel}"/>
+                                        <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.NotifyOnReset]}" IsChecked="{Binding NotifyOnResetEnabled}" IsEnabled="{Binding NotificationsEnabled}"
+                                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotifyOnResetForProvider]}" AutomationProperties.Name="{Binding NotifyOnResetFullLabel}"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Duplicate]}" FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Level.Crit}"
+                                               TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding IsDuplicate, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Add]}" Command="{Binding AddThresholdOverrideCommand}" Style="{StaticResource AiUsageQuietButton}"
+                            HorizontalAlignment="Left" Margin="0,2,0,0" Cursor="Hand"/>
                 </StackPanel>
             </Border>
         </StackPanel>

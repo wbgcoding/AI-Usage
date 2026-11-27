@@ -86,10 +86,10 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// the three flags above, which offer everything while nothing is known.</summary>
     public IReadOnlyCollection<WindowKind> KnownWindowKinds => _knownWindowKinds ?? [];
 
-    /// <summary>Mirrors the last <see cref="ThresholdSettings"/> handed to <see cref="Apply"/>, so
+    /// <summary>Mirrors the last marker lookup handed to <see cref="Apply"/>, so
     /// <see cref="ReapplyRowsFromLastSnapshot"/> can re-filter <see cref="Rows"/> the instant a
     /// window-visibility check box changes without losing the threshold marker in the meantime.</summary>
-    private ThresholdSettings? _lastThresholds;
+    private Func<WindowKind, double?>? _lastThresholds;
 
     /// <summary>Mirrors the last "mark a waiting tile" setting handed to <see cref="Apply"/>, so <see
     /// cref="ApplyShowAttentionMark"/> and <see cref="RefreshLocalizedText"/> can re-derive <see
@@ -1568,8 +1568,8 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     private string _slotTwoLabelKey = "Window_Weekly";
 
     /// <summary><paramref name="thresholds"/> is optional (defaults to null, meaning "no marker on
-    /// any row"); a caller that holds the provider's <see cref="ThresholdSettings"/> passes them
-    /// here to light up the bar's own threshold marker. <paramref name="showAttentionMark"/> mirrors
+    /// any row"); a caller passes the provider's marker lookup
+    /// (<see cref="MainViewModel.ThresholdMarkers"/>) here to light up the bar's own threshold marker. <paramref name="showAttentionMark"/> mirrors
     /// <see cref="Models.AppSettings.ShowAttentionMark"/> - false forces <see
     /// cref="IsWaitingForUser"/> to false regardless of what <paramref name="snapshot"/> itself says.
     /// <paramref name="advanceSilenceClock"/> is false only for <see cref="RefreshLocalizedText"/>'s
@@ -1578,7 +1578,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// cref="LastUpdatedToolTip"/> compares the data's age against to decide whether it names that
     /// age - null leaves the tooltip empty.</summary>
     public void Apply(
-        ProviderSnapshot snapshot, DateTimeOffset now, ThresholdSettings? thresholds = null,
+        ProviderSnapshot snapshot, DateTimeOffset now, Func<WindowKind, double?>? thresholds = null,
         bool showAttentionMark = true, bool advanceSilenceClock = true, TimeSpan? refreshInterval = null,
         bool keepLastValues = true)
     {
@@ -1781,7 +1781,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// any keyboard focus or tooltip inside them). A window the caller chose to hide is filtered out
     /// here only - it still reaches <see cref="Storage.HistoryStore.Append"/> unconditionally, so
     /// hiding a row can never create a gap in the recorded history.</summary>
-    private void ApplyRows(IReadOnlyList<UsageWindow> windows, DateTimeOffset now, ThresholdSettings? thresholds)
+    private void ApplyRows(IReadOnlyList<UsageWindow> windows, DateTimeOffset now, Func<WindowKind, double?>? thresholds)
     {
         var visibleWindows = windows.Where(w => ResolveToggleVisibility(w.Kind, w.Label))
             .OrderBy(w => w.Kind)
@@ -1940,7 +1940,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
 
     /// <summary>Moves every bar's threshold marker to a changed notification threshold right away,
     /// instead of waiting for the next fetch to carry the new value in.</summary>
-    internal void ApplyThresholds(ThresholdSettings thresholds)
+    internal void ApplyThresholds(Func<WindowKind, double?> thresholds)
     {
         _lastThresholds = thresholds;
         ReapplyRowsFromLastSnapshot();
@@ -1957,15 +1957,9 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     }
 
     /// <summary>Null (no marker) unless <paramref name="thresholds"/> is supplied and that window's
-    /// own notification is switched on - the same three windows <see
+    /// own notification is switched on - the same windows <see
     /// cref="NotificationService.Evaluate"/> watches.</summary>
-    private static double? ThresholdPercentFor(WindowKind kind, ThresholdSettings? thresholds) => (kind, thresholds) switch
-    {
-        (WindowKind.FiveHour, { FiveHourEnabled: true } t) => t.FiveHour,
-        (WindowKind.Weekly, { WeeklyEnabled: true } t) => t.Weekly,
-        (WindowKind.Other, { OtherEnabled: true } t) => t.Other,
-        _ => null,
-    };
+    private static double? ThresholdPercentFor(WindowKind kind, Func<WindowKind, double?>? thresholds) => thresholds?.Invoke(kind);
 
     private bool SameKindOrder(List<UsageWindow> windows)
     {

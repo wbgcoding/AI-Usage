@@ -317,20 +317,24 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>niciodată</value></data>
   <data name="Settings.On" xml:space="preserve"><value>Activat</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>Liber din nou după avertisment</value></data>
-  <data name="Settings.NotificationsForProvider" xml:space="preserve"><value>Notificări pentru {0}</value></data>
-  <data name="Settings.PerProvider" xml:space="preserve"><value>Pe furnizor</value></data>
-  <data name="Settings.NotificationsForThisProvider" xml:space="preserve"><value>Notificări pentru acest furnizor</value></data>
-  <data name="Settings.NotifySummary.Off" xml:space="preserve"><value>Dezactivat</value></data>
-  <data name="Settings.NotifySummary.Default" xml:space="preserve"><value>Valoare implicită</value></data>
-  <data name="Settings.NotifySummary.Custom" xml:space="preserve"><value>Valori proprii</value></data>
-  <data name="Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Notifică și când se eliberează din nou</value></data>
+  <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>Toate ferestrele</value></data>
+  <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Notificări</value></data>
+  <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Notifică la resetare</value></data>
+  <data name="Settings.Threshold.Default5h" xml:space="preserve"><value>Fereastra de 5 ore: notifică de la {0}%</value></data>
+  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>Săptămâna și alte ferestre: notifică de la {0}%</value></data>
+  <data name="Settings.Threshold.OwnHeader" xml:space="preserve"><value>Praguri proprii</value></data>
+  <data name="Settings.Threshold.Add" xml:space="preserve"><value>+ Adaugă un prag propriu</value></data>
+  <data name="Settings.Threshold.Agent" xml:space="preserve"><value>Agent</value></data>
+  <data name="Settings.Threshold.Window" xml:space="preserve"><value>Fereastră</value></data>
+  <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Alte ferestre</value></data>
+  <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Elimină acest prag</value></data>
+  <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Niciun prag propriu. Fiecare agent folosește valorile de mai sus.</value></data>
+  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Acest agent are deja o valoare proprie pentru această fereastră.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Caută zilnic actualizări</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Fără notificări între</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>și</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>Oră în format de 24 de ore, de ex. 22:00</value></data>
-  <data name="Settings.DefaultThreshold" xml:space="preserve"><value>Notifică de la {0}%</value></data>
-  <data name="Settings.OwnThreshold" xml:space="preserve"><value>Valoare proprie pentru acest furnizor</value></data>
   <data name="Settings.LevelExplainer" xml:space="preserve"><value>Bara devine galbenă peste {0} și roșie peste {1}. Notificarea implicită corespunde roșului.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Deconectare</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Pornește cu Windows</value></data>
@@ -794,7 +798,6 @@
   <data name="Tip.Settings.QuietDay" xml:space="preserve"><value>Zilele bifate permit notificări; zilele nebifate rămân liniștite.</value></data>
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Pornește sau oprește toate notificările acestui furnizor.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Notifică atunci când o fereastră a acestui furnizor este din nou liberă după un avertisment.</value></data>
-  <data name="Tip.Settings.OwnThreshold" xml:space="preserve"><value>Folosește valori proprii de notificare pentru acest furnizor, în loc de valoarea implicită de mai sus.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Notifică atunci când consumul acestei ferestre atinge valoarea de pe cursor.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Arată sau ascunde bara acestei ferestre în cardul furnizorului.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Citește datele acestui furnizor doar din fișierele de pe acest PC și omite sesiunea web. Dezactivează opțiunea pentru a relua citirea online fără o nouă autentificare.</value></data>

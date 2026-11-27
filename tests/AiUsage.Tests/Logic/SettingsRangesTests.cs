@@ -70,52 +70,45 @@ public class SettingsRangesTests
     }
 
     [Fact]
-    public void ResolveThresholdReturnsTheGlobalPairWhenNotUsingCustom()
+    public void ResolveThresholdReturnsTheDefaultOfTheWindowKindWhenTheAccountHasNoOwnValue()
     {
-        var settings = new AppSettings { DefaultThreshold = 77, DefaultThresholdEnabled = false };
+        var settings = new AppSettings
+        {
+            DefaultThreshold = 77, DefaultThresholdEnabled = false,
+            DefaultThresholdWeekly = 66, DefaultThresholdWeeklyEnabled = true,
+        };
 
-        var (threshold, enabled) = SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.FiveHour);
-
-        Assert.Equal(77, threshold);
-        Assert.False(enabled);
+        Assert.Equal((77.0, false), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.FiveHour));
+        Assert.Equal((66.0, true), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.Weekly));
+        Assert.Equal((66.0, true), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.Other));
     }
 
     [Fact]
-    public void ResolveThresholdReturnsTheGlobalPairForEveryWindowKindIncludingOther()
+    public void ResolveThresholdLetsAnOwnValueReplaceOnlyItsOwnWindowKind()
     {
-        var settings = new AppSettings { DefaultThreshold = 90, DefaultThresholdEnabled = true };
+        var settings = new AppSettings { DefaultThreshold = 90, DefaultThresholdWeekly = 70 };
+        settings.Providers["claude"].ThresholdOverrides =
+        [
+            new ThresholdOverride { Kind = nameof(WindowKind.Weekly), Percent = 55, Enabled = false },
+            new ThresholdOverride { Kind = nameof(WindowKind.Other), Percent = 95, Enabled = true },
+        ];
 
-        Assert.Equal((90.0, true), SettingsRanges.ResolveThreshold(settings, "gemini", WindowKind.FiveHour));
-        Assert.Equal((90.0, true), SettingsRanges.ResolveThreshold(settings, "gemini", WindowKind.Weekly));
-        Assert.Equal((90.0, true), SettingsRanges.ResolveThreshold(settings, "gemini", WindowKind.Other));
+        Assert.Equal((90.0, true), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.FiveHour));
+        Assert.Equal((55.0, false), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.Weekly));
+        Assert.Equal((95.0, true), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.Other));
+        Assert.Equal((70.0, true), SettingsRanges.ResolveThreshold(settings, "codex", WindowKind.Weekly));
     }
 
     [Fact]
-    public void ResolveThresholdReturnsThePerProviderValuePerWindowKindWhenUsingCustom()
+    public void ResolveThresholdFallsBackToTheDefaultsForAProviderWithNoOwnSettingsEntry()
     {
-        var settings = new AppSettings();
-        var thresholds = settings.Providers["claude"].Thresholds;
-        thresholds.UseCustom = true;
-        thresholds.FiveHour = 60;
-        thresholds.FiveHourEnabled = false;
-        thresholds.Weekly = 70;
-        thresholds.WeeklyEnabled = true;
-        thresholds.Other = 80;
-        thresholds.OtherEnabled = false;
+        var settings = new AppSettings
+        {
+            DefaultThreshold = 42, DefaultThresholdEnabled = true,
+            DefaultThresholdWeekly = 61, DefaultThresholdWeeklyEnabled = false,
+        };
 
-        Assert.Equal((60.0, false), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.FiveHour));
-        Assert.Equal((70.0, true), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.Weekly));
-        Assert.Equal((80.0, false), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.Other));
-    }
-
-    [Fact]
-    public void ResolveThresholdFallsBackToTheGlobalPairForAProviderWithNoOwnSettingsEntry()
-    {
-        var settings = new AppSettings { DefaultThreshold = 42, DefaultThresholdEnabled = true };
-
-        var (threshold, enabled) = SettingsRanges.ResolveThreshold(settings, "not-registered", WindowKind.Weekly);
-
-        Assert.Equal(42, threshold);
-        Assert.True(enabled);
+        Assert.Equal((42.0, true), SettingsRanges.ResolveThreshold(settings, "not-registered", WindowKind.FiveHour));
+        Assert.Equal((61.0, false), SettingsRanges.ResolveThreshold(settings, "not-registered", WindowKind.Weekly));
     }
 }

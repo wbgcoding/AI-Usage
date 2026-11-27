@@ -311,20 +311,24 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>nunca</value></data>
   <data name="Settings.On" xml:space="preserve"><value>Ativado</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>Livre de novo após um alerta</value></data>
-  <data name="Settings.NotificationsForProvider" xml:space="preserve"><value>Avisos de {0}</value></data>
-  <data name="Settings.PerProvider" xml:space="preserve"><value>Por provedor</value></data>
-  <data name="Settings.NotificationsForThisProvider" xml:space="preserve"><value>Avisos deste provedor</value></data>
-  <data name="Settings.NotifySummary.Off" xml:space="preserve"><value>Desativado</value></data>
-  <data name="Settings.NotifySummary.Default" xml:space="preserve"><value>Valor padrão</value></data>
-  <data name="Settings.NotifySummary.Custom" xml:space="preserve"><value>Valores próprios</value></data>
-  <data name="Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Avisar também quando ficar livre de novo</value></data>
+  <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>Todas as janelas</value></data>
+  <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Avisos</value></data>
+  <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Avisar ao liberar</value></data>
+  <data name="Settings.Threshold.Default5h" xml:space="preserve"><value>Janela de 5 horas: avisar a partir de {0}%</value></data>
+  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>Semana e outras janelas: avisar a partir de {0}%</value></data>
+  <data name="Settings.Threshold.OwnHeader" xml:space="preserve"><value>Limites próprios</value></data>
+  <data name="Settings.Threshold.Add" xml:space="preserve"><value>+ Adicionar limite próprio</value></data>
+  <data name="Settings.Threshold.Agent" xml:space="preserve"><value>Agente</value></data>
+  <data name="Settings.Threshold.Window" xml:space="preserve"><value>Janela</value></data>
+  <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Outras janelas</value></data>
+  <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Remover este limite</value></data>
+  <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Nenhum limite próprio. Todos os agentes usam os valores acima.</value></data>
+  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Este agente já tem um valor próprio para esta janela.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Verificar atualizações todo dia</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Sem avisos entre</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>e</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>Hora no formato de 24 horas, p. ex. 22:00</value></data>
-  <data name="Settings.DefaultThreshold" xml:space="preserve"><value>Avisar a partir de {0}%</value></data>
-  <data name="Settings.OwnThreshold" xml:space="preserve"><value>Valor próprio para este provedor</value></data>
   <data name="Settings.LevelExplainer" xml:space="preserve"><value>A barra fica amarela acima de {0} e vermelha acima de {1}. O aviso padrão coincide com o vermelho.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Sair</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Iniciar com o Windows</value></data>
@@ -773,7 +777,6 @@
   <data name="Tip.Settings.QuietDay" xml:space="preserve"><value>Dias marcados permitem avisos; dias desmarcados ficam em silêncio.</value></data>
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Liga ou desliga todos os avisos deste provedor.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Avisa quando uma janela deste provedor fica livre de novo após um alerta.</value></data>
-  <data name="Tip.Settings.OwnThreshold" xml:space="preserve"><value>Usa valores de aviso próprios para este provedor em vez do valor padrão acima.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Avisa quando o uso desta janela atinge o valor do controle deslizante.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Mostra ou oculta a barra desta janela no bloco do provedor.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Lê os dados deste provedor somente dos arquivos neste PC e ignora a sessão web. Ao desativar a opção, a leitura pela web é retomada sem novo login.</value></data>

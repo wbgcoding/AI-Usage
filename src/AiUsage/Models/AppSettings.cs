@@ -163,12 +163,22 @@ public sealed class AppSettings
     /// <summary>The usage percentage a notification threshold starts at.</summary>
     public const double DefaultThresholdPercent = 85;
 
-    /// <summary>The notification threshold every provider uses unless its own row ticks
-    /// <see cref="ThresholdSettings.UseCustom"/> - one decision most people only ever make once,
-    /// instead of the same slider repeated per provider and window.</summary>
+    /// <summary>The usage percentage the weekly default starts at on a new install.</summary>
+    public const double DefaultThresholdWeeklyPercent = 75;
+
+    /// <summary>The notification threshold for every account's 5-hour window, unless the account has
+    /// an own value for that window in <see cref="ProviderSettings.ThresholdOverrides"/> - one
+    /// decision most people only ever make once, instead of the same slider repeated per provider.</summary>
     public double DefaultThreshold { get; set; } = DefaultThresholdPercent;
 
     public bool DefaultThresholdEnabled { get; set; } = true;
+
+    /// <summary>The same for the weekly window and every other window kind. A settings file from before
+    /// this value existed takes <see cref="DefaultThreshold"/> here, so nothing fires earlier or later
+    /// than it did (<see cref="Storage.SettingsStore"/> does that on load).</summary>
+    public double DefaultThresholdWeekly { get; set; } = DefaultThresholdWeeklyPercent;
+
+    public bool DefaultThresholdWeeklyEnabled { get; set; } = true;
 
     /// <summary>Master switch for the second stream of balloons ("a window is free again") - default
     /// on, same as the threshold notifications above; a provider's own <see
@@ -457,7 +467,15 @@ public sealed class ProviderSettings
     public static int? NormalizeRefreshMinutes(int? minutes) =>
         minutes is { } value && AllowedRefreshMinutes.Contains(value) ? value : null;
 
-    public ThresholdSettings Thresholds { get; set; } = new();
+    /// <summary>This account's own thresholds: at most one per window kind, each replacing the default
+    /// of its kind. Empty means the account follows the defaults everywhere.</summary>
+    public List<ThresholdOverride> ThresholdOverrides { get; set; } = [];
+
+    /// <summary>The previous per-account block (an "own value" switch and three values). Read once on
+    /// load, turned into <see cref="ThresholdOverrides"/> and cleared, so it is never written back.</summary>
+    [System.Text.Json.Serialization.JsonPropertyName("Thresholds")]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LegacyThresholdValues? LegacyThresholds { get; set; }
 
     /// <summary>Whether the tile's own 5-hour row shows at all - independent of <see
     /// cref="Visible"/>, which hides the whole tile. History keeps recording this window either
@@ -497,7 +515,7 @@ public sealed class ProviderSettings
     public List<string> HiddenWindows { get; set; } = [];
 
     /// <summary>Master switch for this one tile's own notifications - off suppresses both its
-    /// threshold and reset balloons, whatever <see cref="ThresholdSettings"/> and <see
+    /// threshold and reset balloons, whatever <see cref="ThresholdOverrides"/> and <see
     /// cref="NotifyOnResetEnabled"/> below say. Default on, same as every other notification
     /// setting.</summary>
     public bool NotificationsEnabled { get; set; } = true;
@@ -610,11 +628,27 @@ public static class BarColorModes
         OfferedFor(realProviderId).FirstOrDefault(offered => string.Equals(offered, mode, StringComparison.OrdinalIgnoreCase)) ?? Level;
 }
 
-public sealed class ThresholdSettings
+/// <summary>One own threshold of one account: it replaces the default of its window kind.</summary>
+public sealed class ThresholdOverride
 {
-    /// <summary>False (the default) means this provider follows <see
-    /// cref="AppSettings.DefaultThreshold"/>/<see cref="AppSettings.DefaultThresholdEnabled"/>
-    /// instead of the three values below - most providers never need their own.</summary>
+    /// <summary>A <see cref="WindowKind"/> name. A text rather than the enum so one unknown word in a
+    /// hand-edited file drops this entry on load instead of refusing the whole file.</summary>
+    public string Kind { get; set; } = nameof(WindowKind.FiveHour);
+
+    public double Percent { get; set; } = AppSettings.DefaultThresholdPercent;
+
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>The window kind <see cref="Kind"/> names, or null for a word that names none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public WindowKind? KindValue =>
+        Enum.TryParse<WindowKind>(Kind, ignoreCase: true, out var kind) && Enum.IsDefined(kind) ? kind : null;
+}
+
+/// <summary>The per-account block earlier versions wrote: one switch for "own values" and the three
+/// values it enabled. Only read, to build <see cref="ProviderSettings.ThresholdOverrides"/>.</summary>
+public sealed class LegacyThresholdValues
+{
     public bool UseCustom { get; set; }
 
     public double FiveHour { get; set; } = AppSettings.DefaultThresholdPercent;
@@ -625,8 +659,6 @@ public sealed class ThresholdSettings
 
     public bool WeeklyEnabled { get; set; } = true;
 
-    /// <summary>Covers any window kind beyond the two above (<see cref="WindowKind.Other"/>) -
-    /// Gemini's and Copilot's own windows, and a provider's per-model windows.</summary>
     public double Other { get; set; } = AppSettings.DefaultThresholdPercent;
 
     public bool OtherEnabled { get; set; } = true;

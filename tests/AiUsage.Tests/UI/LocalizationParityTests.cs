@@ -98,7 +98,7 @@ public class LocalizationParityTests
     // borrowed unchanged.
     private static readonly HashSet<string> SameAsEnglishOnPurpose =
     [
-        "fr:Settings.Section.Notifications",
+        "fr:Settings.Section.Notifications", "fr:Settings.Threshold.Notifications",
         "it:Stats.Project.Tip.InputOutputCache", "pl:Settings.Section.System",
     ];
 

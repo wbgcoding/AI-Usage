@@ -310,20 +310,24 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>noch nie</value></data>
   <data name="Settings.On" xml:space="preserve"><value>Ein</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>Wieder frei nach einer Warnung</value></data>
-  <data name="Settings.NotificationsForProvider" xml:space="preserve"><value>Meldungen für {0}</value></data>
-  <data name="Settings.PerProvider" xml:space="preserve"><value>Je Anbieter</value></data>
-  <data name="Settings.NotificationsForThisProvider" xml:space="preserve"><value>Meldungen für diesen Anbieter</value></data>
-  <data name="Settings.NotifySummary.Off" xml:space="preserve"><value>Aus</value></data>
-  <data name="Settings.NotifySummary.Default" xml:space="preserve"><value>Standardwert</value></data>
-  <data name="Settings.NotifySummary.Custom" xml:space="preserve"><value>Eigene Werte</value></data>
-  <data name="Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Auch melden, wenn wieder frei</value></data>
+  <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>Alle Fenster</value></data>
+  <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Meldungen</value></data>
+  <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Bei Reset melden</value></data>
+  <data name="Settings.Threshold.Default5h" xml:space="preserve"><value>5-Stunden-Fenster: Meldung ab {0} %</value></data>
+  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>Woche und weitere Fenster: Meldung ab {0} %</value></data>
+  <data name="Settings.Threshold.OwnHeader" xml:space="preserve"><value>Eigene Schwellen</value></data>
+  <data name="Settings.Threshold.Add" xml:space="preserve"><value>+ Eigene Schwelle hinzufügen</value></data>
+  <data name="Settings.Threshold.Agent" xml:space="preserve"><value>Agent</value></data>
+  <data name="Settings.Threshold.Window" xml:space="preserve"><value>Fenster</value></data>
+  <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Weitere Fenster</value></data>
+  <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Diese Schwelle entfernen</value></data>
+  <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Keine eigenen Schwellen. Jeder Agent nutzt die Werte oben.</value></data>
+  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Für dieses Fenster hat der Agent schon einen eigenen Wert.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Täglich nach Updates suchen</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Keine Meldungen zwischen</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>und</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>24-Stunden-Format, z. B. 22:00</value></data>
-  <data name="Settings.DefaultThreshold" xml:space="preserve"><value>Meldung ab {0} %</value></data>
-  <data name="Settings.OwnThreshold" xml:space="preserve"><value>Eigener Wert für diesen Anbieter</value></data>
   <data name="Settings.LevelExplainer" xml:space="preserve"><value>Der Balken wird über {0} gelb und über {1} rot. Die Vorgabe für die Meldung entspricht Rot.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Abmelden</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Mit Windows starten</value></data>
@@ -772,7 +776,6 @@
   <data name="Tip.Settings.QuietDay" xml:space="preserve"><value>Angehakte Tage erlauben Meldungen, die anderen bleiben still.</value></data>
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Schaltet alle Meldungen dieses Anbieters ein oder aus.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Meldet sich, wenn ein Fenster dieses Anbieters nach einer Warnung wieder frei ist.</value></data>
-  <data name="Tip.Settings.OwnThreshold" xml:space="preserve"><value>Nutzt für diesen Anbieter eigene Meldewerte statt des Standardwerts oben.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Meldet sich, wenn die Auslastung dieses Fensters den Wert am Regler erreicht.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Blendet den Balken dieses Fensters in der Kachel des Anbieters ein oder aus.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Liest diesen Anbieter nur aus Dateien auf diesem PC und lässt seine Websitzung aus. Ausschalten nimmt das Lesen im Web ohne neue Anmeldung wieder auf.</value></data>

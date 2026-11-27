@@ -305,20 +305,24 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>なし</value></data>
   <data name="Settings.On" xml:space="preserve"><value>オン</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>警告後に再び使えるようになったら</value></data>
-  <data name="Settings.NotificationsForProvider" xml:space="preserve"><value>{0}の通知</value></data>
-  <data name="Settings.PerProvider" xml:space="preserve"><value>プロバイダー別</value></data>
-  <data name="Settings.NotificationsForThisProvider" xml:space="preserve"><value>このプロバイダーの通知</value></data>
-  <data name="Settings.NotifySummary.Off" xml:space="preserve"><value>オフ</value></data>
-  <data name="Settings.NotifySummary.Default" xml:space="preserve"><value>既定値</value></data>
-  <data name="Settings.NotifySummary.Custom" xml:space="preserve"><value>個別設定</value></data>
-  <data name="Settings.NotifyOnResetForProvider" xml:space="preserve"><value>再び使えるようになったときも通知</value></data>
+  <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>すべての枠</value></data>
+  <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>通知</value></data>
+  <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>リセット時に通知</value></data>
+  <data name="Settings.Threshold.Default5h" xml:space="preserve"><value>5時間枠：{0}%から通知</value></data>
+  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>週とその他の枠：{0}%から通知</value></data>
+  <data name="Settings.Threshold.OwnHeader" xml:space="preserve"><value>個別のしきい値</value></data>
+  <data name="Settings.Threshold.Add" xml:space="preserve"><value>+ 個別のしきい値を追加</value></data>
+  <data name="Settings.Threshold.Agent" xml:space="preserve"><value>エージェント</value></data>
+  <data name="Settings.Threshold.Window" xml:space="preserve"><value>枠</value></data>
+  <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>その他の枠</value></data>
+  <data name="Settings.Threshold.Remove" xml:space="preserve"><value>このしきい値を削除</value></data>
+  <data name="Settings.Threshold.Empty" xml:space="preserve"><value>個別のしきい値はありません。すべてのエージェントが上の値を使います。</value></data>
+  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>このエージェントには、この枠の個別の値がすでにあります。</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>毎日アップデートを確認</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>通知しない時間帯</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>から</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value>まで</value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>24時間表記で入力してください(例: 22:00)</value></data>
-  <data name="Settings.DefaultThreshold" xml:space="preserve"><value>{0}%から通知</value></data>
-  <data name="Settings.OwnThreshold" xml:space="preserve"><value>このプロバイダー専用の値</value></data>
   <data name="Settings.LevelExplainer" xml:space="preserve"><value>バーは {0} を超えると黄色、{1} を超えると赤になります。既定の通知は赤と同じです。</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>サインアウト</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Windows起動時に開始</value></data>
@@ -752,7 +756,6 @@
   <data name="Tip.Settings.QuietDay" xml:space="preserve"><value>チェックした曜日は通知を許可し、チェックしていない曜日は通知しません。</value></data>
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>このプロバイダーのすべての通知をオンまたはオフにします。</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>このプロバイダーのウィンドウが警告後に再び使えるようになったときに通知します。</value></data>
-  <data name="Tip.Settings.OwnThreshold" xml:space="preserve"><value>上のデフォルト値の代わりに、このプロバイダー専用の通知値を使います。</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>このウィンドウの使用量がスライダーの値に達すると通知します。</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>プロバイダーのタイルにあるこのウィンドウのバーを表示または非表示にします。</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>このプロバイダーのデータをこのPC上のファイルからのみ読み取り、Webセッションは使いません。オフにすると、再サインインなしでWebからの読み取りを再開します。</value></data>

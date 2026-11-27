@@ -34,6 +34,24 @@ internal static class ReviewSettings
                 day.IsAllowed = false;
         }, context.OutputPath(id));
 
+    /// <summary>The Notifications page with two own thresholds: a window value for one agent and the
+    /// "All windows" choice, which carries the agent's two notification switches.</summary>
+    internal static void RenderOwnThresholds(SurfaceContext context, string id) =>
+        Render(context, viewModel =>
+        {
+            viewModel.SelectedCategory = "Notifications";
+            viewModel.AddThresholdOverrideCommand.Execute(null);
+            var first = viewModel.OverrideRows[^1];
+            first.SelectedAgent = viewModel.AgentChoices[0];
+            first.SelectedWindow = first.Windows.Single(choice => choice.Value == OverrideWindow.Weekly);
+            first.Percent = 60;
+            viewModel.AddThresholdOverrideCommand.Execute(null);
+            var second = viewModel.OverrideRows[^1];
+            second.SelectedAgent = viewModel.AgentChoices[Math.Min(1, viewModel.AgentChoices.Count - 1)];
+            second.SelectedWindow = second.Windows.Single(choice => choice.Value == OverrideWindow.AllWindows);
+            second.NotifyOnResetEnabled = false;
+        }, context.OutputPath(id));
+
     /// <summary>The System page while a data folder move is running (button disabled, status text next
     /// to it).</summary>
     internal static void RenderMoving(SurfaceContext context, string id) =>

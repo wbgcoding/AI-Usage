@@ -311,20 +311,24 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>nooit</value></data>
   <data name="Settings.On" xml:space="preserve"><value>Aan</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>Weer vrij na een waarschuwing</value></data>
-  <data name="Settings.NotificationsForProvider" xml:space="preserve"><value>Meldingen voor {0}</value></data>
-  <data name="Settings.PerProvider" xml:space="preserve"><value>Per aanbieder</value></data>
-  <data name="Settings.NotificationsForThisProvider" xml:space="preserve"><value>Meldingen voor deze aanbieder</value></data>
-  <data name="Settings.NotifySummary.Off" xml:space="preserve"><value>Uit</value></data>
-  <data name="Settings.NotifySummary.Default" xml:space="preserve"><value>Standaardwaarde</value></data>
-  <data name="Settings.NotifySummary.Custom" xml:space="preserve"><value>Eigen waarden</value></data>
-  <data name="Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Ook melden als het weer vrij is</value></data>
+  <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>Alle vensters</value></data>
+  <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Meldingen</value></data>
+  <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Melden bij reset</value></data>
+  <data name="Settings.Threshold.Default5h" xml:space="preserve"><value>5-uursvenster: melden vanaf {0}%</value></data>
+  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>Week en andere vensters: melden vanaf {0}%</value></data>
+  <data name="Settings.Threshold.OwnHeader" xml:space="preserve"><value>Eigen drempels</value></data>
+  <data name="Settings.Threshold.Add" xml:space="preserve"><value>+ Eigen drempel toevoegen</value></data>
+  <data name="Settings.Threshold.Agent" xml:space="preserve"><value>Agent</value></data>
+  <data name="Settings.Threshold.Window" xml:space="preserve"><value>Venster</value></data>
+  <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Andere vensters</value></data>
+  <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Deze drempel verwijderen</value></data>
+  <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Geen eigen drempels. Elke agent gebruikt de waarden hierboven.</value></data>
+  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Deze agent heeft al een eigen waarde voor dit venster.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Dagelijks op updates controleren</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Geen meldingen tussen</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>en</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>24-uursnotatie, bijv. 22:00</value></data>
-  <data name="Settings.DefaultThreshold" xml:space="preserve"><value>Melden vanaf {0}%</value></data>
-  <data name="Settings.OwnThreshold" xml:space="preserve"><value>Eigen waarde voor deze aanbieder</value></data>
   <data name="Settings.LevelExplainer" xml:space="preserve"><value>De balk wordt geel boven {0} en rood boven {1}. De standaardmelding komt overeen met rood.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Uitloggen</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Met Windows starten</value></data>
@@ -773,7 +777,6 @@
   <data name="Tip.Settings.QuietDay" xml:space="preserve"><value>Aangevinkte dagen staan meldingen toe; niet aangevinkte dagen blijven stil.</value></data>
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Zet alle meldingen van deze aanbieder aan of uit.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Meldt wanneer een venster van deze aanbieder na een waarschuwing weer vrij is.</value></data>
-  <data name="Tip.Settings.OwnThreshold" xml:space="preserve"><value>Gebruikt eigen meldwaarden voor deze aanbieder in plaats van de standaardwaarde hierboven.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Meldt wanneer het verbruik van dit venster de waarde op de schuifregelaar bereikt.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Toont of verbergt de balk van dit venster in de tegel van de aanbieder.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Leest deze aanbieder alleen uit bestanden op deze pc en slaat de websessie over. Uitzetten hervat het lezen via het web zonder nieuwe aanmelding.</value></data>

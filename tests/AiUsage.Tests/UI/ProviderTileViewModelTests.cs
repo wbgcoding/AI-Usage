@@ -66,11 +66,11 @@ public class ProviderTileViewModelTests
             "cursor", [new UsageWindow("Model", WindowKind.Other, 40, Now.AddDays(3), null)], null, SourceKind.WebSession,
             Now, Now, ProviderStatus.Ok, null);
 
-        tile.Apply(snapshot, Now, new ThresholdSettings { Other = 65, OtherEnabled = true });
+        tile.Apply(snapshot, Now, kind => kind == WindowKind.Other ? 65 : null);
         Assert.Equal(65, tile.Rows.Single().ThresholdPercent);
         Assert.True(tile.Rows.Single().ShowThresholdMarker);
 
-        tile.Apply(snapshot, Now, new ThresholdSettings { Other = 65, OtherEnabled = false });
+        tile.Apply(snapshot, Now, _ => null);
         Assert.False(tile.Rows.Single().ShowThresholdMarker);
     }
 
@@ -2391,7 +2391,8 @@ public class ProviderTileViewModelTests
     public void TheBoundRowsReadAsTheirLabelNotAsTheirTypeName()
     {
         var tile = new ProviderTileViewModel("claude", "Claude");
-        var thresholdRow = new ThresholdRowViewModel("claude", "Claude", new ThresholdSettings(), () => { });
+        var agents = new[] { Choice.WithFixedLabel("Claude", "claude") };
+        var thresholdRow = new ThresholdOverrideRowViewModel(agents, "claude", OverrideWindow.Weekly, 80, true, true, true, () => { }, _ => { });
         var choice = new Choice<string>("Settings.Section.Display", "Display");
 
         foreach (var text in new[] { tile.ToString(), thresholdRow.ToString(), choice.ToString() })
@@ -2401,7 +2402,7 @@ public class ProviderTileViewModelTests
         }
 
         Assert.Equal("Claude", tile.ToString());
-        Assert.Equal("Claude", thresholdRow.ToString());
+        Assert.StartsWith("Claude", thresholdRow.ToString(), StringComparison.Ordinal);
         Assert.Equal(choice.Label, choice.ToString());
     }
     // The placeholder's "refresh now" on an offline read asked for a sign-in window before, because

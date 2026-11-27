@@ -318,20 +318,24 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>nigdy</value></data>
   <data name="Settings.On" xml:space="preserve"><value>Wł.</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>Znów wolne po ostrzeżeniu</value></data>
-  <data name="Settings.NotificationsForProvider" xml:space="preserve"><value>Powiadomienia dla {0}</value></data>
-  <data name="Settings.PerProvider" xml:space="preserve"><value>Dla każdego dostawcy</value></data>
-  <data name="Settings.NotificationsForThisProvider" xml:space="preserve"><value>Powiadomienia dla tego dostawcy</value></data>
-  <data name="Settings.NotifySummary.Off" xml:space="preserve"><value>Wył.</value></data>
-  <data name="Settings.NotifySummary.Default" xml:space="preserve"><value>Wartość domyślna</value></data>
-  <data name="Settings.NotifySummary.Custom" xml:space="preserve"><value>Własne wartości</value></data>
-  <data name="Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Powiadom też, gdy znów będzie wolny</value></data>
+  <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>Wszystkie okna</value></data>
+  <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Powiadomienia</value></data>
+  <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Powiadom o resecie</value></data>
+  <data name="Settings.Threshold.Default5h" xml:space="preserve"><value>Okno 5-godzinne: powiadom od {0}%</value></data>
+  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>Tydzień i inne okna: powiadom od {0}%</value></data>
+  <data name="Settings.Threshold.OwnHeader" xml:space="preserve"><value>Własne progi</value></data>
+  <data name="Settings.Threshold.Add" xml:space="preserve"><value>+ Dodaj własny próg</value></data>
+  <data name="Settings.Threshold.Agent" xml:space="preserve"><value>Agent</value></data>
+  <data name="Settings.Threshold.Window" xml:space="preserve"><value>Okno</value></data>
+  <data name="Settings.Threshold.OtherWindows" xml:space="preserve"><value>Inne okna</value></data>
+  <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Usuń ten próg</value></data>
+  <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Brak własnych progów. Każdy agent używa wartości powyżej.</value></data>
+  <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Ten agent ma już własną wartość dla tego okna.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Codziennie sprawdzaj aktualizacje</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Bez powiadomień między</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>a</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>Godzina w formacie 24-godzinnym, np. 22:00</value></data>
-  <data name="Settings.DefaultThreshold" xml:space="preserve"><value>Powiadom od {0}%</value></data>
-  <data name="Settings.OwnThreshold" xml:space="preserve"><value>Własna wartość dla tego dostawcy</value></data>
   <data name="Settings.LevelExplainer" xml:space="preserve"><value>Pasek robi się żółty powyżej {0} i czerwony powyżej {1}. Domyślne powiadomienie odpowiada kolorowi czerwonemu.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Wyloguj</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Uruchamiaj z Windows</value></data>
@@ -795,7 +799,6 @@
   <data name="Tip.Settings.QuietDay" xml:space="preserve"><value>Zaznaczone dni dopuszczają powiadomienia; niezaznaczone pozostają ciche.</value></data>
   <data name="Tip.Settings.NotificationsForThisProvider" xml:space="preserve"><value>Włącza lub wyłącza wszystkie powiadomienia tego dostawcy.</value></data>
   <data name="Tip.Settings.NotifyOnResetForProvider" xml:space="preserve"><value>Powiadamia, gdy okno tego dostawcy po ostrzeżeniu znów jest wolne.</value></data>
-  <data name="Tip.Settings.OwnThreshold" xml:space="preserve"><value>Używa progów powiadomień ustawionych dla tego dostawcy zamiast wartości domyślnej powyżej.</value></data>
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Powiadamia, gdy użycie tego okna osiągnie wartość ustawioną na suwaku.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Pokazuje lub ukrywa pasek tego okna na kafelku dostawcy.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Odczytuje dane tego dostawcy tylko z plików na tym komputerze i pomija sesję internetową. Po wyłączeniu opcji odczyt przez internet wznawia się bez ponownego logowania.</value></data>

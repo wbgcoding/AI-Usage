@@ -270,7 +270,7 @@ public class SettingsStoreTests : IDisposable
         original.Window.Vertical.Height = 480;
         original.Window.Collapsed = true;
         original.Providers["codex"].Visible = false;
-        original.Providers["codex"].Thresholds.FiveHour = 70;
+        original.Providers["codex"].ThresholdOverrides = [new ThresholdOverride { Kind = nameof(WindowKind.FiveHour), Percent = 70, Enabled = false }];
 
         store.SaveNow(original);
         using var reloadStore = new SettingsStore(directory);
@@ -290,7 +290,8 @@ public class SettingsStoreTests : IDisposable
         Assert.Equal(480, loaded.Window.Vertical.Height);
         Assert.True(loaded.Window.Collapsed);
         Assert.False(loaded.Providers["codex"].Visible);
-        Assert.Equal(70, loaded.Providers["codex"].Thresholds.FiveHour);
+        var own = Assert.Single(loaded.Providers["codex"].ThresholdOverrides);
+        Assert.Equal((WindowKind.FiveHour, 70.0, false), (own.KindValue, own.Percent, own.Enabled));
     }
 
     // Settings.SignOut sets this per account; it must survive a restart the same way every other
@@ -834,20 +835,6 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
-    public void Load_clamps_a_hand_edited_third_threshold_to_the_minimum()
-    {
-        var directory = TempDirectory();
-        File.WriteAllText(
-            Path.Combine(directory, "settings.json"),
-            """{"schemaVersion":1,"providers":{"codex":{"visible":true,"thresholds":{"other":0}}}}""");
-        using var store = new SettingsStore(directory);
-
-        var settings = store.Load();
-
-        Assert.Equal(SettingsRanges.MinThresholdPercent, settings.Providers["codex"].Thresholds.Other);
-    }
-
-    [Fact]
     public void Load_clamps_a_hand_edited_default_threshold_below_the_minimum()
     {
         var directory = TempDirectory();
@@ -948,18 +935,154 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
-    public void Load_replaces_an_explicit_null_thresholds_with_defaults()
+    public void Load_accepts_an_explicit_null_old_thresholds_block_and_keeps_the_defaults()
     {
         var directory = TempDirectory();
         File.WriteAllText(
             Path.Combine(directory, "settings.json"),
-            """{"schemaVersion":1,"providers":{"codex":{"visible":true,"thresholds":null}}}""");
+            """{"schemaVersion":1,"providers":{"codex":{"visible":true,"thresholds":null,"thresholdOverrides":null}}}""");
         using var store = new SettingsStore(directory);
 
         var settings = store.Load();
 
-        Assert.NotNull(settings.Providers["codex"].Thresholds);
-        Assert.Equal(85, settings.Providers["codex"].Thresholds.FiveHour);
+        Assert.Empty(settings.Providers["codex"].ThresholdOverrides);
+        Assert.Null(settings.Providers["codex"].LegacyThresholds);
+        Assert.Equal((85.0, true), SettingsRanges.ResolveThreshold(settings, "codex", WindowKind.FiveHour));
+    }
+
+    [Fact]
+    public void Load_turns_an_old_file_with_one_default_into_two_equal_defaults()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(
+            Path.Combine(directory, "settings.json"),
+            """{"schemaVersion":1,"defaultThreshold":70,"defaultThresholdEnabled":false}""");
+        using var store = new SettingsStore(directory);
+
+        var settings = store.Load();
+
+        Assert.Equal((70.0, false), (settings.DefaultThreshold, settings.DefaultThresholdEnabled));
+        Assert.Equal((70.0, false), (settings.DefaultThresholdWeekly, settings.DefaultThresholdWeeklyEnabled));
+    }
+
+    [Fact]
+    public void Load_keeps_a_weekly_default_the_file_already_has()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(
+            Path.Combine(directory, "settings.json"),
+            """{"schemaVersion":1,"defaultThreshold":70,"defaultThresholdWeekly":60,"defaultThresholdWeeklyEnabled":false}""");
+        using var store = new SettingsStore(directory);
+
+        var settings = store.Load();
+
+        Assert.Equal((70.0, true), (settings.DefaultThreshold, settings.DefaultThresholdEnabled));
+        Assert.Equal((60.0, false), (settings.DefaultThresholdWeekly, settings.DefaultThresholdWeeklyEnabled));
+    }
+
+    [Fact]
+    public void Load_keeps_only_the_differing_values_of_an_old_own_block_as_own_thresholds()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(
+            Path.Combine(directory, "settings.json"),
+            """
+            {"schemaVersion":1,"defaultThreshold":85,"providers":{"codex":{"visible":true,"thresholds":
+            {"useCustom":true,"fiveHour":60,"fiveHourEnabled":true,"weekly":85,"weeklyEnabled":true,"other":85,"otherEnabled":false}}}}
+            """);
+        using var store = new SettingsStore(directory);
+
+        var settings = store.Load();
+
+        var codex = settings.Providers["codex"];
+        Assert.Null(codex.LegacyThresholds);
+        Assert.Collection(
+            codex.ThresholdOverrides,
+            five => Assert.Equal((WindowKind.FiveHour, 60.0, true), (five.KindValue, five.Percent, five.Enabled)),
+            other => Assert.Equal((WindowKind.Other, 85.0, false), (other.KindValue, other.Percent, other.Enabled)));
+        Assert.Equal((60.0, true), SettingsRanges.ResolveThreshold(settings, "codex", WindowKind.FiveHour));
+        Assert.Equal((85.0, true), SettingsRanges.ResolveThreshold(settings, "codex", WindowKind.Weekly));
+        Assert.Equal((85.0, false), SettingsRanges.ResolveThreshold(settings, "codex", WindowKind.Other));
+    }
+
+    [Fact]
+    public void Load_ignores_the_values_of_an_old_own_block_whose_switch_was_off()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(
+            Path.Combine(directory, "settings.json"),
+            """{"schemaVersion":1,"providers":{"codex":{"visible":true,"thresholds":{"useCustom":false,"fiveHour":55}}}}""");
+        using var store = new SettingsStore(directory);
+
+        var settings = store.Load();
+
+        Assert.Empty(settings.Providers["codex"].ThresholdOverrides);
+        Assert.Equal(85, SettingsRanges.ResolveThreshold(settings, "codex", WindowKind.FiveHour).Threshold);
+    }
+
+    [Fact]
+    public void Load_leaves_the_notification_switches_of_an_old_file_as_they_are()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(
+            Path.Combine(directory, "settings.json"),
+            """{"schemaVersion":1,"providers":{"codex":{"visible":true,"notificationsEnabled":false,"notifyOnResetEnabled":false,"thresholds":{"useCustom":true,"fiveHour":60}}}}""");
+        using var store = new SettingsStore(directory);
+
+        var codex = store.Load().Providers["codex"];
+
+        Assert.False(codex.NotificationsEnabled);
+        Assert.False(codex.NotifyOnResetEnabled);
+    }
+
+    [Fact]
+    public void Save_never_writes_the_old_thresholds_block_back()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(
+            Path.Combine(directory, "settings.json"),
+            """{"schemaVersion":1,"providers":{"codex":{"visible":true,"thresholds":{"useCustom":true,"fiveHour":60}}}}""");
+        using var store = new SettingsStore(directory);
+        var settings = store.Load();
+
+        store.SaveNow(settings);
+
+        var written = File.ReadAllText(Path.Combine(directory, "settings.json"));
+        Assert.DoesNotContain("\"Thresholds\"", written, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ThresholdOverrides", written, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Load_keeps_one_own_threshold_per_window_kind_clamped_and_drops_unknown_kinds()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(
+            Path.Combine(directory, "settings.json"),
+            """
+            {"schemaVersion":1,"providers":{"codex":{"visible":true,"thresholdOverrides":[
+            {"kind":"Weekly","percent":0,"enabled":true},
+            {"kind":"weekly","percent":90,"enabled":false},
+            {"kind":"Nonsense","percent":70,"enabled":true},
+            {"kind":"Other","percent":500,"enabled":true}]}}}
+            """);
+        using var store = new SettingsStore(directory);
+
+        var overrides = store.Load().Providers["codex"].ThresholdOverrides;
+
+        Assert.Collection(
+            overrides,
+            weekly => Assert.Equal((WindowKind.Weekly, SettingsRanges.MinThresholdPercent, true), (weekly.KindValue, weekly.Percent, weekly.Enabled)),
+            other => Assert.Equal((WindowKind.Other, SettingsRanges.MaxThresholdPercent, true), (other.KindValue, other.Percent, other.Enabled)));
+    }
+
+    [Fact]
+    public void Load_clamps_a_hand_edited_weekly_default_into_the_range()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(Path.Combine(directory, "settings.json"), """{"schemaVersion":1,"defaultThresholdWeekly":3}""");
+        using var store = new SettingsStore(directory);
+
+        Assert.Equal(SettingsRanges.MinThresholdPercent, store.Load().DefaultThresholdWeekly);
     }
 
     [Fact]
