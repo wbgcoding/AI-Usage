@@ -61,13 +61,17 @@ public class TileDoubleClickTests
         Assert.Equal((0, 1), runs);
     }
 
-    /// <summary>A layout pass runs the binding work WPF queued for the new tile (the input binding takes
-    /// its data context later than the tile), as the window does before a first click can land.</summary>
+    /// <summary>A layout pass plus a drained dispatcher queue run the binding work WPF queued for the new
+    /// tile (the input binding takes its data context later than the tile), as the window does before a
+    /// first click can land.</summary>
     private static ProviderTile LaidOut(ProviderTile tile)
     {
         tile.Measure(new Size(340, 2000));
         tile.Arrange(new Rect(0, 0, 340, tile.DesiredSize.Height));
         tile.UpdateLayout();
+        // The deferred binding work sits in the dispatcher queue; under load a layout pass alone can
+        // return before it ran. Draining the queue down to Background runs every pending bind first.
+        tile.Dispatcher.Invoke(static () => { }, System.Windows.Threading.DispatcherPriority.Background);
         return tile;
     }
 
