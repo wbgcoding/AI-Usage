@@ -9,6 +9,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The hand-written entry point answers the status command before the WPF application is created. -->
+    <StartupObject>AiUsage.Program</StartupObject>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyName>AI-Usage</AssemblyName>
     <RootNamespace>AiUsage</RootNamespace>
