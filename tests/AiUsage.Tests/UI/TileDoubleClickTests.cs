@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using AiUsage.Views.Controls;
 using CommunityToolkit.Mvvm.Input;
@@ -69,9 +70,15 @@ public class TileDoubleClickTests
         tile.Measure(new Size(340, 2000));
         tile.Arrange(new Rect(0, 0, 340, tile.DesiredSize.Height));
         tile.UpdateLayout();
-        // The deferred binding work sits in the dispatcher queue; under load a layout pass alone can
-        // return before it ran. Draining the queue down to Background runs every pending bind first.
-        tile.Dispatcher.Invoke(static () => { }, System.Windows.Threading.DispatcherPriority.Background);
+        // The input binding resolves its data context through deferred work; under load that can come
+        // later than one queue drain. Pump until the command is bound (or give up and let the test fail).
+        var binding = ((Border)tile.FindName("TileRoot")).InputBindings.OfType<MouseBinding>().Single();
+        for (var i = 0; i < 100 && binding.Command is null; i++)
+        {
+            BindingOperations.GetBindingExpression(binding, InputBinding.CommandProperty)?.UpdateTarget();
+            if (binding.Command is null)
+                tile.Dispatcher.Invoke(static () => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+        }
         return tile;
     }
 
