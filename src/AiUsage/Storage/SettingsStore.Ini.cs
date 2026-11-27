@@ -266,12 +266,28 @@ public sealed partial class SettingsStore
         }
     }
 
-    /// <summary>UTF-8 unless the editor saved a byte order mark of another encoding.</summary>
-    private static string Decode(byte[] bytes)
+    private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
+    /// <summary>UTF-8 unless the editor saved a byte order mark of another encoding. A file that is not
+    /// valid UTF-8 was saved in the system's ANSI code page (an older editor's default), so umlauts in a
+    /// folder path are read as written instead of turning into replacement characters.</summary>
+    internal static string Decode(byte[] bytes)
     {
-        using var reader = new StreamReader(new MemoryStream(bytes), AppEncoding.Utf8NoBom, detectEncodingFromByteOrderMarks: true);
-        return reader.ReadToEnd();
+        try
+        {
+            using var reader = new StreamReader(new MemoryStream(bytes), StrictUtf8, detectEncodingFromByteOrderMarks: true);
+            return reader.ReadToEnd();
+        }
+        catch (DecoderFallbackException)
+        {
+            return AnsiEncoding().GetString(bytes);
+        }
     }
+
+    private static Encoding AnsiEncoding() =>
+        CodePagesEncodingProvider.Instance.GetEncoding(0)
+        ?? CodePagesEncodingProvider.Instance.GetEncoding(System.Globalization.CultureInfo.CurrentCulture.TextInfo.ANSICodePage)
+        ?? Encoding.Latin1;
 
     private static string HashOf(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 }

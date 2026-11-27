@@ -1,3 +1,4 @@
+using System.Text;
 using AiUsage.Models;
 using AiUsage.Storage;
 
@@ -59,6 +60,18 @@ public class SettingsStoreIniTests : IDisposable
 
         using var reloadStore = new SettingsStore(directory);
         Assert.Equal("Dark", reloadStore.Load().Theme);
+    }
+
+    [Fact]
+    public void Load_preserves_the_folder_path_in_a_Windows_1252_ini()
+    {
+        var directory = TempDirectory();
+        const string folder = @"D:\Größe";
+        var windows1252 = CodePagesEncodingProvider.Instance.GetEncoding(1252)!;
+        File.WriteAllBytes(IniPath(directory), windows1252.GetBytes($"[stats]\r\nshared_folder = {folder}\r\n"));
+
+        using var store = new SettingsStore(directory);
+        Assert.Equal(folder, store.Load().SharedFolder);
     }
 
     [Fact]
