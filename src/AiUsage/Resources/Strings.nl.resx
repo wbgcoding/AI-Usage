@@ -611,6 +611,10 @@
   <data name="Tray.Pause" xml:space="preserve"><value>Ophalen 1 uur pauzeren</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>Ophalen hervatten (gepauzeerd tot {0})</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>Gepauzeerd tot {0}</value></data>
+  <data name="Tray.MuteAlerts" xml:space="preserve"><value>Meldingen pauzeren</value></data>
+  <data name="Tray.MuteAlerts.Hour" xml:space="preserve"><value>1 uur</value></data>
+  <data name="Tray.MuteAlerts.Tomorrow" xml:space="preserve"><value>Tot morgen</value></data>
+  <data name="Tray.MuteAlerts.Resume" xml:space="preserve"><value>Meldingen hervatten (gepauzeerd tot {0})</value></data>
   <data name="Settings.Mica" xml:space="preserve"><value>Mica</value></data>
   <data name="Welcome.Found" xml:space="preserve"><value>Gevonden</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>Vereist de aangemelde GitHub CLI (gh): voer gh auth login uit.</value></data>

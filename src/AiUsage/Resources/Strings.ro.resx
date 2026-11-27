@@ -628,6 +628,10 @@
   <data name="Tray.Pause" xml:space="preserve"><value>Pune preluarea pe pauză 1 oră</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>Reia preluarea (pauză până la {0})</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>Pauză până la {0}</value></data>
+  <data name="Tray.MuteAlerts" xml:space="preserve"><value>Întrerupe notificările</value></data>
+  <data name="Tray.MuteAlerts.Hour" xml:space="preserve"><value>Pentru 1 oră</value></data>
+  <data name="Tray.MuteAlerts.Tomorrow" xml:space="preserve"><value>Până mâine</value></data>
+  <data name="Tray.MuteAlerts.Resume" xml:space="preserve"><value>Reia notificările (întrerupte până la {0})</value></data>
   <data name="Settings.Mica" xml:space="preserve"><value>Mica</value></data>
   <data name="Welcome.Found" xml:space="preserve"><value>Găsit</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>Necesită GitHub CLI (gh) conectat: rulează gh auth login.</value></data>

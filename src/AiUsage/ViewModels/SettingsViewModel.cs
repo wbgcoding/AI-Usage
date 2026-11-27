@@ -1611,6 +1611,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         copy.LastUpdateCheckUtc = null;
         copy.KnownLatestTag = null;
         copy.KnownLatestUrl = null;
+        copy.AlertsMutedUntil = null;
         foreach (var extraAccount in copy.Providers.Keys.Where(key => key.Contains('#')).ToList())
             copy.Providers.Remove(extraAccount);
         foreach (var providerSettings in copy.Providers.Values)

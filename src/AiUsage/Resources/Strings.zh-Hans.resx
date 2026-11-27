@@ -594,6 +594,10 @@
   <data name="Tray.Pause" xml:space="preserve"><value>暂停获取 1 小时</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>恢复获取(已暂停至 {0})</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>已暂停至 {0}</value></data>
+  <data name="Tray.MuteAlerts" xml:space="preserve"><value>暂停通知</value></data>
+  <data name="Tray.MuteAlerts.Hour" xml:space="preserve"><value>1 小时</value></data>
+  <data name="Tray.MuteAlerts.Tomorrow" xml:space="preserve"><value>直到明天</value></data>
+  <data name="Tray.MuteAlerts.Resume" xml:space="preserve"><value>恢复通知(已暂停至 {0})</value></data>
   <data name="Settings.Mica" xml:space="preserve"><value>Mica</value></data>
   <data name="Welcome.Found" xml:space="preserve"><value>已找到</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>需要已登录的 GitHub CLI(gh):运行 gh auth login。</value></data>

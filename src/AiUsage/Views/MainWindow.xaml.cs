@@ -196,6 +196,8 @@ public partial class MainWindow : Window, IDisposable
         _tray.ShowHideRequested += (_, _) => ToggleVisibility();
         _tray.RefreshRequested += (_, _) => ViewModel.RefreshNow(userStarted: true);
         _tray.PauseRequested += (_, _) => ViewModel.TogglePause();
+        _tray.AlertPauseRequested += (_, choice) => PauseAlerts(choice);
+        _tray.UpdateAlertPause(ViewModel.AlertsMutedUntil);
         _tray.SettingsRequested += (_, _) => TitleBarControl_SettingsRequested(this, EventArgs.Empty);
         _tray.StatsRequested += (_, _) => TitleBarControl_StatsRequested(this, EventArgs.Empty);
         ViewModel.TokenStatsRequested += (_, providerId) => OpenStats(providerId);
@@ -567,6 +569,25 @@ public partial class MainWindow : Window, IDisposable
         {
             _tray.UpdatePause(ViewModel.PausedUntil);
             UpdateTray();
+        }
+
+        if (e.PropertyName == nameof(MainViewModel.AlertsMutedUntil))
+            _tray.UpdateAlertPause(ViewModel.AlertsMutedUntil);
+    }
+
+    private void PauseAlerts(AlertPauseChoice choice)
+    {
+        switch (choice)
+        {
+            case AlertPauseChoice.Hour:
+                ViewModel.PauseAlertsForAnHour();
+                break;
+            case AlertPauseChoice.Tomorrow:
+                ViewModel.PauseAlertsUntilTomorrow();
+                break;
+            default:
+                ViewModel.ResumeAlerts();
+                break;
         }
     }
 

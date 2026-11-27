@@ -128,11 +128,12 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     /// cref="NotificationRaised"/> (quiet hours included).</summary>
     public event Action<ForecastNotification>? ForecastRaised;
 
-    // Quiet hours and a "not again today" mute both drop a usage alert; the tile and tray colour still change.
+    // Quiet hours, the tray's notification pause and a "not again today" mute all drop a usage alert;
+    // the tile and tray colour still change.
     private bool IsAlertAllowed(string providerId)
     {
         var now = DateTimeOffset.Now;
-        return !QuietHours.IsQuiet(_settings, now) && !_notifications.IsMuted(providerId, now);
+        return !QuietHours.IsQuiet(_settings, now) && !AreAlertsPaused(now) && !_notifications.IsMuted(providerId, now);
     }
 
     /// <summary>The "not again today" toast button: this account's usage alerts stay silent until the
@@ -1136,6 +1137,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 TryClearFetching(providerId);
         }
         PausedUntil = _scheduler.PausedUntil;
+        ClearEndedAlertPause(DateTimeOffset.Now);
         CatchUpAfterNetworkHold();
         _scheduler.Tick(IsTileHidden, RefreshAttended, IsAccountNotRead, _lifetimeCts.Token);
         RefreshWindowTokens(now);
@@ -1863,7 +1865,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             // Local-only skips the web route on purpose: its empty tile is the user's own choice, no alert.
             else if (repeatedNotSignedIn && hadValues && !tile.LocalOnly && !IsAccountNotRead(snapshot.ProviderId)
                 && GetOrCreateProviderSettings(snapshot.ProviderId).NotificationsEnabled
-                && !QuietHours.IsQuiet(_settings, now) && _signInAlerted.Add(snapshot.ProviderId))
+                && !QuietHours.IsQuiet(_settings, now) && _signInAlerted.Add(snapshot.ProviderId)
+                // Checked after the Add: a sign-in lost during the tray's pause is not reported later.
+                && !AreAlertsPaused(DateTimeOffset.Now))
                 SignInExpiredRaised?.Invoke(new SignInExpiredNotification(snapshot.ProviderId, displayName, tile.SupportsInAppSignIn));
 
             // A tile's own master switch (ProviderSettings.NotificationsEnabled) gates both streams;

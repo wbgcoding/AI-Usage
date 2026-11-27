@@ -100,6 +100,10 @@ public sealed class TrayService : IDisposable
     private readonly MenuItem _showHideItem;
     private readonly MenuItem _refreshItem;
     private readonly MenuItem _pauseItem;
+    private readonly MenuItem _muteAlertsItem;
+    private readonly MenuItem _muteHourItem;
+    private readonly MenuItem _muteTomorrowItem;
+    private readonly MenuItem _muteResumeItem;
     private readonly MenuItem _settingsItem;
     private readonly MenuItem _statsItem;
     private readonly MenuItem _resetPositionItem;
@@ -129,6 +133,7 @@ public sealed class TrayService : IDisposable
     private Icon? _currentIcon;
     private string? _hotkeyShortcutText;
     private DateTimeOffset? _pausedUntil;
+    private DateTimeOffset? _alertsMutedUntil;
     // False until the dispatcher's own startup burst has drained: a fresh tray icon can
     // receive a stray WM_RBUTTONUP the instant the message pump starts pumping - Explorer replaying
     // a queued click meant for whatever previously sat at this same taskbar slot, a known quirk right
@@ -160,6 +165,8 @@ public sealed class TrayService : IDisposable
     public event EventHandler? RefreshRequested;
     /// <summary>The pause entry was picked: pauses fetching, or ends a running pause.</summary>
     public event EventHandler? PauseRequested;
+    /// <summary>An entry of the "pause notifications" submenu was picked.</summary>
+    public event EventHandler<AlertPauseChoice>? AlertPauseRequested;
     public event EventHandler? SettingsRequested;
     public event EventHandler? StatsRequested;
     public event EventHandler? ResetPositionRequested;
@@ -188,11 +195,15 @@ public sealed class TrayService : IDisposable
         _taskbarCreatedMessage = RegisterWindowMessage("TaskbarCreated");
 
         var loc = LocalizationService.Instance;
-        var parts = CreateMenu(windowLayer, hotkeyShortcutText: null, pausedUntil: null, widgetVisible: true);
+        var parts = CreateMenu(windowLayer, hotkeyShortcutText: null, pausedUntil: null, widgetVisible: true, alertsMutedUntil: null);
         _menu = parts.Menu;
         _showHideItem = parts.ShowHide;
         _refreshItem = parts.Refresh;
         _pauseItem = parts.Pause;
+        _muteAlertsItem = parts.MuteAlerts;
+        _muteHourItem = parts.MuteHour;
+        _muteTomorrowItem = parts.MuteTomorrow;
+        _muteResumeItem = parts.MuteResume;
         _windowLayerMenu = parts.WindowLayer;
         _settingsItem = parts.Settings;
         _statsItem = parts.Stats;
@@ -204,6 +215,9 @@ public sealed class TrayService : IDisposable
         _showHideItem.Click += (_, _) => ShowHideRequested?.Invoke(this, EventArgs.Empty);
         _refreshItem.Click += (_, _) => RefreshRequested?.Invoke(this, EventArgs.Empty);
         _pauseItem.Click += (_, _) => PauseRequested?.Invoke(this, EventArgs.Empty);
+        _muteHourItem.Click += (_, _) => AlertPauseRequested?.Invoke(this, AlertPauseChoice.Hour);
+        _muteTomorrowItem.Click += (_, _) => AlertPauseRequested?.Invoke(this, AlertPauseChoice.Tomorrow);
+        _muteResumeItem.Click += (_, _) => AlertPauseRequested?.Invoke(this, AlertPauseChoice.Resume);
         _settingsItem.Click += (_, _) => SettingsRequested?.Invoke(this, EventArgs.Empty);
         _statsItem.Click += (_, _) => StatsRequested?.Invoke(this, EventArgs.Empty);
         _resetPositionItem.Click += (_, _) => ResetPositionRequested?.Invoke(this, EventArgs.Empty);
@@ -233,10 +247,12 @@ public sealed class TrayService : IDisposable
     private void RefreshMenuText() =>
         RefreshMenuText(
             new MenuParts(_menu, _showHideItem, _refreshItem, _pauseItem, _windowLayerMenu,
-                _settingsItem, _statsItem, _resetPositionItem, _widgetItem, _exitItem),
-            _hotkeyShortcutText, _pausedUntil, WidgetVisible?.Invoke() ?? true);
+                _settingsItem, _statsItem, _resetPositionItem, _widgetItem, _exitItem,
+                _muteAlertsItem, _muteHourItem, _muteTomorrowItem, _muteResumeItem),
+            _hotkeyShortcutText, _pausedUntil, WidgetVisible?.Invoke() ?? true, _alertsMutedUntil);
 
-    private static void RefreshMenuText(MenuParts parts, string? hotkeyShortcutText, DateTimeOffset? pausedUntil, bool widgetVisible)
+    private static void RefreshMenuText(MenuParts parts, string? hotkeyShortcutText, DateTimeOffset? pausedUntil, bool widgetVisible,
+        DateTimeOffset? alertsMutedUntil)
     {
         var loc = LocalizationService.Instance;
         parts.ShowHide.Header = loc[widgetVisible ? "Tray.Hide" : "Tray.Show"];
@@ -245,6 +261,15 @@ public sealed class TrayService : IDisposable
         parts.Pause.Header = pausedUntil is { } until
             ? loc.Format("Tray.Resume", TrayTooltipBuilder.ShortTime(until))
             : loc["Tray.Pause"];
+        parts.MuteAlerts.Header = loc["Tray.MuteAlerts"];
+        parts.MuteHour.Header = loc["Tray.MuteAlerts.Hour"];
+        parts.MuteTomorrow.Header = loc["Tray.MuteAlerts.Tomorrow"];
+        // The resume entry only exists while a pause runs; it names when the pause would end.
+        var muted = alertsMutedUntil is { } mutedUntil && mutedUntil > DateTimeOffset.Now;
+        parts.MuteResume.Visibility = muted ? Visibility.Visible : Visibility.Collapsed;
+        parts.MuteResume.Header = muted
+            ? loc.Format("Tray.MuteAlerts.Resume", TrayTooltipBuilder.ShortTime(alertsMutedUntil!.Value))
+            : "";
         parts.WindowLayer.RefreshText();
         parts.Widget.Header = loc["Tray.Widget"];
         parts.Settings.Header = loc["Tray.Settings"];
@@ -255,17 +280,18 @@ public sealed class TrayService : IDisposable
 
     private sealed record MenuParts(
         ContextMenu Menu, MenuItem ShowHide, MenuItem Refresh, MenuItem Pause, WindowLayerMenu WindowLayer,
-        MenuItem Settings, MenuItem Stats, MenuItem ResetPosition, MenuItem Widget, MenuItem Exit);
+        MenuItem Settings, MenuItem Stats, MenuItem ResetPosition, MenuItem Widget, MenuItem Exit,
+        MenuItem MuteAlerts, MenuItem MuteHour, MenuItem MuteTomorrow, MenuItem MuteResume);
 
     /// <summary>The right-click menu with its texts in the current language and the window level
     /// checked, without any click handler. Separate from the constructor so a tool can draw the menu
     /// without creating a notify icon.</summary>
     internal static ContextMenu BuildMenu(string windowLayer, string? hotkeyShortcutText,
-        DateTimeOffset? pausedUntil = null, bool widgetVisible = true) =>
-        CreateMenu(windowLayer, hotkeyShortcutText, pausedUntil, widgetVisible).Menu;
+        DateTimeOffset? pausedUntil = null, bool widgetVisible = true, DateTimeOffset? alertsMutedUntil = null) =>
+        CreateMenu(windowLayer, hotkeyShortcutText, pausedUntil, widgetVisible, alertsMutedUntil).Menu;
 
     private static MenuParts CreateMenu(string windowLayer, string? hotkeyShortcutText, DateTimeOffset? pausedUntil,
-        bool widgetVisible)
+        bool widgetVisible, DateTimeOffset? alertsMutedUntil)
     {
         var parts = new MenuParts(
             new ContextMenu(),
@@ -273,6 +299,10 @@ public sealed class TrayService : IDisposable
             new MenuItem(),
             new MenuItem(),
             new WindowLayerMenu(windowLayer),
+            new MenuItem(),
+            new MenuItem(),
+            new MenuItem(),
+            new MenuItem(),
             new MenuItem(),
             new MenuItem(),
             new MenuItem(),
@@ -286,9 +316,13 @@ public sealed class TrayService : IDisposable
         parts.Menu.Items.Add(parts.Settings);
         parts.Menu.Items.Add(parts.Refresh);
         parts.Menu.Items.Add(parts.Pause);
+        parts.MuteAlerts.Items.Add(parts.MuteHour);
+        parts.MuteAlerts.Items.Add(parts.MuteTomorrow);
+        parts.MuteAlerts.Items.Add(parts.MuteResume);
+        parts.Menu.Items.Add(parts.MuteAlerts);
         parts.Menu.Items.Add(parts.Widget);
         parts.Menu.Items.Add(parts.Exit);
-        RefreshMenuText(parts, hotkeyShortcutText, pausedUntil, widgetVisible);
+        RefreshMenuText(parts, hotkeyShortcutText, pausedUntil, widgetVisible, alertsMutedUntil);
         return parts;
     }
 
@@ -411,6 +445,13 @@ public sealed class TrayService : IDisposable
         _pausedUntil = pausedUntil;
         RefreshMenuText();
         RefreshPopup();
+    }
+
+    /// <summary>Shows the "resume notifications" entry while a notification pause runs; null when none runs.</summary>
+    public void UpdateAlertPause(DateTimeOffset? alertsMutedUntil)
+    {
+        _alertsMutedUntil = alertsMutedUntil;
+        RefreshMenuText();
     }
 
     /// <summary>Names the active global shortcut (e.g. "Ctrl+Alt+U") in the "Show/Hide"
@@ -619,4 +660,12 @@ public sealed class TrayService : IDisposable
             DestroyIcon(_renderedIconHandle);
         }
     }
+}
+
+/// <summary>The entries of the tray's "pause notifications" submenu.</summary>
+public enum AlertPauseChoice
+{
+    Hour,
+    Tomorrow,
+    Resume,
 }

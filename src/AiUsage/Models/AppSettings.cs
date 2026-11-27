@@ -312,6 +312,12 @@ public sealed class AppSettings
     /// <summary>The release page of <see cref="KnownLatestTag"/>.</summary>
     public string? KnownLatestUrl { get; set; }
 
+    /// <summary>Until when the tray's "pause notifications" entry keeps every usage alert silent; null
+    /// when no pause runs. A time in the past counts as no pause. Alerts that fall into the pause are
+    /// dropped, not queued, so nothing arrives in a burst once it ends. Internal state, never in the ini.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? AlertsMutedUntil { get; set; }
+
     /// <summary>Section key (<see cref="Views.Controls.CollapsibleSection.SectionKey"/>) -> whether
     /// that section of the statistics window is collapsed. A key missing here - including on an older
     /// settings file - counts as expanded; <see

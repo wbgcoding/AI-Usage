@@ -594,6 +594,10 @@
   <data name="Tray.Pause" xml:space="preserve"><value>Getirmeyi 1 saat duraklat</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>Getirmeyi sürdür ({0} saatine kadar duraklatıldı)</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>{0} saatine kadar duraklatıldı</value></data>
+  <data name="Tray.MuteAlerts" xml:space="preserve"><value>Bildirimleri duraklat</value></data>
+  <data name="Tray.MuteAlerts.Hour" xml:space="preserve"><value>1 saat</value></data>
+  <data name="Tray.MuteAlerts.Tomorrow" xml:space="preserve"><value>Yarına kadar</value></data>
+  <data name="Tray.MuteAlerts.Resume" xml:space="preserve"><value>Bildirimleri sürdür ({0} saatine kadar duraklatıldı)</value></data>
   <data name="Settings.Mica" xml:space="preserve"><value>Mica</value></data>
   <data name="Welcome.Found" xml:space="preserve"><value>Bulundu</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>Oturum açmış GitHub CLI (gh) gerekir: gh auth login çalıştır.</value></data>

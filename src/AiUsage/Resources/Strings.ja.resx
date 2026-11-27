@@ -594,6 +594,10 @@
   <data name="Tray.Pause" xml:space="preserve"><value>取得を1時間停止</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>取得を再開({0}まで停止中)</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>{0}まで停止中</value></data>
+  <data name="Tray.MuteAlerts" xml:space="preserve"><value>通知を一時停止</value></data>
+  <data name="Tray.MuteAlerts.Hour" xml:space="preserve"><value>1時間</value></data>
+  <data name="Tray.MuteAlerts.Tomorrow" xml:space="preserve"><value>明日まで</value></data>
+  <data name="Tray.MuteAlerts.Resume" xml:space="preserve"><value>通知を再開({0}まで停止中)</value></data>
   <data name="Settings.Mica" xml:space="preserve"><value>Mica</value></data>
   <data name="Welcome.Found" xml:space="preserve"><value>検出</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>GitHub CLI(gh)にサインインしている必要があります。gh auth login を実行してください。</value></data>

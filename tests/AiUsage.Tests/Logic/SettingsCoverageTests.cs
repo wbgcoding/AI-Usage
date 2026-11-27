@@ -54,6 +54,7 @@ public class SettingsCoverageTests
         nameof(AppSettings.LastUpdateCheckUtc), // update check state of this PC
         nameof(AppSettings.KnownLatestTag), // update check state of this PC
         nameof(AppSettings.KnownLatestUrl), // update check state of this PC
+        nameof(AppSettings.AlertsMutedUntil), // a notification pause running on this PC
         nameof(AppSettings.Window), // every window rectangle fits only this screen
         nameof(AppSettings.Accounts), // account bindings come from sign-ins on this PC
         nameof(AppSettings.CopilotAccountLogins), // account bindings come from sign-ins on this PC

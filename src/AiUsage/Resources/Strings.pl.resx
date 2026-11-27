@@ -629,6 +629,10 @@
   <data name="Tray.Pause" xml:space="preserve"><value>Wstrzymaj pobieranie na 1 godzinę</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>Wznów pobieranie (wstrzymane do {0})</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>Wstrzymane do {0}</value></data>
+  <data name="Tray.MuteAlerts" xml:space="preserve"><value>Wstrzymaj powiadomienia</value></data>
+  <data name="Tray.MuteAlerts.Hour" xml:space="preserve"><value>Na 1 godzinę</value></data>
+  <data name="Tray.MuteAlerts.Tomorrow" xml:space="preserve"><value>Do jutra</value></data>
+  <data name="Tray.MuteAlerts.Resume" xml:space="preserve"><value>Wznów powiadomienia (wstrzymane do {0})</value></data>
   <data name="Settings.Mica" xml:space="preserve"><value>Mica</value></data>
   <data name="Welcome.Found" xml:space="preserve"><value>Znaleziono</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>Wymaga zalogowanego GitHub CLI (gh): uruchom gh auth login.</value></data>

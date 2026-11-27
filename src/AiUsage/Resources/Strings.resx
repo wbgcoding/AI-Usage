@@ -611,6 +611,10 @@
   <data name="Tray.Pause" xml:space="preserve"><value>Pause fetching for 1 hour</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>Resume fetching (paused until {0})</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>Paused until {0}</value></data>
+  <data name="Tray.MuteAlerts" xml:space="preserve"><value>Pause notifications</value></data>
+  <data name="Tray.MuteAlerts.Hour" xml:space="preserve"><value>For 1 hour</value></data>
+  <data name="Tray.MuteAlerts.Tomorrow" xml:space="preserve"><value>Until tomorrow</value></data>
+  <data name="Tray.MuteAlerts.Resume" xml:space="preserve"><value>Resume notifications (paused until {0})</value></data>
   <data name="Settings.Mica" xml:space="preserve"><value>Mica</value></data>
   <data name="Welcome.Found" xml:space="preserve"><value>Found</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>Needs the GitHub CLI (gh) signed in: run gh auth login.</value></data>
