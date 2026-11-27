@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The tray popup lists the providers in the same order as the tiles, also when they are sorted by usage. A new checkbox per provider in Settings, "Show in the tray popup", leaves a provider out of it; the tray icon still counts it.
 - The tile menu has "Token usage of ..." for Claude, Codex and Gemini, which opens the statistics window for that provider only (the saved provider filter stays as it is), and "Open status page" for every provider that has one, not only after a failed read.
 - A double-click on a tile opens the provider's usage page, for a quick cross-check of the numbers.
+- An account added in Settings is named after its plan on its first read (for example "Claude · Max", "Max 2" for a second one on the same plan) instead of a number. A name you give it is never replaced.
 
 ### Changed
 - Windows 11 (22H2 or later) is now required. The installer checks the Windows version before installing.

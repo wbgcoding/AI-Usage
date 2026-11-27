@@ -82,7 +82,7 @@ public sealed partial class MainViewModel
         var (provider, runner) = CreateWebAccount(accountKey);
 
         _settings.Accounts[accountKey] = providerId;
-        GetOrCreateProviderSettings(accountKey);
+        GetOrCreateProviderSettings(accountKey).AccountNameIsAuto = true;
         _webRunners[accountKey] = runner;
 
         BuildTile(provider);
@@ -162,7 +162,7 @@ public sealed partial class MainViewModel
         var accountKey = NextAccountKey("copilot");
         _settings.Accounts[accountKey] = "copilot";
         _settings.CopilotAccountLogins[accountKey] = githubLogin;
-        GetOrCreateProviderSettings(accountKey);
+        GetOrCreateProviderSettings(accountKey).AccountNameIsAuto = true;
 
         var provider = ProviderRegistry.CreateCopilotAccount(accountKey, _settings);
         BuildTile(provider);
@@ -627,5 +627,49 @@ public sealed partial class MainViewModel
 
         _logService?.LogInfo($"Provider '{accountKey}' still {status} {SignInFollowUpDelay.TotalSeconds:0} s after the sign-in, reading again.");
         _scheduler.RefreshNow(accountKey, _lifetimeCts.Token);
+    }
+
+    // Set while the app itself names an account, so SetAccountName does not take it for a rename.
+    private bool _applyingAutoAccountName;
+
+    /// <summary>Names a newly added account after its plan ("Max", shown after the provider name) on
+    /// its first read that carries one, while <see cref="ProviderSettings.AccountNameIsAuto"/> is still
+    /// set and the account has no name yet. A person's own name is never replaced.</summary>
+    private void ApplyAutoAccountName(ProviderTileViewModel tile, ProviderSnapshot snapshot)
+    {
+        if (snapshot.Status != ProviderStatus.Ok || tile.HasOwnAccountName
+            || PlanTier.Normalize(snapshot.PlanType) is not { Length: > 0 } plan)
+            return;
+        if (!_settings.Providers.TryGetValue(tile.ProviderId, out var providerSettings) || !providerSettings.AccountNameIsAuto)
+            return;
+
+        var taken = Tiles.Where(other => other != tile && other.RealProviderId == tile.RealProviderId).Select(other => other.AccountName);
+        _applyingAutoAccountName = true;
+        try
+        {
+            tile.AccountName = AutoAccountName(plan, taken);
+        }
+        finally
+        {
+            _applyingAutoAccountName = false;
+        }
+    }
+
+    /// <summary>The plan text as a name, with " 2", " 3", ... added when another account of the same
+    /// provider already carries it (case does not count), cut to the allowed length.</summary>
+    internal static string AutoAccountName(string plan, IEnumerable<string> takenNames)
+    {
+        var taken = new HashSet<string>(takenNames, StringComparer.OrdinalIgnoreCase);
+        var name = ProviderSettings.NormalizeAccountName(plan);
+        for (var number = 2; taken.Contains(name); number++)
+        {
+            var suffix = $" {number}";
+            var stem = ProviderSettings.NormalizeAccountName(plan);
+            if (stem.Length + suffix.Length > ProviderSettings.MaxAccountNameLength)
+                stem = stem[..(ProviderSettings.MaxAccountNameLength - suffix.Length)].TrimEnd();
+            name = stem + suffix;
+        }
+
+        return name;
     }
 }

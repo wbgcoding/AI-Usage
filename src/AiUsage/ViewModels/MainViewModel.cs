@@ -1693,7 +1693,11 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void SetAccountName(string providerId, string value)
     {
-        GetOrCreateProviderSettings(providerId).AccountName = value;
+        var providerSettings = GetOrCreateProviderSettings(providerId);
+        // A name the person set, or cleared, is theirs from now on: no plan read renames the account again.
+        if (!_applyingAutoAccountName && providerSettings.AccountName != value)
+            providerSettings.AccountNameIsAuto = false;
+        providerSettings.AccountName = value;
         _settingsStore.RequestSave(_settings);
     }
 
@@ -1851,6 +1855,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             if (OrderedByUsage)
                 ApplyTileOrder();
             TrackPlan(tile, snapshot, now);
+            ApplyAutoAccountName(tile, snapshot);
             var displayName = tile.NotificationName;
 
             if (snapshot.Status == ProviderStatus.Ok)

@@ -447,6 +447,11 @@ public sealed class ProviderSettings
     /// name on the tile, in the tray tooltip and in notifications. Empty = no own name.</summary>
     public string AccountName { get; set; } = "";
 
+    /// <summary>True for an account added in Settings until the person names it: its first read that
+    /// carries a plan names it after that plan (MainViewModel.ApplyAutoAccountName). Any rename, also
+    /// to an empty name, sets it false for good; an account that existed before stays false.</summary>
+    public bool AccountNameIsAuto { get; set; }
+
     /// <summary>Trims an own account name and cuts it to <see cref="MaxAccountNameLength"/>.</summary>
     public static string NormalizeAccountName(string? name)
     {

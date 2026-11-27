@@ -58,7 +58,7 @@ public class SettingsIniTests
     private static readonly string[] ProviderSettingsInternal =
     [
         nameof(ProviderSettings.LegacyThresholds), nameof(ProviderSettings.LastPlan), nameof(ProviderSettings.PlanChange),
-        nameof(ProviderSettings.Disconnected), nameof(ProviderSettings.ApiCredit),
+        nameof(ProviderSettings.Disconnected), nameof(ProviderSettings.ApiCredit), nameof(ProviderSettings.AccountNameIsAuto),
     ];
 
     /// <summary>A valid value other than the default for many keys, set through the file itself.</summary>
