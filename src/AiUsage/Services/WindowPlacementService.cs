@@ -53,6 +53,9 @@ public class WindowPlacementService
 
     public const double MinWindowWidth = 300;
 
+    /// <summary>The narrowest a tile may get in a row before the row wraps onto a new line.</summary>
+    public const double MinTileWidth = 300;
+
     /// <summary>Mirrors MainWindow.xaml's Window.MinHeight.</summary>
     public const double MinWindowHeight = 88;
 
@@ -167,18 +170,29 @@ public class WindowPlacementService
 
     /// <summary>
     /// The width the window needs so that every visible tile gets its full width: one tile wide when
-    /// the tiles are stacked, all of them side by side when they stand in a row. Capped to the work
-    /// area, so four tiles on a small screen produce a scrollable row rather than a window running
-    /// off the edge.
+    /// the tiles are stacked, the first line of the row when they stand side by side (a row that does
+    /// not fit the work area wraps, see <see cref="ResolveTileColumns"/>). Capped to the work area.
     /// </summary>
     public static double ResolveContentWidth(int visibleTiles, bool horizontal, double workAreaWidth, double zoom = 1)
     {
         var tiles = Math.Max(1, visibleTiles);
+        if (horizontal)
+            tiles = ResolveTileColumns(tiles, workAreaWidth - EdgeMargin, zoom);
         var content = horizontal ? tiles * TileWidth + (tiles - 1) * TileGap : TileWidth;
         var desired = (content + ChromeWidth + 2 * ShadowMargin) * zoom;
         var minWidth = MinWidthFor(zoom);
         var available = Math.Max(minWidth, workAreaWidth - EdgeMargin);
         return Math.Clamp(desired, minWidth, available);
+    }
+
+    /// <summary>How many tiles stand side by side before the row wraps: as many as fit
+    /// <paramref name="availableWidth"/> (the window width, never more than the work area) at <see
+    /// cref="MinTileWidth"/> each, at least one and never more than there are tiles.</summary>
+    public static int ResolveTileColumns(int visibleTiles, double availableWidth, double zoom = 1)
+    {
+        var content = availableWidth / zoom - ChromeWidth - 2 * ShadowMargin;
+        var fit = (int)Math.Floor((content + TileGap) / (MinTileWidth + TileGap));
+        return Math.Clamp(fit, 1, Math.Max(1, visibleTiles));
     }
 
     /// <summary>Manual-height mode: a stored dragged height is capped to whatever work area exists now.</summary>

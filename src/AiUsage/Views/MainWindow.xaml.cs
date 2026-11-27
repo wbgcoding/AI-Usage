@@ -808,7 +808,10 @@ public partial class MainWindow : Window, IDisposable
     private void ApplyContentSize()
     {
         if (Current.WidthIsManual || _settings.Window.Collapsed)
+        {
+            UpdateTileColumns();
             return;
+        }
 
         var current = CurrentArea();
         var visibleCount = VisibleRows().Count;
@@ -819,6 +822,18 @@ public partial class MainWindow : Window, IDisposable
             new WindowRect(Left, Top, Width, Math.Max(ActualHeight, MinHeight)), _monitorAreas.Areas, current);
         Left = placed.Left;
         Top = placed.Top;
+        UpdateTileColumns();
+    }
+
+    /// <summary>Side by side, the row wraps once its tiles no longer fit the window (a dragged
+    /// narrower width too) or the monitor's work area; the height follows the extra lines.</summary>
+    private void UpdateTileColumns()
+    {
+        if (!ViewModel.IsHorizontal)
+            return;
+        var width = double.IsNaN(Width) ? ActualWidth : Width;
+        var available = Math.Min(width, CurrentArea().Width - WindowPlacementService.EdgeMargin);
+        ViewModel.TileColumns = WindowPlacementService.ResolveTileColumns(VisibleRows().Count, available, _zoom);
     }
 
     private void ViewModel_HeightAutomaticChanged(object? sender, bool automatic)
@@ -1038,6 +1053,9 @@ public partial class MainWindow : Window, IDisposable
         // assignment itself raises must not send the same height through UpdateDensity() a second time.
         if (_settings.Window.Collapsed || _applyingDensityHeight)
             return;
+
+        if (e.WidthChanged)
+            UpdateTileColumns();
 
         if (_resizeDragActive)
             QueueDensityUpdate();
@@ -1464,14 +1482,13 @@ public partial class MainWindow : Window, IDisposable
     /// <summary>The content area's natural height, measured fresh rather than read from a stale
     /// layout pass - what GrowDown clamps against and what the density choice fits. Falls back to no
     /// limit if the scroll viewer's content is ever not a FrameworkElement, so a measurement failure
-    /// never traps the window below its floor instead of just not clamping. A row of tiles scrolls
-    /// sideways and so is measured without a width limit, the same as the scroll viewer lays it out;
-    /// before the first layout there is no width to measure against yet either.</summary>
+    /// never traps the window below its floor instead of just not clamping. Before the first layout
+    /// there is no width to measure against yet, so it is measured without a width limit.</summary>
     private double MeasureContentDesiredHeight()
     {
         if (ContentScroll.Content is not FrameworkElement content)
             return double.PositiveInfinity;
-        var width = ViewModel.IsHorizontal || ContentScroll.ActualWidth <= 0 ? double.PositiveInfinity : ContentScroll.ActualWidth;
+        var width = ContentScroll.ActualWidth <= 0 ? double.PositiveInfinity : ContentScroll.ActualWidth;
         content.Measure(new Size(width, double.PositiveInfinity));
         return content.DesiredSize.Height;
     }

@@ -309,6 +309,27 @@ public class WindowPlacementTests
         Assert.Equal(expected, width);
     }
 
+    [Theory]
+    [InlineData(5, 1264, 4)]
+    [InlineData(5, 700, 2)]
+    [InlineData(5, 200, 1)]
+    [InlineData(2, 1904, 2)]
+    [InlineData(0, 1904, 1)]
+    public void A_row_of_tiles_wraps_once_the_next_tile_would_get_less_than_its_minimum_width(int visibleTiles, double availableWidth, int expected)
+    {
+        Assert.Equal(expected, WindowPlacementService.ResolveTileColumns(visibleTiles, availableWidth));
+    }
+
+    [Fact]
+    public void A_wrapped_row_is_as_wide_as_its_first_line()
+    {
+        var five = WindowPlacementService.ResolveContentWidth(visibleTiles: 5, horizontal: true, workAreaWidth: 1280);
+        var four = WindowPlacementService.ResolveContentWidth(visibleTiles: 4, horizontal: true, workAreaWidth: 1280);
+
+        Assert.Equal(four, five);
+        Assert.Equal(1280 - WindowPlacementService.EdgeMargin, five);
+    }
+
     [Fact]
     public void A_row_wider_than_the_screen_is_capped_short_of_the_edge()
     {

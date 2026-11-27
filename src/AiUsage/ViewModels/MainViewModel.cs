@@ -556,6 +556,11 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     public bool IsHorizontal => string.Equals(Layout, "Horizontal", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Tiles per line in the side-by-side layout; the window sets it from its width and the
+    /// work area (<see cref="Services.WindowPlacementService.ResolveTileColumns"/>), the rest wraps.</summary>
+    [ObservableProperty]
+    private int tileColumns = 1;
+
     /// <summary>The current arrangement's own remembered width/height - vertical and horizontal never
     /// share these, see <see cref="Models.WindowSettings.Vertical"/>.</summary>
     private LayoutSizes CurrentSizes => IsHorizontal ? _settings.Window.Horizontal : _settings.Window.Vertical;

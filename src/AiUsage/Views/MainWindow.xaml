@@ -35,16 +35,11 @@
                                     CollapseToggleRequested="TitleBarControl_CollapseToggleRequested"
                                     WindowLayerRequested="TitleBarControl_WindowLayerRequested"/>
                 <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" DockPanel.Dock="Top">
+                    <!-- Never a sideways bar: stacked tiles get the full width and a row of tiles
+                         wraps onto a new line before it would outgrow the window. -->
                     <ScrollViewer.Style>
                         <Style TargetType="ScrollViewer">
                             <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
-                            <Style.Triggers>
-                                <!-- Only a row of tiles can outgrow the window sideways; stacked tiles
-                                     always get the full width and must never offer a sideways bar. -->
-                                <DataTrigger Binding="{Binding IsHorizontal}" Value="True">
-                                    <Setter Property="HorizontalScrollBarVisibility" Value="Auto"/>
-                                </DataTrigger>
-                            </Style.Triggers>
                         </Style>
                     </ScrollViewer.Style>
                     <StackPanel>
@@ -132,7 +127,7 @@
                                             <Setter Property="Margin" Value="8,8,0,8"/>
                                             <Setter Property="ItemsPanel">
                                                 <Setter.Value>
-                                                    <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                                                    <ItemsPanelTemplate><UniformGrid Columns="{Binding TileColumns}"/></ItemsPanelTemplate>
                                                 </Setter.Value>
                                             </Setter>
                                         </DataTrigger>

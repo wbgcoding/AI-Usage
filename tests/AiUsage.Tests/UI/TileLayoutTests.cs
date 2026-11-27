@@ -168,7 +168,72 @@ public class TileLayoutTests
         return viewModel;
     }
 
-    private static T WithTile<T>(Func<ProviderTileViewModel> build, Func<Border, ProviderTile, T> measure)
+    [Fact]
+    public void Five_tiles_side_by_side_on_a_1280_px_screen_wrap_four_and_one_and_nothing_is_clipped()
+    {
+        const double workArea = 1280;
+        var windowWidth = WindowPlacementService.ResolveContentWidth(5, horizontal: true, workAreaWidth: workArea);
+        var columns = WindowPlacementService.ResolveTileColumns(5, Math.Min(windowWidth, workArea - WindowPlacementService.EdgeMargin));
+        // The list's own share of the window: the same chrome and shadow the width was resolved with.
+        var listWidth = windowWidth - WindowPlacementService.ChromeWidth - 2 * WindowPlacementService.ShadowMargin + WindowPlacementService.TileGap;
+
+        var placed = RunOnSta(() => WithApp(() =>
+        {
+            // The side-by-side panel of the main window, each tile with its trailing gap.
+            var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = columns };
+            var tiles = new[] { ("claude", "Claude"), ("codex", "Codex"), ("cursor", "Cursor"), ("gemini", "Gemini"), ("copilot", "Copilot") }
+                .Select(provider => new ProviderTile { DataContext = JustRead(provider.Item1, provider.Item2), Margin = new Thickness(0, 0, WindowPlacementService.TileGap, 0) })
+                .ToList();
+            foreach (var tile in tiles)
+                grid.Children.Add(tile);
+            grid.Measure(new Size(listWidth, double.PositiveInfinity));
+            grid.Arrange(new Rect(0, 0, listWidth, grid.DesiredSize.Height));
+            grid.UpdateLayout();
+            return tiles.Select(tile => (
+                Origin: tile.TransformToAncestor(grid).Transform(new Point(0, 0)),
+                tile.ActualWidth,
+                // Anything laid out narrower than it asked for (its desired size holds its margin) is cut off.
+                Clipped: string.Join(" | ", FindAll<FrameworkElement>(tile)
+                    .Where(element => element.Visibility == Visibility.Visible
+                        && element.DesiredSize.Width > element.ActualWidth + element.Margin.Left + element.Margin.Right + 0.5)
+                    .Select(element => $"{element.GetType().Name} '{(element as TextBlock)?.Text}' {element.DesiredSize.Width:0.#}>{element.ActualWidth:0.#}")))).ToList();
+        }));
+
+        Assert.True(windowWidth <= workArea - WindowPlacementService.EdgeMargin, $"window {windowWidth} px wide");
+        Assert.Equal(4, columns);
+        Assert.All(placed.Take(4), tile => Assert.Equal(0, tile.Origin.Y));
+        Assert.Equal(4, placed.Take(4).Select(tile => tile.Origin.X).Distinct().Count());
+        Assert.Equal(0, placed[4].Origin.X);
+        Assert.True(placed[4].Origin.Y > 0, "the fifth tile starts a second line");
+        Assert.All(placed, tile => Assert.True(tile.ActualWidth >= WindowPlacementService.MinTileWidth, $"tile {tile.ActualWidth} px wide"));
+        Assert.All(placed, tile => Assert.Equal("", tile.Clipped));
+    }
+
+    // A tile as the window shows it right after a read: its age line is short ("just now"), unlike
+    // the fixed test clock's, which ages with every run.
+    private static ProviderTileViewModel JustRead(string providerId, string displayName)
+    {
+        var now = DateTimeOffset.Now;
+        var viewModel = new ProviderTileViewModel(providerId, displayName);
+        viewModel.Apply(new ProviderSnapshot(
+            ProviderId: providerId,
+            Windows:
+            [
+                new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42, now.AddHours(2), 300),
+                new UsageWindow("Window_Weekly", WindowKind.Weekly, 63, now.AddDays(3), 10080),
+            ],
+            PlanType: "Pro",
+            SourceKind: SourceKind.LocalFile,
+            FetchedAt: now,
+            DataTimestamp: now,
+            Status: ProviderStatus.Ok,
+            Error: null,
+            Diagnostics: []), now);
+        viewModel.Density = TileDensity.Full;
+        return viewModel;
+    }
+
+    private static T WithApp<T>(Func<T> work)
     {
         typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
         var app = new AiUsage.App();
@@ -176,13 +241,7 @@ public class TileLayoutTests
         try
         {
             ThemeService.Apply(AppTheme.Dark, Application.Current!.Resources.MergedDictionaries, LoadFromProductionAssembly, () => false);
-
-            var tile = new ProviderTile { DataContext = build(), Width = TileWidth };
-            var host = new Border { Background = (Brush)Application.Current!.Resources["Bg.Surface"], Child = tile };
-            host.Measure(new Size(TileWidth, 2000));
-            host.Arrange(new Rect(0, 0, TileWidth, host.DesiredSize.Height));
-            host.UpdateLayout();
-            return measure(host, tile);
+            return work();
         }
         finally
         {
@@ -191,6 +250,16 @@ public class TileLayoutTests
             typeof(Application).GetField("_appInstance", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, null);
         }
     }
+
+    private static T WithTile<T>(Func<ProviderTileViewModel> build, Func<Border, ProviderTile, T> measure) => WithApp(() =>
+    {
+        var tile = new ProviderTile { DataContext = build(), Width = TileWidth };
+        var host = new Border { Background = (Brush)Application.Current!.Resources["Bg.Surface"], Child = tile };
+        host.Measure(new Size(TileWidth, 2000));
+        host.Arrange(new Rect(0, 0, TileWidth, host.DesiredSize.Height));
+        host.UpdateLayout();
+        return measure(host, tile);
+    });
 
     private static IEnumerable<T> FindAll<T>(DependencyObject root) where T : DependencyObject
     {
