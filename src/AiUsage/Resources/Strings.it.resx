@@ -340,6 +340,9 @@
   <data name="Settings.HotkeyNeedsModifier" xml:space="preserve"><value>Tieni premuto anche Ctrl, Alt o Win.</value></data>
   <data name="Settings.Language" xml:space="preserve"><value>Lingua</value></data>
   <data name="Settings.OpenLogsFolder" xml:space="preserve"><value>Apri cartella dei log</value></data>
+  <data name="Settings.Ini.Open" xml:space="preserve"><value>Apri settings.ini</value></data>
+  <data name="Tip.Settings.Ini.Open" xml:space="preserve"><value>Tutte le impostazioni come testo con una breve nota. Le modifiche valgono entro due secondi.</value></data>
+  <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini riga {0}: {1} ignorato, resta il valore precedente.</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>Salva cronologia come CSV…</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Non è stato possibile scrivere il file. Scegli un'altra cartella.</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>Non è stato possibile rimuovere dalle statistiche le voci di questo PC.</value></data>

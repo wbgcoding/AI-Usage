@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Threading;
 using AiUsage.Models;
 using AiUsage.Services;
 using AiUsage.Storage;
@@ -72,11 +73,12 @@ public class SettingsViewModelTests : IDisposable
         Func<CancellationToken, Task<UpdateCheck.Release?>>? fetchLatestRelease = null,
         IReadOnlyList<FakeProvider>? providers = null, Action<string>? showMessage = null, string? historyDirectory = null,
         string? dataDirectory = null, Func<string, string?>? askForBackupSavePath = null, Func<string?>? askForBackupOpenPath = null,
-        Func<string, string, bool>? confirmRestore = null, Func<bool>? restartApp = null, Stats.StatsStore? statsStore = null)
+        Func<string, string, bool>? confirmRestore = null, Func<bool>? restartApp = null, Stats.StatsStore? statsStore = null,
+        SettingsStore? settingsStore = null)
     {
         settings ??= new AppSettings();
         providers ??= [new("codex"), new("claude"), new("gemini"), new("copilot")];
-        var settingsStore = new SettingsStore(dataDirectory ?? TempDirectory());
+        settingsStore ??= new SettingsStore(dataDirectory ?? TempDirectory());
         var historyStore = new HistoryStore(historyDirectory ?? TempDirectory(), () => Now);
         var main = new MainViewModel(settingsStore, settings, providers, historyStore);
         // Never the real AutostartService here - a test that flips Autostart must not touch the
@@ -119,6 +121,61 @@ public class SettingsViewModelTests : IDisposable
         var changed = new List<string?>();
         vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
         return changed;
+    }
+
+    [Fact]
+    public void An_edit_of_settings_ini_applies_live_through_the_open_window()
+    {
+        Exception? failure = null;
+        var worker = new Thread(() =>
+        {
+            try
+            {
+                var directory = TempDirectory();
+                using var store = new SettingsStore(directory);
+                var (vm, settings) = Build(dataDirectory: directory, settingsStore: store);
+                store.EnsureIniFile(settings);
+                var dispatcher = Dispatcher.CurrentDispatcher;
+                var errors = new List<IniError>();
+                store.WatchIni(text =>
+                {
+                    if (!dispatcher.HasShutdownStarted)
+                        dispatcher.Invoke(() => errors.AddRange(SettingsIniApplier.Apply(text, settings, vm, () => throw new InvalidOperationException("the open window applies"))));
+                }, TimeSpan.FromMilliseconds(50));
+
+                var path = Path.Combine(directory, SettingsIni.FileName);
+                File.WriteAllText(path, File.ReadAllText(path).Replace("theme = System", "theme = Dark").Replace("zoom = 100", "zoom = huge"));
+
+                var deadline = DateTime.UtcNow.AddSeconds(10);
+                while (settings.Theme != "Dark" && DateTime.UtcNow < deadline)
+                {
+                    var frame = new DispatcherFrame();
+                    var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(20), DispatcherPriority.Background, (_, _) => frame.Continue = false, dispatcher);
+                    timer.Start();
+                    Dispatcher.PushFrame(frame);
+                    timer.Stop();
+                }
+
+                Assert.Equal("Dark", settings.Theme);
+                Assert.False(vm.MicaOptionVisible);
+                Assert.Equal("zoom = huge", Assert.Single(errors).Text);
+                Assert.Equal(SettingsIni.Write(settings), File.ReadAllText(path));
+                vm.Dispose();
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+            }
+            finally
+            {
+                Dispatcher.CurrentDispatcher.InvokeShutdown();
+            }
+        });
+        worker.SetApartmentState(ApartmentState.STA);
+        worker.Start();
+        Assert.True(worker.Join(TimeSpan.FromSeconds(30)), "the STA test did not finish");
+        if (failure is not null)
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
     }
 
     [Fact]

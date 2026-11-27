@@ -38,6 +38,7 @@ public class SettingsCoverageTests
     private static readonly HashSet<string> KeptOnPurpose =
     [
         nameof(AppSettings.SchemaVersion), // file format, not a preference
+        nameof(AppSettings.IniHash), // hash of the settings.ini the same save wrote
         nameof(AppSettings.MachineId), // identifies this PC
         nameof(AppSettings.ImportedMachines), // histories imported onto this PC
         nameof(AppSettings.LegacyAlwaysOnTop), // read once on load, never written

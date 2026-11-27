@@ -1514,6 +1514,17 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         ShellOpen.TryOpenFolder(AppPaths.DataDirectory);
     }
 
+    /// <summary>Opens settings.ini in the editor Windows uses for .ini files, writing it first when
+    /// it is missing.</summary>
+    [RelayCommand]
+    private void OpenSettingsIni()
+    {
+        _store.EnsureIniFile(_settings);
+        var path = _store.IniFilePath;
+        if (File.Exists(path))
+            ShellOpen.TryOpen(path);
+    }
+
     /// <summary>
     /// Every provider's complete recorded history (no range limit - an export is a deliberate,
     /// occasional action, not something read on every tick) as one CSV file. Cancelling the save
@@ -1836,7 +1847,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     private static void CopySmallFiles(string source, string destination)
     {
-        foreach (var name in new[] { AppPaths.SettingsFileName, AppPaths.SettingsFileName + ".bak", AppPaths.NotificationsFileName })
+        foreach (var name in new[] { AppPaths.SettingsFileName, AppPaths.SettingsFileName + ".bak", SettingsIni.FileName, AppPaths.NotificationsFileName })
             CopyIfExists(Path.Combine(source, name), Path.Combine(destination, name));
         foreach (var historyFile in Directory.EnumerateFiles(source, AppPaths.HistoryFilePrefix + "*" + AppPaths.HistoryFileExtension))
             CopyIfExists(historyFile, Path.Combine(destination, Path.GetFileName(historyFile)));
@@ -2229,6 +2240,19 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         ApplyLoadedCore(source, keepLocalAccountSettings);
         SettingsReplaced?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Takes over an edited settings.ini: <paramref name="edited"/> is a copy of the live
+    /// settings with the file laid over it. The same path as an import, plus the two folder lists an
+    /// import leaves alone because another PC's folders mean nothing here.</summary>
+    internal void ApplyFromIni(AppSettings edited)
+    {
+        _settings.StatsWeeklyCsvFolder = edited.StatsWeeklyCsvFolder;
+        _settings.StatsExtraFolders = [.. edited.StatsExtraFolders];
+        RebuildStatsExtraFolders();
+        if (Stats.StatsIndexerService.Shared is { } indexer)
+            indexer.ExtraClaudeRoots = _settings.StatsExtraFolders;
+        ApplyLoaded(edited, keepLocalAccountSettings: true);
     }
 
     /// <summary>Raised after a reset or an import has replaced the settings and saved them, so an open

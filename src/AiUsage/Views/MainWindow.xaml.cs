@@ -1707,22 +1707,15 @@ public partial class MainWindow : Window, IDisposable
     {
         if (_settingsWindow is null)
         {
-            var settingsViewModel = new SettingsViewModel(ViewModel, _settings, _settingsStore);
-            settingsViewModel.SettingsReplaced += (_, _) => _statsWindow?.ReloadFromSettings();
-            settingsViewModel.StatsDisplayChanged += (_, _) => _statsWindow?.ApplyDisplaySettings();
-            settingsViewModel.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName == nameof(SettingsViewModel.HideOnFullscreen))
-                    ApplyHideOnFullscreen();
-                else if (e.PropertyName == nameof(SettingsViewModel.ZoomPercent))
-                    ApplyZoom();
-            };
+            var settingsViewModel = CreateSettingsViewModel();
+            _settingsViewModel = settingsViewModel;
             _settingsWindow = new SettingsWindow(settingsViewModel);
             OwnerWindowResolver.ApplyOwner(_settingsWindow, this);
             _settingsWindow.Closed += (_, _) =>
             {
                 settingsViewModel.Dispose(); // unsubscribes from LocalizationService
                 _settingsWindow = null;
+                _settingsViewModel = null;
             };
         }
         _settingsWindow.Show();

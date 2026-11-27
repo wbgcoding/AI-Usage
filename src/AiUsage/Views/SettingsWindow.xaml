@@ -1206,11 +1206,14 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <Button Grid.Row="0" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ChooseDataFolder]}" Style="{StaticResource SystemAction}" Command="{Binding ChooseDataFolderCommand}"/>
                         <Button Grid.Row="0" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.OpenDataFolder]}" Style="{StaticResource SystemAction}" Command="{Binding OpenDataFolderCommand}"/>
                         <Button Grid.Row="1" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.OpenLogsFolder]}" Style="{StaticResource SystemAction}" Command="{Binding OpenLogsFolderCommand}"/>
-                        <Button Grid.Row="1" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ExportHistory]}" Style="{StaticResource SystemAction}" Command="{Binding ExportHistoryCommand}"/>
+                        <Button Grid.Row="1" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Ini.Open]}" Style="{StaticResource SystemAction}" Command="{Binding OpenSettingsIniCommand}"
+                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Ini.Open]}"/>
+                        <Button Grid.Row="2" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ExportHistory]}" Style="{StaticResource SystemAction}" Command="{Binding ExportHistoryCommand}"/>
                     </Grid>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.MovingData]}" FontSize="{StaticResource Font.Size.Small}"
                                Foreground="{DynamicResource Text.Secondary}" Margin="0,0,0,8"

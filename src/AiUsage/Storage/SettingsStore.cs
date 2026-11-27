@@ -15,7 +15,7 @@ namespace AiUsage.Storage;
 /// Loads and saves <see cref="AppSettings"/> under a data directory. Never lets
 /// a persistence failure reach the caller as an exception - the worst case is running on defaults.
 /// </summary>
-public sealed class SettingsStore : IDisposable
+public sealed partial class SettingsStore : IDisposable
 {
     /// <summary>Internal, not private: <see cref="ViewModels.SettingsViewModel"/>'s own settings
     /// export writes through exactly these same options, so an exported file round-trips through
@@ -90,7 +90,13 @@ public sealed class SettingsStore : IDisposable
     internal void Redirect(string dataDirectory)
     {
         lock (_writeGate)
+        {
             _dataDirectory = dataDirectory;
+            // The ini in the new folder is a copy of this one, never an edit waiting to be applied.
+            _iniHandledHash = null;
+        }
+
+        RestartIniWatch();
     }
 
     /// <summary>The last-known-good copy, written just before every save overwrites the primary
@@ -111,7 +117,10 @@ public sealed class SettingsStore : IDisposable
 
     public AppSettings Load()
     {
+        // Decided before the json is read: a damaged file is moved aside while loading.
+        var iniIsCurrent = IniIsAtLeastAsNewAsJson();
         var settings = LoadCore();
+        OverlayIni(settings, iniIsCurrent);
         MachineIdWasCreated = string.IsNullOrEmpty(settings.MachineId);
         if (MachineIdWasCreated)
             settings.MachineId = Guid.NewGuid().ToString("D");
@@ -123,6 +132,7 @@ public sealed class SettingsStore : IDisposable
         LastLoadWasFromNewerVersion = false;
         LastLoadWasFresh = false;
         _readOnly = false;
+        _loadedFromBackup = false;
         var path = SettingsFilePath;
         if (!File.Exists(path))
         {
@@ -230,6 +240,7 @@ public sealed class SettingsStore : IDisposable
                 return CreateDefaultSettings();
 
             _logService?.LogInfo("Settings: primary file missing or unusable, restored from settings.json.bak.");
+            _loadedFromBackup = true;
             return loaded;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -566,6 +577,8 @@ public sealed class SettingsStore : IDisposable
             NonFiniteNumbers.Reset(settings);
             settings.SchemaVersion = AppSettings.CurrentSchemaVersion;
 
+            var ini = AppEncoding.Utf8NoBom.GetBytes(SettingsIni.Write(settings));
+            settings.IniHash = HashOf(ini);
             var json = JsonSerializer.Serialize(settings, JsonOptions);
 
             // Snapshot the previous state before it is overwritten - a valid file carrying a
@@ -574,6 +587,7 @@ public sealed class SettingsStore : IDisposable
                 TryBackUpCurrentFile();
 
             AtomicFile.WriteAllBytes(SettingsFilePath, AppEncoding.Utf8NoBom.GetBytes(json));
+            TryWriteIni(ini);
             return true;
         }
         catch (InvalidOperationException ex)
@@ -900,6 +914,7 @@ public sealed class SettingsStore : IDisposable
         // uses: the app is exiting either way, and re-arming a timer this method is about to
         // dispose would just be discarded, not actually retried.
         FlushPendingSave(allowRetry: false);
+        StopIniWatch();
 
         lock (_saveGate)
         {

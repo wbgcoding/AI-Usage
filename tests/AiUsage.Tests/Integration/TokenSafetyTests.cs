@@ -320,6 +320,24 @@ public class TokenSafetyTests
     }
 
     [Fact]
+    public void Settings_ini_never_holds_a_sign_in_binding_a_web_path_the_machine_id_or_credit()
+    {
+        var settings = new AppSettings { MachineId = "5d0c3c49-8f1e-4c69-9d1a-3f2b9e4a7c11" };
+        settings.CopilotAccountLogins["copilot#2"] = "someone" + "@" + "example.com";
+        settings.WebUsagePaths["claude"] = "/api/organizations/secret-org-id/usage";
+        settings.Providers["claude"].ApiCredit = new StoredApiCredit { Amount = 1234.56m, Currency = "XTS" };
+
+        var text = Storage.SettingsIni.Write(settings);
+
+        Assert.DoesNotContain("someone", text);
+        Assert.DoesNotContain("secret-org-id", text);
+        Assert.DoesNotContain("5d0c3c49", text);
+        Assert.DoesNotContain("1234", text);
+        Assert.DoesNotContain("XTS", text);
+        Assert.DoesNotMatch(new Regex(@"[\w.+-]+@[\w-]+\.[\w.]+"), text);
+    }
+
+    [Fact]
     public void FetchWithoutGet_check_fires_on_a_planted_unlabelled_fetch()
     {
         Assert.True(HasFetchWithoutGetNearby("const res = await fetch(path, {credentials: 'include'});"));

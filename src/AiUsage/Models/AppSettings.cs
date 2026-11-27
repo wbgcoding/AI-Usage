@@ -17,6 +17,11 @@ public sealed class AppSettings
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
+    /// <summary>Hash of the settings.ini the same save wrote. An ini that still matches it holds no
+    /// edit and is not laid over the json at the next start; empty when written by a version
+    /// without the ini.</summary>
+    public string IniHash { get; set; } = "";
+
     /// <summary>Names this PC in a backup and in another PC's token index (a GUID). Created on the
     /// first load, never changed by a settings import or a reset, and kept across a restore.</summary>
     public string MachineId { get; set; } = "";

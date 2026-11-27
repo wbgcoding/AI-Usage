@@ -469,6 +469,7 @@ public static class AppPaths
 
     private static bool IsOwnTempFileName(string name) =>
         name.StartsWith(SettingsFileName + ".", StringComparison.OrdinalIgnoreCase)
+        || name.StartsWith(SettingsIni.FileName + ".", StringComparison.OrdinalIgnoreCase)
         || name.StartsWith("status.json.", StringComparison.OrdinalIgnoreCase)
         || name.StartsWith(NotificationsFileName + ".", StringComparison.OrdinalIgnoreCase)
         || name.StartsWith(BackupService.PendingFileName + ".", StringComparison.OrdinalIgnoreCase)

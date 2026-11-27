@@ -101,6 +101,7 @@ public static class BackupService
 
     private const string SettingsName = AppPaths.SettingsFileName;
     private const string NotificationsName = AppPaths.NotificationsFileName;
+    private const string SettingsIniName = SettingsIni.FileName;
     private const string ProjectColorsName = Stats.ProjectColorResolver.CacheFileName;
     private const string StatsName = Stats.StatsStore.DatabaseFileName;
 
@@ -109,13 +110,13 @@ public static class BackupService
 
     /// <summary>True for the exact file names a backup may hold besides the manifest.</summary>
     internal static bool IsDataFileName(string name) =>
-        name is SettingsName or NotificationsName or ProjectColorsName or StatsName || HistoryName.IsMatch(name);
+        name is SettingsName or SettingsIniName or NotificationsName or ProjectColorsName or StatsName || HistoryName.IsMatch(name);
 
     private static long MaxBytesFor(string name) => name switch
     {
         ManifestName => MaxManifestBytes,
         StatsName => MaxStatsBytes,
-        SettingsName or NotificationsName or ProjectColorsName => MaxSmallFileBytes,
+        SettingsName or SettingsIniName or NotificationsName or ProjectColorsName => MaxSmallFileBytes,
         _ => MaxHistoryBytes,
     };
 

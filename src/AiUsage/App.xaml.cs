@@ -274,6 +274,8 @@ public partial class App : Application, IDisposable
             _mainWindow.ViewModel.WindowVisible = false;
         }
 
+        _mainWindow.StartSettingsIniWatch();
+
         // The one visible trace of a restore: where the previous data went, or that nothing changed.
         if (_restoreOutcome != RestoreOutcome.NoPending)
         {
