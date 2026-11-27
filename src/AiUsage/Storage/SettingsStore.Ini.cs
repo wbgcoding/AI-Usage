@@ -216,7 +216,7 @@ public sealed partial class SettingsStore
             _logService?.LogInfo($"Settings: settings.ini line {error.Line} ignored, the old value stays.");
     }
 
-    /// <summary>Called under <c>_writeGate</c> right after the json landed. An edit that is still
+    /// <summary>Called under <c>_writeGate</c> right before the json is written. An edit that is still
     /// waiting for the watcher is never overwritten; it applies first and the save after it writes.</summary>
     private void TryWriteIni(byte[] bytes)
     {

@@ -589,8 +589,12 @@ public sealed partial class SettingsStore : IDisposable
             NonFiniteNumbers.Reset(settings);
             settings.SchemaVersion = AppSettings.CurrentSchemaVersion;
 
+            // The ini goes first, so the json records the hash of the ini that is really on disk: a
+            // write the ini lock or a pending hand edit stopped keeps the hash of the file still there,
+            // and the next start does not take that older file for a new hand edit.
             var ini = AppEncoding.Utf8NoBom.GetBytes(SettingsIni.Write(settings));
-            settings.IniHash = HashOf(ini);
+            TryWriteIni(ini);
+            settings.IniHash = _iniHandledHash ?? "";
             var json = JsonSerializer.Serialize(settings, JsonOptions);
 
             // Snapshot the previous state before it is overwritten - a valid file carrying a
@@ -599,7 +603,6 @@ public sealed partial class SettingsStore : IDisposable
                 TryBackUpCurrentFile();
 
             AtomicFile.WriteAllBytes(SettingsFilePath, AppEncoding.Utf8NoBom.GetBytes(json));
-            TryWriteIni(ini);
             return true;
         }
         catch (InvalidOperationException ex)

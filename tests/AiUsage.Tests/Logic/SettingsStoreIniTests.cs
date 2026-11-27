@@ -45,6 +45,23 @@ public class SettingsStoreIniTests : IDisposable
     }
 
     [Fact]
+    public void A_save_with_a_locked_ini_keeps_the_new_json_settings_on_reload()
+    {
+        var directory = TempDirectory();
+        using (var store = new SettingsStore(directory))
+        {
+            var settings = new AppSettings { Theme = "Light" };
+            Assert.True(store.SaveNow(settings));
+            settings.Theme = "Dark";
+            using (File.Open(IniPath(directory), FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.True(store.SaveNow(settings));
+        }
+
+        using var reloadStore = new SettingsStore(directory);
+        Assert.Equal("Dark", reloadStore.Load().Theme);
+    }
+
+    [Fact]
     public void Load_lays_an_edited_ini_over_the_json_and_keeps_the_lines_it_cannot_use()
     {
         var directory = TempDirectory();
