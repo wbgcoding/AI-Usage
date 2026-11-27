@@ -451,7 +451,6 @@ public partial class MainWindow : Window, IDisposable
 
         ShowAndActivate();
         SaveWindowSettings();
-        RememberSetupPlace();
     }
 
     /// <summary>Mirrors the tile list into the tray icon's colour and tooltip - only
@@ -1062,13 +1061,8 @@ public partial class MainWindow : Window, IDisposable
     private void ApplyRememberedPlacement()
     {
         var monitors = _monitorAreas.Areas;
-        // The place left on this very display setup wins over the one single remembered position.
-        _lastSetupKey = WindowPlacementService.SetupKey(monitors);
-        var place = WindowPlacementService.FindSetup(_settings.Window, _lastSetupKey);
-        var device = place?.MonitorDeviceName ?? _settings.Window.MonitorDeviceName;
-        var primary = monitors.FirstOrDefault(m => m.DeviceName == device, WindowPlacementService.PrimaryOf(monitors));
-        var desired = new WindowRect(
-            place?.Left ?? _settings.Window.Left, place?.Top ?? _settings.Window.Top, Current.Width, Current.Height ?? MinHeight);
+        var primary = monitors.FirstOrDefault(m => m.DeviceName == _settings.Window.MonitorDeviceName, WindowPlacementService.PrimaryOf(monitors));
+        var desired = new WindowRect(_settings.Window.Left, _settings.Window.Top, Current.Width, Current.Height ?? MinHeight);
 
         var resolved = WindowPlacementService.ResolvePosition(desired, monitors, primary);
         Left = resolved.Left;
@@ -1081,12 +1075,6 @@ public partial class MainWindow : Window, IDisposable
         // this one stands instead of resolving the same dead rectangle all over again.
         if (resolved.Left != desired.Left || resolved.Top != desired.Top)
             SaveWindowSettings();
-
-        // A setup without an entry yet takes the position the window starts at, so a dock or undock
-        // before the first deliberate move still returns here.
-        var startDevice = monitors.FirstOrDefault(m => Contains(m, resolved), primary).DeviceName;
-        if (place is null && WindowPlacementService.RememberSetupIfNew(_settings.Window, _lastSetupKey, resolved.Left, resolved.Top, startDevice))
-            _settingsStore.RequestSave(_settings);
 
         _heightIsAutomatic = Current.Height is null;
         if (Current.Height is { } manualHeight)
@@ -1427,7 +1415,6 @@ public partial class MainWindow : Window, IDisposable
             if (_replaceAfterDrag.DragEnded())
                 ReplaceOnScreen();
             SaveWindowSettings();
-            RememberSetupPlace();
         }
 
         return IntPtr.Zero;
@@ -1939,7 +1926,6 @@ public partial class MainWindow : Window, IDisposable
         Current.Height = Height;
 
         SaveWindowSettings();
-        RememberSetupPlace();
     }
 
     // ShutdownMode is OnExplicitShutdown (App.xaml): closing the window now just hides it into the

@@ -70,7 +70,7 @@ More than one account per agent? Add it, and it gets its own tile, name and hist
 - Autostart, timed refresh, update check and "Pause for 1 hour" in the tray menu
 - One backup file for settings, history and token index; import the token history of a second PC;
   a weekly copy of the index repairs a damaged one on its own
-- Remembers its place for up to three display setups
+- Remembers its place and moves back on screen when its monitor goes away
 - Removing an account removes its sign-in in AI-Usage, and its history if you tick it
 - Light on your PC: slows down while the screen is locked and on battery; the hidden sign-in
   browser is released after 15 idle minutes

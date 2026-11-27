@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Claude and Codex are read without a browser after the first successful read: the app takes the signed-in session's cookies into memory only (never saved, never logged), closes the hidden browser at once and asks the usage addresses directly. A refusal, a challenge page or an answer that is not data drops the cookies and the browser reads again as before.
 - Settings has a new checkbox per provider, "Don't read this provider": while it is on, the app makes no read for that provider and shows no values, notifications or history for it, and its hidden browser is closed at once. Switching it off reads again.
 
+### Removed
+- The widget no longer remembers a separate place for up to three display setups. It keeps one place and, when its monitor is gone, moves to the main one.
+
 ### Fixed
 - The history chart and its forecast no longer draw a line for a window you hid on the tile (for example a model window, the 5-hour or the weekly limit); showing it again brings the line back. The previous-week line follows the same rule.
 - A number and the word it counts now agree in every language, for example "1 token" instead of "1 tokens", "1 day" instead of "1 days" and the right Polish and Romanian forms. Texts with two numbers read as labels, for example "Cycles at the limit: 1 of 2".
