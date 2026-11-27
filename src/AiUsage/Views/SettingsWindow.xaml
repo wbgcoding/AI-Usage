@@ -456,6 +456,21 @@
                                   AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TrayWindow]}"
                                   Margin="0,0,0,4"/>
                     </WrapPanel>
+                    <!-- Which accounts get a line in the tray popup: one check box per account, the
+                         closed box counts them ("All", "4 of 5", "None"). -->
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TrayPopupAccounts]}" Style="{StaticResource FieldLabel}"/>
+                    <controls:CheckListDropDown x:Name="TrayPopupAccountsList" ItemsSource="{Binding Main.Tiles}" Summary="{Binding TrayPopupSummary}"
+                                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.TrayPopupAccounts]}"
+                                                AutomationProperties.Name="{Binding TrayPopupAccountsFullLabel}"
+                                                AutomationProperties.AutomationId="Settings.TrayPopupAccounts"
+                                                MinWidth="160" Margin="0,0,0,4">
+                        <controls:CheckListDropDown.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding AccountChoiceText}" IsChecked="{Binding ShowInTrayPopup}"
+                                          AutomationProperties.Name="{Binding AccountChoiceText}" Margin="4"/>
+                            </DataTemplate>
+                        </controls:CheckListDropDown.ItemTemplate>
+                    </controls:CheckListDropDown>
                 </StackPanel>
             </Border>
         </StackPanel>
@@ -892,10 +907,6 @@
                                     <StackPanel Style="{StaticResource Gap.Top4}">
                                         <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Provider.ReadingOff]}"
                                                   IsChecked="{Binding ReadingOff}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Provider.ReadingOff]}"/>
-                                    </StackPanel>
-                                    <StackPanel Style="{StaticResource Gap.Top4}">
-                                        <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Provider.InTrayPopup]}"
-                                                  IsChecked="{Binding ShowInTrayPopup}"/>
                                     </StackPanel>
                                     <!-- Only the primary account of a provider that has a local source
                                          besides its web session. The switch never touches the browser

@@ -282,6 +282,30 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// <summary>True while the list is empty: it shows a one-line hint instead.</summary>
     public bool HasNoOverrides => OverrideRows.Count == 0;
 
+    /// <summary>The closed tray-popup account list: how many accounts the popup shows.</summary>
+    public string TrayPopupSummary => TrayPopupSummaryText(Main.Tiles.Count(tile => tile.ShowInTrayPopup), Main.Tiles.Count);
+
+    /// <summary>The list's screen-reader name: its label plus <see cref="TrayPopupSummary"/>.</summary>
+    public string TrayPopupAccountsFullLabel => LocalizationService.Instance.Format(
+        "Format.LabelValue", LocalizationService.Instance["Settings.TrayPopupAccounts"], TrayPopupSummary);
+
+    /// <summary>"All" when every account is shown, "None" when none is (or there is none), else "4 of 5".</summary>
+    internal static string TrayPopupSummaryText(int shown, int total)
+    {
+        var loc = LocalizationService.Instance;
+        if (shown <= 0 || total <= 0)
+            return loc["Settings.TrayPopupAccounts.None"];
+        return shown >= total
+            ? loc["Settings.TrayPopupAccounts.All"]
+            : loc.Format("Settings.TrayPopupAccounts.Some", shown, total);
+    }
+
+    private void RaiseTrayPopupSummary()
+    {
+        OnPropertyChanged(nameof(TrayPopupSummary));
+        OnPropertyChanged(nameof(TrayPopupAccountsFullLabel));
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RefreshSecondsLabel))]
     private int refreshSeconds;
@@ -793,6 +817,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// open: the agent lists follow it instead of keeping the placeholder.</summary>
     private void OnTilePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(ProviderTileViewModel.ShowInTrayPopup))
+            RaiseTrayPopupSummary();
         if (sender is not ProviderTileViewModel tile || e.PropertyName != nameof(ProviderTileViewModel.HeaderDisplayName))
             return;
         foreach (var choice in AgentChoices)
@@ -858,6 +884,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
         MarkDuplicateOverrides();
         OnPropertyChanged(nameof(HasNoOverrides));
+        RaiseTrayPopupSummary();
     }
 
     private bool _loadingOverrideRows;
@@ -1021,6 +1048,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Main.RefreshProviderIntervalLabels();
         foreach (var row in OverrideRows)
             row.RefreshLabels();
+        RaiseTrayPopupSummary();
         OnPropertyChanged(nameof(RefreshSecondsLabel));
         OnPropertyChanged(nameof(RetentionLabel));
         OnPropertyChanged(nameof(RetentionFullLabel));

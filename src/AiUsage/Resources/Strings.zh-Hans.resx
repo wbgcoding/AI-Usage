@@ -298,6 +298,10 @@
   <data name="Settings.TrayProvider" xml:space="preserve"><value>托盘图标显示</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>自动</value></data>
   <data name="Settings.TrayProvider.AppIcon" xml:space="preserve"><value>应用图标</value></data>
+  <data name="Settings.TrayPopupAccounts" xml:space="preserve"><value>托盘弹出窗口显示</value></data>
+  <data name="Settings.TrayPopupAccounts.All" xml:space="preserve"><value>全部</value></data>
+  <data name="Settings.TrayPopupAccounts.Some" xml:space="preserve"><value>{0}/{1}</value></data>
+  <data name="Settings.TrayPopupAccounts.None" xml:space="preserve"><value>无</value></data>
   <data name="Settings.TrayWindow" xml:space="preserve"><value>托盘图标显示的时间窗口</value></data>
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>自动</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>以线显示上周</value></data>
@@ -477,6 +481,7 @@
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica 是 Windows 11 的材质:窗口背景会带上桌面壁纸的柔和色调,并在你移动窗口时略有变化。仅在主题为“系统”且不透明度为 100% 时显示,并会占用少量图形性能。</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>设置单个磁贴的高度。设为“自动”时,磁贴会适应窗口高度。</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>选择任务栏通知区域的图标显示谁的用量。设为“自动”时,显示所有磁贴中最高的用量。</value></data>
+  <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>选择从托盘图标打开的窗口中显示哪些账户的行。</value></data>
   <data name="Tip.Settings.TrayWindow" xml:space="preserve"><value>选择图标显示哪个时间窗口,例如 5 小时或 7 天。设为“自动”时,显示最高值。</value></data>
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>你的设置、历史和令牌索引的保存位置。</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>在单独的窗口中打开此服务商的登录页面。会话只保存在这台电脑上。</value></data>
@@ -776,7 +781,6 @@
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>在服务商的磁贴中显示或隐藏此窗口的进度条。</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>仅从本机文件读取该服务商的数据，跳过网页会话。关闭此选项后，无需重新登录即可恢复从网页读取。</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>不读取此提供商</value></data>
-  <data name="Settings.Provider.InTrayPopup" xml:space="preserve"><value>在托盘弹出窗口中显示</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>在你重新开启之前，停止读取此提供商的所有数据。期间没有数值、通知或历史记录。</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>统计窗口打开时显示的时间段。</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>在统计窗口中显示或隐藏此部分。</value></data>

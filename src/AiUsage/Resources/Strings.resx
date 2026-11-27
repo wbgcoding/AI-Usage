@@ -304,6 +304,10 @@
   <data name="Settings.TrayProvider" xml:space="preserve"><value>Tray icon shows</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>Automatic</value></data>
   <data name="Settings.TrayProvider.AppIcon" xml:space="preserve"><value>App icon</value></data>
+  <data name="Settings.TrayPopupAccounts" xml:space="preserve"><value>Tray popup shows</value></data>
+  <data name="Settings.TrayPopupAccounts.All" xml:space="preserve"><value>All</value></data>
+  <data name="Settings.TrayPopupAccounts.Some" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Settings.TrayPopupAccounts.None" xml:space="preserve"><value>None</value></data>
   <data name="Settings.TrayWindow" xml:space="preserve"><value>Time window shown in the tray icon</value></data>
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automatic</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Show last week as a comparison line</value></data>
@@ -490,6 +494,7 @@
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica is a Windows 11 material: the window background takes on a soft tint of your desktop wallpaper and shifts slightly as you move the window. It only shows with the "System" theme at full opacity and uses a little graphics power.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Sets how tall one tile is. When set to Automatic, the tiles fit themselves to the window height.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Picks whose usage the icon in the taskbar notification area shows. When set to Automatic, it shows the highest usage of all tiles.</value></data>
+  <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Picks which accounts get a line in the window that opens from the tray icon.</value></data>
   <data name="Tip.Settings.TrayWindow" xml:space="preserve"><value>Picks which time window the icon shows, for example 5 hours or 7 days. When set to Automatic, it shows the highest value.</value></data>
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Where your settings, your history and the token index are stored.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Opens this provider's sign-in page in a window of its own. The session stays on this PC.</value></data>
@@ -797,7 +802,6 @@
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Shows or hides this window's bar in the provider's tile.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Reads this provider only from files on this PC and skips its web session. Turning it off resumes the web read without a new sign-in.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Don't read this provider</value></data>
-  <data name="Settings.Provider.InTrayPopup" xml:space="preserve"><value>Show in the tray popup</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Stops every read for this provider until you switch it back on. No numbers, notifications or history meanwhile.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>The period the statistics window shows when it opens.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Shows or hides this section in the statistics window.</value></data>

@@ -311,6 +311,10 @@
   <data name="Settings.TrayProvider" xml:space="preserve"><value>Ikona pokazuje</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>Automatycznie</value></data>
   <data name="Settings.TrayProvider.AppIcon" xml:space="preserve"><value>Ikonę aplikacji</value></data>
+  <data name="Settings.TrayPopupAccounts" xml:space="preserve"><value>Okno zasobnika pokazuje</value></data>
+  <data name="Settings.TrayPopupAccounts.All" xml:space="preserve"><value>Wszystkie</value></data>
+  <data name="Settings.TrayPopupAccounts.Some" xml:space="preserve"><value>{0} z {1}</value></data>
+  <data name="Settings.TrayPopupAccounts.None" xml:space="preserve"><value>Żadne</value></data>
   <data name="Settings.TrayWindow" xml:space="preserve"><value>Okno czasu na ikonie</value></data>
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automatycznie</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Zeszły tydzień jako linia</value></data>
@@ -504,6 +508,7 @@
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica to materiał Windows 11: tło okna przybiera delikatny odcień tapety pulpitu i lekko się przesuwa, gdy poruszasz oknem. Widać go tylko w motywie "Systemowy" przy pełnym kryciu i zużywa trochę mocy grafiki.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Określa wysokość jednego kafelka. Przy ustawieniu Automatycznie kafelki dopasowują się do wysokości okna.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Wybiera, czyje użycie pokazuje ikona w obszarze powiadomień paska zadań. Przy ustawieniu Automatycznie pokazuje najwyższe użycie ze wszystkich kafelków.</value></data>
+  <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Wybiera, które konta mają wiersz w oknie otwieranym z ikony w zasobniku.</value></data>
   <data name="Tip.Settings.TrayWindow" xml:space="preserve"><value>Wybiera, które okno czasu pokazuje ikona, na przykład 5 godzin lub 7 dni. Przy ustawieniu Automatycznie pokazuje najwyższą wartość.</value></data>
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Gdzie przechowywane są Twoje ustawienia, historia i indeks tokenów.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Otwiera stronę logowania tego dostawcy we własnym oknie. Sesja zostaje na tym komputerze.</value></data>
@@ -819,7 +824,6 @@
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Pokazuje lub ukrywa pasek tego okna na kafelku dostawcy.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Odczytuje dane tego dostawcy tylko z plików na tym komputerze i pomija sesję internetową. Po wyłączeniu opcji odczyt przez internet wznawia się bez ponownego logowania.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Nie odczytuj tego dostawcy</value></data>
-  <data name="Settings.Provider.InTrayPopup" xml:space="preserve"><value>Pokaż w oknie zasobnika systemowego</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Wstrzymuje każdy odczyt tego dostawcy, dopóki go ponownie nie włączysz. W tym czasie brak wartości, powiadomień i historii.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>Okres, który okno statystyk pokazuje po otwarciu.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Pokazuje lub ukrywa tę sekcję w oknie statystyk.</value></data>

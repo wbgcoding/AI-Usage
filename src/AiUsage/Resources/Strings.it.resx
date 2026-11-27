@@ -304,6 +304,10 @@
   <data name="Settings.TrayProvider" xml:space="preserve"><value>L'icona mostra</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>Automatico</value></data>
   <data name="Settings.TrayProvider.AppIcon" xml:space="preserve"><value>Icona dell'app</value></data>
+  <data name="Settings.TrayPopupAccounts" xml:space="preserve"><value>La finestra dell'area di notifica mostra</value></data>
+  <data name="Settings.TrayPopupAccounts.All" xml:space="preserve"><value>Tutti</value></data>
+  <data name="Settings.TrayPopupAccounts.Some" xml:space="preserve"><value>{0} di {1}</value></data>
+  <data name="Settings.TrayPopupAccounts.None" xml:space="preserve"><value>Nessuno</value></data>
   <data name="Settings.TrayWindow" xml:space="preserve"><value>Finestra temporale mostrata nell'icona</value></data>
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automatica</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Settimana scorsa come linea</value></data>
@@ -490,6 +494,7 @@
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica è un materiale di Windows 11: lo sfondo della finestra assume una leggera tinta dello sfondo del desktop e si sposta leggermente quando muovi la finestra. Si vede solo con il tema "Sistema" a piena opacità e usa un po' di potenza grafica.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Imposta l'altezza di un riquadro. Con Automatica, i riquadri si adattano all'altezza della finestra.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Sceglie di quale provider l'icona nell'area di notifica della barra delle applicazioni mostra l'utilizzo. Con Automatico mostra l'utilizzo più alto tra tutti i riquadri.</value></data>
+  <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Sceglie quali account hanno una riga nella finestra che si apre dall'icona dell'area di notifica.</value></data>
   <data name="Tip.Settings.TrayWindow" xml:space="preserve"><value>Sceglie quale finestra temporale mostra l'icona, ad esempio 5 ore o 7 giorni. Con Automatica mostra il valore più alto.</value></data>
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Dove vengono salvati le impostazioni, la cronologia e l'indice dei token.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Apre la pagina di accesso di questo provider in una finestra a parte. La sessione resta su questo PC.</value></data>
@@ -797,7 +802,6 @@
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Mostra o nasconde la barra di questa finestra nel riquadro del provider.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Legge questo provider solo da file su questo PC e salta la sua sessione web. Disattivandolo, la lettura web riprende senza un nuovo accesso.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Non leggere questo provider</value></data>
-  <data name="Settings.Provider.InTrayPopup" xml:space="preserve"><value>Mostra nella finestra dell'area di notifica</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Interrompe ogni lettura di questo provider finché non lo riattivi. Nel frattempo niente valori, notifiche o cronologia.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>Il periodo che la finestra delle statistiche mostra all'apertura.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Mostra o nasconde questa sezione nella finestra delle statistiche.</value></data>

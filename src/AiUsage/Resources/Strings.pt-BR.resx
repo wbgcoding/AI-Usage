@@ -304,6 +304,10 @@
   <data name="Settings.TrayProvider" xml:space="preserve"><value>O ícone mostra</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>Automático</value></data>
   <data name="Settings.TrayProvider.AppIcon" xml:space="preserve"><value>Ícone do app</value></data>
+  <data name="Settings.TrayPopupAccounts" xml:space="preserve"><value>A janela da área de notificação mostra</value></data>
+  <data name="Settings.TrayPopupAccounts.All" xml:space="preserve"><value>Todas</value></data>
+  <data name="Settings.TrayPopupAccounts.Some" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="Settings.TrayPopupAccounts.None" xml:space="preserve"><value>Nenhuma</value></data>
   <data name="Settings.TrayWindow" xml:space="preserve"><value>Janela de tempo no ícone</value></data>
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automática</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Semana passada como linha</value></data>
@@ -490,6 +494,7 @@
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica é um material do Windows 11: o fundo da janela ganha um leve tom do papel de parede da sua área de trabalho e muda um pouco quando você move a janela. Só aparece com o tema "Sistema" em opacidade total e usa um pouco de poder gráfico.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Define a altura de um bloco. Em Automática, os blocos se ajustam à altura da janela.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Escolhe o uso de quem o ícone na área de notificação da barra de tarefas mostra. Em Automático, mostra o maior uso entre todos os blocos.</value></data>
+  <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Escolhe quais contas têm uma linha na janela que abre pelo ícone da área de notificação.</value></data>
   <data name="Tip.Settings.TrayWindow" xml:space="preserve"><value>Escolhe qual janela de tempo o ícone mostra, por exemplo 5 horas ou 7 dias. Em Automática, mostra o valor mais alto.</value></data>
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Onde ficam guardados suas configurações, seu histórico e o índice de tokens.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Abre a página de login deste provedor em uma janela própria. A sessão fica neste PC.</value></data>
@@ -797,7 +802,6 @@
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Mostra ou oculta a barra desta janela no bloco do provedor.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Lê os dados deste provedor somente dos arquivos neste PC e ignora a sessão web. Ao desativar a opção, a leitura pela web é retomada sem novo login.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Não consultar este provedor</value></data>
-  <data name="Settings.Provider.InTrayPopup" xml:space="preserve"><value>Mostrar na janela da área de notificação</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Interrompe toda consulta a este provedor até você ativá-lo de novo. Enquanto isso, sem valores, notificações ou histórico.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>O período que a janela de estatísticas mostra ao abrir.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Mostra ou oculta esta seção na janela de estatísticas.</value></data>

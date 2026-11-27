@@ -304,6 +304,10 @@
   <data name="Settings.TrayProvider" xml:space="preserve"><value>L'icône affiche</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>Automatique</value></data>
   <data name="Settings.TrayProvider.AppIcon" xml:space="preserve"><value>Icône de l'app</value></data>
+  <data name="Settings.TrayPopupAccounts" xml:space="preserve"><value>La fenêtre de la zone de notification affiche</value></data>
+  <data name="Settings.TrayPopupAccounts.All" xml:space="preserve"><value>Toutes</value></data>
+  <data name="Settings.TrayPopupAccounts.Some" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="Settings.TrayPopupAccounts.None" xml:space="preserve"><value>Aucune</value></data>
   <data name="Settings.TrayWindow" xml:space="preserve"><value>Fenêtre de temps affichée dans l'icône</value></data>
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automatique</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Semaine dernière en ligne</value></data>
@@ -490,6 +494,7 @@
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica est un matériau de Windows 11 : l'arrière-plan de la fenêtre prend une légère teinte de ton fond d'écran et bouge un peu quand tu déplaces la fenêtre. Il n'apparaît qu'avec le thème « Système » à pleine opacité et consomme un peu de puissance graphique.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Définit la hauteur d'une tuile. En mode Automatique, les tuiles s'adaptent à la hauteur de la fenêtre.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Choisit de quel fournisseur l'icône de la zone de notification affiche l'utilisation. En mode Automatique, elle affiche l'utilisation la plus élevée de toutes les tuiles.</value></data>
+  <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Choisit les comptes qui ont une ligne dans la fenêtre qui s'ouvre depuis l'icône de la zone de notification.</value></data>
   <data name="Tip.Settings.TrayWindow" xml:space="preserve"><value>Choisit quelle fenêtre de temps l'icône affiche, par exemple 5 heures ou 7 jours. En mode Automatique, elle affiche la valeur la plus élevée.</value></data>
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>L'endroit où sont stockés tes paramètres, ton historique et l'index des tokens.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Ouvre la page de connexion de ce fournisseur dans une fenêtre à part. La session reste sur ce PC.</value></data>
@@ -797,7 +802,6 @@
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Affiche ou masque la barre de cette fenêtre dans la tuile du fournisseur.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Lit les données de ce fournisseur uniquement dans les fichiers de ce PC et ignore la session web. Désactive cette option pour reprendre la lecture en ligne sans te reconnecter.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Ne pas interroger ce fournisseur</value></data>
-  <data name="Settings.Provider.InTrayPopup" xml:space="preserve"><value>Afficher dans la fenêtre de la zone de notification</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Arrête toute lecture de ce fournisseur jusqu'à ce que vous le réactiviez. Pendant ce temps, aucune valeur, notification ni historique.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>La période affichée par la fenêtre de statistiques à son ouverture.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Affiche ou masque cette section dans la fenêtre de statistiques.</value></data>

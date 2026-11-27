@@ -298,6 +298,10 @@
   <data name="Settings.TrayProvider" xml:space="preserve"><value>トレイアイコンの表示対象</value></data>
   <data name="Settings.TrayProvider.Auto" xml:space="preserve"><value>自動</value></data>
   <data name="Settings.TrayProvider.AppIcon" xml:space="preserve"><value>アプリのアイコン</value></data>
+  <data name="Settings.TrayPopupAccounts" xml:space="preserve"><value>トレイのポップアップの表示対象</value></data>
+  <data name="Settings.TrayPopupAccounts.All" xml:space="preserve"><value>すべて</value></data>
+  <data name="Settings.TrayPopupAccounts.Some" xml:space="preserve"><value>{1} 件中 {0} 件</value></data>
+  <data name="Settings.TrayPopupAccounts.None" xml:space="preserve"><value>なし</value></data>
   <data name="Settings.TrayWindow" xml:space="preserve"><value>トレイアイコンに表示する時間枠</value></data>
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>自動</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>先週を線で表示</value></data>
@@ -477,6 +481,7 @@
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>MicaはWindows 11のマテリアルです。ウィンドウの背景にデスクトップの壁紙の色がうっすら映り、ウィンドウを動かすと少しずれます。テーマが「システム」で不透明度が100%のときだけ有効で、グラフィックスの負荷が少しかかります。</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>タイル1枚の高さを設定します。「自動」にすると、タイルがウィンドウの高さに合わせて調整されます。</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>タスクバーの通知領域のアイコンに、どのプロバイダーの使用量を表示するかを選びます。「自動」では、全タイルのうち最も高い使用量を表示します。</value></data>
+  <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>トレイアイコンから開くウィンドウに、どのアカウントの行を表示するかを選びます。</value></data>
   <data name="Tip.Settings.TrayWindow" xml:space="preserve"><value>アイコンに表示する時間枠(例: 5時間や7日間)を選びます。「自動」では、最も高い値を表示します。</value></data>
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>設定、履歴、トークンインデックスの保存先です。</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>このプロバイダーのサインインページを専用のウィンドウで開きます。セッションはこのPCにだけ保存されます。</value></data>
@@ -776,7 +781,6 @@
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>プロバイダーのタイルにあるこのウィンドウのバーを表示または非表示にします。</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>このプロバイダーのデータをこのPC上のファイルからのみ読み取り、Webセッションは使いません。オフにすると、再サインインなしでWebからの読み取りを再開します。</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>このプロバイダーを読み取らない</value></data>
-  <data name="Settings.Provider.InTrayPopup" xml:space="preserve"><value>トレイのポップアップに表示</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>再びオンにするまで、このプロバイダーの読み取りをすべて停止します。その間は、数値・通知・履歴はありません。</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>統計ウィンドウを開いたときに表示される期間です。</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>統計ウィンドウでこのセクションを表示または非表示にします。</value></data>

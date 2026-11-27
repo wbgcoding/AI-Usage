@@ -142,6 +142,10 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
             ? DisplayName
             : AccountText is { Length: > 0 } label ? TextCompose.Pair(DisplayName, label) : TextCompose.WithDetail(DisplayName, AccountSuffixNumber);
 
+    /// <summary>This account in the Settings window's pick lists (tray popup accounts, own thresholds),
+    /// see <see cref="AccountChoiceLabel"/>.</summary>
+    public string AccountChoiceText => AccountChoiceLabel.Compose(DisplayName, ProviderId, AccountText, AccountName);
+
     private string _accountName = "";
 
     /// <summary>The person's own name for this account (see <see cref="ProviderSettings.AccountName"/>),
@@ -159,6 +163,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
             OnPropertyChanged();
             OnPropertyChanged(nameof(HasOwnAccountName));
             OnPropertyChanged(nameof(HeaderDisplayName));
+            OnPropertyChanged(nameof(AccountChoiceText));
             OnPropertyChanged(nameof(TitleName));
             OnPropertyChanged(nameof(TitleAccountSuffix));
             OnPropertyChanged(nameof(TrayName));
@@ -366,6 +371,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// reach a log" contract <c>PathSanitizer.cs</c> documents for user paths.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HeaderDisplayName))]
+    [NotifyPropertyChangedFor(nameof(AccountChoiceText))]
     [NotifyPropertyChangedFor(nameof(TitleName))]
     [NotifyPropertyChangedFor(nameof(TrayName))]
     [NotifyPropertyChangedFor(nameof(ToggleVisibilityActionText))]
@@ -1603,6 +1609,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         if (keptFailure is not null)
             ShowKeptFailure(keptFailure, DateTimeOffset.Now);
         OnPropertyChanged(nameof(ToggleVisibilityActionText));
+        OnPropertyChanged(nameof(AccountChoiceText));
         OnPropertyChanged(nameof(StatusLinkText));
         OnPropertyChanged(nameof(TokenStatsMenuHeader));
         OnPropertyChanged(nameof(ChartMenuHeader));

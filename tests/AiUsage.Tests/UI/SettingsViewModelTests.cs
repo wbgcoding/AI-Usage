@@ -3179,4 +3179,48 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.Equal(LocalizationService.Instance.Format("Settings.Backup.Preview.NoHistory",
             created.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)), line);
     }
+
+    [Theory]
+    [InlineData(5, 5, "Alle")]
+    [InlineData(4, 5, "4 von 5")]
+    [InlineData(0, 5, "Keine")]
+    [InlineData(0, 0, "Keine")]
+    public void The_tray_popup_summary_names_how_many_accounts_it_shows(int shown, int total, string expected)
+    {
+        var loc = LocalizationService.Instance;
+        loc.SetLanguage("de");
+        Assert.Equal(expected, SettingsViewModel.TrayPopupSummaryText(shown, total));
+    }
+
+    [Fact]
+    public void Unticking_an_account_for_the_tray_popup_updates_the_summary_at_once()
+    {
+        var loc = LocalizationService.Instance;
+        try
+        {
+            loc.SetLanguage("de");
+            var settings = new AppSettings();
+            settings.Accounts["claude#2"] = "claude";
+            var (vm, _) = Build(settings, providers: [new("codex"), new("claude"), new("claude", "claude#2"), new("gemini"), new("copilot")]);
+            Assert.Equal("Alle", vm.TrayPopupSummary);
+            var changed = RecordChanges(vm);
+
+            vm.Main.Tiles.Single(t => t.ProviderId == "gemini").ShowInTrayPopup = false;
+
+            Assert.Equal("4 von 5", vm.TrayPopupSummary);
+            Assert.Contains(nameof(SettingsViewModel.TrayPopupSummary), changed);
+            Assert.Contains(nameof(SettingsViewModel.TrayPopupAccountsFullLabel), changed);
+            Assert.Contains("4 von 5", vm.TrayPopupAccountsFullLabel, StringComparison.Ordinal);
+            Assert.False(settings.Providers["gemini"].ShowInTrayPopup);
+            Assert.DoesNotContain(vm.Main.TrayPopupTiles, t => t.ProviderId == "gemini");
+
+            loc.SetLanguage("en");
+            Assert.Equal("4 of 5", vm.TrayPopupSummary);
+            vm.Dispose();
+        }
+        finally
+        {
+            loc.SetLanguage("de");
+        }
+    }
 }
