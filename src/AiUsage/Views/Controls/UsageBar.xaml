@@ -5,7 +5,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:controls="clr-namespace:AiUsage.Views.Controls"
              mc:Ignorable="d" d:DesignWidth="316">
-    <!-- Bound entirely through the inherited DataContext (a UsageRowViewModel).
+    <!-- Bound through the inherited DataContext (a UsageRowViewModel); only the fill width goes
+         through the bar's own ShownPercent, so a new value can glide in.
          The fill colour swaps via DynamicResource Setters in DataTriggers, so a theme change or a
          level change both stay live without any converter. -->
     <UserControl.Resources>
@@ -65,7 +66,8 @@
             <Setter Property="Height" Value="8"/>
             <Setter Property="Minimum" Value="0"/>
             <Setter Property="Maximum" Value="100"/>
-            <Setter Property="Value" Value="{Binding UsedPercent}"/>
+            <!-- The fill follows the bar's ShownPercent, which glides to the row's value (code-behind). -->
+            <Setter Property="Value" Value="{Binding ShownPercent, RelativeSource={RelativeSource AncestorType=controls:UsageBar}}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ProgressBar">
@@ -84,7 +86,7 @@
                                     <!-- Colored by token share (the tile's bar color setting): replaces the
                                          level fill while the index has answered, the level fill shows
                                          until then. -->
-                                    <controls:SegmentedBarFill x:Name="PART_SegmentedFill" UsedPercent="{Binding UsedPercent}"
+                                    <controls:SegmentedBarFill x:Name="PART_SegmentedFill" UsedPercent="{Binding ShownPercent, RelativeSource={RelativeSource AncestorType=controls:UsageBar}}"
                                                                Segments="{Binding BarSegments}" IsHitTestVisible="False">
                                         <controls:SegmentedBarFill.Style>
                                             <Style TargetType="controls:SegmentedBarFill">
