@@ -664,6 +664,11 @@
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Örneğin eski bir kopyadaki Claude Code oturum dosyalarını bir klasörden istatistiklere bir kez aktarır. Daha önce sayılan oturumlar iki kez sayılmaz.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{1} kaynağından {0} günlük token geçmişi içe aktarıldı.</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="Settings.SharedFolder" xml:space="preserve"><value>Diğer bilgisayarlarla ortak klasör</value></data>
+  <data name="Tip.Settings.SharedFolder" xml:space="preserve"><value>Her bilgisayar token geçmişini günde bir kez buraya koyar ve diğerlerinin kopyalarını okur. OneDrive gibi eşitlenen bir klasör kullanın. Kopyalar proje adlarını içerir.</value></data>
+  <data name="Settings.SharedFolder.Choose" xml:space="preserve"><value>Klasör seç</value></data>
+  <data name="Settings.SharedFolder.Off" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Paylaşımı durdur</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Şuradan geçmişi içerir: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} daha az istek istiyor</value></data>
   <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Şu anda çok fazla istek var (HTTP {1}). Sonraki deneme biraz daha uzun bekler.</value></data>

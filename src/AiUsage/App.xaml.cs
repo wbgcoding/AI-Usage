@@ -22,6 +22,7 @@ public partial class App : Application, IDisposable
     private string? _restoredFrom;
     private LogService? _logService;
     private StatsIndexerService? _statsIndexerService;
+    private SharedFolderSync? _sharedFolderSync;
     private DispatcherTimer? _statsIndexerReindexTimer;
     private DispatcherTimer? _startupDelayTimer;
 
@@ -226,6 +227,12 @@ public partial class App : Application, IDisposable
         _statsIndexerReindexTimer.Tick += (_, _) => _statsIndexerService?.StartInBackground();
         _statsIndexerReindexTimer.Start();
 
+        // The shared folder for several PCs; idle while none is chosen, the settings page starts it.
+        _sharedFolderSync = new SharedFolderSync(settings, () => settingsStore.RequestSave(settings), new StatsStore(),
+            AppPaths.DataDirectory, logService);
+        SharedFolderSync.Shared = _sharedFolderSync;
+        _sharedFolderSync.Start();
+
         // Kept in a field (not a local) so the running instance has an explicit GC root regardless
         // of Show() being called.
         _mainWindow = new MainWindow(settingsStore, settings, logService);
@@ -355,6 +362,14 @@ public partial class App : Application, IDisposable
             }
         }
         _statsIndexerService?.Dispose();
+        if (_sharedFolderSync is { } sync)
+        {
+            // After the indexer stopped, so the copy is taken from a quiet index.
+            sync.WriteAtExit();
+            sync.Dispose();
+            if (ReferenceEquals(SharedFolderSync.Shared, sync))
+                SharedFolderSync.Shared = null;
+        }
         _settingsStore?.Dispose();
         _singleInstance?.Dispose();
         GC.SuppressFinalize(this);

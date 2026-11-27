@@ -704,6 +704,11 @@
   <data name="Settings.Backup.Imported.Few" xml:space="preserve"><value>Au fost importate {0} zile de istoric de tokeni de la {1}.</value></data>
   <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>A fost importată {0} zi de istoric de tokeni de la {1}.</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>Elimină</value></data>
+  <data name="Settings.SharedFolder" xml:space="preserve"><value>Folder comun cu alte PC-uri</value></data>
+  <data name="Tip.Settings.SharedFolder" xml:space="preserve"><value>Fiecare PC pune aici o dată pe zi istoricul său de tokenuri și citește copiile celorlalte. Folosește un folder sincronizat, cum ar fi OneDrive. Copiile conțin numele proiectelor.</value></data>
+  <data name="Settings.SharedFolder.Choose" xml:space="preserve"><value>Alege folderul</value></data>
+  <data name="Settings.SharedFolder.Off" xml:space="preserve"><value>Dezactivat</value></data>
+  <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Oprește partajarea</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Include istoric de la: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} cere mai puține solicitări</value></data>
   <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Prea multe cereri chiar acum (HTTP {1}). Următoarea încercare așteaptă puțin mai mult.</value></data>

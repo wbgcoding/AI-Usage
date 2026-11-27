@@ -14,7 +14,7 @@ public class SettingsIniTests
     [
         nameof(AppSettings.StatsWeeklyCopy), nameof(AppSettings.StatsWeeklyCsv), nameof(AppSettings.StatsWeeklyCsvDay),
         nameof(AppSettings.StatsWeeklyCsvHour), nameof(AppSettings.StatsWeeklyCsvFolder), nameof(AppSettings.StatsExtraFolders),
-        nameof(AppSettings.StatsOpenRange), nameof(AppSettings.StatsWeekStart), nameof(AppSettings.StatsHiddenSections),
+        nameof(AppSettings.SharedFolder), nameof(AppSettings.StatsOpenRange), nameof(AppSettings.StatsWeekStart), nameof(AppSettings.StatsHiddenSections),
         nameof(AppSettings.RefreshSeconds), nameof(AppSettings.RemoteRefreshMinutes), nameof(AppSettings.WindowLayer),
         nameof(AppSettings.HideOnFullscreen), nameof(AppSettings.ZoomPercent), nameof(AppSettings.Layout), nameof(AppSettings.Theme),
         nameof(AppSettings.MicaEnabled), nameof(AppSettings.Language), nameof(AppSettings.Autostart),
@@ -90,6 +90,7 @@ public class SettingsIniTests
         ("stats", "week_start", "Sunday"),
         ("stats", "weekly_csv_hour", "7"),
         ("stats", "extra_folders", @"D:\Sessions; E:\More"),
+        ("stats", "shared_folder", @"D:\OneDrive\AI-Usage"),
         ("account.codex", "show", "off"),
         ("account.codex", "name", "Work"),
         ("account.codex", "refresh_minutes", "30"),
@@ -145,6 +146,7 @@ public class SettingsIniTests
         Assert.Equal(85, fresh.DefaultThreshold);
         Assert.False(fresh.DefaultThresholdWeeklyEnabled);
         Assert.Equal(["D:\\Sessions", "E:\\More"], fresh.StatsExtraFolders);
+        Assert.Equal(@"D:\OneDrive\AI-Usage", fresh.SharedFolder);
         Assert.False(fresh.Providers["codex"].Visible);
         Assert.Equal("Work", fresh.Providers["codex"].AccountName);
         Assert.Equal(30, fresh.Providers["codex"].RefreshMinutes);

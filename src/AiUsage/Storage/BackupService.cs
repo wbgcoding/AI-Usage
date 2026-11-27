@@ -186,7 +186,21 @@ public static class BackupService
     /// raw copy of a file that may be mid-write.
     /// </summary>
     public static BackupManifest Create(string dataDirectory, string zipPath, string appVersion, string machineId,
-        string machineName, DateTimeOffset now, string? scratchDirectory = null)
+        string machineName, DateTimeOffset now, string? scratchDirectory = null) =>
+        Write(dataDirectory, zipPath, appVersion, machineId, machineName, now, scratchDirectory, indexOnly: false);
+
+    /// <summary>
+    /// The copy of this PC's token history for a shared folder: the same layout and the same atomic
+    /// write as <see cref="Create"/>, so <see cref="OpenForImport"/> reads it, but only the manifest
+    /// and the token index (no settings, history, ini or logs). Throws an <see cref="IOException"/>
+    /// when there is no token index to share yet.
+    /// </summary>
+    public static BackupManifest CreateIndexOnly(string dataDirectory, string zipPath, string appVersion, string machineId,
+        string machineName, DateTimeOffset now, string? scratchDirectory = null) =>
+        Write(dataDirectory, zipPath, appVersion, machineId, machineName, now, scratchDirectory, indexOnly: true);
+
+    private static BackupManifest Write(string dataDirectory, string zipPath, string appVersion, string machineId,
+        string machineName, DateTimeOffset now, string? scratchDirectory, bool indexOnly)
     {
         var full = Path.GetFullPath(zipPath);
         var folder = Path.GetDirectoryName(full)!;
@@ -195,6 +209,8 @@ public static class BackupService
         // A linked data file would be left out silently; better no backup than one missing the index.
         if (LinkedDataFileIn(dataDirectory) is { } linked)
             throw new IOException($"{linked} is a link; the backup would miss it.");
+        if (indexOnly && !File.Exists(Path.Combine(dataDirectory, StatsName)))
+            throw new IOException("There is no token index to copy yet.");
         Directory.CreateDirectory(folder);
         var temp = $"{full}.{Guid.NewGuid():N}.tmp";
         var scratch = Path.Combine(scratchDirectory ?? Path.GetTempPath(), $"AI-Usage-backup-{Guid.NewGuid():N}");
@@ -216,7 +232,7 @@ public static class BackupService
                     created = manifest.Created,
                 }, SettingsStore.JsonOptions));
 
-                foreach (var path in DataFilesIn(dataDirectory).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+                foreach (var path in indexOnly ? Enumerable.Empty<string>() : DataFilesIn(dataDirectory).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
                 {
                     var name = Path.GetFileName(path);
                     if (name == StatsName)
@@ -232,7 +248,12 @@ public static class BackupService
                 {
                     Directory.CreateDirectory(scratch);
                     var snapshot = Path.Combine(scratch, StatsName);
-                    StatsStore.SnapshotIndex(statsPath, snapshot);
+                    // The shared copy is written in the background while the indexer may be busy: in
+                    // steps, so the index stays free for a writer in between.
+                    if (indexOnly)
+                        StatsStore.SnapshotIndex(statsPath, snapshot, IndexOnlyPagesPerStep, () => Thread.Sleep(5));
+                    else
+                        StatsStore.SnapshotIndex(statsPath, snapshot);
                     using var source = new FileStream(snapshot, FileMode.Open, FileAccess.Read, FileShare.Read);
                     var entry = zip.CreateEntry(StatsName, CompressionLevel.Optimal);
                     using var target = entry.Open();
@@ -251,6 +272,8 @@ public static class BackupService
             TryDeleteDirectory(scratch);
         }
     }
+
+    private const int IndexOnlyPagesPerStep = 200;
 
     private static void WriteText(ZipArchive zip, string name, string text)
     {
@@ -290,7 +313,7 @@ public static class BackupService
 
         public bool Has(string name) => _entries.ContainsKey(name);
 
-        public static OpenedBackup Open(string zipPath)
+        public static OpenedBackup Open(string zipPath, bool requireSettings = true)
         {
             FileStream? stream = null;
             ZipArchive? zip = null;
@@ -301,7 +324,7 @@ public static class BackupService
                 if (!(DeclaredEntryCount(stream) is { } count && count >= 1 && count <= MaxEntries))
                     throw new RefusedException(BackupRefusal.NotABackup);
                 zip = new ZipArchive(stream, ZipArchiveMode.Read);
-                var entries = Validate(zip);
+                var entries = Validate(zip, requireSettings);
                 var manifest = ReadManifest(entries[ManifestName]);
                 return new OpenedBackup(stream, zip, entries, manifest);
             }
@@ -424,7 +447,7 @@ public static class BackupService
     }
 
     /// <summary>Checks every entry's name, kind and declared sizes; returns the accepted entries by name.</summary>
-    private static Dictionary<string, ZipArchiveEntry> Validate(ZipArchive zip)
+    private static Dictionary<string, ZipArchiveEntry> Validate(ZipArchive zip, bool requireSettings)
     {
         var entries = new Dictionary<string, ZipArchiveEntry>(StringComparer.Ordinal);
         var seenIgnoringCase = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -462,8 +485,9 @@ public static class BackupService
         }
 
         // Every backup this app writes has the manifest and the settings: without the settings a
-        // restore would leave this PC with a new identity and its imported histories unlisted.
-        if (!entries.ContainsKey(ManifestName) || !entries.ContainsKey(SettingsName))
+        // restore would leave this PC with a new identity and its imported histories unlisted. The
+        // history import reads only the token index, so it also takes a shared-folder copy without them.
+        if (!entries.ContainsKey(ManifestName) || (requireSettings && !entries.ContainsKey(SettingsName)))
             throw new RefusedException(BackupRefusal.NotABackup);
 
         return entries;
@@ -678,7 +702,7 @@ public static class BackupService
         var scratch = Path.Combine(scratchDirectory ?? Path.GetTempPath(), $"AI-Usage-backup-{Guid.NewGuid():N}");
         try
         {
-            using var backup = OpenedBackup.Open(zipPath);
+            using var backup = OpenedBackup.Open(zipPath, requireSettings: false);
             if (!backup.Has(StatsName))
             {
                 refusal = BackupRefusal.NotABackup;

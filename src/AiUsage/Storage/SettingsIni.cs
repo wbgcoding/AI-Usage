@@ -171,6 +171,8 @@ public static class SettingsIni
                 s => s.StatsWeeklyCsvFolder, (s, v) => SetFolder(v, x => s.StatsWeeklyCsvFolder = x)),
             new("extra_folders", "More folders of Claude session files to read, separated by ;",
                 s => List(s.StatsExtraFolders), SetExtraFolders),
+            new("shared_folder", "Folder shared with other PCs for the token history (empty = off)",
+                s => s.SharedFolder, (s, v) => SetFolder(v, x => s.SharedFolder = x)),
         ]),
     ];
 

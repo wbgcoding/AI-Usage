@@ -830,7 +830,13 @@ public sealed partial class SettingsStore : IDisposable
         {
             if (item is null || !BackupService.TryNormalizeMachineId(item.Id, out var id) || clean.Any(m => m.Id == id))
                 continue;
-            clean.Add(new ImportedMachine { Id = id, Name = BackupService.CleanMachineName(item.Name, id), Imported = item.Imported });
+            clean.Add(new ImportedMachine
+            {
+                Id = id,
+                Name = BackupService.CleanMachineName(item.Name, id),
+                Imported = item.Imported,
+                SharedCopyWritten = item.SharedCopyWritten,
+            });
             if (clean.Count == MaxImportedMachines)
                 break;
         }

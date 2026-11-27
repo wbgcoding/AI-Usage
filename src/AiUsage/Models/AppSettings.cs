@@ -59,6 +59,11 @@ public sealed class AppSettings
     /// a reset leaves them alone.</summary>
     public List<string> StatsExtraFolders { get; set; } = [];
 
+    /// <summary>A folder several PCs share (a synced one such as OneDrive), or "" when off: this PC puts a
+    /// copy of its token index there once a day and reads the copies of the others. A path on this PC,
+    /// so a settings import or a reset keeps it.</summary>
+    public string SharedFolder { get; set; } = "";
+
     /// <summary>The range the token usage window opens on: Week, Month, ThisMonth, LastMonth, Year or
     /// All; empty = the one it was left on (<see cref="StatsRange"/>).</summary>
     public string StatsOpenRange { get; set; } = "";
@@ -691,4 +696,9 @@ public sealed class ImportedMachine
     public string Name { get; set; } = "";
 
     public DateTimeOffset Imported { get; set; }
+
+    /// <summary>The file time of the shared-folder copy these rows last came from; null when they came
+    /// from a backup picked by hand. A copy in the shared folder is read again only once it is newer.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? SharedCopyWritten { get; set; }
 }

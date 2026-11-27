@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The tile menu has "Token usage of ..." for Claude, Codex and Gemini, which opens the statistics window for that provider only (the saved provider filter stays as it is), and "Open status page" for every provider that has one, not only after a failed read.
 - A double-click on a tile opens the provider's usage page, for a quick cross-check of the numbers.
 - The tray menu has "Pause notifications": for 1 hour or until tomorrow, without stopping the reads. Alerts that fall into the pause are dropped, not shown afterwards; "Resume notifications" ends it early, and a pause survives a restart.
+- Settings > Token usage has "Shared folder for other PCs": pick a synced folder (OneDrive or similar) on each PC, and every PC puts a copy of its token history there once a day and reads in the copies of the others. Re-reading a PC replaces its earlier rows, so nothing is counted twice; "Stop sharing" ends it, the imported histories stay.
 - An account added in Settings is named after its plan on its first read (for example "Claude · Max", "Max 2" for a second one on the same plan) instead of a number. A name you give it is never replaced.
 
 ### Changed

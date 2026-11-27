@@ -256,6 +256,50 @@ public sealed partial class SettingsViewModel
         RelabelStatsWeeklyCsvChoices();
         RefreshStatsWeeklyCsvTexts();
         RefreshStatsIndexSizeText();
+        OnPropertyChanged(nameof(SharedFolderText));
+    }
+
+    /// <summary>The folder shared with other PCs as the settings hold it ("" = off).</summary>
+    public string SharedFolder => _settings.SharedFolder ?? "";
+
+    public bool HasSharedFolder => SharedFolder.Length > 0;
+
+    /// <summary>The shared folder's path, or "Off" while none is chosen.</summary>
+    public string SharedFolderText =>
+        HasSharedFolder ? SharedFolder : LocalizationService.Instance["Settings.SharedFolder.Off"];
+
+    /// <summary>Picks the folder shared with other PCs; cancelling changes nothing.</summary>
+    [RelayCommand]
+    private void ChooseSharedFolder()
+    {
+        var picked = _askForExtraFolder();
+        if (string.IsNullOrWhiteSpace(picked) || string.Equals(picked, _settings.SharedFolder, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        _settings.SharedFolder = picked;
+        _store.RequestSave(_settings);
+        PushSharedFolder();
+    }
+
+    /// <summary>Stops sharing: this PC writes no more copies and reads none. Copies already in the folder
+    /// and histories already imported stay.</summary>
+    [RelayCommand]
+    private void TurnOffSharedFolder()
+    {
+        if (!HasSharedFolder)
+            return;
+
+        _settings.SharedFolder = "";
+        _store.RequestSave(_settings);
+        PushSharedFolder();
+    }
+
+    private void PushSharedFolder()
+    {
+        OnPropertyChanged(nameof(SharedFolder));
+        OnPropertyChanged(nameof(HasSharedFolder));
+        OnPropertyChanged(nameof(SharedFolderText));
+        SharedFolderSync.Shared?.FolderChanged();
     }
 
     /// <summary>Reads the row count and the file size of the index off the UI thread; a failing read

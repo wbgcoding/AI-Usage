@@ -664,6 +664,11 @@
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>一次性把文件夹中的 Claude Code 会话文件读入统计，例如旧的副本。已统计过的会话不会重复计算。</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>已从 {1} 导入 {0} 天的令牌历史。</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>移除</value></data>
+  <data name="Settings.SharedFolder" xml:space="preserve"><value>与其他电脑共享的文件夹</value></data>
+  <data name="Tip.Settings.SharedFolder" xml:space="preserve"><value>每台电脑每天把自己的令牌历史放到这里一次，并读取其他电脑的副本。请使用 OneDrive 等同步文件夹。副本包含项目名称。</value></data>
+  <data name="Settings.SharedFolder.Choose" xml:space="preserve"><value>选择文件夹</value></data>
+  <data name="Settings.SharedFolder.Off" xml:space="preserve"><value>关闭</value></data>
+  <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>停止共享</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>包含来自以下电脑的历史:{0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} 要求减少请求</value></data>
   <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>目前请求过多(HTTP {1})。下一次尝试会等待稍长时间。</value></data>

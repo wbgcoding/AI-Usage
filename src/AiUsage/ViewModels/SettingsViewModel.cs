@@ -739,6 +739,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         RefreshForecastLeadChoices();
 
         RebuildImportedPcs();
+        // Copies read from the shared folder add PCs while this window is open.
+        _sharedFolderSync = Stats.SharedFolderSync.Shared;
+        if (_sharedFolderSync is not null)
+            _sharedFolderSync.MachinesImported += OnSharedMachinesImported;
         RebuildQuietDays();
         RebuildProviderRows();
         // An account added or removed while this window is open gets or loses its rows right away.
@@ -761,8 +765,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Main.Tiles.CollectionChanged -= OnTilesChanged;
         Main.WindowLayerChanged -= OnMainWindowLayerChanged;
         Main.SigningOutChanged -= OnSigningOutChanged;
+        if (_sharedFolderSync is not null)
+            _sharedFolderSync.MachinesImported -= OnSharedMachinesImported;
         UnwatchTileNames();
     }
+
+    private Stats.SharedFolderSync? _sharedFolderSync;
+
+    private void OnSharedMachinesImported(object? sender, EventArgs e) => RebuildImportedPcs();
 
     private readonly List<ProviderTileViewModel> _watchedTiles = [];
 
@@ -1605,6 +1615,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         copy.WebUsagePaths = [];
         copy.StatsExtraFolders = [];
         copy.StatsWeeklyCsvFolder = "";
+        copy.SharedFolder = "";
         copy.TrayHintShown = false;
         copy.WelcomeShown = false;
         copy.ClickThroughHintShown = false;
@@ -2250,10 +2261,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         _settings.StatsWeeklyCsvFolder = edited.StatsWeeklyCsvFolder;
         _settings.StatsExtraFolders = [.. edited.StatsExtraFolders];
+        var sharedFolderChanged = !string.Equals(_settings.SharedFolder, edited.SharedFolder, StringComparison.Ordinal);
+        _settings.SharedFolder = edited.SharedFolder;
         RebuildStatsExtraFolders();
         if (Stats.StatsIndexerService.Shared is { } indexer)
             indexer.ExtraClaudeRoots = _settings.StatsExtraFolders;
         ApplyLoaded(edited, keepLocalAccountSettings: true);
+        if (sharedFolderChanged)
+            PushSharedFolder();
     }
 
     /// <summary>Raised after a reset or an import has replaced the settings and saved them, so an open
@@ -2448,6 +2463,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _loadingStatsWeeklyCsv = false;
         OnPropertyChanged(nameof(StatsWeeklyCsvFolder));
         PushStatsWeeklyCsv();
+        OnPropertyChanged(nameof(SharedFolder));
+        OnPropertyChanged(nameof(HasSharedFolder));
+        OnPropertyChanged(nameof(SharedFolderText));
         RefreshStatsDisplayChoices();
         QuietHoursEnabled = _settings.QuietHoursEnabled;
         AllDaysAllowed = _settings.AllDaysAllowed;

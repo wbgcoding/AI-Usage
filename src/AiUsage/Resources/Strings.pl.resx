@@ -705,6 +705,11 @@
   <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>Zaimportowano {0} dzień historii tokenów z {1}.</value></data>
   <data name="Settings.Backup.Imported.Few" xml:space="preserve"><value>Zaimportowano {0} dni historii tokenów z {1}.</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Settings.SharedFolder" xml:space="preserve"><value>Folder wspólny z innymi komputerami</value></data>
+  <data name="Tip.Settings.SharedFolder" xml:space="preserve"><value>Każdy komputer raz dziennie zapisuje tu swoją historię tokenów i odczytuje kopie pozostałych. Użyj folderu synchronizowanego, np. OneDrive. Kopie zawierają nazwy projektów.</value></data>
+  <data name="Settings.SharedFolder.Choose" xml:space="preserve"><value>Wybierz folder</value></data>
+  <data name="Settings.SharedFolder.Off" xml:space="preserve"><value>Wyłączone</value></data>
+  <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Przestań udostępniać</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Zawiera historię z: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} prosi o mniej żądań</value></data>
   <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Teraz zbyt wiele żądań (HTTP {1}). Następna próba poczeka trochę dłużej.</value></data>

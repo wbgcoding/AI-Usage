@@ -1077,6 +1077,34 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
+                    <!-- A folder every PC writes its own history copy into and reads the others' copies from. -->
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SharedFolder]}" Style="{StaticResource FieldLabel}"
+                               ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.SharedFolder]}"/>
+                    <DockPanel Margin="0,0,0,8" LastChildFill="True">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource AiUsageQuietButton}" Padding="8,4" Margin="8,0,0,0"
+                                Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SharedFolder.Stop]}"
+                                Visibility="{Binding HasSharedFolder, Converter={StaticResource BoolToVis}}"
+                                Command="{Binding TurnOffSharedFolderCommand}"/>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource SystemAction}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SharedFolder.Choose]}"
+                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.SharedFolder]}"
+                                Command="{Binding ChooseSharedFolderCommand}"/>
+                        <TextBlock Text="{Binding SharedFolderText, Mode=OneWay}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                                   ToolTip="{Binding SharedFolder, Mode=OneWay}" VerticalAlignment="Center"
+                                   FontSize="{StaticResource Font.Size.Small}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasSharedFolder}" Value="False">
+                                            <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </DockPanel>
+
                     <!-- Extra Claude session folders: read on every run, or once. -->
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Stats.ExtraFolders]}" Style="{StaticResource FieldLabel}"/>
                     <ItemsControl ItemsSource="{Binding StatsExtraFolders}"

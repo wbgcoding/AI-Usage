@@ -684,6 +684,11 @@
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>Importati {0} giorni di cronologia dei token da {1}.</value></data>
   <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>Importato {0} giorno di cronologia dei token da {1}.</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>Rimuovi</value></data>
+  <data name="Settings.SharedFolder" xml:space="preserve"><value>Cartella condivisa con altri PC</value></data>
+  <data name="Tip.Settings.SharedFolder" xml:space="preserve"><value>Ogni PC salva qui la sua cronologia dei token una volta al giorno e legge le copie degli altri. Usa una cartella sincronizzata come OneDrive. Le copie includono i nomi dei progetti.</value></data>
+  <data name="Settings.SharedFolder.Choose" xml:space="preserve"><value>Scegli cartella</value></data>
+  <data name="Settings.SharedFolder.Off" xml:space="preserve"><value>Disattivato</value></data>
+  <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Interrompi condivisione</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Include la cronologia di: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} chiede meno richieste</value></data>
   <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Troppe richieste al momento (HTTP {1}). Il prossimo tentativo attende un po' di più.</value></data>

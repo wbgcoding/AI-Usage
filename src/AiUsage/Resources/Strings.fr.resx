@@ -684,6 +684,11 @@
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{0} jours d'historique de tokens importés depuis {1}.</value></data>
   <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>{0} jour d'historique de tokens importé depuis {1}.</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>Retirer</value></data>
+  <data name="Settings.SharedFolder" xml:space="preserve"><value>Dossier partagé avec d'autres PC</value></data>
+  <data name="Tip.Settings.SharedFolder" xml:space="preserve"><value>Chaque PC dépose ici son historique de jetons une fois par jour et lit les copies des autres. Utilisez un dossier synchronisé comme OneDrive. Les copies contiennent les noms des projets.</value></data>
+  <data name="Settings.SharedFolder.Choose" xml:space="preserve"><value>Choisir un dossier</value></data>
+  <data name="Settings.SharedFolder.Off" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Arrêter le partage</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Inclut l'historique de : {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} demande moins de requêtes</value></data>
   <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Trop de requêtes en ce moment (HTTP {1}). La prochaine tentative attend un peu plus longtemps.</value></data>

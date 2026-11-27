@@ -396,6 +396,36 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
+    public void An_index_only_copy_imports_as_history_but_never_restores()
+    {
+        var parent = Temp();
+        var data = Path.Combine(parent, "data");
+        Directory.CreateDirectory(data);
+        Seed(data, IdA, 5);
+        var target = Temp();
+        Seed(target, IdB, 7);
+        var before = Snapshot(target);
+        var zip = Path.Combine(Temp(), "AI-Usage-copy.zip");
+
+        BackupService.CreateIndexOnly(data, zip, "1.2.3", IdA, "PC-A", Now, Temp());
+
+        Assert.Equal(["manifest.json", "stats.db"], EntryNames(zip));
+        using (var source = BackupService.OpenForImport(zip, out var importRefusal, Temp()))
+        {
+            Assert.NotNull(source);
+            Assert.Equal(BackupRefusal.None, importRefusal);
+            Assert.Equal(IdA, source.Manifest.MachineId);
+        }
+
+        Assert.Equal(BackupRefusal.NotABackup, BackupService.Inspect(zip, Temp()).Refusal);
+        BackupService.SchedulePendingRestore(target, zip);
+        Assert.Equal(RestoreOutcome.Unchanged, BackupService.ApplyPendingRestore(target, LocalNow, _ => { }));
+        var after = Snapshot(target);
+        foreach (var (name, bytes) in before)
+            Assert.Equal(bytes, after[name]);
+    }
+
+    [Fact]
     public void Two_entries_that_differ_only_in_case_refuse_the_zip()
     {
         var zip = MakeZip(Temp(), z =>

@@ -684,6 +684,11 @@
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>Imported {0} days of token history from {1}.</value></data>
   <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>Imported {0} day of token history from {1}.</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>Remove</value></data>
+  <data name="Settings.SharedFolder" xml:space="preserve"><value>Shared folder for other PCs</value></data>
+  <data name="Tip.Settings.SharedFolder" xml:space="preserve"><value>Each PC puts its token history here once a day and reads the copies of the others. Use a synced folder such as OneDrive. The copies include project names.</value></data>
+  <data name="Settings.SharedFolder.Choose" xml:space="preserve"><value>Choose folder</value></data>
+  <data name="Settings.SharedFolder.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Stop sharing</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Includes history from: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} asks for fewer requests</value></data>
   <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Too many requests right now (HTTP {1}). The next attempt waits a little longer.</value></data>
