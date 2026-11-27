@@ -18,6 +18,9 @@ internal static class SampleProviders
 
         public string DisplayName => sample.DisplayName;
 
+        // As on a PC with Codex's session files: its primary account offers the local-only switch.
+        public bool CanSkipWebSession => sample.Id == "codex";
+
         public Task<ProviderSnapshot> FetchAsync(CancellationToken ct) => Task.FromResult(sample.Snapshot);
     }
 

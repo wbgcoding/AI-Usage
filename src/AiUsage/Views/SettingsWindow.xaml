@@ -903,20 +903,20 @@
                                                 Command="{Binding DataContext.RemoveAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                 CommandParameter="{Binding ProviderId}"/>
                                     </WrapPanel>
-                                    <!-- Every account: stops all reads of it until switched back on. -->
-                                    <StackPanel Style="{StaticResource Gap.Top4}">
+                                    <!-- The two read switches share one row, each in half of it; when one
+                                         label does not fit its half they stack instead. -->
+                                    <controls:HalfWidthWrapPanel Style="{StaticResource Gap.Top4}">
+                                        <!-- Every account: stops all reads of it until switched back on. -->
                                         <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Provider.ReadingOff]}"
                                                   IsChecked="{Binding ReadingOff}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Provider.ReadingOff]}"/>
-                                    </StackPanel>
-                                    <!-- Only the primary account of a provider that has a local source
-                                         besides its web session. The switch never touches the browser
-                                         profile, so turning it off resumes the web read without a new
-                                         sign-in. -->
-                                    <StackPanel Style="{StaticResource Gap.Top4}"
-                                                Visibility="{Binding CanSkipWebSession, Converter={StaticResource BoolToVis}}">
+                                        <!-- Only the primary account of a provider that has a local source
+                                             besides its web session. The switch never touches the browser
+                                             profile, so turning it off resumes the web read without a new
+                                             sign-in. -->
                                         <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.LocalOnly]}"
+                                                  Visibility="{Binding CanSkipWebSession, Converter={StaticResource BoolToVis}}"
                                                   IsChecked="{Binding LocalOnly}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.LocalOnly]}"/>
-                                    </StackPanel>
+                                    </controls:HalfWidthWrapPanel>
                                     <!-- Claude only: the API balance lives on the Claude Console, a second
                                          site with its own sign-in. The row is always there: its status
                                          says whether and how the balance is read, and the button next to

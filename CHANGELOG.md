@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Nebula theme is darker, with a stronger violet accent.
 - A usage bar glides to a new value in a short moment instead of jumping; with Windows animations off or in high contrast it still jumps.
 - A tile dims its values after one hour without a fresh read (later at a long refresh interval: after three missed reads), not only after 12 hours; the age line above them says how old they are.
+- In Settings > Providers, "Don't read this provider" and "Use local sources only" sit side by side in one row; in a narrow window or a long translation they stack.
 
 ### Removed
 - The window opacity setting is gone: the widget is always fully opaque. The click-through overlay keeps its own fixed transparency.
