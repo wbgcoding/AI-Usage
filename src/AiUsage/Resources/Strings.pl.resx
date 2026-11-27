@@ -59,6 +59,7 @@
   <data name="State.NoLocalData.Reason" xml:space="preserve"><value>Na tym komputerze nie ma jeszcze nic do odczytania. Sprawdzam ponownie automatycznie.</value></data>
   <data name="State.SourceUnavailable.Head" xml:space="preserve"><value>Brak źródła do odczytu</value></data>
   <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Ten dostawca trzyma dane o użyciu na swoich serwerach, więc lokalnie nie ma nic do odczytania.</value></data>
+  <data name="State.ReadingOff" xml:space="preserve"><value>Nie jest odczytywany (wyłączono w Ustawieniach)</value></data>
   <data name="State.GitHubCliMissing.Reason" xml:space="preserve"><value>Ten kafelek odczytuje użycie Copilota przez GitHub CLI, którego nie ma na tym komputerze. Zainstaluj go ze strony cli.github.com i zaloguj się poleceniem "gh auth login".</value></data>
   <data name="State.GitHubCliMissing.Head" xml:space="preserve"><value>Brak GitHub CLI</value></data>
   <data name="State.GitHubCliMissing.Action" xml:space="preserve"><value>Otwórz stronę pobierania</value></data>
@@ -805,6 +806,8 @@
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Powiadamia, gdy użycie tego okna osiągnie wartość ustawioną na suwaku.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Pokazuje lub ukrywa pasek tego okna na kafelku dostawcy.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Odczytuje dane tego dostawcy tylko z plików na tym komputerze i pomija sesję internetową. Po wyłączeniu opcji odczyt przez internet wznawia się bez ponownego logowania.</value></data>
+  <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Nie odczytuj tego dostawcy</value></data>
+  <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Wstrzymuje każdy odczyt tego dostawcy, dopóki go ponownie nie włączysz. W tym czasie brak wartości, powiadomień i historii.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>Okres, który okno statystyk pokazuje po otwarciu.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Pokazuje lub ukrywa tę sekcję w oknie statystyk.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Dzień tygodnia, w którym zapisywany jest plik CSV.</value></data>

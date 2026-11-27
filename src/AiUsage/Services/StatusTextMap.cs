@@ -19,6 +19,7 @@ public static class StatusTextMap
         ["Status_NoLocalData_Reason"] = "State.NoLocalData.Reason",
         ["Status_SourceUnavailable_Headline"] = "State.SourceUnavailable.Head",
         ["Status_SourceUnavailable_Reason"] = "State.SourceUnavailable.Reason",
+        ["Status_ReadingOff_Headline"] = "State.ReadingOff",
         ["Status_NotSignedIn_Headline"] = "State.NotSignedIn.Head",
         ["Status_NotSignedIn_Reason"] = "State.NotSignedIn.Reason",
         ["Status_Blocked_Headline"] = "State.Blocked.Head",

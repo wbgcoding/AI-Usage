@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gemini now reads live numbers only through the app's own browser sign-in and no longer uses the Antigravity CLI's sign-in or asks Google for a token; without a browser sign-in the Gemini tile asks you to sign in. Token statistics still come from the local conversation files.
 - The hidden browsers that read your usage start with fewer parts (no graphics acceleration, no extensions, one page process), which lowers their memory use. The log notes the process count and memory of the whole browser for the first reads of each account.
 - Claude and Codex are read without a browser after the first successful read: the app takes the signed-in session's cookies into memory only (never saved, never logged), closes the hidden browser at once and asks the usage addresses directly. A refusal, a challenge page or an answer that is not data drops the cookies and the browser reads again as before.
+- Settings has a new checkbox per provider, "Don't read this provider": while it is on, the app makes no read for that provider and shows no values, notifications or history for it, and its hidden browser is closed at once. Switching it off reads again.
 
 ### Fixed
 - The history chart and its forecast no longer draw a line for a window you hid on the tile (for example a model window, the 5-hour or the weekly limit); showing it again brings the line back. The previous-week line follows the same rule.

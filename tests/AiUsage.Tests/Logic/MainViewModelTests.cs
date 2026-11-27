@@ -22,6 +22,10 @@ public partial class MainViewModelTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
+    // Lives here, in the class that carries the shared-state collection, so the partial files can
+    // compare with a localized text without reading the language themselves.
+    private static string Localized(string key) => LocalizationService.Instance[key];
+
     private readonly List<DisposableTestDirectory> _tempDirectories = [];
 
     private string TempDirectory()

@@ -732,6 +732,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             SupportsInAppSignIn = provider.SupportsInAppSignIn,
             CanSkipWebSession = canSkipWebSession,
             LocalOnly = canSkipWebSession && (providerSettings?.LocalOnly ?? false),
+            ReadingOff = providerSettings?.ReadingOff ?? false,
             DisconnectsLocalSignIn = provider.SupportsSignOut,
             SupportsAddAccount = provider.SupportsMultipleAccounts,
             ReadLocations = provider.ReadLocations,
@@ -761,6 +762,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         if (provider is ClaudeProvider)
             tile.HasConsoleSession = ConsoleProfileExists(provider.AccountKey);
         tile.LocalOnlyChanged += (_, value) => SetLocalOnly(tile.ProviderId, value);
+        tile.ReadingOffChanged += (_, value) => SetReadingOff(tile.ProviderId, value);
         tile.BarColorModeChanged += (_, value) => SetBarColorMode(tile.ProviderId, value);
         tile.OtherWindowVisibilityChanged += (_, _) => SetHiddenWindows(tile.ProviderId, tile.HiddenWindows);
         tile.WindowToggles.CollectionChanged += (_, _) =>
@@ -809,7 +811,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     /// <summary>The restored reading of one tile, or null when its account is disconnected or the history
     /// holds nothing recent.</summary>
     private ProviderSnapshot? LastRecordedReadingFor(string accountKey, DateTimeOffset now) =>
-        IsAccountDisconnected(accountKey) ? null : LastRecordedReading(accountKey, now);
+        IsAccountNotRead(accountKey) ? null : LastRecordedReading(accountKey, now);
 
     private void ApplyLastReading(ProviderTileViewModel tile, ProviderSnapshot reading, ProviderSnapshot? failureToKeep = null)
     {
@@ -885,7 +887,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 if (readings[index] is { } reading
                     && (!tile.HasReceivedSnapshot || failure is not null)
                     && _tilesById.TryGetValue(tile.ProviderId, out var current) && ReferenceEquals(current, tile)
-                    && !IsAccountDisconnected(tile.ProviderId))
+                    && !IsAccountNotRead(tile.ProviderId))
                 {
                     ApplyLastReading(tile, reading, failure);
                 }
@@ -1127,7 +1129,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
         PausedUntil = _scheduler.PausedUntil;
         CatchUpAfterNetworkHold();
-        _scheduler.Tick(IsTileHidden, RefreshAttended, IsAccountDisconnected, _lifetimeCts.Token);
+        _scheduler.Tick(IsTileHidden, RefreshAttended, IsAccountNotRead, _lifetimeCts.Token);
         RefreshWindowTokens(now);
         EvaluateBeforeReset(now);
         if (OrderedByUsage)
@@ -1147,7 +1149,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
         try
         {
-            _scheduler.RefreshNow(IsTileHidden, RefreshAttended, IsAccountDisconnected, _lifetimeCts.Token);
+            _scheduler.RefreshNow(IsTileHidden, RefreshAttended, IsAccountNotRead, _lifetimeCts.Token);
         }
         finally
         {
@@ -1159,7 +1161,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     /// <summary>The network came back: reads again, at once, the providers whose last attempt failed
     /// for lack of a connection (see <see cref="RefreshScheduler.RefreshNetworkFailed"/>).</summary>
     public void RefreshNetworkFailed() =>
-        _scheduler.RefreshNetworkFailed(IsTileHidden, RefreshAttended, IsAccountDisconnected, _lifetimeCts.Token);
+        _scheduler.RefreshNetworkFailed(IsTileHidden, RefreshAttended, IsAccountNotRead, _lifetimeCts.Token);
 
     private readonly object _windowTokensApplyLock = new();
 
@@ -1311,6 +1313,15 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _removingAccounts.Contains(accountKey)
         || _signingOutAccounts.Contains(accountKey)
         || (_settings.Providers.TryGetValue(accountKey, out var providerSettings) && providerSettings.Disconnected);
+
+    /// <summary>One account's "don't read this provider" flag (<see cref="ProviderSettings.ReadingOff"/>).</summary>
+    internal bool IsAccountReadingOff(string accountKey) =>
+        _settings.Providers.TryGetValue(accountKey, out var providerSettings) && providerSettings.ReadingOff;
+
+    /// <summary>Whether an account is read at all: false for a disconnected one and for one the person
+    /// switched off. This is the predicate the scheduler skips by, and the one a late result is checked
+    /// against, so both kinds of "no read" behave the same everywhere.</summary>
+    internal bool IsAccountNotRead(string accountKey) => IsAccountDisconnected(accountKey) || IsAccountReadingOff(accountKey);
 
     /// <summary>Whether an account still has a tile and is not being removed: a sign-out or sign-in
     /// that finishes after (or during) a removal must not re-create anything for it.</summary>
@@ -1561,6 +1572,53 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _settingsStore.RequestSave(_settings);
     }
 
+    private static ProviderSnapshot ReadingOffSnapshot(string accountKey, DateTimeOffset at) =>
+        new(accountKey, [], null, SourceKind.None, at, null, ProviderStatus.SourceUnavailable,
+            new ProviderError(ErrorPresenter.ReadingOffReason));
+
+    /// <summary>Persists the per-account "don't read this provider" switch. Switching off stops an
+    /// unfinished read, shows the plain "not read" state at once (the numbers go, nothing is recorded or
+    /// notified from now on) and releases the account's hidden browser; switching on refreshes the
+    /// account right away, its sign-in untouched.</summary>
+    private void SetReadingOff(string providerId, bool value)
+    {
+        GetOrCreateProviderSettings(providerId).ReadingOff = value;
+        _settingsStore.RequestSave(_settings);
+        if (!_tilesById.TryGetValue(providerId, out var tile))
+            return;
+
+        if (!value)
+        {
+            RefreshProvider(providerId);
+            return;
+        }
+
+        var now = DateTimeOffset.Now;
+        tile.Apply(ReadingOffSnapshot(providerId, now), now, keepLastValues: false);
+        _lastStatusById[providerId] = ProviderStatus.SourceUnavailable;
+        _statusReadings[providerId] = (ProviderStatus.SourceUnavailable, [], null, null);
+        _forecastInputs.Remove(providerId);
+        QueueStatusFile(now);
+        _ = StopReadingAsync(providerId);
+    }
+
+    /// <summary>Cancels what is running for a switched-off account and closes its hidden browser now
+    /// instead of after the idle span.</summary>
+    private async Task StopReadingAsync(string accountKey)
+    {
+        try
+        {
+            await _scheduler.CancelProvider(accountKey);
+            if (IsAccountReadingOff(accountKey) && _webRunners.TryGetValue(accountKey, out var runner)
+                && runner is WebSessionScriptRunner web)
+                await web.ReleaseBrowserAsync();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _logService?.LogError($"Releasing the browser of {accountKey} failed ({ex.GetType().Name}).");
+        }
+    }
+
     private bool _localOnlyFromSettings;
 
     /// <summary>Applies a stored local-only value (settings import or reset) to a tile: the same
@@ -1724,6 +1782,12 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     // thread, and none of this work may run partly on the pool thread and partly on the UI thread.
     internal void OnSnapshotReady(ProviderSnapshot snapshot)
     {
+        // The scheduler answers a skipped account with a not-signed-in snapshot; for an account the
+        // person switched off that would read as a missing sign-in, so it becomes its own plain state.
+        var readingOffSnapshot = snapshot.Status == ProviderStatus.NotSignedIn && IsAccountReadingOff(snapshot.ProviderId);
+        if (readingOffSnapshot)
+            snapshot = ReadingOffSnapshot(snapshot.ProviderId, snapshot.FetchedAt);
+
         // NotSignedIn joins Failed/Blocked here once a provider can name why its primary source was
         // skipped (see ProviderSnapshot.SkipReasonWord) - the word is already provider-neutral, never
         // a token or a path, so it is as safe to log as the reason key next to it.
@@ -1762,7 +1826,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             // Same for a fetch that finished after its account was signed out: the tile keeps the
             // not-signed-in state and nothing is recorded. The scheduler's own not-signed-in answer
             // for a disconnected account still applies (it is what a restart shows).
-            if (snapshot.Status != ProviderStatus.NotSignedIn && IsAccountDisconnected(snapshot.ProviderId))
+            if (snapshot.Status != ProviderStatus.NotSignedIn && !readingOffSnapshot && IsAccountNotRead(snapshot.ProviderId))
                 return;
 
             var hadValues = tile.LastSuccessAt is not null;
@@ -1771,7 +1835,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             tile.Apply(
                 snapshot, now, ResolvedThresholds(snapshot.ProviderId), _settings.ShowAttentionMark,
                 refreshInterval: TimeSpan.FromSeconds(_settings.RefreshSeconds),
-                keepLastValues: !IsAccountDisconnected(snapshot.ProviderId));
+                keepLastValues: !IsAccountNotRead(snapshot.ProviderId));
             if (OrderedByUsage)
                 ApplyTileOrder();
             TrackPlan(tile, snapshot, now);
@@ -1780,7 +1844,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             if (snapshot.Status == ProviderStatus.Ok)
                 _signInAlerted.Remove(snapshot.ProviderId);
             // Local-only skips the web route on purpose: its empty tile is the user's own choice, no alert.
-            else if (repeatedNotSignedIn && hadValues && !tile.LocalOnly && !IsAccountDisconnected(snapshot.ProviderId)
+            else if (repeatedNotSignedIn && hadValues && !tile.LocalOnly && !IsAccountNotRead(snapshot.ProviderId)
                 && GetOrCreateProviderSettings(snapshot.ProviderId).NotificationsEnabled
                 && !QuietHours.IsQuiet(_settings, now) && _signInAlerted.Add(snapshot.ProviderId))
                 SignInExpiredRaised?.Invoke(new SignInExpiredNotification(snapshot.ProviderId, displayName, tile.SupportsInAppSignIn));

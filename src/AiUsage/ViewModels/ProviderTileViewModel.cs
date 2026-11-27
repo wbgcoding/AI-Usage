@@ -314,6 +314,15 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
 
     partial void OnLocalOnlyChanged(bool value) => LocalOnlyChanged?.Invoke(this, value);
 
+    /// <summary>The per-account "don't read this provider" switch (<see cref="ProviderSettings.ReadingOff"/>);
+    /// the view model behind it stops and resumes the reads.</summary>
+    [ObservableProperty]
+    private bool readingOff;
+
+    public event EventHandler<bool>? ReadingOffChanged;
+
+    partial void OnReadingOffChanged(bool value) => ReadingOffChanged?.Invoke(this, value);
+
     /// <summary>Whether this tile shows a connect/disconnect pair at all - true for every provider
     /// <see cref="SupportsInAppSignIn"/> already covers, plus Copilot, which disconnects the GitHub
     /// CLI read this app makes rather than a web session of its own (see <see

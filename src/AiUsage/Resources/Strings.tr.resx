@@ -55,6 +55,7 @@
   <data name="State.NoLocalData.Reason" xml:space="preserve"><value>Bu bilgisayarda henüz okunacak bir şey yok. Otomatik olarak yeniden denenecek.</value></data>
   <data name="State.SourceUnavailable.Head" xml:space="preserve"><value>Okunabilir kaynak yok</value></data>
   <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Bu sağlayıcı kullanım rakamlarını kendi sunucularında tutuyor, bu yüzden yerelde okunacak bir şey yok.</value></data>
+  <data name="State.ReadingOff" xml:space="preserve"><value>Okunmuyor (Ayarlar'da kapatıldı)</value></data>
   <data name="State.GitHubCliMissing.Reason" xml:space="preserve"><value>Bu kutucuk Copilot kullanımını GitHub CLI üzerinden okur, ancak bu bilgisayarda yüklü değil. cli.github.com adresinden yükle ve "gh auth login" ile oturum aç.</value></data>
   <data name="State.GitHubCliMissing.Head" xml:space="preserve"><value>GitHub CLI eksik</value></data>
   <data name="State.GitHubCliMissing.Action" xml:space="preserve"><value>İndirme sayfasını aç</value></data>
@@ -762,6 +763,8 @@
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Bu pencerenin kullanımı kaydırıcıdaki değere ulaştığında bildirir.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Sağlayıcının kutucuğunda bu pencerenin çubuğunu gösterir veya gizler.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Bu sağlayıcının verilerini yalnızca bu bilgisayardaki dosyalardan okur ve web oturumunu kullanmaz. Seçenek kapatılınca yeniden oturum açmadan web üzerinden veri okumaya devam eder.</value></data>
+  <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Bu sağlayıcıyı sorgulama</value></data>
+  <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Yeniden açana kadar bu sağlayıcının her türlü okunmasını durdurur. Bu sürede değer, bildirim veya geçmiş olmaz.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>İstatistik penceresinin açıldığında gösterdiği dönem.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Bu bölümü istatistik penceresinde gösterir veya gizler.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>CSV dosyasının kaydedildiği haftanın günü.</value></data>

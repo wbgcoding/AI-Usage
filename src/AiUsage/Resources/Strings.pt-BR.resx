@@ -57,6 +57,7 @@
   <data name="State.NoLocalData.Reason" xml:space="preserve"><value>Ainda não há nada para ler neste PC. Uma nova verificação será feita automaticamente.</value></data>
   <data name="State.SourceUnavailable.Head" xml:space="preserve"><value>Nenhuma fonte legível</value></data>
   <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Este provedor mantém os números de uso nos servidores dele, então não há nada para ler localmente.</value></data>
+  <data name="State.ReadingOff" xml:space="preserve"><value>Não consultado (desativado nas Configurações)</value></data>
   <data name="State.GitHubCliMissing.Reason" xml:space="preserve"><value>Este bloco lê o uso do Copilot pela CLI do GitHub, que não está instalada neste PC. Instale-a em cli.github.com e entre com "gh auth login".</value></data>
   <data name="State.GitHubCliMissing.Head" xml:space="preserve"><value>CLI do GitHub ausente</value></data>
   <data name="State.GitHubCliMissing.Action" xml:space="preserve"><value>Abrir página de download</value></data>
@@ -783,6 +784,8 @@
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Avisa quando o uso desta janela atinge o valor do controle deslizante.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Mostra ou oculta a barra desta janela no bloco do provedor.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Lê os dados deste provedor somente dos arquivos neste PC e ignora a sessão web. Ao desativar a opção, a leitura pela web é retomada sem novo login.</value></data>
+  <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Não consultar este provedor</value></data>
+  <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Interrompe toda consulta a este provedor até você ativá-lo de novo. Enquanto isso, sem valores, notificações ou histórico.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>O período que a janela de estatísticas mostra ao abrir.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Mostra ou oculta esta seção na janela de estatísticas.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Dia da semana em que o arquivo CSV é salvo.</value></data>

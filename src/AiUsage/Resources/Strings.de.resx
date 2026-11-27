@@ -57,6 +57,7 @@
   <data name="State.NoLocalData.Reason" xml:space="preserve"><value>Auf diesem PC ist noch nichts auslesbar. Es wird automatisch weiter geprüft.</value></data>
   <data name="State.SourceUnavailable.Head" xml:space="preserve"><value>Keine auslesbare Quelle</value></data>
   <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Dieser Anbieter hält seine Verbrauchswerte auf seinen Servern, lokal ist nichts auslesbar.</value></data>
+  <data name="State.ReadingOff" xml:space="preserve"><value>Wird nicht abgefragt (in den Einstellungen ausgeschaltet)</value></data>
   <data name="State.GitHubCliMissing.Reason" xml:space="preserve"><value>Diese Kachel liest den Copilot-Verbrauch über die GitHub-CLI, die auf diesem PC nicht installiert ist. Installiere sie von cli.github.com und melde dich mit „gh auth login“ an.</value></data>
   <data name="State.GitHubCliMissing.Head" xml:space="preserve"><value>GitHub-CLI fehlt</value></data>
   <data name="State.GitHubCliMissing.Action" xml:space="preserve"><value>Downloadseite öffnen</value></data>
@@ -782,6 +783,8 @@
   <data name="Tip.Settings.WindowThreshold" xml:space="preserve"><value>Meldet sich, wenn die Auslastung dieses Fensters den Wert am Regler erreicht.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Blendet den Balken dieses Fensters in der Kachel des Anbieters ein oder aus.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Liest diesen Anbieter nur aus Dateien auf diesem PC und lässt seine Websitzung aus. Ausschalten nimmt das Lesen im Web ohne neue Anmeldung wieder auf.</value></data>
+  <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Diesen Anbieter nicht abfragen</value></data>
+  <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Stoppt jede Abfrage dieses Anbieters, bis du es wieder einschaltest. Solange gibt es keine Werte, Meldungen oder Verlauf.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>Der Zeitraum, den das Statistikfenster beim Öffnen zeigt.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Blendet diesen Abschnitt im Statistikfenster ein oder aus.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Wochentag, an dem die CSV-Datei gespeichert wird.</value></data>

@@ -496,6 +496,11 @@ public sealed class ProviderSettings
     /// turning it off again resumes the web read without a new sign-in.</summary>
     public bool LocalOnly { get; set; }
 
+    /// <summary>Whether this account is not read at all: no source is asked, nothing is recorded or
+    /// notified, and its hidden browser is released at once. Default off. Unlike <see cref="Disconnected"/>
+    /// it keeps the sign-in and every stored profile, so switching it back on reads again straight away.</summary>
+    public bool ReadingOff { get; set; }
+
     /// <summary>Row labels (<see cref="Models.UsageWindow.Label"/>, a resource key or a literal
     /// provider-supplied name) hidden from this tile - only ever applies to <see
     /// cref="WindowKind.Other"/> rows, which is the one kind a provider can report more than one of.

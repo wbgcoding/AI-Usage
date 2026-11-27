@@ -76,6 +76,24 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void ReadingOff_survives_a_save_and_load_and_defaults_to_off()
+    {
+        var directory = TempDirectory();
+        using var store = new SettingsStore(directory);
+        var original = new AppSettings();
+        original.Providers["claude"].ReadingOff = true;
+        _ = original.Providers["codex"];
+        store.SaveNow(original);
+
+        using var reloadStore = new SettingsStore(directory);
+        var loaded = reloadStore.Load();
+
+        Assert.True(loaded.Providers["claude"].ReadingOff);
+        Assert.False(loaded.Providers["codex"].ReadingOff);
+        Assert.False(new ProviderSettings().ReadingOff);
+    }
+
+    [Fact]
     public void Load_takes_an_unknown_stored_credit_route_as_none_and_keeps_the_other_settings()
     {
         var directory = TempDirectory();

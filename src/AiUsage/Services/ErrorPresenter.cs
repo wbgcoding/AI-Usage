@@ -35,6 +35,10 @@ public static class ErrorPresenter
         ProviderStatus status, ProviderError? error, SourceKind sourceKind = SourceKind.WebSession,
         bool canSignInOnWeb = false, string? providerId = null)
     {
+        // An account the person switched off is no failure and offers no action: one plain line.
+        if (status == ProviderStatus.SourceUnavailable && error?.ReasonKey == ReadingOffReason)
+            return ("Status_ReadingOff_Headline", "Status_Ok_Reason", null);
+
         var (headlineKey, defaultReasonKey, defaultActionKey) = status switch
         {
             ProviderStatus.Ok => ("Status_Ok_Headline", "Status_Ok_Reason", (string?)null),
@@ -59,6 +63,10 @@ public static class ErrorPresenter
     }
 
     private const string GenericFailedReason = "Status_Failed_Reason";
+
+    /// <summary>The reason key a snapshot of an account the person switched off carries
+    /// (<see cref="Models.ProviderSettings.ReadingOff"/>).</summary>
+    internal const string ReadingOffReason = "Status_ReadingOff_Reason";
 
     /// <summary>The reason key of the Codex hint on a stale tile that reads the local files only.</summary>
     internal const string CodexLocalReason = "Status_Stale_CodexLocal_Reason";
