@@ -24,6 +24,27 @@ internal static class UpdateDialogs
             result = new UpdateInstallResult(UpdateOutcome.DownloadFailed, update.ReleaseUrl);
         }
 
+        ShowResult(owner, result);
+    }
+
+    /// <summary>An automatic install on a locked screen stays silent unless the user has to act: the new
+    /// version waits for a restart, or the old program file needs its name back.</summary>
+    public static async Task InstallOnLockAsync(Window owner, UpdateNoticeViewModel update)
+    {
+        try
+        {
+            var result = await update.InstallOnLockAsync(CancellationToken.None);
+            if (result?.Outcome is UpdateOutcome.InstalledRestartNeeded or UpdateOutcome.SwapFailedRestoreNeeded)
+                ShowResult(owner, result);
+        }
+        catch (Exception ex)
+        {
+            LogService.Shared.LogError($"Automatic update failed ({ex.GetType().Name}): {ex.Message}");
+        }
+    }
+
+    private static void ShowResult(Window owner, UpdateInstallResult result)
+    {
         if (result.Outcome == UpdateOutcome.Started)
             return;
 

@@ -193,6 +193,12 @@ public sealed class UpdateHost(Action exitApplication) : IUpdateHost
 
     private const string RelaunchSwitch = " /RELAUNCH=1";
 
+    /// <summary>True when an update of this copy would start a per-machine setup that asks for
+    /// administrator rights; the portable copy and a per-user install never ask.</summary>
+    internal static bool NeedsAdminPrompt() =>
+        AppInfo.IsInstalled && !Environment.IsPrivilegedProcess
+        && BuildSetupArguments(Environment.ProcessPath).Contains("/ALLUSERS", StringComparison.OrdinalIgnoreCase);
+
     private static bool SameFolder(string? recorded, string directory)
     {
         if (string.IsNullOrWhiteSpace(recorded)) return false;

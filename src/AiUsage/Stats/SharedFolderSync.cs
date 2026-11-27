@@ -312,6 +312,8 @@ public sealed class SharedFolderSync : IDisposable
         if (!Directory.Exists(input.Folder))
             return result with { Failure = "the folder is not there" };
 
+        // An automatic update waits while the copy is written or read.
+        using var activity = BackupActivity.Begin();
         var wrote = false;
         string? failure = null;
         try

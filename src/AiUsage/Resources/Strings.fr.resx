@@ -328,6 +328,7 @@
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Aucun seuil personnalisé. Chaque agent utilise les valeurs ci-dessus.</value></data>
   <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Cet agent a déjà une valeur personnalisée pour cette fenêtre.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Chercher les mises à jour chaque jour</value></data>
+  <data name="Settings.AutoUpdate" xml:space="preserve"><value>Mettre à jour pendant le verrouillage</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Pas de notifications entre</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>et</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
@@ -804,6 +805,7 @@
   <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Heure de la journée à laquelle le fichier CSV est enregistré.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Lance AI-Usage quand tu ouvres une session Windows.</value></data>
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Cherche une version plus récente une fois par jour et te prévient s'il y en a une.</value></data>
+  <data name="Tip.Settings.AutoUpdate" xml:space="preserve"><value>Installe une version plus récente d'elle-même pendant que l'écran est verrouillé. Uniquement les mises à jour signées ; l'application redémarre au même endroit.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Une combinaison de touches qui affiche ou masque la fenêtre depuis n'importe quelle app. Clique dans la zone ci-dessous et appuie sur les touches.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Langue de l'app. Système suit la langue d'affichage de Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Durée de conservation de l'historique d'utilisation. Les entrées plus anciennes sont supprimées.</value></data>

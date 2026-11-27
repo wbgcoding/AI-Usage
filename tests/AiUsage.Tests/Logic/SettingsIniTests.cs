@@ -28,7 +28,7 @@ public class SettingsIniTests
         nameof(AppSettings.AttentionMaxAgeMinutes), nameof(AppSettings.QuietHoursEnabled), nameof(AppSettings.QuietHoursStart),
         nameof(AppSettings.QuietHoursEnd), nameof(AppSettings.AllDaysAllowed), nameof(AppSettings.QuietDays),
         nameof(AppSettings.HotkeyEnabled), nameof(AppSettings.Hotkey), nameof(AppSettings.ShowTileTokenCost),
-        nameof(AppSettings.NotifyBeforeReset), nameof(AppSettings.CheckForUpdates), nameof(AppSettings.SaveEnergyOnBattery),
+        nameof(AppSettings.NotifyBeforeReset), nameof(AppSettings.CheckForUpdates), nameof(AppSettings.AutoInstallUpdates), nameof(AppSettings.SaveEnergyOnBattery),
         nameof(AppSettings.Providers),
     ];
 
@@ -69,6 +69,7 @@ public class SettingsIniTests
         ("general", "theme", "Dark"),
         ("general", "mica", "off"),
         ("general", "check_for_updates", "off"),
+        ("general", "auto_install_updates", "off"),
         ("general", "refresh_seconds", "45"),
         ("general", "tooltips", "off"),
         ("general", "hotkey_enabled", "on"),
@@ -147,6 +148,7 @@ public class SettingsIniTests
         Assert.False(fresh.DefaultThresholdWeeklyEnabled);
         Assert.Equal(["D:\\Sessions", "E:\\More"], fresh.StatsExtraFolders);
         Assert.Equal(@"D:\OneDrive\AI-Usage", fresh.SharedFolder);
+        Assert.False(fresh.AutoInstallUpdates);
         Assert.False(fresh.Providers["codex"].Visible);
         Assert.Equal("Work", fresh.Providers["codex"].AccountName);
         Assert.Equal(30, fresh.Providers["codex"].RefreshMinutes);

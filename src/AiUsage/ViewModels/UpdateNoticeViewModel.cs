@@ -1,5 +1,6 @@
 using AiUsage.Models;
 using AiUsage.Services;
+using AiUsage.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AiUsage.ViewModels;
@@ -40,6 +41,15 @@ public sealed partial class UpdateNoticeViewModel : ObservableObject
 
     /// <summary>Test seam for the clock the daily check compares against.</summary>
     internal Func<DateTimeOffset> Now { get; set; } = () => DateTimeOffset.UtcNow;
+
+    /// <summary>True while a backup, restore or history import runs: an automatic install waits for the next lock.</summary>
+    internal Func<bool> InstallBlocked { get; set; } = () => BackupActivity.IsBusy;
+
+    /// <summary>True when the setup would ask for administrator rights, which nobody can confirm on a locked screen.</summary>
+    internal Func<bool> NeedsAdminPrompt { get; set; } = UpdateHost.NeedsAdminPrompt;
+
+    // The release an automatic install was already tried for; a failed one is not retried on every lock.
+    private string? _autoTriedTag;
 
     /// <summary>The version a newer release carries (without the "v"), null while there is none.</summary>
     [ObservableProperty]
@@ -122,6 +132,35 @@ public sealed partial class UpdateNoticeViewModel : ObservableObject
         {
             IsInstalling = false;
         }
+    }
+
+    /// <summary>The screen was locked: installs a known newer release on its own when the user allows it.
+    /// It goes through <see cref="InstallAsync"/>, so the signature check of the update installer is the
+    /// same gate as for a click. Returns null when nothing was tried; a failure only leaves the notice
+    /// for a manual install, and the same release is not tried again in this session.</summary>
+    public async Task<UpdateInstallResult?> InstallOnLockAsync(CancellationToken ct)
+    {
+        if (!_settings.AutoInstallUpdates || !HasUpdate || IsInstalling || _settings.KnownLatestTag is not { } tag
+            || string.Equals(tag, _autoTriedTag, StringComparison.OrdinalIgnoreCase)
+            || !NetworkAllowed() || InstallBlocked() || NeedsAdminPrompt())
+            return null;
+
+        _autoTriedTag = tag;
+        UpdateInstallResult result;
+        try
+        {
+            result = await InstallAsync(ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            LogService.Shared.LogError($"Automatic update failed ({ex.GetType().Name}): {ex.Message}");
+            result = new UpdateInstallResult(UpdateOutcome.DownloadFailed, ReleaseUrl);
+        }
+
+        if (result.Outcome is not (UpdateOutcome.Started or UpdateOutcome.AlreadyCurrent))
+            LogService.Shared.LogInfo($"Automatic update to {tag} did not install ({result.Outcome}); the update notice stays for a manual install.");
+
+        return result;
     }
 
     private void Record(UpdateCheck.Release release)

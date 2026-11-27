@@ -328,6 +328,7 @@
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Nessuna soglia personalizzata. Ogni agente usa i valori qui sopra.</value></data>
   <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Questo agente ha già un valore personalizzato per questa finestra.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Cerca aggiornamenti ogni giorno</value></data>
+  <data name="Settings.AutoUpdate" xml:space="preserve"><value>Aggiorna a schermo bloccato</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Nessuna notifica tra le</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>e le</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
@@ -804,6 +805,7 @@
   <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Ora del giorno in cui viene salvato il file CSV.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Avvia AI-Usage quando accedi a Windows.</value></data>
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Cerca una versione più recente una volta al giorno e ti avvisa quando ce n'è una.</value></data>
+  <data name="Tip.Settings.AutoUpdate" xml:space="preserve"><value>Installa da sola una versione più recente mentre lo schermo è bloccato. Solo aggiornamenti firmati; l'app si riavvia nella stessa posizione.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Una combinazione di tasti che mostra o nasconde la finestra da qualsiasi app. Clicca nella casella qui sotto e premi i tasti.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Lingua dell'app. Sistema segue la lingua di visualizzazione di Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Per quanto tempo viene conservata la cronologia di utilizzo. Le voci più vecchie vengono eliminate.</value></data>

@@ -334,6 +334,7 @@
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Niciun prag propriu. Fiecare agent folosește valorile de mai sus.</value></data>
   <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Acest agent are deja o valoare proprie pentru această fereastră.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Caută zilnic actualizări</value></data>
+  <data name="Settings.AutoUpdate" xml:space="preserve"><value>Actualizează când ecranul e blocat</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Fără notificări între</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>și</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
@@ -825,6 +826,7 @@
   <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Ora din zi la care se salvează fișierul CSV.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Pornește AI-Usage când te conectezi la Windows.</value></data>
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Caută o versiune mai nouă o dată pe zi și te anunță când există una.</value></data>
+  <data name="Tip.Settings.AutoUpdate" xml:space="preserve"><value>Instalează singură o versiune mai nouă cât timp ecranul este blocat. Doar actualizări semnate; aplicația repornește în același loc.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>O combinație de taste care afișează sau ascunde fereastra din orice aplicație. Fă clic în caseta de mai jos și apasă tastele.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Limba aplicației. Sistem urmează limba de afișare din Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Cât timp este păstrat istoricul de consum. Intrările mai vechi sunt șterse.</value></data>

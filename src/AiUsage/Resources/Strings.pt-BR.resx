@@ -328,6 +328,7 @@
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Nenhum limite próprio. Todos os agentes usam os valores acima.</value></data>
   <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>Este agente já tem um valor próprio para esta janela.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Verificar atualizações todo dia</value></data>
+  <data name="Settings.AutoUpdate" xml:space="preserve"><value>Atualizar com a tela bloqueada</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Sem avisos entre</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>e</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
@@ -804,6 +805,7 @@
   <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Horário do dia em que o arquivo CSV é salvo.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Inicia o AI-Usage quando você entra no Windows.</value></data>
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Procura uma versão mais nova uma vez por dia e avisa quando houver uma.</value></data>
+  <data name="Tip.Settings.AutoUpdate" xml:space="preserve"><value>Instala uma versão mais nova sozinho enquanto a tela está bloqueada. Somente atualizações assinadas; o aplicativo reinicia no mesmo lugar.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Uma combinação de teclas que mostra ou oculta a janela a partir de qualquer app. Clique na caixa abaixo e pressione as teclas.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Idioma do app. Sistema segue o idioma de exibição do Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Por quanto tempo o histórico de uso é mantido. Entradas mais antigas são excluídas.</value></data>

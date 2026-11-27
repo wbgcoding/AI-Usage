@@ -59,6 +59,8 @@ public static class SettingsIni
                 s => Flag(s.Autostart), (s, v) => SetFlag(v, x => s.Autostart = x)),
             new("check_for_updates", "Look for a newer version once a day: on or off",
                 s => Flag(s.CheckForUpdates), (s, v) => SetFlag(v, x => s.CheckForUpdates = x)),
+            new("auto_install_updates", "Install signed updates while the screen is locked: on or off",
+                s => Flag(s.AutoInstallUpdates), (s, v) => SetFlag(v, x => s.AutoInstallUpdates = x)),
             new("save_energy_on_battery", "On battery read half as often, local files only in energy saver: on or off",
                 s => Flag(s.SaveEnergyOnBattery), (s, v) => SetFlag(v, x => s.SaveEnergyOnBattery = x)),
             new("refresh_seconds", $"How often local files are read, in seconds: {SettingsRanges.MinRefreshSeconds} to {SettingsRanges.MaxRefreshSeconds}",

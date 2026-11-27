@@ -689,7 +689,12 @@ public partial class MainWindow : Window, IDisposable
         switch (e.Reason)
         {
             case SessionSwitchReason.SessionLock:
-                Dispatcher.BeginInvoke(() => SetSessionLocked(true));
+                Dispatcher.BeginInvoke(async () =>
+                {
+                    SetSessionLocked(true);
+                    if (!_reallyClosing)
+                        await UpdateDialogs.InstallOnLockAsync(this, ViewModel.Update);
+                });
                 break;
             case SessionSwitchReason.SessionUnlock:
                 Dispatcher.BeginInvoke(() => SetSessionLocked(false));

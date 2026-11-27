@@ -322,6 +322,7 @@
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>個別のしきい値はありません。すべてのエージェントが上の値を使います。</value></data>
   <data name="Settings.Threshold.Duplicate" xml:space="preserve"><value>このエージェントには、この枠の個別の値がすでにあります。</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>毎日アップデートを確認</value></data>
+  <data name="Settings.AutoUpdate" xml:space="preserve"><value>画面ロック中に自動で更新</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>通知しない時間帯</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>から</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value>まで</value></data>
@@ -783,6 +784,7 @@
   <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>CSVファイルを保存する時刻です。</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Windowsにサインインしたときに AI-Usage を起動します。</value></data>
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>1日に1回新しいバージョンを確認し、あれば知らせます。</value></data>
+  <data name="Tip.Settings.AutoUpdate" xml:space="preserve"><value>画面のロック中に新しいバージョンを自動でインストールします。署名済みの更新のみ。アプリは同じ位置で再起動します。</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>どのアプリからでもウィンドウを表示または非表示にするキーの組み合わせです。下のボックスをクリックしてキーを押してください。</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>アプリの言語です。システムはWindowsの表示言語に従います。</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>使用量の履歴を保持する期間です。それより古い項目は削除されます。</value></data>
