@@ -162,6 +162,7 @@
   <data name="StatsWindow.Title" xml:space="preserve"><value>令牌用量</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12 个月</value></data>
   <data name="StatsWindow.ExportCsv" xml:space="preserve"><value>另存为 CSV…</value></data>
+  <data name="Stats.ExportJson" xml:space="preserve"><value>导出 JSON</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>无法保存文件。</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>数据</value></data>
   <data name="Stats.Total" xml:space="preserve"><value>总计</value></data>

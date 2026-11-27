@@ -167,6 +167,7 @@
   <data name="StatsWindow.Title" xml:space="preserve"><value>Uso de tokens</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12 meses</value></data>
   <data name="StatsWindow.ExportCsv" xml:space="preserve"><value>Guardar como CSV…</value></data>
+  <data name="Stats.ExportJson" xml:space="preserve"><value>Exportar JSON</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>No se pudo guardar el archivo.</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>Cifras</value></data>
   <data name="Stats.Total" xml:space="preserve"><value>Total</value></data>

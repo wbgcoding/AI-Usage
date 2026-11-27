@@ -172,6 +172,7 @@
   <data name="StatsWindow.Title" xml:space="preserve"><value>Consum de tokeni</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12 luni</value></data>
   <data name="StatsWindow.ExportCsv" xml:space="preserve"><value>Salvează ca CSV…</value></data>
+  <data name="Stats.ExportJson" xml:space="preserve"><value>Exportă JSON</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>Fișierul nu a putut fi salvat.</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>Cifre</value></data>
   <data name="Stats.Total" xml:space="preserve"><value>Total</value></data>

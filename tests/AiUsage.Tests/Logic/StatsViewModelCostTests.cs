@@ -195,6 +195,26 @@ public class StatsViewModelCostTests
     }
 
     [Fact]
+    public void The_json_export_writes_the_same_rows_as_the_csv_export_without_a_byte_order_mark()
+    {
+        var directory = TestPaths.CreateDisposableDirectory("stats-cost-json").Path;
+        var viewModel = Create(Service(), save: name => Path.Combine(directory, name));
+        viewModel.ExportCsvCommand.Execute(null);
+        viewModel.ExportJsonCommand.Execute(null);
+
+        var jsonPath = Directory.GetFiles(directory, "*.json").Single();
+        var csvPath = Directory.GetFiles(directory, "*.csv").Single();
+        var bytes = File.ReadAllBytes(jsonPath);
+        Assert.NotEqual(new byte[] { 0xEF, 0xBB, 0xBF }, bytes.Take(3).ToArray());
+        var json = StatsExportTests.JsonCells(File.ReadAllText(jsonPath));
+        var csv = StatsExportTests.Parse(File.ReadAllText(csvPath));
+        Assert.Equal(csv.Count, json.Count);
+        Assert.Equal(csv.Skip(1).Select(cells => cells[0]), json.Skip(1).Select(cells => cells[0]));
+        Assert.Equal(csv.Skip(1).Select(cells => cells[13]), json.Skip(1).Select(cells => cells[13]));
+        Assert.Equal(csv.Skip(1).Select(cells => cells[14]), json.Skip(1).Select(cells => cells[14]));
+    }
+
+    [Fact]
     public void The_days_of_the_export_add_up_to_the_total()
     {
         var viewModel = CreateForExport(Service(), out var path);

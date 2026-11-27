@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.5.4] - unreleased
 
+### Added
+- The statistics window can also export its figures as JSON ("Export JSON" next to the CSV button): the same rows, with the numbers as numbers and no columns to guess.
+
 ### Changed
 - Windows 11 (22H2 or later) is now required. The installer checks the Windows version before installing.
 - Claude is read through its signed-in browser session only. The app no longer reads Claude Code's sign-in file on this PC or asks Anthropic's usage address with its token; without a browser sign-in the Claude tile asks you to sign in.

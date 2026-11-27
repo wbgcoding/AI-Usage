@@ -162,6 +162,7 @@
   <data name="StatsWindow.Title" xml:space="preserve"><value>Token kullanımı</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12 ay</value></data>
   <data name="StatsWindow.ExportCsv" xml:space="preserve"><value>CSV olarak kaydet…</value></data>
+  <data name="Stats.ExportJson" xml:space="preserve"><value>JSON olarak dışa aktar</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>Dosya kaydedilemedi.</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>Rakamlar</value></data>
   <data name="Stats.Total" xml:space="preserve"><value>Toplam</value></data>

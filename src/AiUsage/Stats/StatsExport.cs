@@ -1,5 +1,8 @@
 using System.Globalization;
 using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using AiUsage.Services;
 
 namespace AiUsage.Stats;
@@ -36,9 +39,10 @@ public sealed record StatsExportRow(string Section)
 /// Turns the rows of the statistics export into one long-format CSV file: UTF 8 with a byte order mark so
 /// a spreadsheet reads the umlauts of a project path, "\r\n" line ends, RFC 4180 quoting through <see
 /// cref="CsvField"/> (which also guards against spreadsheet formulas), a dot as decimal separator and ISO
-/// 8601 dates, whatever the interface language is.
+/// 8601 dates, whatever the interface language is. <see cref="ToJson"/> writes the same rows as one JSON
+/// array for tools that would rather not guess columns.
 /// </summary>
-public static class StatsExport
+public static partial class StatsExport
 {
     public const string Header =
         "section,label,day,hour,provider,model,project,project_merged,effort,input_tokens,output_tokens,"
@@ -46,6 +50,9 @@ public static class StatsExport
 
     /// <summary>The file encoding: UTF 8 with a byte order mark.</summary>
     public static UTF8Encoding FileEncoding { get; } = new(encoderShouldEmitUTF8Identifier: true);
+
+    /// <summary>The JSON file encoding: UTF 8 without a byte order mark.</summary>
+    public static UTF8Encoding JsonFileEncoding { get; } = new(encoderShouldEmitUTF8Identifier: false);
 
     public static string ToCsv(IEnumerable<StatsExportRow> rows)
     {
@@ -72,6 +79,82 @@ public static class StatsExport
 
         return builder.ToString();
     }
+
+    /// <summary>The rows as an indented JSON array of objects, one per line of the CSV. Property names are the
+    /// column names in camelCase; the token counts, the hour and the cost figures are JSON numbers, and a
+    /// column that does not apply to the row is null. A cost text that is not a plain number stays a string
+    /// rather than being altered.</summary>
+    public static string ToJson(IEnumerable<StatsExportRow> rows)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions
+        {
+            Indented = true,
+            NewLine = "\n",
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        }))
+        {
+            writer.WriteStartArray();
+            foreach (var row in rows)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("section", row.Section);
+                WriteText(writer, "label", row.Label);
+                WriteText(writer, "day", row.Day);
+                WriteNumberText(writer, "hour", row.Hour);
+                WriteText(writer, "provider", row.Provider);
+                WriteText(writer, "model", row.Model);
+                WriteText(writer, "project", row.Project);
+                WriteText(writer, "projectMerged", row.ProjectMerged);
+                WriteText(writer, "effort", row.Effort);
+                WriteTokens(writer, "inputTokens", row.InputTokens);
+                WriteTokens(writer, "outputTokens", row.OutputTokens);
+                WriteTokens(writer, "cacheCreationTokens", row.CacheCreationTokens);
+                WriteTokens(writer, "cacheReadTokens", row.CacheReadTokens);
+                WriteTokens(writer, "totalTokens", row.TotalTokens);
+                WriteNumberText(writer, "costUsd", row.CostUsd);
+                WriteNumberText(writer, "cost", row.Cost);
+                WriteText(writer, "currency", row.Currency);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        }
+
+        return Encoding.UTF8.GetString(stream.ToArray()) + "\n";
+    }
+
+    private static void WriteText(Utf8JsonWriter writer, string name, string value)
+    {
+        if (value.Length == 0)
+            writer.WriteNull(name);
+        else
+            writer.WriteString(name, value);
+    }
+
+    private static void WriteTokens(Utf8JsonWriter writer, string name, long? value)
+    {
+        if (value is { } number)
+            writer.WriteNumber(name, number);
+        else
+            writer.WriteNull(name);
+    }
+
+    private static void WriteNumberText(Utf8JsonWriter writer, string name, string value)
+    {
+        if (value.Length == 0)
+            writer.WriteNull(name);
+        else if (PlainNumber().IsMatch(value))
+        {
+            writer.WritePropertyName(name);
+            writer.WriteRawValue(value);
+        }
+        else
+            writer.WriteString(name, value);
+    }
+
+    [GeneratedRegex(@"^-?(0|[1-9][0-9]*)(\.[0-9]+)?$")]
+    private static partial Regex PlainNumber();
 
     private static StringBuilder AppendNumber(StringBuilder builder, long? value) =>
         value is { } number ? builder.Append(number.ToString(CultureInfo.InvariantCulture)) : builder;

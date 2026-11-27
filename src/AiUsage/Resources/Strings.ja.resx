@@ -162,6 +162,7 @@
   <data name="StatsWindow.Title" xml:space="preserve"><value>トークン使用量</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12か月</value></data>
   <data name="StatsWindow.ExportCsv" xml:space="preserve"><value>CSVで保存…</value></data>
+  <data name="Stats.ExportJson" xml:space="preserve"><value>JSONで書き出し</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>ファイルを保存できませんでした。</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>数値</value></data>
   <data name="Stats.Total" xml:space="preserve"><value>合計</value></data>
