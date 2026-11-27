@@ -652,7 +652,6 @@ public class SettingsViewModelTests : IDisposable
             Assert.Contains(nameof(SettingsViewModel.RetentionLabel), raised);
             Assert.Contains(nameof(SettingsViewModel.RetentionFullLabel), raised);
             Assert.Contains(nameof(SettingsViewModel.RemoteIntervalLabelText), raised);
-            Assert.Contains(nameof(SettingsViewModel.WindowOpacityLabel), raised);
             Assert.Contains(nameof(SettingsViewModel.DefaultThresholdLabelText), raised);
             Assert.Contains(nameof(SettingsViewModel.DefaultThresholdEnabledFullLabel), raised);
             Assert.Contains(nameof(SettingsViewModel.LevelExplainerText), raised);

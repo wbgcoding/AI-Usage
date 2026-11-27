@@ -308,8 +308,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automática</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Semana pasada como línea</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>Mostrar gráfico de</value></data>
-  <data name="Settings.WindowOpacity" xml:space="preserve"><value>Opacidad de la ventana</value></data>
-  <data name="Settings.WindowOpacityValue" xml:space="preserve"><value>{0}%</value></data>
   <data name="Settings.RefreshInterval" xml:space="preserve"><value>Intervalo de actualización</value></data>
   <data name="Settings.RemoteInterval" xml:space="preserve"><value>Lecturas en línea como máximo cada {0} min</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>Última actualización correcta</value></data>
@@ -761,7 +759,6 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Escala todo el widget, texto y mosaicos por igual.</value></data>
-  <data name="Tip.Settings.WindowOpacity" xml:space="preserve"><value>Opacidad de la ventana del widget. Al 100 % es totalmente opaca.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Apila los mosaicos uno debajo de otro o los coloca uno al lado de otro.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Personalizado mantiene el orden que definas. Por uso pone arriba el mosaico más cercano a su límite.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Cuánto historial muestra el gráfico de la ventana principal.</value></data>

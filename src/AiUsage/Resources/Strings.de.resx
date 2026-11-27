@@ -307,8 +307,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automatisch</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Vorwoche als Vergleichslinie zeigen</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>Diagramm anzeigen für</value></data>
-  <data name="Settings.WindowOpacity" xml:space="preserve"><value>Deckkraft des Fensters</value></data>
-  <data name="Settings.WindowOpacityValue" xml:space="preserve"><value>{0} %</value></data>
   <data name="Settings.RefreshInterval" xml:space="preserve"><value>Aktualisierungsintervall</value></data>
   <data name="Settings.RemoteInterval" xml:space="preserve"><value>Abrufe übers Netz höchstens alle {0} Min.</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>Letzte erfolgreiche Aktualisierung</value></data>
@@ -760,7 +758,6 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Skaliert das ganze Widget, Text und Kacheln gleichermaßen.</value></data>
-  <data name="Tip.Settings.WindowOpacity" xml:space="preserve"><value>Wie durchsichtig das Widget-Fenster ist. Bei 100 % ist es voll deckend.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Stapelt die Kacheln untereinander oder stellt sie nebeneinander.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Eigene behält deine Reihenfolge. Auslastung setzt die Kachel, die ihrem Limit am nächsten ist, nach oben.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Wie viel Verlauf das Diagramm im Hauptfenster zeigt.</value></data>

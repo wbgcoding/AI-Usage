@@ -280,37 +280,6 @@
                                       Visibility="{Binding MicaOptionVisible, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.WindowOpacity]}" Style="{StaticResource FieldLabel}"/>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Slider Grid.Row="0" Grid.Column="0" Minimum="20" Maximum="100" Value="{Binding WindowOpacityPercent, Mode=TwoWay}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowOpacity]}"
-                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.WindowOpacity]}"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding WindowOpacityLabel}" FontSize="{StaticResource Font.Size.Small}"
-                                   VerticalAlignment="Center" Margin="8,0,0,0"/>
-                        <!-- Plain numerals, not localized text: the readable reference points the
-                             20-100 range needs (minimum, midpoint, maximum), same meaning in every
-                             language. -->
-                        <Grid Grid.Row="1" Grid.Column="0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="20" HorizontalAlignment="Left"
-                                       FontSize="{StaticResource Font.Size.Micro}" Foreground="{DynamicResource Text.Secondary}"/>
-                            <TextBlock Grid.Column="1" Text="60" HorizontalAlignment="Center"
-                                       FontSize="{StaticResource Font.Size.Micro}" Foreground="{DynamicResource Text.Secondary}"/>
-                            <TextBlock Grid.Column="2" Text="100" HorizontalAlignment="Right"
-                                       FontSize="{StaticResource Font.Size.Micro}" Foreground="{DynamicResource Text.Secondary}"/>
-                        </Grid>
-                    </Grid>
 
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.Tiles]}" Style="{StaticResource GroupHeading}"/>
                     <!-- Arrangement and tile density sit side by side: two short pickers that belong to

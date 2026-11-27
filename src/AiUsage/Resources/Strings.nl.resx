@@ -308,8 +308,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automatisch</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Vorige week als lijn</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>Grafiek tonen voor</value></data>
-  <data name="Settings.WindowOpacity" xml:space="preserve"><value>Vensterdekking</value></data>
-  <data name="Settings.WindowOpacityValue" xml:space="preserve"><value>{0}%</value></data>
   <data name="Settings.RefreshInterval" xml:space="preserve"><value>Vernieuwinterval</value></data>
   <data name="Settings.RemoteInterval" xml:space="preserve"><value>Online lezen hooguit elke {0} min</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>Laatste geslaagde update</value></data>
@@ -761,7 +759,6 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Schaalt de hele widget, tekst en tegels in dezelfde mate.</value></data>
-  <data name="Tip.Settings.WindowOpacity" xml:space="preserve"><value>Hoe doorzichtig het widgetvenster is. Bij 100% is het volledig ondoorzichtig.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Stapelt de tegels onder elkaar of zet ze naast elkaar.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Aangepast behoudt de volgorde die je instelt. Op verbruik zet de tegel die het dichtst bij zijn limiet zit bovenaan.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Hoeveel geschiedenis de grafiek in het hoofdvenster toont.</value></data>

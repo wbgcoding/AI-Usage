@@ -66,12 +66,10 @@ public class WindowLayerTests
     [Fact]
     public void Click_through_forces_the_on_top_level_even_from_the_desktop_level_and_leaves_it_after()
     {
-        var policy = new ClickThroughPolicy();
-
-        var on = policy.Resolve(clickThrough: true, windowLayer: WindowLayers.Desktop, opacity: 90);
+        var on = ClickThroughPolicy.Resolve(clickThrough: true, windowLayer: WindowLayers.Desktop);
         Assert.Equal(WindowLayers.OnTop, on.WindowLayer);
 
-        var off = policy.Resolve(clickThrough: false, windowLayer: WindowLayers.Desktop, opacity: 90);
+        var off = ClickThroughPolicy.Resolve(clickThrough: false, windowLayer: WindowLayers.Desktop);
         Assert.Equal(WindowLayers.Desktop, off.WindowLayer);
     }
 

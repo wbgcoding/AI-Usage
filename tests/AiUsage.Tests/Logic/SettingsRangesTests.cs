@@ -31,15 +31,6 @@ public class SettingsRangesTests
     public void SnapRetentionDaysMatchesTheLiteralExamples(int input, int expected) =>
         Assert.Equal(expected, SettingsRanges.SnapRetentionDays(input));
 
-    [Theory]
-    [InlineData(19, 20)]
-    [InlineData(20, 20)]
-    [InlineData(100, 100)]
-    [InlineData(200, 100)]
-    [InlineData(65, 65)] // between the old minimum (70) and the new one (20): loads unchanged
-    public void ClampWindowOpacityPercentMatchesTheLiteralExamples(int input, int expected) =>
-        Assert.Equal(expected, SettingsRanges.ClampWindowOpacityPercent(input));
-
     [Fact]
     public void At30DaysRetentionOnlyYearIsNotOffered()
     {

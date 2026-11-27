@@ -15,7 +15,7 @@ public class WindowOpacityTests
     [Theory]
     [InlineData(100, 255)]
     [InlineData(0, 0)]
-    [InlineData(70, 178)] // 70 is SettingsRanges.MinWindowOpacityPercent, the slider's real floor
+    [InlineData(85, 216)] // the overlay's fixed transparency
     [InlineData(50, 127)]
     public void AlphaFromPercent_scales_0_to_100_onto_0_to_255(int percent, byte expectedAlpha)
     {

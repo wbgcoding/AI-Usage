@@ -308,8 +308,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automatique</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Semaine dernière en ligne</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>Afficher le graphique pour</value></data>
-  <data name="Settings.WindowOpacity" xml:space="preserve"><value>Opacité de la fenêtre</value></data>
-  <data name="Settings.WindowOpacityValue" xml:space="preserve"><value>{0} %</value></data>
   <data name="Settings.RefreshInterval" xml:space="preserve"><value>Intervalle d'actualisation</value></data>
   <data name="Settings.RemoteInterval" xml:space="preserve"><value>Lecture en ligne max. toutes les {0} min</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>Dernière mise à jour réussie</value></data>
@@ -761,7 +759,6 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Redimensionne tout le widget, texte et tuiles ensemble.</value></data>
-  <data name="Tip.Settings.WindowOpacity" xml:space="preserve"><value>Degré de transparence de la fenêtre du widget. À 100 %, elle est totalement opaque.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Empile les tuiles les unes sous les autres ou les place côte à côte.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Perso garde l'ordre que tu as défini. Par utilisation place en haut la tuile la plus proche de sa limite.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Quelle durée d'historique le graphique de la fenêtre principale affiche.</value></data>

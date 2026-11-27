@@ -11,28 +11,28 @@ public class MicaBackdropTests
     private const int Windows11 = 22631;
 
     [Fact]
-    public void Applies_in_theme_System_on_windows_11_when_opaque_and_enabled() =>
-        Assert.True(MicaPolicy.ShouldApply(Windows11, AppTheme.System, 100, false, true));
+    public void Applies_in_theme_System_on_windows_11_outside_the_overlay_when_enabled() =>
+        Assert.True(MicaPolicy.ShouldApply(Windows11, AppTheme.System, false, false, true));
 
     [Fact]
     public void A_windows_10_build_never_gets_mica() =>
-        Assert.False(MicaPolicy.ShouldApply(19045, AppTheme.System, 100, false, true));
+        Assert.False(MicaPolicy.ShouldApply(19045, AppTheme.System, false, false, true));
 
     [Fact]
     public void The_first_windows_11_builds_without_the_backdrop_attribute_do_not_get_mica() =>
-        Assert.False(MicaPolicy.ShouldApply(22000, AppTheme.System, 100, false, true));
+        Assert.False(MicaPolicy.ShouldApply(22000, AppTheme.System, false, false, true));
 
     [Fact]
-    public void A_translucent_window_gets_no_mica() =>
-        Assert.False(MicaPolicy.ShouldApply(Windows11, AppTheme.System, 90, false, true));
+    public void The_overlay_gets_no_mica() =>
+        Assert.False(MicaPolicy.ShouldApply(Windows11, AppTheme.System, true, false, true));
 
     [Fact]
     public void High_contrast_gets_no_mica() =>
-        Assert.False(MicaPolicy.ShouldApply(Windows11, AppTheme.System, 100, true, true));
+        Assert.False(MicaPolicy.ShouldApply(Windows11, AppTheme.System, false, true, true));
 
     [Fact]
     public void Disabled_gets_no_mica() =>
-        Assert.False(MicaPolicy.ShouldApply(Windows11, AppTheme.System, 100, false, false));
+        Assert.False(MicaPolicy.ShouldApply(Windows11, AppTheme.System, false, false, false));
 
     [Theory]
     [InlineData(AppTheme.Dark)]
@@ -40,7 +40,7 @@ public class MicaBackdropTests
     [InlineData(AppTheme.Nebula)]
     [InlineData(AppTheme.Terminal)]
     public void Only_theme_System_gets_mica(AppTheme theme) =>
-        Assert.False(MicaPolicy.ShouldApply(Windows11, theme, 100, false, true));
+        Assert.False(MicaPolicy.ShouldApply(Windows11, theme, false, false, true));
 
     [Fact]
     public void Cards_keep_their_color_at_88_percent_opacity()

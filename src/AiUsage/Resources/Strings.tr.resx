@@ -302,8 +302,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Otomatik</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Geçen haftayı çizgi olarak göster</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>Grafiği şunun için göster</value></data>
-  <data name="Settings.WindowOpacity" xml:space="preserve"><value>Pencere opaklığı</value></data>
-  <data name="Settings.WindowOpacityValue" xml:space="preserve"><value>%{0}</value></data>
   <data name="Settings.RefreshInterval" xml:space="preserve"><value>Yenileme aralığı</value></data>
   <data name="Settings.RemoteInterval" xml:space="preserve"><value>Çevrimiçi okuma en fazla {0} dk'da bir</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>Son başarılı güncelleme</value></data>
@@ -740,7 +738,6 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Metin ve kutucuklar dahil tüm widget'ı aynı oranda ölçekler.</value></data>
-  <data name="Tip.Settings.WindowOpacity" xml:space="preserve"><value>Widget penceresinin ne kadar saydam olduğu. %100'de tamamen opaktır.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Kutucukları alt alta dizer veya yan yana koyar.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Özel, belirlediğin sırayı korur. Kullanıma göre, sınırına en yakın kutucuğu en üste koyar.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Ana penceredeki grafiğin ne kadar geçmiş gösterdiği.</value></data>

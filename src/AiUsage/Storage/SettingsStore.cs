@@ -685,7 +685,6 @@ public sealed class SettingsStore : IDisposable
         settings.RemoteRefreshMinutes = SettingsRanges.ClampRemoteRefreshMinutes(settings.RemoteRefreshMinutes);
         settings.AttentionMaxAgeMinutes = SettingsRanges.ClampAttentionMaxAgeMinutes(settings.AttentionMaxAgeMinutes);
         settings.HistoryRetentionDays = SettingsRanges.SnapRetentionDays(settings.HistoryRetentionDays);
-        settings.WindowOpacityPercent = SettingsRanges.ClampWindowOpacityPercent(settings.WindowOpacityPercent);
         settings.DefaultThreshold = SettingsRanges.ClampThreshold(settings.DefaultThreshold);
 
         var availableRanges = SettingsRanges.AvailableChartRanges(settings.HistoryRetentionDays);

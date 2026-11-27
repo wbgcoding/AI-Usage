@@ -117,8 +117,8 @@ public class ThemeServiceTests
     }
 
     /// <summary>Window opacity moved to <see cref="WindowOpacity"/>'s own native, per-HWND alpha (see
-    /// <see cref="WindowOpacityTests"/>) - Bg.Window is always fully opaque now, whatever the slider
-    /// says, since the brush is no longer where translucency comes from.</summary>
+    /// <see cref="WindowOpacityTests"/>) - Bg.Window is always fully opaque now, whatever the
+    /// mode, since the brush is no longer where translucency comes from.</summary>
     [Fact]
     public void Apply_builds_an_always_opaque_window_background_brush_from_the_active_theme_s_base_colour()
     {

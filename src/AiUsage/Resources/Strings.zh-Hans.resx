@@ -302,8 +302,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>自动</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>以线显示上周</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>显示图表的服务商</value></data>
-  <data name="Settings.WindowOpacity" xml:space="preserve"><value>窗口不透明度</value></data>
-  <data name="Settings.WindowOpacityValue" xml:space="preserve"><value>{0}%</value></data>
   <data name="Settings.RefreshInterval" xml:space="preserve"><value>刷新间隔</value></data>
   <data name="Settings.RemoteInterval" xml:space="preserve"><value>联网读取最多每 {0} 分钟一次</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>上次成功更新</value></data>
@@ -740,7 +738,6 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0}{1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>统一缩放整个小组件,文字和磁贴一起变化。</value></data>
-  <data name="Tip.Settings.WindowOpacity" xml:space="preserve"><value>小组件窗口的透明程度。设为 100% 时完全不透明。</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>把磁贴上下堆叠,或并排放置。</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>自定义保持你设置的顺序。按用量会把最接近上限的磁贴放在最上面。</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>主窗口中的图表显示多长的历史。</value></data>

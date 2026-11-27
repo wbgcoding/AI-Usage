@@ -302,8 +302,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>自動</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>先週を線で表示</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>グラフを表示するプロバイダー</value></data>
-  <data name="Settings.WindowOpacity" xml:space="preserve"><value>ウィンドウの不透明度</value></data>
-  <data name="Settings.WindowOpacityValue" xml:space="preserve"><value>{0}%</value></data>
   <data name="Settings.RefreshInterval" xml:space="preserve"><value>更新間隔</value></data>
   <data name="Settings.RemoteInterval" xml:space="preserve"><value>オンラインの読み取りは最短{0}分間隔</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>最後に成功した更新</value></data>
@@ -740,7 +738,6 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0}{1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>テキストもタイルも含め、ウィジェット全体の大きさを変えます。</value></data>
-  <data name="Tip.Settings.WindowOpacity" xml:space="preserve"><value>ウィジェットウィンドウの透け具合です。100%なら完全に不透明です。</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>タイルを縦に並べるか、横に並べます。</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>カスタムは設定した順序を保ちます。使用量順は上限に最も近いタイルを一番上にします。</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>メインウィンドウのグラフに表示する履歴の期間です。</value></data>

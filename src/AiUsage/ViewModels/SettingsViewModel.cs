@@ -298,10 +298,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(RemoteIntervalLabelText))]
     private int remoteRefreshMinutes;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(WindowOpacityLabel))]
-    private int windowOpacityPercent;
-
     /// <summary>The Mica background option, saved to the same value the settings file carries.</summary>
     [ObservableProperty]
     private bool micaEnabled;
@@ -528,8 +524,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         ? TextCompose.Pair(RetentionLabel, size)
         : RetentionLabel;
 
-    public string WindowOpacityLabel => LocalizationService.Instance.Format("Settings.WindowOpacityValue", WindowOpacityPercent);
-
     public string DefaultThresholdValueText => StatusTextMap.FormatPercent(DefaultThreshold.ToString("0", CultureInfo.CurrentCulture));
 
     public string DefaultThresholdLabelText => LocalizationService.Instance.Format("Settings.DefaultThreshold", $"{DefaultThreshold:0}");
@@ -666,7 +660,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         refreshSeconds = settings.RefreshSeconds;
         historyRetentionDays = settings.HistoryRetentionDays;
         remoteRefreshMinutes = settings.RemoteRefreshMinutes;
-        windowOpacityPercent = settings.WindowOpacityPercent;
         micaEnabled = settings.MicaEnabled;
         dataFolderPath = AppPaths.DataDirectory;
         showPreviousWeekLine = settings.ShowPreviousWeekLine;
@@ -909,7 +902,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(RetentionFullLabel));
         OnPropertyChanged(nameof(RetentionSummaryText));
         OnPropertyChanged(nameof(RemoteIntervalLabelText));
-        OnPropertyChanged(nameof(WindowOpacityLabel));
         OnPropertyChanged(nameof(DefaultThresholdLabelText));
         OnPropertyChanged(nameof(DefaultThresholdEnabledFullLabel));
         OnPropertyChanged(nameof(LevelExplainerText));
@@ -1052,20 +1044,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.HistoryRetentionDays = snapped;
         _store.RequestSave(_settings);
         RebuildChartRangeChoices();
-    }
-
-    partial void OnWindowOpacityPercentChanged(int value)
-    {
-        var clamped = SettingsRanges.ClampWindowOpacityPercent(value);
-        if (clamped != value)
-        {
-            WindowOpacityPercent = clamped; // re-enters this setter once more with the clamped value
-            return;
-        }
-        _settings.WindowOpacityPercent = clamped;
-        _store.RequestSave(_settings);
-        if (Application.Current is not null) // guards unit tests, which run with no live WPF Application
-            WindowOpacity.ApplyToAllOpenWindows(clamped);
     }
 
     partial void OnMicaEnabledChanged(bool value)
@@ -2178,7 +2156,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.Language = source.Language;
         _settings.Autostart = source.Autostart;
         _settings.HistoryRetentionDays = source.HistoryRetentionDays;
-        _settings.WindowOpacityPercent = source.WindowOpacityPercent;
         _settings.MicaEnabled = source.MicaEnabled;
         _settings.ChartRange = source.ChartRange;
         _settings.ShowPreviousWeekLine = source.ShowPreviousWeekLine;
@@ -2282,7 +2259,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         RemoteRefreshMinutes = _settings.RemoteRefreshMinutes;
         Main.RefreshProviderIntervalLabels();
         HistoryRetentionDays = _settings.HistoryRetentionDays;
-        WindowOpacityPercent = _settings.WindowOpacityPercent;
         MicaEnabled = _settings.MicaEnabled;
         Autostart = _settings.Autostart;
         ShowPreviousWeekLine = _settings.ShowPreviousWeekLine;

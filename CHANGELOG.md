@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `AI-Usage.exe --status` answers without starting the interface, so the Claude Code status line updates noticeably faster.
 
 ### Removed
+- The window opacity setting is gone: the widget is always fully opaque. The click-through overlay keeps its own fixed transparency.
 - The widget no longer remembers a separate place for up to three display setups. It keeps one place and, when its monitor is gone, moves to the main one.
 
 ### Fixed

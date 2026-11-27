@@ -4,7 +4,7 @@ using System.Windows.Interop;
 namespace AiUsage.Services;
 
 /// <summary>
-/// Applies the window opacity setting through a DWM-composed, per-window alpha
+/// Applies the window opacity (fully opaque, or the fixed overlay transparency) through a DWM-composed, per-window alpha
 /// (WS_EX_LAYERED + SetLayeredWindowAttributes) instead of a software-rendered translucent brush on an
 /// <c>AllowsTransparency=True</c> window. A layered top-level window still
 /// renders and composites on the GPU through the DWM (true since Windows 8) - only the pre-8
@@ -23,14 +23,14 @@ public static class WindowOpacity
 
     /// <summary>The opacity most recently requested - an ambient singleton for the same reason
     /// <see cref="ThemeService.CurrentTheme"/> is one: a window not yet constructed when the user
-    /// drags the slider needs to know what to apply to itself once its own handle exists.</summary>
+    /// switches the overlay on needs to know what to apply to itself once its own handle exists.</summary>
     public static int CurrentPercent { get; private set; } = 100;
 
-    /// <summary>The windows the setting applies to (the widget only, see
+    /// <summary>The windows the opacity applies to (the widget only, see
     /// <see cref="WindowChromeNative.Bootstrap"/>); every other window stays fully opaque.</summary>
     private static readonly HashSet<IntPtr> Followers = [];
 
-    /// <summary>Makes one real window follow the setting from now on: hooks its style notices,
+    /// <summary>Makes one real window follow the opacity from now on: hooks its style notices,
     /// applies the current opacity and forgets the handle again once the window is gone.</summary>
     public static void Follow(IntPtr hwnd)
     {
@@ -52,7 +52,7 @@ public static class WindowOpacity
         Apply(hwnd, CurrentPercent);
     }
 
-    /// <summary>0-100 (already clamped by <see cref="SettingsRanges.ClampWindowOpacityPercent"/>) to
+    /// <summary>0-100 to
     /// the 0-255 alpha <c>SetLayeredWindowAttributes</c> wants - pure, so this one line of arithmetic
     /// is unit-testable without a real HWND.</summary>
     public static byte AlphaFromPercent(int percent) => (byte)(Math.Clamp(percent, 0, 100) * 255 / 100);
@@ -142,8 +142,8 @@ public static class WindowOpacity
 
     /// <summary>Applies <paramref name="percent"/> to every open window that follows the setting
     /// (<see cref="Follow"/>). Also remembers it in <see cref="CurrentPercent"/> for a following
-    /// window created afterwards - called on every settings-slider change, never only at startup, so
-    /// a change is visible immediately with no window re-creation.</summary>
+    /// window created afterwards - called on every change, never only at startup, so a change is
+    /// visible immediately with no window re-creation.</summary>
     public static void ApplyToAllOpenWindows(int percent)
     {
         CurrentPercent = percent;

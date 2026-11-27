@@ -33,7 +33,6 @@ public partial class MainWindow : Window, IDisposable
     private readonly AlertBundler _alerts;
     private readonly MonitorAreaCache _monitorAreas = new(() => NativeMonitors.WorkAreas());
     private readonly TrayTooltipMemo _trayTooltipMemo = new();
-    private readonly ClickThroughPolicy _clickThroughPolicy = new();
     private DesktopLayer? _desktopLayer;
     // The widget's own zoom on top of the Windows scaling (1 = 100 %). Everything inside the chrome is
     // drawn at this factor, so the window's own measures (minimum size, snap distance, the room the
@@ -1125,7 +1124,7 @@ public partial class MainWindow : Window, IDisposable
         ThemeService.Apply(ThemeService.ParseTheme(_settings.Theme));
         // A translucent window is exactly wrong once the user is relying on system colours for
         // readability - forced fully opaque while high contrast is on, restored the instant it is not.
-        WindowOpacity.ApplyToAllOpenWindows(SystemParameters.HighContrast ? 100 : _settings.WindowOpacityPercent);
+        WindowOpacity.ApplyToAllOpenWindows(SystemParameters.HighContrast ? 100 : ClickThroughPolicy.OpacityFor(ViewModel.ClickThrough));
     }
 
     /// <summary>Windows raises "General" for a light/dark theme switch (there is no more specific
@@ -1337,16 +1336,14 @@ public partial class MainWindow : Window, IDisposable
         // Resolve first, so the window changes once: the final opacity is current before the one
         // style write that sets click-through and layering. Mica steps aside before a window turns
         // translucent and comes back only once it is no longer layered.
-        var resolution = _clickThroughPolicy.Resolve(clickThrough, ViewModel.WindowLayer, _settings.WindowOpacityPercent);
+        var resolution = ClickThroughPolicy.Resolve(clickThrough, ViewModel.WindowLayer);
         if (resolution.WindowLayer != ViewModel.WindowLayer)
             ViewModel.WindowLayer = resolution.WindowLayer;
 
-        var resolvedOpacity = (int)resolution.WindowOpacityPercent;
-        var opacityChanged = resolvedOpacity != _settings.WindowOpacityPercent;
+        var resolvedOpacity = resolution.OpacityPercent;
+        var opacityChanged = resolvedOpacity != WindowOpacity.CurrentPercent;
         if (opacityChanged)
         {
-            _settings.WindowOpacityPercent = resolvedOpacity;
-            _settingsStore.RequestSave(_settings);
             WindowOpacity.SetCurrentPercent(resolvedOpacity);
             if (resolvedOpacity < 100)
                 MicaBackdrop.Reevaluate();

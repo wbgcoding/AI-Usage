@@ -315,8 +315,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automatycznie</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Zeszły tydzień jako linia</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>Pokaż wykres dla</value></data>
-  <data name="Settings.WindowOpacity" xml:space="preserve"><value>Krycie okna</value></data>
-  <data name="Settings.WindowOpacityValue" xml:space="preserve"><value>{0}%</value></data>
   <data name="Settings.RefreshInterval" xml:space="preserve"><value>Częstotliwość odświeżania</value></data>
   <data name="Settings.RemoteInterval" xml:space="preserve"><value>Odczyt online co najwyżej co {0} min</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>Ostatnia udana aktualizacja</value></data>
@@ -783,7 +781,6 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Skaluje cały widżet, tekst i kafelki jednakowo.</value></data>
-  <data name="Tip.Settings.WindowOpacity" xml:space="preserve"><value>Jak bardzo okno widżetu jest przezroczyste. Przy 100% jest w pełni nieprzezroczyste.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Układa kafelki jeden pod drugim albo obok siebie.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Własna zachowuje ustawioną przez ciebie kolejność. Wg użycia stawia na górze kafelek najbliższy swojego limitu.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Ile historii pokazuje wykres w oknie głównym.</value></data>

@@ -23,13 +23,6 @@ public static class SettingsRanges
 
     public static double ClampThreshold(double percent) => Math.Clamp(percent, MinThresholdPercent, MaxThresholdPercent);
 
-    // 20 is the floor: low enough to see straight through the window onto the desktop behind it,
-    // while Maximum (100, also the default) keeps the window fully opaque.
-    public const int MinWindowOpacityPercent = 20;
-    public const int MaxWindowOpacityPercent = 100;
-
-    public static int ClampWindowOpacityPercent(int percent) => Math.Clamp(percent, MinWindowOpacityPercent, MaxWindowOpacityPercent);
-
     public const int MinAttentionMaxAgeMinutes = 5;
     public const int MaxAttentionMaxAgeMinutes = 1440; // 24 hours - the settings window's own top rung.
 

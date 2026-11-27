@@ -314,8 +314,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automat</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Săptămâna trecută ca linie</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>Arată graficul pentru</value></data>
-  <data name="Settings.WindowOpacity" xml:space="preserve"><value>Opacitatea ferestrei</value></data>
-  <data name="Settings.WindowOpacityValue" xml:space="preserve"><value>{0}%</value></data>
   <data name="Settings.RefreshInterval" xml:space="preserve"><value>Interval de reîmprospătare</value></data>
   <data name="Settings.RemoteInterval" xml:space="preserve"><value>Citire online cel mult la {0} min</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>Ultima actualizare reușită</value></data>
@@ -782,7 +780,6 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Scalează tot widgetul, text și carduri deopotrivă.</value></data>
-  <data name="Tip.Settings.WindowOpacity" xml:space="preserve"><value>Cât de transparentă este fereastra widgetului. La 100% este complet opacă.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Așază cardurile unul sub altul sau unul lângă altul.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Personalizat păstrează ordinea setată de tine. După consum pune sus cardul cel mai apropiat de limită.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Cât istoric arată graficul din fereastra principală.</value></data>

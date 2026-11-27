@@ -120,6 +120,25 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Load_ignores_the_stored_window_opacity_of_older_versions_and_keeps_the_rest()
+    {
+        var directory = TempDirectory();
+        using var store = new SettingsStore(directory);
+        store.SaveNow(new AppSettings { Layout = "Horizontal" });
+        var path = Path.Combine(directory, "settings.json");
+        var text = File.ReadAllText(path);
+        var at = text.IndexOf('{') + 1;
+        File.WriteAllText(path, text.Insert(at, "\n  \"WindowOpacityPercent\": 55,"));
+
+        using var reloadStore = new SettingsStore(directory);
+        var loaded = reloadStore.Load();
+
+        Assert.Equal("Horizontal", loaded.Layout);
+        reloadStore.SaveNow(loaded);
+        Assert.DoesNotContain("WindowOpacityPercent", File.ReadAllText(path));
+    }
+
+    [Fact]
     public void Load_waits_for_a_file_another_program_holds_for_a_few_seconds()
     {
         var directory = TempDirectory();

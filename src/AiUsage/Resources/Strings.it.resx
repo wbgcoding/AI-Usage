@@ -308,8 +308,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automatica</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Settimana scorsa come linea</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>Mostra il grafico per</value></data>
-  <data name="Settings.WindowOpacity" xml:space="preserve"><value>Opacità della finestra</value></data>
-  <data name="Settings.WindowOpacityValue" xml:space="preserve"><value>{0}%</value></data>
   <data name="Settings.RefreshInterval" xml:space="preserve"><value>Intervallo di aggiornamento</value></data>
   <data name="Settings.RemoteInterval" xml:space="preserve"><value>Letture online al massimo ogni {0} min</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>Ultimo aggiornamento riuscito</value></data>
@@ -761,7 +759,6 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Ridimensiona l'intero widget, testo e riquadri allo stesso modo.</value></data>
-  <data name="Tip.Settings.WindowOpacity" xml:space="preserve"><value>Quanto è trasparente la finestra del widget. Al 100% è completamente opaca.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Impila i riquadri uno sotto l'altro oppure li affianca.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Personalizzato mantiene l'ordine che hai impostato. Per utilizzo mette in alto il riquadro più vicino al proprio limite.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Quanta cronologia mostra il grafico nella finestra principale.</value></data>

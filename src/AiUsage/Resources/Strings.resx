@@ -308,8 +308,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automatic</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Show last week as a comparison line</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>Show chart for</value></data>
-  <data name="Settings.WindowOpacity" xml:space="preserve"><value>Window opacity</value></data>
-  <data name="Settings.WindowOpacityValue" xml:space="preserve"><value>{0}%</value></data>
   <data name="Settings.RefreshInterval" xml:space="preserve"><value>Refresh interval</value></data>
   <data name="Settings.RemoteInterval" xml:space="preserve"><value>Online reads at most every {0} min</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>Last successful update</value></data>
@@ -761,7 +759,6 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Scales the whole widget, text and tiles alike.</value></data>
-  <data name="Tip.Settings.WindowOpacity" xml:space="preserve"><value>How see-through the widget window is. At 100 % it is fully solid.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Stacks the tiles one below the other or places them side by side.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Custom keeps the order you set. By usage puts the tile closest to its limit on top.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>How much history the chart in the main window shows.</value></data>
