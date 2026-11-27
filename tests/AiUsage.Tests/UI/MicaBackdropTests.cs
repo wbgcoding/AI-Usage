@@ -8,31 +8,21 @@ namespace AiUsage.Tests;
 [Trait("Layer", "UI")]
 public class MicaBackdropTests
 {
-    private const int Windows11 = 22631;
-
     [Fact]
-    public void Applies_in_theme_System_on_windows_11_outside_the_overlay_when_enabled() =>
-        Assert.True(MicaPolicy.ShouldApply(Windows11, AppTheme.System, false, false, true));
-
-    [Fact]
-    public void A_windows_10_build_never_gets_mica() =>
-        Assert.False(MicaPolicy.ShouldApply(19045, AppTheme.System, false, false, true));
-
-    [Fact]
-    public void The_first_windows_11_builds_without_the_backdrop_attribute_do_not_get_mica() =>
-        Assert.False(MicaPolicy.ShouldApply(22000, AppTheme.System, false, false, true));
+    public void Applies_in_theme_System_outside_the_overlay_when_enabled() =>
+        Assert.True(MicaPolicy.ShouldApply(AppTheme.System, false, false, true));
 
     [Fact]
     public void The_overlay_gets_no_mica() =>
-        Assert.False(MicaPolicy.ShouldApply(Windows11, AppTheme.System, true, false, true));
+        Assert.False(MicaPolicy.ShouldApply(AppTheme.System, true, false, true));
 
     [Fact]
     public void High_contrast_gets_no_mica() =>
-        Assert.False(MicaPolicy.ShouldApply(Windows11, AppTheme.System, false, true, true));
+        Assert.False(MicaPolicy.ShouldApply(AppTheme.System, false, true, true));
 
     [Fact]
     public void Disabled_gets_no_mica() =>
-        Assert.False(MicaPolicy.ShouldApply(Windows11, AppTheme.System, false, false, false));
+        Assert.False(MicaPolicy.ShouldApply(AppTheme.System, false, false, false));
 
     [Theory]
     [InlineData(AppTheme.Dark)]
@@ -40,7 +30,7 @@ public class MicaBackdropTests
     [InlineData(AppTheme.Nebula)]
     [InlineData(AppTheme.Terminal)]
     public void Only_theme_System_gets_mica(AppTheme theme) =>
-        Assert.False(MicaPolicy.ShouldApply(Windows11, theme, false, false, true));
+        Assert.False(MicaPolicy.ShouldApply(theme, false, false, true));
 
     [Fact]
     public void Cards_keep_their_color_at_88_percent_opacity()
@@ -268,12 +258,12 @@ public class MicaBackdropTests
 public class MicaOptionVisibilityTests
 {
     [Theory]
-    [InlineData(22631, "System", true)]
-    [InlineData(22631, "system", true)]
-    [InlineData(22631, "Dark", false)]
-    [InlineData(22631, "Nebula", false)]
-    [InlineData(19045, "System", false)]
-    [InlineData(22000, "System", false)]
-    public void The_option_shows_only_in_theme_System_on_a_supporting_build(int build, string theme, bool expected) =>
-        Assert.Equal(expected, AiUsage.ViewModels.SettingsViewModel.IsMicaOptionVisible(build, theme));
+    [InlineData("System", true)]
+    [InlineData("system", true)]
+    [InlineData("Dark", false)]
+    [InlineData("Nebula", false)]
+    [InlineData("Light", false)]
+    [InlineData("Terminal", false)]
+    public void The_option_shows_only_in_theme_System(string theme, bool expected) =>
+        Assert.Equal(expected, AiUsage.ViewModels.SettingsViewModel.IsMicaOptionVisible(theme));
 }

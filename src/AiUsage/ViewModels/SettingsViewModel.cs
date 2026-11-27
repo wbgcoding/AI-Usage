@@ -308,14 +308,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool micaEnabled;
 
-    /// <summary>Whether the Mica option is shown: only while the theme is "follow Windows" (the only
-    /// theme Mica acts in) and on a Windows build that can show it. Hidden otherwise, the stored value
-    /// stays as it was.</summary>
-    public bool MicaOptionVisible => IsMicaOptionVisible(Environment.OSVersion.Version.Build, _settings.Theme);
+    /// <summary>The Mica option is visible while the theme follows Windows.</summary>
+    public bool MicaOptionVisible => IsMicaOptionVisible(_settings.Theme);
 
-    internal static bool IsMicaOptionVisible(int osBuild, string? theme) =>
-        osBuild >= MicaPolicy.MinimumBuild
-        && string.Equals(theme, nameof(AppTheme.System), StringComparison.OrdinalIgnoreCase);
+    internal static bool IsMicaOptionVisible(string? theme) =>
+        string.Equals(theme, nameof(AppTheme.System), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The live value of <see cref="Storage.AppPaths.DataDirectory"/> - re-read after a
     /// successful <see cref="ChooseDataFolderAsync"/> so the data folder row (Settings.DataFolder) shows the new location

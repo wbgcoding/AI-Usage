@@ -8,7 +8,7 @@
 
 ## Build and test
 
-You need Windows 10 or 11 and the .NET 10 SDK.
+You need Windows 11 (22H2 or later) and the .NET 10 SDK.
 
 ```bat
 dotnet build

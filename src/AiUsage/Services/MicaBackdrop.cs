@@ -34,16 +34,12 @@ internal sealed class SystemDwmBackdropApi : IDwmBackdropApi
 /// <summary>When the Mica window background is used at all. Pure.</summary>
 internal static class MicaPolicy
 {
-    /// <summary>The first Windows 11 build with the documented system backdrop attribute (22H2).</summary>
-    public const int MinimumBuild = 22621;
-
-    /// <summary>Only in the "follow Windows" theme, on a Windows 11 build that supports it, outside the
-    /// overlay (its translucent window would show the desktop through the backdrop), outside
-    /// high-contrast mode and only while the setting is on.</summary>
-    public static bool ShouldApply(int osBuild, AppTheme theme, bool isOverlay, bool highContrast, bool enabled) =>
+    /// <summary>Only in the "follow Windows" theme, outside the overlay (its translucent window would
+    /// show the desktop through the backdrop), outside high-contrast mode and only while the setting is
+    /// on.</summary>
+    public static bool ShouldApply(AppTheme theme, bool isOverlay, bool highContrast, bool enabled) =>
         enabled
         && theme == AppTheme.System
-        && osBuild >= MinimumBuild
         && !isOverlay
         && !highContrast;
 }
@@ -289,7 +285,7 @@ internal static class MicaBackdrop
 
     private static (bool Wanted, bool Dark) Resolve(bool followsOpacity)
     {
-        var wanted = MicaPolicy.ShouldApply(Environment.OSVersion.Version.Build, ThemeService.CurrentTheme,
+        var wanted = MicaPolicy.ShouldApply(ThemeService.CurrentTheme,
             followsOpacity && WindowOpacity.CurrentPercent < 100, SystemParameters.HighContrast, _enabled);
         return (wanted, wanted && !ThemeService.IsWindowsUsingLightTheme());
     }

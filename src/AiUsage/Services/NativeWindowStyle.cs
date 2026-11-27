@@ -16,11 +16,6 @@ internal static class NativeWindowStyle
     private const int DwmwaWindowCornerPreference = 33;
     private const int DwmwcRound = 2;
 
-    // Windows 11's build floor - a pre-11 DwmSetWindowAttribute call with the corner-preference
-    // attribute simply fails, which TrySetRoundedCorners already tolerates, but checking first avoids
-    // making a call nobody there will ever honour.
-    private const int Windows11Build = 22000;
-
     [DllImport("user32.dll")]
     private static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, [MarshalAs(UnmanagedType.Bool)] bool bRedraw);
 
@@ -66,16 +61,9 @@ internal static class NativeWindowStyle
     /// <summary>Shows the native window again without taking the focus from whatever is in front.</summary>
     public static void ShowNativeNoActivate(IntPtr hwnd) => Win32.ShowWindow(hwnd, Win32.SwShowNoActivate);
 
-    /// <summary>Asks the window manager to round a window's corners; the window itself is opaque, so
-    /// no painted card has to fake them. No-op (square window) on Windows 10, which has no such attribute; the build
-    /// check keeps this from making a call nobody there would honour anyway, and
-    /// DwmSetWindowAttribute never throws for a failing HRESULT on top of that, it only returns
-    /// one, which this swallows on purpose.</summary>
+    /// <summary>Asks the window manager to round the window's corners.</summary>
     public static void TrySetRoundedCorners(IntPtr hwnd)
     {
-        if (Environment.OSVersion.Version.Build < Windows11Build)
-            return;
-
         var preference = DwmwcRound;
         _ = DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref preference, sizeof(int));
     }
@@ -116,12 +104,9 @@ internal static class NativeWindowStyle
     [DllImport("dwmapi.dll")]
     private static extern int DwmIsCompositionEnabled([MarshalAs(UnmanagedType.Bool)] out bool enabled);
 
-    /// <summary>Whether Windows rounds this window's corners itself. It does from Windows 11 on, with
-    /// desktop composition running, hardware rendering available (without a GPU the window manager
-    /// switches rounding off: render tier above zero and a real display adapter) and the corner preference actually set on the window. Pure so both
-    /// outcomes are testable.</summary>
-    public static bool SystemRoundsCorners(int osBuild, bool compositionEnabled, int renderTier, bool preferenceIsRound, bool hardwareAdapter = true) =>
-        osBuild >= Windows11Build && compositionEnabled && renderTier > 0 && preferenceIsRound && hardwareAdapter;
+    /// <summary>System rounding requires desktop composition, hardware rendering and a round corner preference.</summary>
+    public static bool SystemRoundsCorners(bool compositionEnabled, int renderTier, bool preferenceIsRound, bool hardwareAdapter = true) =>
+        compositionEnabled && renderTier > 0 && preferenceIsRound && hardwareAdapter;
 
     /// <summary>Whether a display adapter name is one of the software or virtual-machine adapters that
     /// have no hardware acceleration. WPF still reports a render tier above zero on those (it draws
@@ -167,15 +152,12 @@ internal static class NativeWindowStyle
 
     private static bool ProbeSystemRounding(IntPtr hwnd)
     {
-        if (Environment.OSVersion.Version.Build < Windows11Build)
-            return false;
-
         var compositionEnabled = DwmIsCompositionEnabled(out var enabled) == 0 && enabled;
         var preference = 0;
         var preferenceIsRound = DwmGetWindowAttribute(hwnd, DwmwaWindowCornerPreference, out preference, sizeof(int)) == 0
             && preference == DwmwcRound;
         var renderTier = System.Windows.Media.RenderCapability.Tier >> 16;
-        return SystemRoundsCorners(Environment.OSVersion.Version.Build, compositionEnabled, renderTier, preferenceIsRound, HasHardwareAdapter());
+        return SystemRoundsCorners(compositionEnabled, renderTier, preferenceIsRound, HasHardwareAdapter());
     }
 
     /// <summary>The corner radius in device pixels for a chrome radius in DIPs at the window's DPI
@@ -185,8 +167,8 @@ internal static class NativeWindowStyle
         Math.Max(0, (int)(radiusDips * Math.Max(dpiScale, 0.01) + 0.5));
 
     /// <summary>Clips the window itself to a rounded rectangle of <paramref name="radiusPixels"/>.
-    /// Only the fallback for a machine where Windows does not round the window (Windows 10, or no
-    /// hardware rendering): its square corners would otherwise show around the rounded chrome. Where
+    /// Only the fallback for a machine where Windows does not round the window. Its square corners
+    /// would otherwise show around the rounded chrome. Where
     /// the system rounds, a region would switch that rounding and the window shadow off. The system
     /// owns the region handle once it is set.</summary>
     public static void ApplyRoundedRegion(IntPtr hwnd, int radiusPixels)

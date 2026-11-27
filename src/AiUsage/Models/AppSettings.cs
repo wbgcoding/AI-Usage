@@ -97,8 +97,7 @@ public sealed class AppSettings
     public string Theme { get; set; } = "System";
 
     /// <summary>Whether the widget uses the Windows 11 Mica background in the "follow Windows" theme
-    /// (see <see cref="Services.MicaPolicy"/>). Off by default; a stored value is kept as it is, also when it is not
-    /// offered, on Windows 10.</summary>
+    /// (see <see cref="Services.MicaPolicy"/>). Off by default. The saved preference is kept when the theme changes.</summary>
     public bool MicaEnabled { get; set; }
 
     public string Language { get; set; } = "System";

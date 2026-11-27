@@ -12,6 +12,14 @@ public class InstallerSafetyTests
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine([RepoRoot.Find(), .. parts]));
 
     [Fact]
+    public void Setup_requires_Windows_11_22H2_or_later()
+    {
+        var lines = File.ReadAllLines(Path.Combine(RepoRoot.Find(), "installer", "AiUsage.iss"));
+
+        Assert.Contains("MinVersion=10.0.22621", lines);
+    }
+
+    [Fact]
     public void The_runtime_download_reads_with_a_stall_limit_and_an_overall_deadline()
     {
         var script = Read("installer", "RuntimeSetup.ps1");

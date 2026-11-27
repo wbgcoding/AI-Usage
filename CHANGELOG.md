@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.5.4] - unreleased
 
 ### Changed
+- Windows 11 (22H2 or later) is now required. The installer checks the Windows version before installing.
 - Claude is read through its signed-in browser session only. The app no longer reads Claude Code's sign-in file on this PC or asks Anthropic's usage address with its token; without a browser sign-in the Claude tile asks you to sign in.
 - Gemini now reads live numbers only through the app's own browser sign-in and no longer uses the Antigravity CLI's sign-in or asks Google for a token; without a browser sign-in the Gemini tile asks you to sign in. Token statistics still come from the local conversation files.
 - The hidden browsers that read your usage start with fewer parts (no graphics acceleration, no extensions, one page process), which lowers their memory use. The log notes the process count and memory of the whole browser for the first reads of each account.
