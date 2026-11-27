@@ -326,7 +326,8 @@ public class WindowChromeTests
             var root = (FrameworkElement)window.Content;
             Arrange(root, width, 420);
 
-            var button = (Button?)root.FindName("ExportCsvButton");
+            // The JSON button is the last one of the row, so it must fit; the CSV button sits left of it.
+            var button = (Button?)root.FindName("ExportJsonButton");
             var right = button is null ? double.NaN : button.TransformToAncestor(root).Transform(new Point(button.ActualWidth, 0)).X;
             var visible = button is not null && button.ActualWidth > 0 && right <= width + 0.5;
 
@@ -335,13 +336,13 @@ public class WindowChromeTests
 
         Assert.True(overflowing.Count == 0,
             $"Text running past the {width:0}px window edge:\n" + string.Join('\n', overflowing));
-        Assert.True(buttonVisible, "The CSV export button is not fully visible at the window's MinWidth.");
+        Assert.True(buttonVisible, "The export buttons are not fully visible at the window's MinWidth.");
     }
 
-    /// <summary>The CSV export covers the whole window, so its button sits in the top header row at the
-    /// right edge and not on one section's header.</summary>
+    /// <summary>The exports cover the whole window, so their buttons sit in the top header row at the
+    /// right edge (CSV, then JSON) and not on one section's header.</summary>
     [Fact]
-    public void TheCsvExportButtonSitsTopRightOfTheWindowAndNotOnASectionHeader()
+    public void TheExportButtonsSitTopRightOfTheWindowAndNotOnASectionHeader()
     {
         var (onHeader, outsideSection) = OnUiThread(static _ =>
         {
@@ -351,20 +352,24 @@ public class WindowChromeTests
             Arrange(root, 800, 600);
 
             var button = (Button?)root.FindName("ExportCsvButton");
+            var jsonButton = (Button?)root.FindName("ExportJsonButton");
             var combo = (FrameworkElement?)root.FindName("RangeCombo");
             var section = (DependencyObject?)root.FindName("BreakdownSection");
             var inside = false;
             for (DependencyObject? node = button; node is not null; node = VisualTreeHelper.GetParent(node))
                 inside |= ReferenceEquals(node, section);
 
-            var right = button is null ? 0 : button.TransformToAncestor(root).Transform(new Point(button.ActualWidth, 0)).X;
+            var right = jsonButton is null ? 0 : jsonButton.TransformToAncestor(root).Transform(new Point(jsonButton.ActualWidth, 0)).X;
+            var csvRight = button is null ? 0 : button.TransformToAncestor(root).Transform(new Point(button.ActualWidth, 0)).X;
+            var jsonLeft = jsonButton is null ? 0 : jsonButton.TransformToAncestor(root).Transform(new Point(0, 0)).X;
             var top = button is null ? 999 : button.TransformToAncestor(root).Transform(new Point(0, 0)).Y;
             var comboTop = combo is null ? -999 : combo.TransformToAncestor(root).Transform(new Point(0, 0)).Y;
-            var header = button is { ActualWidth: > 0 } && right > 800 - 60 && Math.Abs(top - comboTop) < 30;
+            var header = button is { ActualWidth: > 0 } && jsonButton is { ActualWidth: > 0 } && right > 800 - 60
+                && csvRight <= jsonLeft && Math.Abs(top - comboTop) < 30;
             return (header, !inside);
         });
 
-        Assert.True(onHeader, "ExportCsvButton is not at the right end of the header row beside the range selector.");
+        Assert.True(onHeader, "The export buttons are not at the right end of the header row beside the range selector.");
         Assert.True(outsideSection, "ExportCsvButton still sits on the BreakdownSection header.");
     }
 

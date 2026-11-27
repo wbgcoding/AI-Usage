@@ -101,7 +101,7 @@ a dashboard for any period (7 days, 30 days, a month, a year, everything or a cu
   under **Settings > Display > Show API cost** and nothing is downloaded. Optionally the tile shows
   the same estimate beside the tokens of its 5-hour and weekly windows (**Show the API value next to
   a window's tokens**).
-- **CSV export** of all figures, and optionally a CSV of the previous week saved on its own at a
+- **CSV or JSON export** of all figures, and optionally a CSV of the previous week saved on its own at a
   day and hour you choose (missed weeks follow on the next start)
 - **More folders:** session logs from other folders read on every run, or a folder read once, such
   as an old copy; its own settings page under **Settings > Token usage**

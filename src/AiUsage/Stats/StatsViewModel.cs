@@ -2845,16 +2845,24 @@ public sealed partial class StatsViewModel : ObservableObject
     /// CSV file the user picks (see <see cref="StatsExport"/>). Cancelling the dialog does nothing; a write
     /// failure shows the app's own error text, never a raw exception message.</summary>
     [RelayCommand]
-    private void ExportCsv()
+    private void ExportCsv() =>
+        Export("csv", rows => StatsExport.ToCsv(rows), StatsExport.FileEncoding);
+
+    /// <summary>The same rows as <see cref="ExportCsv"/>, written as a JSON array instead of columns.</summary>
+    [RelayCommand]
+    private void ExportJson() =>
+        Export("json", rows => StatsExport.ToJson(rows), StatsExport.JsonFileEncoding);
+
+    private void Export(string extension, Func<IReadOnlyList<StatsExportRow>, string> format, Encoding encoding)
     {
-        var path = _askForSavePath($"ai-usage-stats-{DateTime.Now:yyyy-MM-dd}.csv");
+        var path = _askForSavePath($"ai-usage-stats-{DateTime.Now:yyyy-MM-dd}.{extension}");
         if (path is null)
             return;
 
         var loc = LocalizationService.Instance;
         try
         {
-            File.WriteAllText(path, StatsExport.ToCsv(BuildExportRows()), StatsExport.FileEncoding);
+            File.WriteAllText(path, format(BuildExportRows()), encoding);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
