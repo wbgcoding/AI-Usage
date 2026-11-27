@@ -765,13 +765,16 @@
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <ComboBox Grid.Column="0" ItemsSource="{Binding Agents}" SelectedItem="{Binding SelectedAgent, Mode=TwoWay}"
-                                                  AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Agent]}" Margin="0,0,8,0"/>
-                                        <ComboBox Grid.Column="1" ItemsSource="{Binding Windows}" SelectedItem="{Binding SelectedWindow, Mode=TwoWay}"
-                                                  AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Window]}" MinWidth="120" Margin="0,0,8,0"/>
-                                        <Button Grid.Column="2" Command="{Binding RemoveCommand}"
+                                        <!-- Account and window share the row, each in half of it; an account name
+                                             with its sign-in that does not fit half puts the window list below. -->
+                                        <controls:HalfWidthWrapPanel Grid.Column="0" Margin="0,0,8,0">
+                                            <ComboBox ItemsSource="{Binding Agents}" SelectedItem="{Binding SelectedAgent, Mode=TwoWay}"
+                                                      AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Agent]}"/>
+                                            <ComboBox ItemsSource="{Binding Windows}" SelectedItem="{Binding SelectedWindow, Mode=TwoWay}"
+                                                      AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Window]}" MinWidth="120"/>
+                                        </controls:HalfWidthWrapPanel>
+                                        <Button Grid.Column="1" Command="{Binding RemoveCommand}" VerticalAlignment="Top"
                                                 Style="{StaticResource AiUsageQuietButton}" Padding="8,4" MinWidth="0" Cursor="Hand"
                                                 ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Remove]}" AutomationProperties.Name="{Binding RemoveFullLabel}">
                                             <Path Width="10" Height="10" Stretch="Uniform" Data="{StaticResource Icon.Close}"
