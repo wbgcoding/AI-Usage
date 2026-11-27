@@ -1123,7 +1123,11 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public void Tick(DateTimeOffset now)
     {
         foreach (var tile in Tiles)
+        {
+            // Hidden, window closed, battery: the interval moves, and the tile's "outdated" age with it.
+            tile.ReadInterval = _scheduler.ResolvedIntervalOf(tile.ProviderId);
             tile.TickCountdowns(now);
+        }
         // A provider whose snapshot landed before its minimum visible duration was up gets
         // re-checked here every second instead of on a real timer - see MinFetchingDuration.
         if (_pendingFetchClear.Count > 0)
@@ -1839,6 +1843,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             var hadValues = tile.LastSuccessAt is not null;
 
             // A sign-out from this app forgets the numbers; any other lost sign-in keeps them on show.
+            tile.ReadInterval = _scheduler.ResolvedIntervalOf(snapshot.ProviderId);
             tile.Apply(
                 snapshot, now, ThresholdMarkers(snapshot.ProviderId), _settings.ShowAttentionMark,
                 refreshInterval: TimeSpan.FromSeconds(_settings.RefreshSeconds),

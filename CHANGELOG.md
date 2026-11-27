@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The window level is one list with Normal, Always on top and Overlay (click-through, slightly transparent, always on top). The separate click-through switch is gone: choosing another level in Settings, the tray or the title bar menu, or pressing the hotkey, ends the overlay. A previous click-through setting opens as Overlay.
 - The notification threshold now comes as two defaults: one for the 5-hour window and one for the week and all other windows. The per-provider block in Settings became a list of own thresholds: pick an agent and a window (5-hour, week, other windows or all windows) and set a value for it; "All windows" carries that agent's Notifications and Notify on reset switches. An older setup keeps firing at the same values: the single default applies to both new defaults, and a provider that had own values keeps them as own thresholds.
 - Side-by-side tiles wrap onto a new line once they no longer fit the window or the screen, instead of a row wider than the screen with a sideways scrollbar.
+- A tile dims its values after one hour without a fresh read (later at a long refresh interval: after three missed reads), not only after 12 hours; the age line above them says how old they are.
 
 ### Removed
 - The window opacity setting is gone: the widget is always fully opaque. The click-through overlay keeps its own fixed transparency.

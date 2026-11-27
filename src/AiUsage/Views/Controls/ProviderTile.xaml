@@ -330,8 +330,9 @@
                         <Style TargetType="StackPanel">
                             <Style.Triggers>
                                 <!-- Dimmed, not hidden: the numbers are still the last ones that were
-                                     really read, and the age line right above says how old they are. -->
-                                <DataTrigger Binding="{Binding IsStale}" Value="True">
+                                     really read, and the age line right above says how old they are.
+                                     Stale by the provider's rule or an hour (three reads) without a fresh one. -->
+                                <DataTrigger Binding="{Binding DimAsOld}" Value="True">
                                     <Setter Property="Opacity" Value="0.55"/>
                                 </DataTrigger>
                             </Style.Triggers>

@@ -829,6 +829,14 @@ public sealed class RefreshScheduler
             return _state.TryGetValue(accountKey, out var state) ? state.CurrentInterval : null;
     }
 
+    /// <summary>How long this account waits between reads by the shared rule (<see
+    /// cref="ResolveInterval"/>), without the backoff after failures; null for an unknown id.</summary>
+    internal TimeSpan? ResolvedIntervalOf(string accountKey)
+    {
+        lock (_gate)
+            return _providers.Find(p => p.AccountKey == accountKey) is { } provider ? ResolveIntervalLocked(provider) : null;
+    }
+
     /// <summary>Caller must already hold <see cref="_gate"/>.</summary>
     private TimeSpan ResolveIntervalLocked(IUsageProvider provider) =>
         ResolveInterval(_baseInterval, provider.MinRefreshInterval, _hiddenByAccount.GetValueOrDefault(provider.AccountKey), _windowVisible,

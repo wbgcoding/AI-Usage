@@ -491,6 +491,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     [NotifyPropertyChangedFor(nameof(ShowStaleNotice))]
     [NotifyPropertyChangedFor(nameof(ShowCodexSignInLink))]
     [NotifyPropertyChangedFor(nameof(DimLastValues))]
+    [NotifyPropertyChangedFor(nameof(DimAsOld))]
     [NotifyPropertyChangedFor(nameof(ShowMiniRows))]
     [NotifyPropertyChangedFor(nameof(ShowMiniHeadline))]
     [NotifyPropertyChangedFor(nameof(ShowLastUpdated))]
@@ -785,9 +786,43 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// <summary>The status page link under the failure line that sits above the last values.</summary>
     public bool ShowFailureLink => ShowFailureNotice && ShowStatusLink;
 
-    /// <summary>Rows and chart dim for last values on their own only when the stale look does not
+    /// <summary>Rows and chart dim for last values on their own only when the old look does not
     /// already dim the whole body.</summary>
-    public bool DimLastValues => IsShowingLastValues && !IsStale;
+    public bool DimLastValues => IsShowingLastValues && !DimAsOld;
+
+    /// <summary>The whole body dims as old: the provider marked its values stale, or the last
+    /// successful read is older than <see cref="OutdatedAfter"/>.</summary>
+    public bool DimAsOld => IsStale || IsOutdated;
+
+    /// <summary>How long this account waits between reads by the scheduler's own rule (<see
+    /// cref="Services.RefreshScheduler.ResolveInterval"/>), kept current by MainViewModel; null until
+    /// it is known.</summary>
+    public TimeSpan? ReadInterval { get; set; }
+
+    /// <summary>True once the last successful read (<see cref="LastFetchAt"/>) is older than <see
+    /// cref="OutdatedAfter"/> for <see cref="ReadInterval"/>. A local source reads its files every
+    /// time, so its old numbers still go by the provider's own stale rule instead. Re-evaluated by
+    /// <see cref="TickCountdowns"/> and on every snapshot.</summary>
+    public bool IsOutdated { get; private set; }
+
+    /// <summary>How long the tile shows values without a fresh read before it dims them: one hour, or
+    /// three missed reads for a long interval.</summary>
+    public static TimeSpan OutdatedAfter(TimeSpan? readInterval)
+    {
+        var hour = TimeSpan.FromHours(1);
+        return readInterval is { } interval && interval * 3 > hour ? interval * 3 : hour;
+    }
+
+    private void RefreshOutdatedState(DateTimeOffset now)
+    {
+        var outdated = LastFetchAt is { } at && now - at > OutdatedAfter(ReadInterval);
+        if (outdated == IsOutdated)
+            return;
+        IsOutdated = outdated;
+        OnPropertyChanged(nameof(IsOutdated));
+        OnPropertyChanged(nameof(DimAsOld));
+        OnPropertyChanged(nameof(DimLastValues));
+    }
 
     /// <summary>The failed snapshot whose texts <see cref="FailureNoticeText"/> shows; null otherwise.</summary>
     private ProviderSnapshot? _keptFailure;
@@ -1717,6 +1752,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         if (advanceSilenceClock && snapshot.Status is ProviderStatus.Ok or ProviderStatus.Stale)
             LastSuccessOrStart = now;
         RefreshSilentState(now);
+        RefreshOutdatedState(now);
 
         ApplyRows(snapshot.Windows, now, thresholds);
 
@@ -2012,6 +2048,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         if (LastSuccessAgeText != _raisedLastSuccessAgeText)
             OnPropertyChanged(nameof(LastSuccessAgeText));
         RefreshSilentState(now);
+        RefreshOutdatedState(now);
     }
 
     // What the bindings last heard for the two age texts, whoever raised it: a tick compares against
