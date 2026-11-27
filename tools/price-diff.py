@@ -28,7 +28,9 @@ MONEY = re.compile(
 )
 CURRENCY = {"$": "USD", "US$": "USD", "€": "EUR"}
 DISCOUNT = re.compile(r'annual|yearly|per year|/year|jährlich|jährliche|first \d|erste[nr]?\s+\d', re.I)
-MONTHLY = re.compile(r'billed monthly|monthly billing|monthly plan|monatliche[rn]?\s+zahlung', re.I)
+MONTHLY = re.compile(
+    r'billed monthly|monthly billing|monthly plan|monatliche[rn]?\s+zahlung|(?:/\s*|pro\s+)Monat\b', re.I
+)
 
 
 def advertised_amount(sections, currency):
@@ -59,18 +61,38 @@ def plan_sections(page, names):
     alternatives = "|".join(re.escape(name) for name in sorted(tiers, key=len, reverse=True))
     heading = re.compile(
         rf'^\s*(?:(?:Claude|Google(?:\s+AI)?|Gemini|ChatGPT)\s+)?({alternatives})'
-        r'(?=\s*$|\s*[:|$€-]|\s+(?:USD|EUR|\d))', re.I
+        r'(?:\d+(?=\s*$))?(?=\s*$|\s*[:|$€-]|\s+(?:USD|EUR|\d))', re.I
     )
     sections = {}
     card = None
     for line in page.splitlines():
         line = line.strip()
+        if line == "Compare features across plans":
+            break
+        # Benefits below the price block can quote API credits. The Free card
+        # also has a signup button immediately after its heading, before the price.
+        if line in {"Try Claude", "Jetzt loslegen"} and card != ["Free"]:
+            card = None
+            continue
         if match := heading.match(line):
             card = []
             sections.setdefault(match[1].casefold(), []).append(card)
         if card is not None and line:
             card.append(line)
     return {name: [" ".join(card) for card in cards] for name, cards in sections.items()}
+
+
+def business_sections(page):
+    # The Business and Team entries track the standard seat on monthly billing.
+    rows = re.findall(r'^Standard seat\s*Monthly plan:\s*([^\r\n]+)', page, re.I | re.M)
+    if rows:
+        return rows
+    standard = re.search(r'^Standard ChatGPT seats\s*$\n(.*?)(?=^Premium ChatGPT seats\s*$|\Z)',
+                         page, re.I | re.M | re.S)
+    if standard:
+        return [standard[1]]
+    # Older articles describe a single seat type.
+    return [] if re.search(r'\bpremium seats?\b', page, re.I) else [page]
 
 
 def main():
@@ -87,8 +109,9 @@ def main():
     pages = {file.stem: file.read_text(encoding="utf-8-sig") for file in args.prices.glob("*.txt")}
     for provider, key, name, stored, currency, source_key in entries:
         page = pages.get(PAGES.get(source_key), "")
-        if source_key in {"ChatGptPlusSource", "ChatGptBusinessSource"}:
-            # The Team alias shares the Business article and its per-seat price.
+        if source_key == "ChatGptBusinessSource":
+            sections = business_sections(page)
+        elif source_key == "ChatGptPlusSource":
             sections = [page]
         else:
             names = {entry[2] for entry in entries if entry[5] == source_key}
