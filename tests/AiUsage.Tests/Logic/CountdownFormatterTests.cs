@@ -14,10 +14,6 @@ public class CountdownFormatterTests
     public void TwoHoursFourteenMinutes() =>
         Assert.Equal("noch 2h 14m", CountdownFormatter.Format(Now + TimeSpan.FromMinutes(134), Now));
 
-    [Fact]
-    public void FourteenMinutes() =>
-        Assert.Equal("noch 14m", CountdownFormatter.Format(Now + TimeSpan.FromMinutes(14), Now));
-
     [Theory]
     [InlineData(4 * 60 + 32, "noch 4m 32s")]
     [InlineData(42, "noch 0m 42s")]

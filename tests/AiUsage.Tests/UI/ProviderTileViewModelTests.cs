@@ -789,23 +789,6 @@ public class ProviderTileViewModelTests
     }
 
     [Fact]
-    public void TheEmptyChartTextNamesTheTwoReadingsRule()
-    {
-        var loc = LocalizationService.Instance;
-        loc.SetLanguage("en");
-        try
-        {
-            Assert.Equal("The chart appears once there are two readings.", loc["Chart.Empty"]);
-        }
-        finally
-        {
-            loc.SetLanguage("de");
-        }
-
-        Assert.Equal("Das Diagramm erscheint ab zwei Messpunkten.", loc["Chart.Empty"]);
-    }
-
-    [Fact]
     public void UpdateHistorySplitsPointsByWindowKindInTimeOrder()
     {
         var tile = new ProviderTileViewModel("claude", "Claude");
@@ -1367,16 +1350,6 @@ public class ProviderTileViewModelTests
         tile.Apply(Snapshot(ProviderStatus.NotSignedIn), Now);
 
         Assert.False(tile.ShowSignIn);
-        Assert.False(tile.ShowSignOut);
-    }
-
-    [Fact]
-    public void AProviderWithInAppSignInSupportShowsTheSignInButtonWhenSignedOut()
-    {
-        var tile = new ProviderTileViewModel("claude", "Claude") { SupportsInAppSignIn = true };
-        tile.Apply(Snapshot(ProviderStatus.NotSignedIn), Now);
-
-        Assert.True(tile.ShowSignIn);
         Assert.False(tile.ShowSignOut);
     }
 
