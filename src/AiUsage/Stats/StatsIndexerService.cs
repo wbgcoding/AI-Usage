@@ -196,6 +196,7 @@ public sealed class StatsIndexerService : IDisposable
         var linked = CancellationTokenSource.CreateLinkedTokenSource(token, cancellationToken);
         var thread = new Thread(() =>
         {
+            EcoQos.EnterForCurrentThread();
             var outcome = (FilesRead: 0, FilesAdded: 0);
             Exception? failure = null;
             try
@@ -458,6 +459,7 @@ public sealed class StatsIndexerService : IDisposable
 
     private void RunSafely(CancellationToken token)
     {
+        EcoQos.EnterForCurrentThread();
         var raise = true;
         var walkFinished = false;
         try
