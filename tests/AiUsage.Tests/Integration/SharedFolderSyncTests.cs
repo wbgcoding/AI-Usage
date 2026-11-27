@@ -2,6 +2,7 @@ using System.IO.Compression;
 using AiUsage.Models;
 using AiUsage.Stats;
 using AiUsage.Storage;
+using Microsoft.Data.Sqlite;
 
 namespace AiUsage.Tests;
 
@@ -111,6 +112,97 @@ public sealed class SharedFolderSyncTests : IDisposable
         Assert.Single(second.Imported);
         Assert.Equal(50, TokensOf(storeA, IdB)); // replaced, not 40 + 50
         Assert.Equal(100, TokensOf(storeA, ""));
+    }
+
+    [Fact]
+    public void A_locked_copy_is_imported_on_the_next_pass_after_release()
+    {
+        var shared = Temp();
+        var storeA = Pc(out var dataA, Row(Day1, 100));
+        var storeB = Pc(out var dataB, Row(Day1, 40));
+        SharedFolderSync.RunCycle(Input(shared, dataB, IdB, import: false), storeB);
+        var path = Path.Combine(shared, SharedFolderSync.FileNameFor(IdB));
+        var written = File.GetLastWriteTimeUtc(path);
+
+        using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var busy = SharedFolderSync.RunCycle(Input(shared, dataA, IdA), storeA);
+            Assert.Empty(busy.Imported);
+            Assert.Empty(busy.Refused);
+        }
+
+        var retry = SharedFolderSync.RunCycle(Input(shared, dataA, IdA), storeA);
+        var copy = Assert.Single(retry.Imported);
+        Assert.Equal(IdB, copy.Id);
+        Assert.Equal(written, copy.Written.UtcDateTime);
+        Assert.Equal(40, TokensOf(storeA, IdB));
+    }
+
+    [Fact]
+    public void A_copy_is_retried_after_the_local_database_write_lock_is_released()
+    {
+        var shared = Temp();
+        var storeA = Pc(out var dataA, Row(Day1, 100));
+        var storeB = Pc(out var dataB, Row(Day1, 40));
+        SharedFolderSync.RunCycle(Input(shared, dataA, IdA, import: false), storeA);
+        SharedFolderSync.RunCycle(Input(shared, dataB, IdB, import: false), storeB);
+
+        var connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = Path.Combine(dataA, "stats.db"),
+            Pooling = false,
+        };
+        using (var writer = new SqliteConnection(connectionString.ToString()))
+        {
+            writer.Open();
+            using var transaction = writer.BeginTransaction(deferred: false);
+            var busy = SharedFolderSync.RunCycle(Input(shared, dataA, IdA), storeA);
+            Assert.Empty(busy.Imported);
+            Assert.Empty(busy.Refused);
+        }
+
+        var retry = SharedFolderSync.RunCycle(Input(shared, dataA, IdA), storeA);
+        Assert.Equal(IdB, Assert.Single(retry.Imported).Id);
+        Assert.Equal(40, TokensOf(storeA, IdB));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void A_future_last_written_does_not_block_an_import(int daysBeforeLast)
+    {
+        var shared = Temp();
+        var storeA = Pc(out var dataA, Row(Day1, 100));
+        var storeB = Pc(out var dataB, Row(Day1, 40));
+        SharedFolderSync.RunCycle(Input(shared, dataB, IdB, import: false), storeB);
+        var path = Path.Combine(shared, SharedFolderSync.FileNameFor(IdB));
+        var now = new DateTimeOffset(2026, 5, 2, 12, 0, 0, TimeSpan.Zero);
+        var last = now.AddDays(1);
+        File.SetLastWriteTimeUtc(path, last.AddDays(-daysBeforeLast).UtcDateTime);
+        var input = Input(shared, dataA, IdA, new Dictionary<string, DateTimeOffset> { [IdB] = last });
+
+        var result = SharedFolderSync.RunCycle(input with { Now = now }, storeA);
+
+        Assert.Equal(IdB, Assert.Single(result.Imported).Id);
+        Assert.Equal(40, TokensOf(storeA, IdB));
+    }
+
+    [Fact]
+    public void An_older_copy_with_a_different_written_time_is_imported()
+    {
+        var shared = Temp();
+        var storeA = Pc(out var dataA, Row(Day1, 100));
+        var storeB = Pc(out var dataB, Row(Day1, 40));
+        SharedFolderSync.RunCycle(Input(shared, dataB, IdB, import: false), storeB);
+        var path = Path.Combine(shared, SharedFolderSync.FileNameFor(IdB));
+        var last = DateTimeOffset.UtcNow.AddDays(-1);
+        File.SetLastWriteTimeUtc(path, last.AddDays(-1).UtcDateTime);
+        var input = Input(shared, dataA, IdA, new Dictionary<string, DateTimeOffset> { [IdB] = last });
+
+        var result = SharedFolderSync.RunCycle(input, storeA);
+
+        Assert.Equal(IdB, Assert.Single(result.Imported).Id);
+        Assert.Equal(40, TokensOf(storeA, IdB));
     }
 
     [Fact]

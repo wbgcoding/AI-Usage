@@ -10,7 +10,7 @@ namespace AiUsage.Stats;
 /// The shared folder for several PCs (a synced folder such as OneDrive): once a day this PC puts a copy
 /// of its token index there as <c>AI-Usage-&lt;machine id&gt;.zip</c> (the layout of a backup, index only),
 /// and at start, every six hours and when a copy in the folder changes it imports each other PC's copy
-/// that is newer than the one it read last. Its own copy is never read back. Scheduling runs on the UI
+/// whose file time has changed. Its own copy is never read back. Scheduling runs on the UI
 /// thread; the file and index work runs on a pool thread, one run at a time.
 /// </summary>
 public sealed class SharedFolderSync : IDisposable
@@ -200,10 +200,7 @@ public sealed class SharedFolderSync : IDisposable
         }
 
         foreach (var (id, written) in _refused)
-        {
-            if (!lastWritten.TryGetValue(id, out var known) || written > known)
-                lastWritten[id] = written;
-        }
+            lastWritten[id] = written;
 
         return new CycleInput(Folder, _dataDirectory, ownId, Environment.MachineName, AppInfo.Version, lastWritten,
             DateTimeOffset.Now, import);
@@ -217,7 +214,7 @@ public sealed class SharedFolderSync : IDisposable
 
         foreach (var (id, written) in result.Refused)
         {
-            if (!_refused.TryGetValue(id, out var known) || written > known)
+            if (!_refused.TryGetValue(id, out var known) || written != known)
             {
                 _refused[id] = written;
                 _log?.LogError("Shared folder: a copy of another PC could not be read and was skipped.");
@@ -232,6 +229,8 @@ public sealed class SharedFolderSync : IDisposable
 
         if (result.Imported.Count > 0)
         {
+            foreach (var copy in result.Imported)
+                _refused.Remove(copy.Id);
             ApplyImported(_settings, result.Imported, DateTimeOffset.Now);
             _save();
             _log?.LogInfo($"Shared folder: imported the token history of {result.Imported.Count} other PC(s).");
@@ -302,9 +301,8 @@ public sealed class SharedFolderSync : IDisposable
 
     /// <summary>
     /// One run: writes this PC's copy when the last one is older than <see cref="CopyInterval"/> (or
-    /// missing), then, when <see cref="CycleInput.Import"/> is set, imports every other PC's copy whose
-    /// file time is newer than <see cref="CycleInput.LastWritten"/> holds for it. A folder that is not
-    /// there (a drive not connected) is left alone, never created.
+    /// missing), then, when <see cref="CycleInput.Import"/> is set, imports each other PC's copy if its
+    /// file time changed or the recorded time is in the future. A missing folder is left alone.
     /// </summary>
     internal static CycleResult RunCycle(CycleInput input, StatsStore store)
     {
@@ -382,16 +380,29 @@ public sealed class SharedFolderSync : IDisposable
             if (!TryReadMachineId(Path.GetFileName(path), out var id) || id == input.OwnId)
                 continue;
 
+            DateTimeOffset written;
             try
             {
                 // A link could point anywhere; only plain files are read.
                 if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
                     continue;
 
-                var written = new DateTimeOffset(File.GetLastWriteTimeUtc(path), TimeSpan.Zero);
-                if (input.LastWritten.TryGetValue(id, out var last) && written <= last)
-                    continue;
+                written = new DateTimeOffset(File.GetLastWriteTimeUtc(path), TimeSpan.Zero);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                continue;
+            }
 
+            if (input.LastWritten.TryGetValue(id, out var last) && last <= input.Now && written == last)
+                continue;
+
+            try
+            {
+                // Opened first so a copy another program holds (a sync client still writing it) fails here
+                // and is retried, instead of failing inside OpenForImport, which reports it as unreadable.
+                // Held during the import so the file cannot change halfway.
+                using var archive = File.OpenRead(path);
                 using var source = BackupService.OpenForImport(path, out _);
                 // The file name must match the PC the copy says it is from; a renamed copy is not trusted.
                 if (source is null
@@ -402,10 +413,11 @@ public sealed class SharedFolderSync : IDisposable
                     continue;
                 }
 
-                if (store.ImportMachine(source.StatsDatabasePath, id, input.OwnId) is { } days)
+                if (store.ImportMachine(source.StatsDatabasePath, id, input.OwnId, out var busy) is { } days)
                     imported.Add(new ImportedCopy(id, BackupService.CleanMachineName(source.Manifest.MachineName, id), written, days));
-                else
+                else if (!busy)
                     refused.Add((id, written));
+                // Busy (the index is locked by another write right now): the next pass tries the same copy.
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

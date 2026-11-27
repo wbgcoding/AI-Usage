@@ -563,8 +563,15 @@ public sealed partial class StatsStore
     /// an id that is not a GUID or is this PC's own (in any letter case), a foreign file of an unknown
     /// or newer schema, a damaged file, or this index being unusable.
     /// </summary>
-    internal int? ImportMachine(string foreignDatabasePath, string foreignId, string ownId)
+    internal int? ImportMachine(string foreignDatabasePath, string foreignId, string ownId) =>
+        ImportMachine(foreignDatabasePath, foreignId, ownId, out _);
+
+    /// <summary>As <see cref="ImportMachine(string, string, string)"/>; <paramref name="busy"/> tells a
+    /// null that only means this index was locked by another write right now (worth trying again soon)
+    /// from one that means the copy cannot be imported.</summary>
+    internal int? ImportMachine(string foreignDatabasePath, string foreignId, string ownId, out bool busy)
     {
+        busy = false;
         if (!BackupService.TryNormalizeMachineId(foreignId, out var id)
             || !BackupService.TryNormalizeMachineId(ownId, out var own)
             || id == own
@@ -634,6 +641,11 @@ public sealed partial class StatsStore
             {
                 TryExecute(connection, "DETACH DATABASE imported_source");
             }
+        }
+        catch (SqliteException ex) when (ex.SqliteErrorCode is SQLitePCL.raw.SQLITE_BUSY or SQLitePCL.raw.SQLITE_LOCKED)
+        {
+            busy = true;
+            return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
         {
