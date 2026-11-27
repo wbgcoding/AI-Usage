@@ -168,6 +168,39 @@ public class AutoUpdateOnLockTests
     }
 
     [Fact]
+    public async Task Switching_the_update_check_off_mid_session_stops_the_next_lock_install()
+    {
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var settings = new AppSettings { CheckForUpdates = true, AutoInstallUpdates = true };
+        var rig = Build(key, Sign(key, Exe), Signed(), settings);
+        Assert.True(rig.Update.HasUpdate);
+
+        // Only the stored value changes, the notice is not refreshed: the lock gate alone must hold.
+        settings.CheckForUpdates = false;
+
+        Assert.Null(await rig.Update.InstallOnLockAsync(CancellationToken.None));
+        Assert.Equal(0, rig.Fetches());
+        Assert.Empty(rig.Host.Ran);
+    }
+
+    [Fact]
+    public void Switching_the_update_check_off_clears_the_notice_and_on_brings_it_back()
+    {
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var settings = new AppSettings { CheckForUpdates = true };
+        var rig = Build(key, Sign(key, Exe), Signed(), settings);
+
+        settings.CheckForUpdates = false;
+        rig.Update.SettingsChanged();
+        Assert.False(rig.Update.HasUpdate);
+        Assert.False(rig.Update.ShowNotice);
+
+        settings.CheckForUpdates = true;
+        rig.Update.SettingsChanged();
+        Assert.True(rig.Update.HasUpdate);
+    }
+
+    [Fact]
     public async Task Nothing_happens_without_a_known_newer_release()
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);

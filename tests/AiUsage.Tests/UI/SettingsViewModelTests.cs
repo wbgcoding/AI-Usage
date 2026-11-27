@@ -15,7 +15,7 @@ namespace AiUsage.Tests;
 
 [Collection(SharedStateTestsCollection.Name)]
 [Trait("Layer", "UI")]
-public class SettingsViewModelTests : IDisposable
+public partial class SettingsViewModelTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 

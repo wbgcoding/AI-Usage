@@ -140,7 +140,7 @@ public sealed partial class UpdateNoticeViewModel : ObservableObject
     /// for a manual install, and the same release is not tried again in this session.</summary>
     public async Task<UpdateInstallResult?> InstallOnLockAsync(CancellationToken ct)
     {
-        if (!_settings.AutoInstallUpdates || !HasUpdate || IsInstalling || _settings.KnownLatestTag is not { } tag
+        if (!_settings.CheckForUpdates || !_settings.AutoInstallUpdates || !HasUpdate || IsInstalling || _settings.KnownLatestTag is not { } tag
             || string.Equals(tag, _autoTriedTag, StringComparison.OrdinalIgnoreCase)
             || !NetworkAllowed() || InstallBlocked() || NeedsAdminPrompt())
             return null;
@@ -171,6 +171,10 @@ public sealed partial class UpdateNoticeViewModel : ObservableObject
         _save(_settings);
         IsKnownUpToDate = !newer;
     }
+
+    /// <summary>The update check was switched on or off: the notice follows at once, so a release found
+    /// while it was on neither stays on screen nor gets installed on the next lock.</summary>
+    public void SettingsChanged() => Refresh();
 
     private void Refresh() =>
         AvailableVersion = _settings.CheckForUpdates && _settings.KnownLatestTag is { } tag && UpdateCheck.IsNewer(AppInfo.Version, tag)

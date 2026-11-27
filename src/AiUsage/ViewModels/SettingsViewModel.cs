@@ -1374,6 +1374,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         _settings.CheckForUpdates = value;
         _store.RequestSave(_settings);
+        // Also reached through an import and an edited settings.ini: both set this property.
+        Main.Update.SettingsChanged();
     }
 
     partial void OnAutoInstallUpdatesChanged(bool value)
