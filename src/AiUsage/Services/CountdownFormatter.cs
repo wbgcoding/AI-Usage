@@ -15,6 +15,10 @@ public static class CountdownFormatter
     /// carry a reset instant from a session that ended long before the app last ran).</summary>
     private static readonly TimeSpan JustResetWindow = TimeSpan.FromMinutes(2);
 
+    /// <summary>Under this, the countdown also names the seconds ("4m 32s", "0m 42s"), so a reset that is
+    /// about to happen visibly runs down on the row's one-second tick.</summary>
+    internal static readonly TimeSpan SecondsBelow = TimeSpan.FromMinutes(5);
+
     public static string Format(DateTimeOffset? resetsAt, DateTimeOffset now)
     {
         if (resetsAt is not { } reset)
@@ -35,10 +39,10 @@ public static class CountdownFormatter
                 ? Loc.Format("Reset.InHours", remaining.Hours)
                 : Loc.Format("Reset.InHoursMinutes", remaining.Hours, remaining.Minutes);
 
-        if (remaining.TotalMinutes >= 1)
-            return Loc.Format("Reset.InMinutes", remaining.Minutes);
+        if (remaining < SecondsBelow)
+            return Loc.Format("Reset.InMinutesSeconds", remaining.Minutes, remaining.Seconds);
 
-        return Loc["Reset.LessThanMinute"];
+        return Loc.Format("Reset.InMinutes", remaining.Minutes);
     }
 
     /// <summary>The local wall-clock instant a window resets at: a bare time ("21:15") under 24h

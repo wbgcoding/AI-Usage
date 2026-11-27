@@ -18,9 +18,29 @@ public class CountdownFormatterTests
     public void FourteenMinutes() =>
         Assert.Equal("noch 14m", CountdownFormatter.Format(Now + TimeSpan.FromMinutes(14), Now));
 
+    [Theory]
+    [InlineData(4 * 60 + 32, "noch 4m 32s")]
+    [InlineData(42, "noch 0m 42s")]
+    [InlineData(1, "noch 0m 1s")]
+    [InlineData(5 * 60, "noch 5m")]
+    [InlineData(5 * 60 + 59, "noch 5m")]
+    public void The_last_five_minutes_count_down_in_seconds(int seconds, string expected) =>
+        Assert.Equal(expected, CountdownFormatter.Format(Now + TimeSpan.FromSeconds(seconds), Now));
+
     [Fact]
-    public void UnderOneMinute() =>
-        Assert.Equal("noch <1m", CountdownFormatter.Format(Now + TimeSpan.FromSeconds(40), Now));
+    public void The_seconds_countdown_is_in_english_too()
+    {
+        var loc = LocalizationService.Instance;
+        loc.SetLanguage("en");
+        try
+        {
+            Assert.Equal("resets in 4m 32s", CountdownFormatter.Format(Now + TimeSpan.FromSeconds(272), Now));
+        }
+        finally
+        {
+            loc.SetLanguage("de");
+        }
+    }
 
     [Fact]
     public void Expired() =>

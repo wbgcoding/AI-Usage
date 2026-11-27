@@ -36,7 +36,7 @@
   <data name="Window.Allowance" xml:space="preserve"><value>{2} {3} içinden %{0} kullanıldı (şimdiye dek {1})</value></data>
   <data name="Reset.InHoursMinutes" xml:space="preserve"><value>{0} sa {1} dk sonra sıfırlanır</value></data>
   <data name="Reset.InMinutes" xml:space="preserve"><value>{0} dk sonra sıfırlanır</value></data>
-  <data name="Reset.LessThanMinute" xml:space="preserve"><value>&lt;1 dk sonra sıfırlanır</value></data>
+  <data name="Reset.InMinutesSeconds" xml:space="preserve"><value>{0} dk {1} sn sonra sıfırlanır</value></data>
   <data name="Reset.Now" xml:space="preserve"><value>şimdi sıfırlanıyor</value></data>
   <data name="Reset.InDays" xml:space="preserve"><value>{0} g sonra sıfırlanır</value></data>
   <data name="Reset.InHours" xml:space="preserve"><value>{0} sa sonra sıfırlanır</value></data>

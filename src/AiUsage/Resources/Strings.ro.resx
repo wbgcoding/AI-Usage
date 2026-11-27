@@ -40,7 +40,7 @@
   <data name="Window.Allowance" xml:space="preserve"><value>{3}: consum până acum: {1} din {2} ({0}%)</value></data>
   <data name="Reset.InHoursMinutes" xml:space="preserve"><value>resetare în {0}h {1}m</value></data>
   <data name="Reset.InMinutes" xml:space="preserve"><value>resetare în {0}m</value></data>
-  <data name="Reset.LessThanMinute" xml:space="preserve"><value>resetare în &lt;1m</value></data>
+  <data name="Reset.InMinutesSeconds" xml:space="preserve"><value>resetare în {0}m {1}s</value></data>
   <data name="Reset.Now" xml:space="preserve"><value>se resetează acum</value></data>
   <data name="Reset.InDays" xml:space="preserve"><value>resetare în {0}z</value></data>
   <data name="Reset.InHours" xml:space="preserve"><value>resetare în {0}h</value></data>

@@ -38,7 +38,7 @@
   <data name="Window.Allowance" xml:space="preserve"><value>{3}: {0} % von {2} verbraucht ({1} bisher)</value></data>
   <data name="Reset.InHoursMinutes" xml:space="preserve"><value>noch {0}h {1}m</value></data>
   <data name="Reset.InMinutes" xml:space="preserve"><value>noch {0}m</value></data>
-  <data name="Reset.LessThanMinute" xml:space="preserve"><value>noch &lt;1m</value></data>
+  <data name="Reset.InMinutesSeconds" xml:space="preserve"><value>noch {0}m {1}s</value></data>
   <data name="Reset.Now" xml:space="preserve"><value>wird gerade zurückgesetzt</value></data>
   <data name="Reset.InDays" xml:space="preserve"><value>noch {0}d</value></data>
   <data name="Reset.InHours" xml:space="preserve"><value>noch {0}h</value></data>

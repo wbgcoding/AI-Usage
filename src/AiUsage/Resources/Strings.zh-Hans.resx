@@ -36,7 +36,7 @@
   <data name="Window.Allowance" xml:space="preserve"><value>{2} {3} 已用 {0}%(目前 {1})</value></data>
   <data name="Reset.InHoursMinutes" xml:space="preserve"><value>{0}小时{1}分钟后重置</value></data>
   <data name="Reset.InMinutes" xml:space="preserve"><value>{0}分钟后重置</value></data>
-  <data name="Reset.LessThanMinute" xml:space="preserve"><value>不到1分钟后重置</value></data>
+  <data name="Reset.InMinutesSeconds" xml:space="preserve"><value>{0}分{1}秒后重置</value></data>
   <data name="Reset.Now" xml:space="preserve"><value>正在重置</value></data>
   <data name="Reset.InDays" xml:space="preserve"><value>{0}天后重置</value></data>
   <data name="Reset.InHours" xml:space="preserve"><value>{0}小时后重置</value></data>

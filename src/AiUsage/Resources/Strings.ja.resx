@@ -36,7 +36,7 @@
   <data name="Window.Allowance" xml:space="preserve"><value>{2} {3} のうち {0}% 使用済み(現在 {1})</value></data>
   <data name="Reset.InHoursMinutes" xml:space="preserve"><value>{0}時間{1}分後にリセット</value></data>
   <data name="Reset.InMinutes" xml:space="preserve"><value>{0}分後にリセット</value></data>
-  <data name="Reset.LessThanMinute" xml:space="preserve"><value>1分未満でリセット</value></data>
+  <data name="Reset.InMinutesSeconds" xml:space="preserve"><value>{0}分{1}秒後にリセット</value></data>
   <data name="Reset.Now" xml:space="preserve"><value>リセット中</value></data>
   <data name="Reset.InDays" xml:space="preserve"><value>{0}日後にリセット</value></data>
   <data name="Reset.InHours" xml:space="preserve"><value>{0}時間後にリセット</value></data>
