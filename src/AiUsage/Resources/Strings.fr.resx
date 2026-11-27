@@ -322,7 +322,8 @@
   <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Prévenir à la libération</value></data>
   <data name="Settings.Threshold.Default5h" xml:space="preserve"><value>Fenêtre de 5 heures : prévenir à partir de {0} %</value></data>
-  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>Semaine et autres fenêtres : prévenir à partir de {0} %</value></data>
+  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>Semaine : prévenir à partir de {0} %</value></data>
+  <data name="Settings.Threshold.DefaultOther" xml:space="preserve"><value>Autres fenêtres : prévenir à partir de {0} %</value></data>
   <data name="Settings.Threshold.OwnHeader" xml:space="preserve"><value>Seuils personnalisés</value></data>
   <data name="Settings.Threshold.Add" xml:space="preserve"><value>+ Ajouter un seuil personnalisé</value></data>
   <data name="Settings.Threshold.Agent" xml:space="preserve"><value>Agent</value></data>

@@ -706,11 +706,29 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void TheOtherWindowsDefaultIsStoredOnItsOwnAndClampsIntoTheSliderRange()
+    {
+        var (vm, settings) = Build();
+
+        vm.DefaultThresholdOther = 64;
+        vm.DefaultThresholdOtherEnabled = false;
+
+        Assert.Equal((64.0, false), (settings.DefaultThresholdOther, settings.DefaultThresholdOtherEnabled));
+        Assert.Equal((AppSettings.DefaultThresholdWeeklyPercent, true), (settings.DefaultThresholdWeekly, settings.DefaultThresholdWeeklyEnabled));
+
+        vm.DefaultThresholdOther = 20;
+
+        Assert.Equal(SettingsRanges.MinThresholdPercent, vm.DefaultThresholdOther);
+        Assert.Equal(SettingsRanges.MinThresholdPercent, settings.DefaultThresholdOther);
+    }
+
+    [Fact]
     public void ResetToDefaultsRestoresEveryKnownSettingAndReappliesThemLive()
     {
         var settings = new AppSettings { RefreshSeconds = 300, HistoryRetentionDays = 30, Language = "en" };
         settings.Providers["claude"].ThresholdOverrides = [new ThresholdOverride { Kind = nameof(WindowKind.FiveHour), Percent = 99 }];
         settings.DefaultThresholdWeekly = 60;
+        settings.DefaultThresholdOther = 90;
         var (vm, _) = Build(settings);
         vm.Main.ToggleHiddenCommand.Execute("claude");
         Assert.True(vm.Main.Tiles.Single(t => t.ProviderId == "claude").IsHidden);
@@ -724,6 +742,8 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.Empty(vm.OverrideRows);
         Assert.Equal(AppSettings.DefaultThresholdWeeklyPercent, settings.DefaultThresholdWeekly);
         Assert.Equal(AppSettings.DefaultThresholdWeeklyPercent, vm.DefaultThresholdWeekly);
+        Assert.Equal(AppSettings.DefaultThresholdWeeklyPercent, settings.DefaultThresholdOther);
+        Assert.Equal(AppSettings.DefaultThresholdWeeklyPercent, vm.DefaultThresholdOther);
         Assert.False(vm.Main.Tiles.Single(t => t.ProviderId == "claude").IsHidden);
     }
 
@@ -969,6 +989,7 @@ public partial class SettingsViewModelTests : IDisposable
     {
         var sourceSettings = new AppSettings { RefreshSeconds = 300, Language = "en", DefaultThreshold = 77, HistoryRetentionDays = 90 };
         sourceSettings.DefaultThresholdWeekly = 64;
+        sourceSettings.DefaultThresholdOther = 93;
         sourceSettings.Providers["claude"].ThresholdOverrides = [new ThresholdOverride { Kind = nameof(WindowKind.FiveHour), Percent = 60 }];
         var exportPath = Path.Combine(TempDirectory(), "export-settings.json");
         var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
@@ -987,6 +1008,7 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.Equal(77, targetSettings.DefaultThreshold);
         Assert.Equal(90, targetSettings.HistoryRetentionDays);
         Assert.Equal(64, targetSettings.DefaultThresholdWeekly);
+        Assert.Equal(93, targetSettings.DefaultThresholdOther);
         Assert.Equal(60, Assert.Single(targetSettings.Providers["claude"].ThresholdOverrides).Percent);
         Assert.Equal(60, Assert.Single(targetVm.OverrideRows).Percent);
         Assert.Equal(555, targetSettings.Window.Left); // window block is never imported

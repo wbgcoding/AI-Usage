@@ -46,7 +46,8 @@ public static class SettingsRanges
     /// <summary>The threshold/enabled pair that actually applies to one provider's window: the
     /// account's own value for that window kind when it has one, otherwise the default of the kind
     /// (<see cref="AppSettings.DefaultThreshold"/> for the 5-hour window, <see
-    /// cref="AppSettings.DefaultThresholdWeekly"/> for the week and every other window) -
+    /// cref="AppSettings.DefaultThresholdWeekly"/> for the week, <see
+    /// cref="AppSettings.DefaultThresholdOther"/> for every other window) -
     /// the single decision point <see cref="ViewModels.MainViewModel.OnSnapshotReady"/> asks before
     /// calling <see cref="NotificationService.Evaluate"/>, so that method itself never needs to know
     /// where a number came from.</summary>
@@ -61,9 +62,12 @@ public static class SettingsRanges
             }
         }
 
-        return kind == WindowKind.FiveHour
-            ? (settings.DefaultThreshold, settings.DefaultThresholdEnabled)
-            : (settings.DefaultThresholdWeekly, settings.DefaultThresholdWeeklyEnabled);
+        return kind switch
+        {
+            WindowKind.FiveHour => (settings.DefaultThreshold, settings.DefaultThresholdEnabled),
+            WindowKind.Weekly => (settings.DefaultThresholdWeekly, settings.DefaultThresholdWeeklyEnabled),
+            _ => (settings.DefaultThresholdOther, settings.DefaultThresholdOtherEnabled),
+        };
     }
 
     /// <summary>The retention slider's rungs: days below a year, then every whole year from one to

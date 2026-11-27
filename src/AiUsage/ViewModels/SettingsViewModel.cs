@@ -466,6 +466,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private bool defaultThresholdWeeklyEnabled;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DefaultThresholdOtherLabelText))]
+    [NotifyPropertyChangedFor(nameof(DefaultThresholdOtherValueText))]
+    [NotifyPropertyChangedFor(nameof(DefaultThresholdOtherEnabledFullLabel))]
+    private double defaultThresholdOther;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DefaultThresholdOtherEnabledFullLabel))]
+    private bool defaultThresholdOtherEnabled;
+
+    [ObservableProperty]
     private bool notifyOnReset;
 
     [ObservableProperty]
@@ -582,6 +592,13 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     public string DefaultThresholdWeeklyEnabledFullLabel =>
         LocalizationService.Instance.Format("Format.LabelValue", DefaultThresholdWeeklyLabelText, LocalizationService.Instance["Settings.On"]);
+
+    public string DefaultThresholdOtherValueText => StatusTextMap.FormatPercent(DefaultThresholdOther.ToString("0", CultureInfo.CurrentCulture));
+
+    public string DefaultThresholdOtherLabelText => LocalizationService.Instance.Format("Settings.Threshold.DefaultOther", $"{DefaultThresholdOther:0}");
+
+    public string DefaultThresholdOtherEnabledFullLabel =>
+        LocalizationService.Instance.Format("Format.LabelValue", DefaultThresholdOtherLabelText, LocalizationService.Instance["Settings.On"]);
 
     /// <summary>Names what the on/off check box (Settings.On) next to a default actually toggles, which a
     /// screen reader otherwise announces as a bare "On".</summary>
@@ -729,6 +746,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         defaultThresholdEnabled = settings.DefaultThresholdEnabled;
         defaultThresholdWeekly = settings.DefaultThresholdWeekly;
         defaultThresholdWeeklyEnabled = settings.DefaultThresholdWeeklyEnabled;
+        defaultThresholdOther = settings.DefaultThresholdOther;
+        defaultThresholdOtherEnabled = settings.DefaultThresholdOtherEnabled;
         notifyOnReset = settings.NotifyOnReset;
         notifyBeforeReset = settings.NotifyBeforeReset;
         showTileTokenCost = settings.ShowTileTokenCost;
@@ -1139,6 +1158,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(DefaultThresholdEnabledFullLabel));
         OnPropertyChanged(nameof(DefaultThresholdWeeklyLabelText));
         OnPropertyChanged(nameof(DefaultThresholdWeeklyEnabledFullLabel));
+        OnPropertyChanged(nameof(DefaultThresholdOtherLabelText));
+        OnPropertyChanged(nameof(DefaultThresholdOtherEnabledFullLabel));
         OnPropertyChanged(nameof(LevelExplainerText));
         OnPropertyChanged(nameof(DataFolderKindText));
         RefreshHistorySizeText();
@@ -1360,6 +1381,26 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     partial void OnDefaultThresholdWeeklyEnabledChanged(bool value)
     {
         _settings.DefaultThresholdWeeklyEnabled = value;
+        _store.RequestSave(_settings);
+        Main.ApplyThresholdsToAllTiles();
+    }
+
+    partial void OnDefaultThresholdOtherChanged(double value)
+    {
+        var clamped = SettingsRanges.ClampThreshold(value);
+        if (Math.Abs(clamped - value) > 0.001)
+        {
+            DefaultThresholdOther = clamped; // re-enters this setter once more with the clamped value
+            return;
+        }
+        _settings.DefaultThresholdOther = clamped;
+        _store.RequestSave(_settings);
+        Main.ApplyThresholdsToAllTiles();
+    }
+
+    partial void OnDefaultThresholdOtherEnabledChanged(bool value)
+    {
+        _settings.DefaultThresholdOtherEnabled = value;
         _store.RequestSave(_settings);
         Main.ApplyThresholdsToAllTiles();
     }
@@ -2479,6 +2520,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.DefaultThresholdEnabled = source.DefaultThresholdEnabled;
         _settings.DefaultThresholdWeekly = source.DefaultThresholdWeekly;
         _settings.DefaultThresholdWeeklyEnabled = source.DefaultThresholdWeeklyEnabled;
+        _settings.DefaultThresholdOther = source.DefaultThresholdOther;
+        _settings.DefaultThresholdOtherEnabled = source.DefaultThresholdOtherEnabled;
         _settings.NotifyOnReset = source.NotifyOnReset;
         _settings.NotifyBeforeReset = source.NotifyBeforeReset;
         _settings.ShowTileTokenCost = source.ShowTileTokenCost;
@@ -2584,6 +2627,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         DefaultThresholdEnabled = _settings.DefaultThresholdEnabled;
         DefaultThresholdWeekly = _settings.DefaultThresholdWeekly;
         DefaultThresholdWeeklyEnabled = _settings.DefaultThresholdWeeklyEnabled;
+        DefaultThresholdOther = _settings.DefaultThresholdOther;
+        DefaultThresholdOtherEnabled = _settings.DefaultThresholdOtherEnabled;
         NotifyOnReset = _settings.NotifyOnReset;
         NotifyBeforeReset = _settings.NotifyBeforeReset;
         ShowTileTokenCost = _settings.ShowTileTokenCost;

@@ -963,6 +963,38 @@ public class SettingsStoreTests : IDisposable
 
         Assert.Equal((70.0, false), (settings.DefaultThreshold, settings.DefaultThresholdEnabled));
         Assert.Equal((70.0, false), (settings.DefaultThresholdWeekly, settings.DefaultThresholdWeeklyEnabled));
+        Assert.Equal((70.0, false), (settings.DefaultThresholdOther, settings.DefaultThresholdOtherEnabled));
+    }
+
+    // Other windows used the weekly default until they got their own: an older file keeps them there.
+    [Fact]
+    public void Load_gives_other_windows_the_weekly_default_of_a_file_from_before_their_own()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(
+            Path.Combine(directory, "settings.json"),
+            """{"schemaVersion":1,"defaultThreshold":70,"defaultThresholdWeekly":60,"defaultThresholdWeeklyEnabled":false}""");
+        using var store = new SettingsStore(directory);
+
+        var settings = store.Load();
+
+        Assert.Equal((60.0, false), (settings.DefaultThresholdOther, settings.DefaultThresholdOtherEnabled));
+        Assert.Equal((60.0, false), SettingsRanges.ResolveThreshold(settings, "codex", WindowKind.Other));
+    }
+
+    [Fact]
+    public void Load_keeps_an_other_default_the_file_already_has()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(
+            Path.Combine(directory, "settings.json"),
+            """{"schemaVersion":1,"defaultThresholdWeekly":60,"defaultThresholdOther":90,"defaultThresholdOtherEnabled":true}""");
+        using var store = new SettingsStore(directory);
+
+        var settings = store.Load();
+
+        Assert.Equal((60.0, true), (settings.DefaultThresholdWeekly, settings.DefaultThresholdWeeklyEnabled));
+        Assert.Equal((90.0, true), (settings.DefaultThresholdOther, settings.DefaultThresholdOtherEnabled));
     }
 
     [Fact]
@@ -1083,6 +1115,16 @@ public class SettingsStoreTests : IDisposable
         using var store = new SettingsStore(directory);
 
         Assert.Equal(SettingsRanges.MinThresholdPercent, store.Load().DefaultThresholdWeekly);
+    }
+
+    [Fact]
+    public void Load_clamps_a_hand_edited_other_default_into_the_range()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(Path.Combine(directory, "settings.json"), """{"schemaVersion":1,"defaultThresholdOther":300}""");
+        using var store = new SettingsStore(directory);
+
+        Assert.Equal(SettingsRanges.MaxThresholdPercent, store.Load().DefaultThresholdOther);
     }
 
     [Fact]

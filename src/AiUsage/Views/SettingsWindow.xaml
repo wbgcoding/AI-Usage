@@ -605,6 +605,26 @@
                         <TextBlock Grid.Column="1" Text="{Binding DefaultThresholdWeeklyValueText}" FontSize="{StaticResource Font.Size.Small}"
                                    VerticalAlignment="Center" Margin="8,0,0,0"/>
                     </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding DefaultThresholdOtherLabelText}" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                        <CheckBox Grid.Column="1" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.On]}"
+                                  IsChecked="{Binding DefaultThresholdOtherEnabled}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.DefaultThreshold]}" Margin="0,8,0,0"
+                                  AutomationProperties.Name="{Binding DefaultThresholdOtherEnabledFullLabel}"/>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Slider Grid.Column="0" Minimum="50" Maximum="100" Value="{Binding DefaultThresholdOther, Mode=TwoWay}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.DefaultThreshold]}"
+                                AutomationProperties.Name="{Binding DefaultThresholdOtherLabelText}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding DefaultThresholdOtherValueText}" FontSize="{StaticResource Font.Size.Small}"
+                                   VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    </Grid>
                     <TextBlock Text="{Binding LevelExplainerText}" FontSize="{StaticResource Font.Size.Small}"
                                Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
 
@@ -620,15 +640,34 @@
                                   VerticalAlignment="Center" Margin="0,0,0,4"/>
                     </WrapPanel>
 
-                    <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.LimitReachedAlert]}"
-                              IsChecked="{Binding LimitReachedAlertEnabled}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.LimitReachedAlert]}" Style="{StaticResource CheckBox.GapS}"/>
-
-                    <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyOnReset]}"
-                              IsChecked="{Binding NotifyOnReset}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotifyOnReset]}" Style="{StaticResource CheckBox.GapS}"/>
-
-                    <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyBeforeReset]}"
-                              IsChecked="{Binding NotifyBeforeReset}" Style="{StaticResource CheckBox.GapS}"
-                              ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotifyBeforeReset]}"/>
+                    <!-- Three switches in two columns, filled left to right; each label wraps inside its own
+                         column. Quiet hours stays full width below: its time boxes do not fit half a row. -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <CheckBox Grid.Row="0" Grid.Column="0" IsChecked="{Binding LimitReachedAlertEnabled}" Style="{StaticResource CheckBox.GapS}"
+                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.LimitReachedAlert]}"
+                                  AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.LimitReachedAlert]}">
+                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.LimitReachedAlert]}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <CheckBox Grid.Row="0" Grid.Column="2" IsChecked="{Binding NotifyOnReset}" Style="{StaticResource CheckBox.GapS}"
+                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotifyOnReset]}"
+                                  AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyOnReset]}">
+                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyOnReset]}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <CheckBox Grid.Row="1" Grid.Column="0" IsChecked="{Binding NotifyBeforeReset}" Style="{StaticResource CheckBox.GapS}"
+                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotifyBeforeReset]}"
+                                  AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyBeforeReset]}">
+                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyBeforeReset]}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                    </Grid>
 
                     <Grid Style="{StaticResource Gap.Top8}">
                         <Grid.ColumnDefinitions>

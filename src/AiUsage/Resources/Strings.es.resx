@@ -322,7 +322,8 @@
   <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Avisos</value></data>
   <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Avisar al liberarse</value></data>
   <data name="Settings.Threshold.Default5h" xml:space="preserve"><value>Ventana de 5 horas: avisar desde el {0}%</value></data>
-  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>Semana y otras ventanas: avisar desde el {0}%</value></data>
+  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>Semana: avisar desde el {0}%</value></data>
+  <data name="Settings.Threshold.DefaultOther" xml:space="preserve"><value>Otras ventanas: avisar desde el {0}%</value></data>
   <data name="Settings.Threshold.OwnHeader" xml:space="preserve"><value>Umbrales propios</value></data>
   <data name="Settings.Threshold.Add" xml:space="preserve"><value>+ Añadir umbral propio</value></data>
   <data name="Settings.Threshold.Agent" xml:space="preserve"><value>Agente</value></data>

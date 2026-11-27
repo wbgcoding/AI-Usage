@@ -23,7 +23,8 @@ public class SettingsIniTests
         nameof(AppSettings.CostCurrency), nameof(AppSettings.ShowTooltips), nameof(AppSettings.TileDensity),
         nameof(AppSettings.TileOrderMode), nameof(AppSettings.TrayProvider), nameof(AppSettings.TrayWindow),
         nameof(AppSettings.DefaultThreshold), nameof(AppSettings.DefaultThresholdEnabled), nameof(AppSettings.DefaultThresholdWeekly),
-        nameof(AppSettings.DefaultThresholdWeeklyEnabled), nameof(AppSettings.NotifyOnReset), nameof(AppSettings.ForecastAlertEnabled),
+        nameof(AppSettings.DefaultThresholdWeeklyEnabled), nameof(AppSettings.DefaultThresholdOther),
+        nameof(AppSettings.DefaultThresholdOtherEnabled), nameof(AppSettings.NotifyOnReset), nameof(AppSettings.ForecastAlertEnabled),
         nameof(AppSettings.ForecastLeadMinutes), nameof(AppSettings.LimitReachedAlertEnabled), nameof(AppSettings.ShowAttentionMark),
         nameof(AppSettings.AttentionMaxAgeMinutes), nameof(AppSettings.QuietHoursEnabled), nameof(AppSettings.QuietHoursStart),
         nameof(AppSettings.QuietHoursEnd), nameof(AppSettings.AllDaysAllowed), nameof(AppSettings.QuietDays),
@@ -82,6 +83,7 @@ public class SettingsIniTests
         ("window", "pace_marker", "off"),
         ("notifications", "threshold_5h", "85"),
         ("notifications", "threshold_week", "off"),
+        ("notifications", "threshold_other", "55"),
         ("notifications", "quiet_hours", "on"),
         ("notifications", "quiet_from", "21:30"),
         ("notifications", "quiet_to", "06:15"),
@@ -146,6 +148,7 @@ public class SettingsIniTests
         Assert.Equal(45, fresh.RefreshSeconds);
         Assert.Equal(85, fresh.DefaultThreshold);
         Assert.False(fresh.DefaultThresholdWeeklyEnabled);
+        Assert.Equal((55.0, true), (fresh.DefaultThresholdOther, fresh.DefaultThresholdOtherEnabled));
         Assert.Equal(["D:\\Sessions", "E:\\More"], fresh.StatsExtraFolders);
         Assert.Equal(@"D:\OneDrive\AI-Usage", fresh.SharedFolder);
         Assert.False(fresh.AutoInstallUpdates);
@@ -181,6 +184,19 @@ public class SettingsIniTests
         var accounts = new AppSettings().Providers.Keys.Where(k => k != AppSettings.DayGridTileId).ToList();
         var accountKeys = accounts.Sum(id => SettingsIni.AccountKeyNames.Count() - (SettingsIni.OffersLocalOnly(id) ? 0 : 1));
         Assert.Equal(SettingsIni.GeneralKeys.Count() + accountKeys, keys);
+    }
+
+    // A file written before other windows had their own default has no such line: the value stays.
+    [Fact]
+    public void A_file_without_the_other_windows_line_leaves_that_default_unchanged()
+    {
+        var settings = new AppSettings { DefaultThresholdOther = 66, DefaultThresholdOtherEnabled = false };
+        var text = string.Join("\r\n", SettingsIni.Write(new AppSettings()).Split("\r\n")
+            .Where(line => !line.StartsWith("threshold_other = ", StringComparison.Ordinal) && !line.Contains("other windows (model")));
+
+        Assert.Empty(SettingsIni.Parse(text, settings));
+
+        Assert.Equal((66.0, false), (settings.DefaultThresholdOther, settings.DefaultThresholdOtherEnabled));
     }
 
     [Fact]

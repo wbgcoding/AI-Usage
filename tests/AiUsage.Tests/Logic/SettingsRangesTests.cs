@@ -76,17 +76,18 @@ public class SettingsRangesTests
         {
             DefaultThreshold = 77, DefaultThresholdEnabled = false,
             DefaultThresholdWeekly = 66, DefaultThresholdWeeklyEnabled = true,
+            DefaultThresholdOther = 58, DefaultThresholdOtherEnabled = false,
         };
 
         Assert.Equal((77.0, false), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.FiveHour));
         Assert.Equal((66.0, true), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.Weekly));
-        Assert.Equal((66.0, true), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.Other));
+        Assert.Equal((58.0, false), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.Other));
     }
 
     [Fact]
     public void ResolveThresholdLetsAnOwnValueReplaceOnlyItsOwnWindowKind()
     {
-        var settings = new AppSettings { DefaultThreshold = 90, DefaultThresholdWeekly = 70 };
+        var settings = new AppSettings { DefaultThreshold = 90, DefaultThresholdWeekly = 70, DefaultThresholdOther = 80 };
         settings.Providers["claude"].ThresholdOverrides =
         [
             new ThresholdOverride { Kind = nameof(WindowKind.Weekly), Percent = 55, Enabled = false },
@@ -97,6 +98,7 @@ public class SettingsRangesTests
         Assert.Equal((55.0, false), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.Weekly));
         Assert.Equal((95.0, true), SettingsRanges.ResolveThreshold(settings, "claude", WindowKind.Other));
         Assert.Equal((70.0, true), SettingsRanges.ResolveThreshold(settings, "codex", WindowKind.Weekly));
+        Assert.Equal((80.0, true), SettingsRanges.ResolveThreshold(settings, "codex", WindowKind.Other));
     }
 
     [Fact]

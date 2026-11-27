@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The first build of the statistics index runs in Windows' efficiency mode (on the efficient cores), so the fans stay quiet right after the first start.
 - `AI-Usage.exe --status` answers without starting the interface, so the Claude Code status line updates noticeably faster.
 - The window level is one list with Normal, Always on top and Overlay (click-through, slightly transparent, always on top). The separate click-through switch is gone: choosing another level in Settings, the tray or the title bar menu, or pressing the hotkey, ends the overlay. A previous click-through setting opens as Overlay.
-- The notification threshold now comes as two defaults: one for the 5-hour window and one for the week and all other windows. The per-provider block in Settings became a list of own thresholds: pick an agent and a window (5-hour, week, other windows or all windows) and set a value for it; "All windows" carries that agent's Notifications and Notify on reset switches. An older setup keeps firing at the same values: the single default applies to both new defaults, and a provider that had own values keeps them as own thresholds.
+- The notification threshold now comes as three defaults: one for the 5-hour window, one for the week and one for all other windows (model or monthly limits). The per-provider block in Settings became a list of own thresholds: pick an agent and a window (5-hour, week, other windows or all windows) and set a value for it; "All windows" carries that agent's Notifications and Notify on reset switches. An older setup keeps firing at the same values: the single default applies to all three new defaults, and a provider that had own values keeps them as own thresholds.
 - Side-by-side tiles wrap onto a new line once they no longer fit the window or the screen, instead of a row wider than the screen with a sideways scrollbar.
 - In the last five minutes before a reset the countdown also shows the seconds, for example "resets in 4m 32s".
 - The Nebula theme is darker, with a stronger violet accent.
@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A tile dims its values after one hour without a fresh read (later at a long refresh interval: after three missed reads), not only after 12 hours; the age line above them says how old they are.
 - In Settings > Providers, "Don't read this provider" and "Use local sources only" sit side by side in one row; in a narrow window or a long translation they stack.
 - Own thresholds name each account with its sign-in, for example "Claude · user@example", so two accounts of one provider read apart. Each account and window can have only one own threshold: the lists offer only what is still free, "+ Add own threshold" picks the next free one and turns off once every account has one for each window.
+- In Settings > Notifications, the switches for a reached limit, a freed limit and a coming reset stand in two columns; quiet hours stays below them.
 
 ### Removed
 - The window opacity setting is gone: the widget is always fully opaque. The click-through overlay keeps its own fixed transparency.

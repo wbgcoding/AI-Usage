@@ -182,12 +182,19 @@ public sealed class AppSettings
 
     public bool DefaultThresholdEnabled { get; set; } = true;
 
-    /// <summary>The same for the weekly window and every other window kind. A settings file from before
-    /// this value existed takes <see cref="DefaultThreshold"/> here, so nothing fires earlier or later
-    /// than it did (<see cref="Storage.SettingsStore"/> does that on load).</summary>
+    /// <summary>The same for the weekly window. A settings file from before this value existed takes
+    /// <see cref="DefaultThreshold"/> here, so nothing fires earlier or later than it did (<see
+    /// cref="Storage.SettingsStore"/> does that on load).</summary>
     public double DefaultThresholdWeekly { get; set; } = DefaultThresholdWeeklyPercent;
 
     public bool DefaultThresholdWeeklyEnabled { get; set; } = true;
+
+    /// <summary>The same for every other window kind (model or monthly limits). A settings file from
+    /// before this value existed takes <see cref="DefaultThresholdWeekly"/> here, which those windows
+    /// used until then (<see cref="Storage.SettingsStore"/> does that on load).</summary>
+    public double DefaultThresholdOther { get; set; } = DefaultThresholdWeeklyPercent;
+
+    public bool DefaultThresholdOtherEnabled { get; set; } = true;
 
     /// <summary>Master switch for the second stream of balloons ("a window is free again") - default
     /// on, same as the threshold notifications above; a provider's own <see

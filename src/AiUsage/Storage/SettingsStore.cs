@@ -299,6 +299,8 @@ public sealed partial class SettingsStore : IDisposable
         LegacyWindowLabels.Migrate(loaded, MainViewModel.TrayWindowLabelPrefix);
         MigrateThresholds(loaded, HasProperty(json, nameof(AppSettings.DefaultThresholdWeekly)),
             HasProperty(json, nameof(AppSettings.DefaultThresholdWeeklyEnabled)));
+        MigrateOtherThreshold(loaded, HasProperty(json, nameof(AppSettings.DefaultThresholdOther)),
+            HasProperty(json, nameof(AppSettings.DefaultThresholdOtherEnabled)));
         MigrateWindowLayer(loaded);
         MigrateStatsPerDayView(loaded);
         MigrateQuietWeekend(loaded);
@@ -360,6 +362,16 @@ public sealed partial class SettingsStore : IDisposable
             AddOwnIfDiffers(provider, WindowKind.Weekly, legacy.Weekly, legacy.WeeklyEnabled, weekly, settings.DefaultThresholdWeeklyEnabled);
             AddOwnIfDiffers(provider, WindowKind.Other, legacy.Other, legacy.OtherEnabled, weekly, settings.DefaultThresholdWeeklyEnabled);
         }
+    }
+
+    /// <summary>A file from before the own default for other windows: it takes the weekly default (and
+    /// its switch), which those windows used until then, so nothing fires earlier or later.</summary>
+    internal static void MigrateOtherThreshold(AppSettings settings, bool hasOtherDefault, bool hasOtherDefaultEnabled)
+    {
+        if (!hasOtherDefault)
+            settings.DefaultThresholdOther = settings.DefaultThresholdWeekly;
+        if (!hasOtherDefaultEnabled)
+            settings.DefaultThresholdOtherEnabled = settings.DefaultThresholdWeeklyEnabled;
     }
 
     private static void AddOwnIfDiffers(
@@ -774,6 +786,7 @@ public sealed partial class SettingsStore : IDisposable
         settings.HistoryRetentionDays = SettingsRanges.SnapRetentionDays(settings.HistoryRetentionDays);
         settings.DefaultThreshold = SettingsRanges.ClampThreshold(settings.DefaultThreshold);
         settings.DefaultThresholdWeekly = SettingsRanges.ClampThreshold(settings.DefaultThresholdWeekly);
+        settings.DefaultThresholdOther = SettingsRanges.ClampThreshold(settings.DefaultThresholdOther);
 
         var availableRanges = SettingsRanges.AvailableChartRanges(settings.HistoryRetentionDays);
         if (availableRanges.Count > 0 && availableRanges.All(option => option.Value != settings.ChartRange))

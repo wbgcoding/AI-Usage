@@ -322,7 +322,8 @@
   <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Notify on reset</value></data>
   <data name="Settings.Threshold.Default5h" xml:space="preserve"><value>5-hour window: notify from {0}%</value></data>
-  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>Week and other windows: notify from {0}%</value></data>
+  <data name="Settings.Threshold.DefaultWeekly" xml:space="preserve"><value>Week: notify from {0}%</value></data>
+  <data name="Settings.Threshold.DefaultOther" xml:space="preserve"><value>Other windows: notify from {0}%</value></data>
   <data name="Settings.Threshold.OwnHeader" xml:space="preserve"><value>Own thresholds</value></data>
   <data name="Settings.Threshold.Add" xml:space="preserve"><value>+ Add own threshold</value></data>
   <data name="Settings.Threshold.Agent" xml:space="preserve"><value>Agent</value></data>
