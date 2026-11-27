@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The notification threshold now comes as two defaults: one for the 5-hour window and one for the week and all other windows. The per-provider block in Settings became a list of own thresholds: pick an agent and a window (5-hour, week, other windows or all windows) and set a value for it; "All windows" carries that agent's Notifications and Notify on reset switches. An older setup keeps firing at the same values: the single default applies to both new defaults, and a provider that had own values keeps them as own thresholds.
 - Side-by-side tiles wrap onto a new line once they no longer fit the window or the screen, instead of a row wider than the screen with a sideways scrollbar.
 - In the last five minutes before a reset the countdown also shows the seconds, for example "resets in 4m 32s".
+- The Nebula theme is darker, with a stronger violet accent.
 - A usage bar glides to a new value in a short moment instead of jumping; with Windows animations off or in high contrast it still jumps.
 - A tile dims its values after one hour without a fresh read (later at a long refresh interval: after three missed reads), not only after 12 hours; the age line above them says how old they are.
 

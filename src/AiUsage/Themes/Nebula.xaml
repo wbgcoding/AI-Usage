@@ -2,25 +2,25 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Nebula (default, purple). Every theme file fills every token; none
          inherits from another, so a theme switch is a single dictionary swap. -->
-    <SolidColorBrush x:Key="Bg.Base" Color="#1D1233"/>
-    <SolidColorBrush x:Key="Bg.Surface" Color="#291A47"/>
-    <SolidColorBrush x:Key="Bg.TitleBar" Color="#1D1233"/>
+    <SolidColorBrush x:Key="Bg.Base" Color="#120A22"/>
+    <SolidColorBrush x:Key="Bg.Surface" Color="#1B1133"/>
+    <SolidColorBrush x:Key="Bg.TitleBar" Color="#120A22"/>
     <!-- Drop-downs, menus and tooltips: never the see-through Mica card color. -->
-    <SolidColorBrush x:Key="Bg.Popup" Color="#291A47"/>
-    <SolidColorBrush x:Key="Bg.Raised" Color="#352259"/>
-    <SolidColorBrush x:Key="Border" Color="#4B3673"/>
-    <SolidColorBrush x:Key="Border.Window" Color="#10091F"/>
-    <SolidColorBrush x:Key="Border.Control" Color="#8A72C0"/>
-    <SolidColorBrush x:Key="Track" Color="#3C2B6A"/>
+    <SolidColorBrush x:Key="Bg.Popup" Color="#1B1133"/>
+    <SolidColorBrush x:Key="Bg.Raised" Color="#271A48"/>
+    <SolidColorBrush x:Key="Border" Color="#382760"/>
+    <SolidColorBrush x:Key="Border.Window" Color="#0A0614"/>
+    <SolidColorBrush x:Key="Border.Control" Color="#7C5FC4"/>
+    <SolidColorBrush x:Key="Track" Color="#33245F"/>
     <Thickness x:Key="Track.BorderThickness">0</Thickness>
     <SolidColorBrush x:Key="Text.Primary" Color="#F2EDFA"/>
     <SolidColorBrush x:Key="Text.Secondary" Color="#B7ABCB"/>
     <SolidColorBrush x:Key="Text.Muted" Color="#9A90AB"/>
-    <SolidColorBrush x:Key="Accent" Color="#B983F9"/>
+    <SolidColorBrush x:Key="Accent" Color="#A855F7"/>
     <!-- Text and marks drawn on an Accent fill. -->
-    <SolidColorBrush x:Key="Accent.Text" Color="#1D1233"/>
+    <SolidColorBrush x:Key="Accent.Text" Color="#120A22"/>
     <SolidColorBrush x:Key="Accent.Hover" Color="#C084FC"/>
-    <SolidColorBrush x:Key="Level.Ok" Color="#9063F6"/>
+    <SolidColorBrush x:Key="Level.Ok" Color="#8B5CF6"/>
     <SolidColorBrush x:Key="Level.Warn" Color="#F59E0B"/>
     <SolidColorBrush x:Key="Level.Crit" Color="#FB6178"/>
     <!-- Notification threshold marker on the usage bar: the primary text colour at about 55% opacity. -->
@@ -31,8 +31,8 @@
     <SolidColorBrush x:Key="Chart.Cache.Output" Color="#B072A1"/>
     <!-- Usage bar fill: same flat level color at the left, 15% lighter at the right. -->
     <LinearGradientBrush x:Key="Level.Ok.Fill" StartPoint="0,0.5" EndPoint="1,0.5">
-        <GradientStop Color="#9063F6" Offset="0"/>
-        <GradientStop Color="#A17AF7" Offset="1"/>
+        <GradientStop Color="#8B5CF6" Offset="0"/>
+        <GradientStop Color="#9C74F7" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Level.Warn.Fill" StartPoint="0,0.5" EndPoint="1,0.5">
         <GradientStop Color="#F59E0B" Offset="0"/>

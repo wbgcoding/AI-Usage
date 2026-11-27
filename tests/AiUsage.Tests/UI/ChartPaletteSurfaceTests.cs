@@ -13,7 +13,7 @@ public class ChartPaletteSurfaceTests
         new([.. hex.Select(h => (Color)ColorConverter.ConvertFromString(h))]);
 
     private static readonly ChartSurface Light = Surface("#F1F2F6", "#FFFFFF", "#F6F7FA");
-    private static readonly ChartSurface Nebula = Surface("#1D1233", "#291A47", "#352259");
+    private static readonly ChartSurface Nebula = Surface("#120A22", "#1B1133", "#271A48");
     private static readonly ChartSurface Dark = Surface("#18181B", "#202023", "#28282C");
     private static readonly ChartSurface Terminal = Surface("#0A0E0A", "#0F150F", "#161C16");
 
