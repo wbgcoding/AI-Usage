@@ -99,9 +99,9 @@ public class SettingsIniTests
         ("account.codex", "chart", "off"),
         ("account.codex", "threshold_5h", "70"),
         ("account.codex", "threshold_week", "off"),
+        ("account.codex", "local_only", "on"),
         ("account.claude", "reading", "off"),
         ("account.claude", "tray_popup", "off"),
-        ("account.claude", "local_only", "on"),
         ("account.claude", "notifications", "off"),
         ("account.claude", "threshold_other", "95"),
     ];
@@ -152,6 +152,7 @@ public class SettingsIniTests
         Assert.False(fresh.Providers["codex"].Visible);
         Assert.Equal("Work", fresh.Providers["codex"].AccountName);
         Assert.Equal(30, fresh.Providers["codex"].RefreshMinutes);
+        Assert.True(fresh.Providers["codex"].LocalOnly);
         Assert.True(fresh.Providers["claude"].ReadingOff);
         Assert.True(fresh.Providers[AppSettings.DayGridTileId].Visible);
         var weeklyOff = Assert.Single(fresh.Providers["codex"].ThresholdOverrides, o => o.KindValue == WindowKind.Weekly);
@@ -176,8 +177,10 @@ public class SettingsIniTests
             Assert.True(lines[i - 1].Length <= SettingsIni.MaxCommentLength, $"comment too long ({lines[i - 1].Length}): {lines[i - 1]}");
         }
 
-        var accounts = new AppSettings().Providers.Keys.Count(k => k != AppSettings.DayGridTileId);
-        Assert.Equal(SettingsIni.GeneralKeys.Count() + accounts * SettingsIni.AccountKeyNames.Count(), keys);
+        // local_only stands only in the section of an account that can skip its web session.
+        var accounts = new AppSettings().Providers.Keys.Where(k => k != AppSettings.DayGridTileId).ToList();
+        var accountKeys = accounts.Sum(id => SettingsIni.AccountKeyNames.Count() - (SettingsIni.OffersLocalOnly(id) ? 0 : 1));
+        Assert.Equal(SettingsIni.GeneralKeys.Count() + accountKeys, keys);
     }
 
     [Fact]
@@ -210,6 +213,25 @@ public class SettingsIniTests
             [new IniError(2, "colour = red"), new IniError(4, "[colors]"), new IniError(6, "[account.nobody]")],
             errors);
         Assert.Equal("Light", settings.Theme);
+    }
+
+    // An older file may still carry local_only for Claude; it no longer applies there, so it is
+    // skipped without an error line and the next write leaves it out.
+    [Fact]
+    public void A_local_only_line_for_an_account_that_cannot_skip_its_web_session_is_ignored()
+    {
+        var settings = new AppSettings();
+
+        var errors = SettingsIni.Parse("[account.claude]\r\nlocal_only = on\r\n[account.codex]\r\nlocal_only = on\r\n", settings);
+
+        Assert.Empty(errors);
+        Assert.False(settings.Providers["claude"].LocalOnly);
+        Assert.True(settings.Providers["codex"].LocalOnly);
+        var written = SettingsIni.Write(settings).Split("\r\n");
+        var claude = written.SkipWhile(l => l != "[account.claude]").Skip(1).TakeWhile(l => !l.StartsWith('['));
+        var codex = written.SkipWhile(l => l != "[account.codex]").Skip(1).TakeWhile(l => !l.StartsWith('['));
+        Assert.DoesNotContain(claude, l => l.StartsWith("local_only", StringComparison.Ordinal));
+        Assert.Contains("local_only = on", codex);
     }
 
     [Fact]

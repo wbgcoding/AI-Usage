@@ -36,8 +36,20 @@ public static class SettingsIni
 
     private sealed record Key(string Name, string Comment, Func<AppSettings, string> Get, Func<AppSettings, string, bool> Set);
 
+    /// <summary>One key of an account section. <paramref name="AppliesTo"/> (null = every account) leaves
+    /// the key out of the sections of other accounts, and the reader skips it there without a
+    /// complaint, so a file written before the key narrowed still loads cleanly.</summary>
     private sealed record AccountKey(
-        string Name, Func<string, string> Comment, Func<ProviderSettings, string> Get, Func<ProviderSettings, string, string, bool> Set);
+        string Name, Func<string, string> Comment, Func<ProviderSettings, string> Get, Func<ProviderSettings, string, string, bool> Set,
+        Func<string, bool>? AppliesTo = null)
+    {
+        public bool Applies(string accountId) => AppliesTo?.Invoke(accountId) ?? true;
+    }
+
+    /// <summary>The accounts that can skip their web session and read local files only: the Codex
+    /// account (see <c>CodexProvider.CanSkipWebSession</c>); every other account always reads its web
+    /// session, so its section carries no local_only line.</summary>
+    internal static bool OffersLocalOnly(string accountId) => accountId == "codex";
 
     // Declared before the key tables: static fields initialize in text order.
     private static readonly string[] ThresholdKeyNames = ["threshold_5h", "threshold_week", "threshold_other"];
@@ -189,7 +201,7 @@ public static class SettingsIni
         new("reading", _ => "Read this account at all: on or off (off keeps the sign-in)",
             p => Flag(!p.ReadingOff), (p, _, v) => SetFlag(v, x => p.ReadingOff = !x)),
         new("local_only", _ => "Read only what is on this PC, never the web sign-in: on or off",
-            p => Flag(p.LocalOnly), (p, _, v) => SetFlag(v, x => p.LocalOnly = x)),
+            p => Flag(p.LocalOnly), (p, _, v) => SetFlag(v, x => p.LocalOnly = x), OffersLocalOnly),
         new("refresh_minutes", _ => "Read at most every: default (as in general) or " + string.Join(", ", ProviderSettings.AllowedRefreshMinutes) + " minutes",
             p => p.RefreshMinutes is { } m ? Number(m) : DefaultWord, SetRefreshMinutes),
         new("five_hour_row", _ => "Show the 5-hour row: on or off",
@@ -249,7 +261,7 @@ public static class SettingsIni
         {
             var provider = settings.Providers[id];
             text.Append(NewLine).Append('[').Append(AccountSectionPrefix).Append(id).Append(']').Append(NewLine);
-            foreach (var key in AccountKeys)
+            foreach (var key in AccountKeys.Where(key => key.Applies(id)))
                 AppendKey(text, key.Comment(id), key.Name, key.Get(provider));
         }
 
@@ -326,7 +338,7 @@ public static class SettingsIni
                 var key = AccountKeys.FirstOrDefault(k => k.Name == name);
                 if (key is not null && ThresholdKeyNames.Contains(name))
                     thresholdsSeen[accountId].Add(name);
-                taken = key is not null && key.Set(account, accountId, value);
+                taken = key is not null && (!key.Applies(accountId) || key.Set(account, accountId, value));
             }
             else
             {

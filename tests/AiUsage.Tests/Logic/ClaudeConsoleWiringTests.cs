@@ -125,14 +125,14 @@ public class ClaudeConsoleWiringTests
     }
 
     [Fact]
-    public async Task A_local_only_account_never_reads_or_shows_a_balance()
+    public async Task A_stored_local_only_flag_still_reads_and_shows_the_balance()
     {
         var settings = new AppSettings();
         settings.Providers["claude"] = new ProviderSettings { LocalOnly = true };
 
         var credit = await CreditAfterTwoReads(Provider(settings, Source()));
 
-        Assert.Null(credit);
+        Assert.Equal(new ClaudeApiCredit(18.40m, "USD"), credit);
     }
 
     [Fact]

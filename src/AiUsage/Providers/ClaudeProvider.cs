@@ -100,16 +100,14 @@ public sealed class ClaudeProvider : IUsageProvider
     // Any account with a web session the app owns (see Web/WebViewHost.cs) can sign in through it,
     // the primary one included: the live numbers come from that session and nothing else. Whatever
     // this says, the app never starts a provider program and never touches foreign credentials.
-    public bool SupportsInAppSignIn => _webSource is not null && !LocalOnly;
+    public bool SupportsInAppSignIn => _webSource is not null;
 
-    // Only the primary account has local files to fall back on; a further account is web-only.
-    public bool CanSkipWebSession => _webSource is not null && _accountKey == Id;
+    // The local session logs hold only limit-hit lines and token sums, no live percentages, so no
+    // Claude account offers to skip its web session; a LocalOnly flag stored by an older version
+    // has no effect here.
+    public bool CanSkipWebSession => false;
 
-    /// <summary>The settings switch that keeps this account off the web session; read live so a change
-    /// applies to the very next read.</summary>
-    private bool LocalOnly => CanSkipWebSession && _settings?.Providers.TryGetValue(_accountKey, out var own) == true && own.LocalOnly;
-
-    public bool SupportsSignOut => _webSource is not null && !LocalOnly;
+    public bool SupportsSignOut => _webSource is not null;
 
     // Claude is the one provider that can hold more than one account (a further web session).
     public bool SupportsMultipleAccounts => true;
@@ -138,9 +136,7 @@ public sealed class ClaudeProvider : IUsageProvider
     {
         get
         {
-            var sources = new List<string>();
-            if (!LocalOnly)
-                sources.Add(LocalizationService.Instance["About.ReadLocationWebSession"]);
+            var sources = new List<string> { LocalizationService.Instance["About.ReadLocationWebSession"] };
             if (_projectsRoots.Count == 0)
                 return sources;
 
@@ -197,7 +193,7 @@ public sealed class ClaudeProvider : IUsageProvider
             return;
         var changed = _lastPlan is not null && plan != _lastPlan;
         _lastPlan = plan;
-        if (changed && CreditSource is { } source && _webSource is not null && !LocalOnly && !FetchContext.NetworkHeld)
+        if (changed && CreditSource is { } source && _webSource is not null && !FetchContext.NetworkHeld)
             _ = source.RefreshAfterPlanChangeAsync();
     }
 
@@ -224,11 +220,11 @@ public sealed class ClaudeProvider : IUsageProvider
     internal Task ReadApiCreditNowAsync() => CreditSource?.ReadNowAsync() ?? Task.CompletedTask;
 
     /// <summary>Starts the next balance read when one is due, without waiting for it: a balance that is
-    /// slow or missing never delays or changes the usage read. Nothing for an account kept off the web
+    /// slow or missing never delays or changes the usage read. Nothing for an account without a web
     /// session, and nothing while the network is held (pause, energy saving): the balance read is a network read.</summary>
     private void StartApiCreditRead()
     {
-        if (CreditSource is { } source && _webSource is not null && !LocalOnly && !FetchContext.NetworkHeld)
+        if (CreditSource is { } source && _webSource is not null && !FetchContext.NetworkHeld)
             _ = source.RefreshIfDueAsync();
     }
 
@@ -236,27 +232,27 @@ public sealed class ClaudeProvider : IUsageProvider
     /// reaches the tile through <see cref="ApiCreditChanged"/>.</summary>
     private ProviderSnapshot WithApiCredit(ProviderSnapshot snapshot)
     {
-        if (CreditSource is not { } source || _webSource is null || LocalOnly)
+        if (CreditSource is not { } source || _webSource is null)
             return snapshot;
 
         return source.Current is { } credit ? snapshot with { ApiCredit = credit } : snapshot;
     }
 
-    /// <summary>The balance the tile may show right now: none for an account kept off the web session.</summary>
-    internal ClaudeApiCredit? CurrentApiCredit => _webSource is null || LocalOnly ? null : CreditSource?.Current;
+    /// <summary>The balance the tile may show right now: none for an account without a web session.</summary>
+    internal ClaudeApiCredit? CurrentApiCredit => _webSource is null ? null : CreditSource?.Current;
 
     /// <summary>Which sign-in delivered <see cref="CurrentApiCredit"/>.</summary>
     internal ClaudeCreditRoute CurrentApiCreditRoute => CurrentApiCredit is null ? ClaudeCreditRoute.None : CreditSource?.CurrentRoute ?? ClaudeCreditRoute.None;
 
     /// <summary>True while the Console sign-in has expired: the profile exists, the session behind it ended.</summary>
-    internal bool ConsoleSignInExpired => _webSource is not null && !LocalOnly && CreditSource?.ConsoleSignInExpired == true;
+    internal bool ConsoleSignInExpired => _webSource is not null && CreditSource?.ConsoleSignInExpired == true;
 
     /// <summary>The last good balance and when it was read, however old (the status file keeps it).</summary>
     internal (ClaudeApiCredit Credit, DateTimeOffset ReadAt)? LastKnownApiCredit =>
-        _webSource is null || LocalOnly ? null : CreditSource?.LastKnown;
+        _webSource is null ? null : CreditSource?.LastKnown;
 
     /// <summary>The last balance as the status file states it: read time, stale and expired flags.</summary>
-    internal ApiCreditReading? StatusApiCredit => _webSource is null || LocalOnly ? null : CreditSource?.StatusReading();
+    internal ApiCreditReading? StatusApiCredit => _webSource is null ? null : CreditSource?.StatusReading();
 
     /// <summary>The user signed out of the Claude Console: its session closes and its reads stop until the next console sign-in.</summary>
     internal Task DisconnectConsoleAsync() => CreditSource?.DisconnectConsoleAsync() ?? Task.CompletedTask;
@@ -321,7 +317,7 @@ public sealed class ClaudeProvider : IUsageProvider
                 : NoLocalDataSnapshot(fetchedAt, isWaitingForUser, waitingSince, anyRootExists);
 
         ProviderSnapshot? webCandidate = null;
-        if (_webSource is not null && _settings is not null && _saveSettings is not null && !LocalOnly)
+        if (_webSource is not null && _settings is not null && _saveSettings is not null)
             webCandidate = await BuildWebSnapshot(fetchedAt, ct);
 
         if (webCandidate is not null)

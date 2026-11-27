@@ -88,7 +88,7 @@ history.
 - Window level Normal, Always on top or Overlay (click-through); hides during full-screen apps
 - Widget size 90 to 150 %; themes System (with Mica), Nebula, Terminal, Dark, Light, high contrast
 - Per account: **Don't read this provider**, its own refresh interval, **Use local sources only**
-  (Claude, Codex)
+  (Codex)
 - Every preference also in `settings.ini` (**Settings > System > Open settings.ini**); edits apply
   within two seconds
 - One backup file for settings, history and token index; a **shared folder** keeps the token history

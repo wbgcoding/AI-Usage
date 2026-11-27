@@ -76,15 +76,15 @@ public class ClaudeProviderTests : IDisposable
         Assert.Equal(TimeSpan.FromMinutes(10), further.MinRefreshInterval);
     }
 
-    // The primary account is the one with local session files, so it alone can be kept off the web session.
+    // The local session files carry no live percentages, so no Claude account offers to skip the web session.
     [Fact]
-    public void Only_the_primary_account_can_skip_the_web_session()
+    public void No_claude_account_can_skip_the_web_session()
     {
         var webSource = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => throw new InvalidOperationException("must not be called"));
         var primary = new ClaudeProvider("claude", new AppSettings(), _ => { }, webSource);
         var further = new ClaudeProvider("claude#2", new AppSettings(), _ => { }, webSource);
 
-        Assert.True(primary.CanSkipWebSession);
+        Assert.False(primary.CanSkipWebSession);
         Assert.False(further.CanSkipWebSession);
     }
 
@@ -314,70 +314,27 @@ public class ClaudeProviderTests : IDisposable
         Assert.Contains(LocalizationService.Instance["About.ReadLocationWebSession"], provider.ReadLocations);
     }
 
-    private static AppSettings LocalOnlySettings(string key)
-    {
-        var settings = new AppSettings();
-        settings.Providers[key] = new ProviderSettings { LocalOnly = true };
-        return settings;
-    }
-
+    // The session logs hold no live percentages, so a LocalOnly flag stored by an older version must
+    // not keep a Claude account off its web session.
     [Fact]
-    public async Task Local_only_never_asks_the_web_session()
+    public async Task A_stored_local_only_flag_still_reads_the_web_session()
     {
         var webRuns = 0;
+        var settings = new AppSettings();
+        settings.Providers["claude"] = new ProviderSettings { LocalOnly = true };
         var provider = new ClaudeProvider(
             projectsRoot: Path.Combine(FixturesDirectory, "does-not-exist"), now: () => Now,
             new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => { webRuns++; return Task.FromResult(WebOkEnvelope); }),
-            LocalOnlySettings("claude"), _ => { });
+            settings, _ => { });
 
         var snapshot = await provider.FetchAsync(CancellationToken.None);
 
-        Assert.Equal(0, webRuns);
-        Assert.NotEqual(SourceKind.WebSession, snapshot.SourceKind);
-        Assert.Empty(snapshot.Windows);
-        Assert.False(provider.SupportsInAppSignIn);
-        Assert.False(provider.SupportsSignOut);
-        Assert.True(provider.CanSkipWebSession);
-        Assert.DoesNotContain(LocalizationService.Instance["About.ReadLocationWebSession"], provider.ReadLocations);
-    }
-
-    [Fact]
-    public async Task Local_only_still_shows_a_limit_found_in_the_session_logs()
-    {
-        var provider = new ClaudeProvider(
-            projectsRoot: SeedDirectory("claude-429.jsonl"), now: () => Now,
-            new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => throw new InvalidOperationException("must not be called")),
-            LocalOnlySettings("claude"), _ => { });
-
-        var snapshot = await provider.FetchAsync(CancellationToken.None);
-
-        Assert.Equal(SourceKind.LocalFile, snapshot.SourceKind);
-        Assert.Equal(100, snapshot.Windows.Single().UsedPercent);
-    }
-
-    [Fact]
-    public void Local_only_takes_the_sign_in_and_the_sign_out_away_until_it_is_turned_off()
-    {
-        var web = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult(WebOkEnvelope));
-        var localOnly = new ClaudeProvider("claude", LocalOnlySettings("claude"), _ => { }, web);
-        var normal = new ClaudeProvider("claude", new AppSettings(), _ => { }, web);
-
-        Assert.False(localOnly.SupportsSignOut);
-        Assert.True(normal.SupportsSignOut);
-    }
-
-    [Fact]
-    public void Turning_local_only_off_again_restores_the_web_sign_in_without_a_new_provider()
-    {
-        var settings = LocalOnlySettings("claude");
-        var provider = new ClaudeProvider(
-            "claude", settings, _ => { },
-            new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult(WebOkEnvelope)));
-        Assert.False(provider.SupportsInAppSignIn);
-
-        settings.Providers["claude"].LocalOnly = false;
-
+        Assert.Equal(1, webRuns);
+        Assert.Equal(SourceKind.WebSession, snapshot.SourceKind);
+        Assert.NotEmpty(snapshot.Windows);
         Assert.True(provider.SupportsInAppSignIn);
+        Assert.True(provider.SupportsSignOut);
+        Assert.False(provider.CanSkipWebSession);
         Assert.Contains(LocalizationService.Instance["About.ReadLocationWebSession"], provider.ReadLocations);
     }
 
