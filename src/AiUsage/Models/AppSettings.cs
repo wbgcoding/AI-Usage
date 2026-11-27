@@ -512,6 +512,10 @@ public sealed class ProviderSettings
     /// it keeps the sign-in and every stored profile, so switching it back on reads again straight away.</summary>
     public bool ReadingOff { get; set; }
 
+    /// <summary>Whether this account has a line in the tray popup. Default on. The tray icon's own
+    /// number and the tooltip still count it.</summary>
+    public bool ShowInTrayPopup { get; set; } = true;
+
     /// <summary>Row labels (<see cref="Models.UsageWindow.Label"/>, a resource key or a literal
     /// provider-supplied name) hidden from this tile - only ever applies to <see
     /// cref="WindowKind.Other"/> rows, which is the one kind a provider can report more than one of.

@@ -725,6 +725,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             CanSkipWebSession = canSkipWebSession,
             LocalOnly = canSkipWebSession && (providerSettings?.LocalOnly ?? false),
             ReadingOff = providerSettings?.ReadingOff ?? false,
+            ShowInTrayPopup = providerSettings?.ShowInTrayPopup ?? true,
             DisconnectsLocalSignIn = provider.SupportsSignOut,
             SupportsAddAccount = provider.SupportsMultipleAccounts,
             ReadLocations = provider.ReadLocations,
@@ -755,6 +756,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             tile.HasConsoleSession = ConsoleProfileExists(provider.AccountKey);
         tile.LocalOnlyChanged += (_, value) => SetLocalOnly(tile.ProviderId, value);
         tile.ReadingOffChanged += (_, value) => SetReadingOff(tile.ProviderId, value);
+        tile.ShowInTrayPopupChanged += (_, value) => SetShowInTrayPopup(tile.ProviderId, value);
         tile.BarColorModeChanged += (_, value) => SetBarColorMode(tile.ProviderId, value);
         tile.OtherWindowVisibilityChanged += (_, _) => SetHiddenWindows(tile.ProviderId, tile.HiddenWindows);
         tile.WindowToggles.CollectionChanged += (_, _) =>
@@ -1557,6 +1559,18 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _settingsStore.RequestSave(_settings);
         TileLayoutChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    private void SetShowInTrayPopup(string providerId, bool value)
+    {
+        GetOrCreateProviderSettings(providerId).ShowInTrayPopup = value;
+        _settingsStore.RequestSave(_settings);
+    }
+
+    /// <summary>The tiles the tray popup lists, in the order the window shows them (the usage order
+    /// too): visible provider tiles whose account keeps its popup line. Hidden tiles and tiles without
+    /// numbers drop out later, as for the tooltip.</summary>
+    public IEnumerable<ProviderTileViewModel> TrayPopupTiles =>
+        DisplayRows.OfType<ProviderTileViewModel>().Where(tile => tile.ShowInTrayPopup);
 
     private void SetAttentionDisabled(string providerId, bool value)
     {

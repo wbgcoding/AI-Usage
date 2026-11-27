@@ -51,7 +51,7 @@ public class SettingsIniTests
         nameof(ProviderSettings.Visible), nameof(ProviderSettings.Order), nameof(ProviderSettings.AccountName),
         nameof(ProviderSettings.RefreshMinutes), nameof(ProviderSettings.ThresholdOverrides), nameof(ProviderSettings.ShowFiveHour),
         nameof(ProviderSettings.ShowWeekly), nameof(ProviderSettings.ChartHidden), nameof(ProviderSettings.AttentionDisabled),
-        nameof(ProviderSettings.LocalOnly), nameof(ProviderSettings.ReadingOff), nameof(ProviderSettings.HiddenWindows),
+        nameof(ProviderSettings.LocalOnly), nameof(ProviderSettings.ReadingOff), nameof(ProviderSettings.ShowInTrayPopup), nameof(ProviderSettings.HiddenWindows),
         nameof(ProviderSettings.NotificationsEnabled), nameof(ProviderSettings.NotifyOnResetEnabled), nameof(ProviderSettings.BarColorMode),
     ];
 
@@ -97,6 +97,7 @@ public class SettingsIniTests
         ("account.codex", "threshold_5h", "70"),
         ("account.codex", "threshold_week", "off"),
         ("account.claude", "reading", "off"),
+        ("account.claude", "tray_popup", "off"),
         ("account.claude", "local_only", "on"),
         ("account.claude", "notifications", "off"),
         ("account.claude", "threshold_other", "95"),

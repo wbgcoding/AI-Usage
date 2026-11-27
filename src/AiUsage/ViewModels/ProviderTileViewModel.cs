@@ -323,6 +323,14 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
 
     partial void OnReadingOffChanged(bool value) => ReadingOffChanged?.Invoke(this, value);
 
+    /// <summary>Whether this account has a line in the tray popup (<see cref="ProviderSettings.ShowInTrayPopup"/>).</summary>
+    [ObservableProperty]
+    private bool showInTrayPopup = true;
+
+    public event EventHandler<bool>? ShowInTrayPopupChanged;
+
+    partial void OnShowInTrayPopupChanged(bool value) => ShowInTrayPopupChanged?.Invoke(this, value);
+
     /// <summary>Whether this tile shows a connect/disconnect pair at all - true for every provider
     /// <see cref="SupportsInAppSignIn"/> already covers, plus Copilot, which disconnects the GitHub
     /// CLI read this app makes rather than a web session of its own (see <see

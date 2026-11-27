@@ -463,8 +463,9 @@ public partial class MainWindow : Window, IDisposable
         }
 
         // The popup lists every reset time, which the cut-off tooltip text (and so its memo) does not
-        // always show, so it is handed the lines on every tick; an open popup follows at once.
-        _tray.UpdatePopup(BuildTrayLines(ViewModel.Tiles));
+        // always show, so it is handed the lines on every tick; an open popup follows at once. It
+        // follows the order on screen and leaves out the accounts switched off for it.
+        _tray.UpdatePopup(BuildTrayLines(ViewModel.TrayPopupTiles));
     }
 
     /// <summary>The real work behind <see cref="UpdateTray"/>, pulled out so it is unit-testable

@@ -893,6 +893,10 @@
                                         <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Provider.ReadingOff]}"
                                                   IsChecked="{Binding ReadingOff}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Provider.ReadingOff]}"/>
                                     </StackPanel>
+                                    <StackPanel Style="{StaticResource Gap.Top4}">
+                                        <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Provider.InTrayPopup]}"
+                                                  IsChecked="{Binding ShowInTrayPopup}"/>
+                                    </StackPanel>
                                     <!-- Only the primary account of a provider that has a local source
                                          besides its web session. The switch never touches the browser
                                          profile, so turning it off resumes the web read without a new

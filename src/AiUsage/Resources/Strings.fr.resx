@@ -785,6 +785,7 @@
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Affiche ou masque la barre de cette fenêtre dans la tuile du fournisseur.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Lit les données de ce fournisseur uniquement dans les fichiers de ce PC et ignore la session web. Désactive cette option pour reprendre la lecture en ligne sans te reconnecter.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Ne pas interroger ce fournisseur</value></data>
+  <data name="Settings.Provider.InTrayPopup" xml:space="preserve"><value>Afficher dans la fenêtre de la zone de notification</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Arrête toute lecture de ce fournisseur jusqu'à ce que vous le réactiviez. Pendant ce temps, aucune valeur, notification ni historique.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>La période affichée par la fenêtre de statistiques à son ouverture.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Affiche ou masque cette section dans la fenêtre de statistiques.</value></data>

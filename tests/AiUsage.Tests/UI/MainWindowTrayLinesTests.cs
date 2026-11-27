@@ -55,6 +55,16 @@ public class MainWindowTrayLinesTests
     }
 
     [Fact]
+    public void TheLinesKeepTheOrderOfTheTilesTheyAreGiven()
+    {
+        var tiles = new[] { Tile("gemini", ProviderStatus.Ok), Tile("claude", ProviderStatus.Ok), Tile("codex", ProviderStatus.Ok) };
+
+        var lines = MainWindow.BuildTrayLines(tiles);
+
+        Assert.Equal(["gemini", "claude", "codex"], lines.Select(l => l.DisplayName));
+    }
+
+    [Fact]
     public void AnOwnAccountNameShowsInBracketsInTheTrayLine()
     {
         var named = Tile("claude", ProviderStatus.Ok);

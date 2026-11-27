@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The statistics window can also export its figures as JSON ("Export JSON" next to the CSV button): the same rows, with the numbers as numbers and no columns to guess.
 - Every setting is also in `settings.ini` in the data folder, one line each with a short note above it ("Open settings.ini" in Settings). A change saved in any text editor applies within two seconds; a line the app cannot use is named in a notification and the old value stays.
+- The tray popup lists the providers in the same order as the tiles, also when they are sorted by usage. A new checkbox per provider in Settings, "Show in the tray popup", leaves a provider out of it; the tray icon still counts it.
 
 ### Changed
 - Windows 11 (22H2 or later) is now required. The installer checks the Windows version before installing.

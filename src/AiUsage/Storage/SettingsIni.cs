@@ -198,6 +198,8 @@ public static class SettingsIni
             p => Flag(!p.ChartHidden), (p, _, v) => SetFlag(v, x => p.ChartHidden = !x)),
         new("attention_mark", _ => "Mark this tile when its agent waits for you: on or off",
             p => Flag(!p.AttentionDisabled), (p, _, v) => SetFlag(v, x => p.AttentionDisabled = !x)),
+        new("tray_popup", _ => "Show this account in the tray popup: on or off",
+            p => Flag(p.ShowInTrayPopup), (p, _, v) => SetFlag(v, x => p.ShowInTrayPopup = x)),
         new("bar_color", key => "Bar color by: " + string.Join(", ", BarColorModes.OfferedFor(ProviderRegistry.BaseProviderId(key))),
             p => p.BarColorMode,
             (p, key, v) => SetChoice(v, BarColorModes.OfferedFor(ProviderRegistry.BaseProviderId(key)), x => p.BarColorMode = x)),

@@ -1219,6 +1219,33 @@ public partial class MainViewModelTests : IDisposable
         Assert.Equal(["claude", "codex", "gemini", "copilot"], vm.Tiles.Select(t => t.ProviderId));
     }
 
+    [Fact]
+    public void The_tray_popup_lists_the_tiles_in_the_usage_order_the_window_shows()
+    {
+        var (vm, _) = BuildOrdered("ByUsage");
+        SetPercent(vm.Tiles.Single(t => t.ProviderId == "gemini"), 95);
+        SetPercent(vm.Tiles.Single(t => t.ProviderId == "codex"), 70);
+
+        vm.ApplyTileOrder();
+
+        Assert.Equal(["gemini", "codex", "claude", "copilot"], vm.TrayPopupTiles.Select(t => t.ProviderId));
+        Assert.Equal(RowIds(vm).Where(id => id != "daygrid"), vm.TrayPopupTiles.Select(t => t.ProviderId));
+        Assert.NotEqual(vm.Tiles.Select(t => t.ProviderId), vm.TrayPopupTiles.Select(t => t.ProviderId));
+    }
+
+    [Fact]
+    public void A_provider_switched_off_for_the_tray_popup_is_left_out_and_the_choice_is_saved()
+    {
+        var (vm, settings) = BuildOrdered("Custom");
+        var codex = vm.Tiles.Single(t => t.ProviderId == "codex");
+
+        codex.ShowInTrayPopup = false;
+
+        Assert.Equal(["claude", "gemini", "copilot"], vm.TrayPopupTiles.Select(t => t.ProviderId));
+        Assert.False(settings.Providers["codex"].ShowInTrayPopup);
+        Assert.True(settings.Providers["claude"].ShowInTrayPopup);
+    }
+
     private static void SetPercent(ProviderTileViewModel tile, double percent) =>
         tile.Apply(new ProviderSnapshot(
             tile.ProviderId, [new UsageWindow("Window_FiveHour", WindowKind.FiveHour, percent, Now.AddHours(2), 300)],

@@ -784,6 +784,7 @@
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Blendet den Balken dieses Fensters in der Kachel des Anbieters ein oder aus.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Liest diesen Anbieter nur aus Dateien auf diesem PC und lässt seine Websitzung aus. Ausschalten nimmt das Lesen im Web ohne neue Anmeldung wieder auf.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Diesen Anbieter nicht abfragen</value></data>
+  <data name="Settings.Provider.InTrayPopup" xml:space="preserve"><value>Im Infobereich-Fenster zeigen</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Stoppt jede Abfrage dieses Anbieters, bis du es wieder einschaltest. Solange gibt es keine Werte, Meldungen oder Verlauf.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>Der Zeitraum, den das Statistikfenster beim Öffnen zeigt.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Blendet diesen Abschnitt im Statistikfenster ein oder aus.</value></data>
