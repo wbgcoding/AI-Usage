@@ -38,6 +38,7 @@ public class AboutWindowTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 results = BuildAndReadGroups();
@@ -81,6 +82,7 @@ public class AboutWindowTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 result = BuildWithAKnownUpdate();
@@ -113,6 +115,7 @@ public class AboutWindowTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 result = SwitchLanguageWithTheWindowOpen();
@@ -140,9 +143,9 @@ public class AboutWindowTests
 
     private static (string Before, string After) SwitchLanguageWithTheWindowOpen()
     {
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
         var loc = LocalizationService.Instance;
         // The suite's ambient language is German; exactly that is put back afterwards.
@@ -192,9 +195,9 @@ public class AboutWindowTests
 
     private static (bool PanelVisible, bool InstallVisible) BuildWithAKnownUpdate()
     {
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
 
         try
@@ -235,9 +238,9 @@ public class AboutWindowTests
     // worker thread - the returned list carries no WPF object across the thread boundary.
     private static IReadOnlyList<GroupResult> BuildAndReadGroups()
     {
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
 
         try

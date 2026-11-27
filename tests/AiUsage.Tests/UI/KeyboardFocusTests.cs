@@ -175,6 +175,7 @@ public class KeyboardFocusTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 result = body();

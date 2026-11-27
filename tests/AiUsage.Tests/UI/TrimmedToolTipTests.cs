@@ -182,6 +182,7 @@ public class TrimmedToolTipTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 body();

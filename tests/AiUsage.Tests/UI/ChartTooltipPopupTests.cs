@@ -72,6 +72,7 @@ public class ChartTooltipPopupTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 var owner = new System.Windows.Controls.Border();

@@ -235,8 +235,8 @@ public class TileLayoutTests
 
     private static T WithApp<T>(Func<T> work)
     {
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
-        var app = new AiUsage.App();
+        using var appGate = TestApplication.BeginNew();
+        var app = TestApplication.Create();
         app.InitializeComponent();
         try
         {
@@ -278,6 +278,7 @@ public class TileLayoutTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try { result = work(); }
             catch (Exception ex) { failure = ex; }
         })

@@ -42,6 +42,7 @@ public class StatsWindowTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 WalkAllThemes();
@@ -76,6 +77,7 @@ public class StatsWindowTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 (gripCount, resizeMode, border) = CountResizeGrips();
@@ -126,6 +128,7 @@ public class StatsWindowTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 result = CollapseEverySection();
@@ -153,9 +156,9 @@ public class StatsWindowTests
 
     private static (IReadOnlyList<string> Keys, IReadOnlyCollection<string> Persisted) CollapseEverySection()
     {
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
 
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-window-sections");
@@ -197,9 +200,9 @@ public class StatsWindowTests
 
     private static (int Grips, ResizeMode Mode, Thickness Border) CountResizeGrips()
     {
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
 
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-window-grips");
@@ -265,6 +268,7 @@ public class StatsWindowTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 chartIsInsideContentHost = WalkBreakdownCollapse();
@@ -290,9 +294,9 @@ public class StatsWindowTests
 
     private static bool WalkBreakdownCollapse()
     {
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
 
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-window-breakdown-collapse");
@@ -466,6 +470,7 @@ public class StatsWindowTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 (sessionCount, realizedSessionRows, hasTableSection) = WalkLargeData(lines);
@@ -532,9 +537,9 @@ public class StatsWindowTests
 
     private static (int SessionCount, int RealizedSessionRows, bool HasTableSection) WalkLargeData(List<string> lines)
     {
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
 
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-window-large-data");
@@ -657,9 +662,9 @@ public class StatsWindowTests
         // cleared on Shutdown. Clearing it here too is what lets this class build its own Application
         // regardless of whether that other visual-walk test already ran first in the same process
         // (xunit runs this whole assembly's tests sequentially, in undefined class order).
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
 
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-window-visual");
@@ -1325,6 +1330,7 @@ public class StatsWindowTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 work();
@@ -1357,10 +1363,11 @@ public class StatsWindowTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
-                typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
-                var app = new AiUsage.App();
+                using var appGate = TestApplication.BeginNew();
+                var app = TestApplication.Create();
                 app.InitializeComponent();
 
                 using var dataDir = TestPaths.CreateDisposableDirectory("stats-window-layout");
@@ -1894,6 +1901,7 @@ public class StatsCacheShareBarGeometryTests
         var glyphBaselines = new List<double>();
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             var bar = new StatsCacheShareBar { Values = [800L, 150L, 50L], SegmentLabels = ["Input", "Cache", "Output"] };
             bar.Measure(new Size(400, 200));
             bar.Arrange(new Rect(0, 0, 400, bar.DesiredSize.Height));

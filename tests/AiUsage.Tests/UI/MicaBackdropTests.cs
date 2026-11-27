@@ -6,6 +6,7 @@ using AiUsage.Services;
 namespace AiUsage.Tests;
 
 [Trait("Layer", "UI")]
+[Collection(SharedStateTestsCollection.Name)]
 public class MicaBackdropTests
 {
     [Fact]
@@ -231,6 +232,7 @@ public class MicaBackdropTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 result = work();

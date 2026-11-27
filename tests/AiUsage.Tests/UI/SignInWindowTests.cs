@@ -250,6 +250,7 @@ public class SignInWindowTests
         System.Windows.Input.Cursor? after = System.Windows.Input.Cursors.None;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.None;

@@ -505,6 +505,7 @@ public class WindowChromeTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 result = Run(body);
@@ -533,9 +534,9 @@ public class WindowChromeTests
         // WPF refuses a second Application per process even after Current is reset to null; the
         // private flag that remembers "one was created" is never cleared on Shutdown, so clearing it
         // here is what keeps this class independent of whichever other visual-walk test ran first.
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
 
         var settingsStore = new SettingsStore(TestPaths.CreateDirectory("window-chrome"));

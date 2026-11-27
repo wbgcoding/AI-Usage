@@ -129,6 +129,7 @@ public partial class SettingsViewModelTests : IDisposable
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 var directory = TempDirectory();

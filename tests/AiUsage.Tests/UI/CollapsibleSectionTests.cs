@@ -133,6 +133,7 @@ public class CollapsibleSectionTests
         (double TitleActual, double TitleNatural, double TitleRight, double SummaryRight, double SummaryActual, double SummaryNatural) widths = default;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 widths = MeasureNarrowHeader();
@@ -159,9 +160,9 @@ public class CollapsibleSectionTests
 
     private static (double, double, double, double, double, double) MeasureNarrowHeader()
     {
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
         try
         {
@@ -204,6 +205,7 @@ public class CollapsibleSectionTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 result = BuildAndRead(isExpanded, headerToolTip, headerContentMinWidth, width);
@@ -229,9 +231,9 @@ public class CollapsibleSectionTests
 
     private static State BuildAndRead(bool isExpanded, string headerToolTip, double headerContentMinWidth, double width)
     {
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
 
         try

@@ -38,6 +38,7 @@ public class StatsOpenTimingTests(ITestOutputHelper output)
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 Measure(directory, lines);
@@ -100,8 +101,8 @@ public class StatsOpenTimingTests(ITestOutputHelper output)
             lines.Add($"RebuildFrom {grouping,-12} {Ms(sw),9:F1} ms");
         }
 
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
-        var app = new AiUsage.App();
+        using var appGate = TestApplication.BeginNew();
+        var app = TestApplication.Create();
         app.InitializeComponent();
         try
         {

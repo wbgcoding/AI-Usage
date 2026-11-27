@@ -19,6 +19,7 @@ public class WindowSourceTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 var window = new Window();
@@ -44,7 +45,11 @@ public class WindowSourceTests
     public void A_window_without_a_handle_has_no_source()
     {
         HwndSource? seen = null;
-        var worker = new Thread(() => seen = WindowChromeNative.SourceOf(new Window()));
+        var worker = new Thread(() =>
+        {
+            using var wpf = WpfGate.Shared();
+            seen = WindowChromeNative.SourceOf(new Window());
+        });
         worker.SetApartmentState(ApartmentState.STA);
         worker.Start();
         worker.Join();

@@ -603,6 +603,7 @@ public class WindowChromeNativeTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 result = action();

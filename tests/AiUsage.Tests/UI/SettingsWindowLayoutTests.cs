@@ -160,10 +160,11 @@ public class SettingsWindowLayoutTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
-                typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
-                var app = new AiUsage.App();
+                using var appGate = TestApplication.BeginNew();
+                var app = TestApplication.Create();
                 app.InitializeComponent();
                 try
                 {

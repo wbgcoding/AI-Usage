@@ -68,6 +68,7 @@ public sealed class ChartMeasureTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try { result = action(); }
             catch (Exception ex) { failure = ex; }
         }) { IsBackground = true };

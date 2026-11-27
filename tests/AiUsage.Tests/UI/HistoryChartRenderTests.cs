@@ -52,6 +52,7 @@ public class HistoryChartRenderTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 var chart = new HistoryChart { Width = width, Height = height, RangeStart = Start, RangeEnd = End };

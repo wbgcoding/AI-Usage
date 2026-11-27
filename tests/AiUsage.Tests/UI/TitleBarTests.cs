@@ -27,6 +27,7 @@ public class TitleBarTests
         (bool Text, bool Run, bool Outside)? result = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 var run = new System.Windows.Documents.Run("Tile density");
@@ -56,6 +57,7 @@ public class TitleBarTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 opened = ClickRightAfterAndLongAfterAClose();
@@ -91,6 +93,7 @@ public class TitleBarTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 titleBar = CreateTitleBarOnThisThread();
@@ -123,9 +126,9 @@ public class TitleBarTests
 
     private static TitleBar CreateTitleBarOnThisThread()
     {
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
         try
         {
@@ -142,9 +145,9 @@ public class TitleBarTests
 
     private static (bool Quick, bool Later) ClickRightAfterAndLongAfterAClose()
     {
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
         try
         {

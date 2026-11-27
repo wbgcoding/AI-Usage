@@ -112,6 +112,7 @@ public class RenderedTextContrastTests
 
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 result = WalkAllThemes();
@@ -144,9 +145,9 @@ public class RenderedTextContrastTests
         // independent against StatsWindowTests, the other visual-walk test in this project that
         // builds its own Application the same way (xunit runs this whole assembly's tests
         // sequentially, in undefined class order, so either one can run first).
-        typeof(Application).GetField("_appCreatedInThisAppDomain", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
+        using var appGate = TestApplication.BeginNew();
 
-        var app = new AiUsage.App();
+        var app = TestApplication.Create();
         app.InitializeComponent();
 
         var settingsStore = new SettingsStore(TempDirectory());

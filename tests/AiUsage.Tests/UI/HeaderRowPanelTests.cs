@@ -36,6 +36,7 @@ public class HeaderRowPanelTests
         Exception? failure = null;
         var worker = new Thread(() =>
         {
+            using var wpf = WpfGate.Shared();
             try
             {
                 var panel = new HeaderRowPanel();
