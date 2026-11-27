@@ -176,6 +176,11 @@ public static class ProviderRegistry
         AllowedHosts: ["claude.ai", "anthropic.com", .. Web.SignInNavigationPolicy.GoogleSignInHosts],
         ProfileFolderName: "claude");
 
+    /// <summary>The direct read of one account (see <see cref="DirectReadRoutes"/>): its own requests, the
+    /// cookies taken from this runner's browser after a read that worked, and that browser released.</summary>
+    private static WebUsageSource.DirectReadOptions DirectReadFor(IDirectWebReader reader, WebSessionScriptRunner runner) =>
+        new(reader, runner.CaptureSessionAsync, runner.ReleaseBrowserAsync, () => runner.IsClosed);
+
     /// <summary>Builds exactly one Claude account's provider and its own web-session runner -
     /// <paramref name="settings"/>/<paramref name="store"/> back its web fallback (the cached usage
     /// endpoint, AppSettings.WebUsagePaths, and where a freshly discovered one is saved). The one
@@ -197,7 +202,8 @@ public static class ProviderRegistry
         LogService? logService = null)
     {
         var webSource = new WebUsageSource(
-            WebSessionFor(accountKey), new ClaudeUsageEndpoint(), runner.ExecuteScriptAsync, logService == null ? null : logService.LogInfo);
+            WebSessionFor(accountKey), new ClaudeUsageEndpoint(), runner.ExecuteScriptAsync, logService == null ? null : logService.LogInfo)
+            .WithDirectRead(DirectReadFor(new ClaudeDirectReader(), runner));
         Func<TimeSpan> attentionMaxAge = () => TimeSpan.FromMinutes(settings.AttentionMaxAgeMinutes);
 
         // The balance of the account's Claude Console: asked through the claude.ai session first, the
@@ -239,7 +245,8 @@ public static class ProviderRegistry
         var descriptor = WebSessionFor(accountKey);
         var runner = new WebSessionScriptRunner(descriptor);
         var webSource = new WebUsageSource(
-            descriptor, new CodexUsageEndpoint(), runner.ExecuteScriptAsync, logService == null ? null : logService.LogInfo);
+            descriptor, new CodexUsageEndpoint(), runner.ExecuteScriptAsync, logService == null ? null : logService.LogInfo)
+            .WithDirectRead(DirectReadFor(new CodexDirectReader(), runner));
         var provider = accountKey == CodexWebSession.ProviderId
             ? new CodexProvider(settings, store.RequestSave, webSource, () => TimeSpan.FromMinutes(settings.AttentionMaxAgeMinutes))
             : CodexProvider.ForWebOnlyAccount(accountKey, settings, store.RequestSave, webSource);

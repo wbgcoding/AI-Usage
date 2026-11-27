@@ -2,6 +2,7 @@
 using System.Text.Json;
 using System.Windows;
 using Microsoft.Web.WebView2.Wpf;
+using AiUsage.Providers;
 using AiUsage.Services;
 using AiUsage.Storage;
 
@@ -578,6 +579,50 @@ public sealed class WebSessionScriptRunner : IShutdownDisposable
         LogService.Shared.LogInfo($"Hidden session: suspend or resume failed ({ex.GetType().Name}).");
     }
 
+    /// <summary>True once <see cref="DisposeAsync"/> ran: nothing may read for this account any more.</summary>
+    internal bool IsClosed => _disposed;
+
+    /// <summary>The cookies and user agent of the running browser; null without a running one or when
+    /// it cannot hand them over. Runs on the caller's thread like a script run does.</summary>
+    internal async Task<CapturedSession?> CaptureSessionAsync(CancellationToken ct)
+    {
+        if (_disposed || _host is not { } host)
+            return null;
+
+        return await host.CaptureSessionAsync(ct);
+    }
+
+    /// <summary>Closes the running browser now instead of after the idle span - when a read without a
+    /// browser takes over. Does nothing while a call is running; the next script starts a fresh one.</summary>
+    internal async Task ReleaseBrowserAsync()
+    {
+        if (_disposed || Volatile.Read(ref _inFlight) > 0 || _host is null)
+            return;
+
+        await _hostGate.WaitAsync();
+        try
+        {
+            if (_disposed || Volatile.Read(ref _inFlight) > 0 || _host is not { } host)
+                return;
+
+            _host = null;
+            _ready = null;
+            DisarmIdleTimer();
+            try
+            {
+                await host.DisposeAsync();
+            }
+            catch (Exception ex)
+            {
+                LogService.Shared.LogError($"Disposing the released hidden browser failed ({ex.GetType().Name}).");
+            }
+        }
+        finally
+        {
+            _hostGate.Release();
+        }
+    }
+
     private void ArmIdleTimer(TimeSpan? due = null)
     {
         if (_disposed || _hostContext is null)
@@ -790,6 +835,10 @@ internal interface IHiddenBrowserHost : IAsyncDisposable
     /// <summary>The ids of every process of this session's browser tree as of the last finished script
     /// (taken on the browser's own thread, so the runner may read it from anywhere); empty when unknown.</summary>
     IReadOnlyList<int> BrowserProcessIds => [];
+
+    /// <summary>The cookies and user agent of this session for a read without a browser; null when
+    /// the browser has none or cannot hand them over.</summary>
+    Task<CapturedSession?> CaptureSessionAsync(CancellationToken ct) => Task.FromResult<CapturedSession?>(null);
 
     /// <summary>Whether a navigation of the page was sent to Google's traffic check and cancelled.
     /// Checked after every script: the check can come on a later navigation, not only the first.</summary>
@@ -1040,6 +1089,25 @@ internal sealed class WebView2HiddenBrowserHost : IHiddenBrowserHost
         core.Resume();
         core.MemoryUsageTargetLevel = Microsoft.Web.WebView2.Core.CoreWebView2MemoryUsageTargetLevel.Normal;
         webView.Visibility = Visibility.Visible;
+    }
+
+    public async Task<CapturedSession?> CaptureSessionAsync(CancellationToken ct)
+    {
+        // The cookies of the provider's own site only (the same address the page is on), read from
+        // the browser's own jar; held by the caller in memory, never written anywhere.
+        var core = _webView?.CoreWebView2;
+        if (core is null || _disposed)
+            return null;
+
+        var cookies = await core.CookieManager.GetCookiesAsync(_baseUrl).WaitAsync(ct);
+        if (cookies.Count == 0 || string.IsNullOrWhiteSpace(core.Settings.UserAgent))
+            return null;
+
+        var header = string.Join("; ", cookies.Select(cookie => cookie.Name + "=" + cookie.Value));
+        // A value with a control character would break the header: leave it to the browser.
+        return header.Any(char.IsControl) || core.Settings.UserAgent.Any(char.IsControl)
+            ? null
+            : new CapturedSession(header, core.Settings.UserAgent);
     }
 
     public async Task<string> ExecuteScriptAsync(string script, CancellationToken ct)

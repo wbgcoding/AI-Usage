@@ -35,8 +35,15 @@ public class TokenSafetyTests
     private const string WebViewInstallerRelativePath = "src/AiUsage/Web/WebViewRuntimeInstaller.cs";
     private const string UpdateHostRelativePath = "src/AiUsage/Services/UpdateHost.cs";
 
+    // The third and last: the direct read of a provider's usage after one browser read (see DirectReadRoutes).
+    // The only provider-facing HTTP client; it sends GET only, to one fixed site per route, follows no redirect
+    // and keeps no cookie beyond the in-memory session (proven below).
+    private const string DirectReadRelativePath = "src/AiUsage/Providers/DirectWebHttp.cs";
+    private const string ClaudeDirectReaderRelativePath = "src/AiUsage/Providers/ClaudeDirectReader.cs";
+    private const string CodexDirectReaderRelativePath = "src/AiUsage/Providers/CodexDirectReader.cs";
+
     private static readonly string[] HttpClientAllowedFiles =
-        [UpdateCheckRelativePath, DownloaderRelativePath];
+        [UpdateCheckRelativePath, DownloaderRelativePath, DirectReadRelativePath];
 
     private static readonly Regex HttpClientType = new(
         @"\b(?:HttpClient|WebRequest|WebClient|TcpClient|SocketsHttpHandler)\b", RegexOptions.Compiled);
@@ -198,6 +205,52 @@ public class TokenSafetyTests
         Assert.DoesNotContain("DeleteAsync", text, StringComparison.Ordinal);
         Assert.DoesNotContain("SendAsync", text, StringComparison.Ordinal);
         Assert.DoesNotMatch(@"https://[A-Za-z0-9.\-]+", text);
+    }
+
+    [Fact]
+    public void The_direct_read_client_only_gets_from_one_fixed_site_follows_no_redirect_and_stores_no_cookie()
+    {
+        var text = File.ReadAllText(Path.Combine(FindRepoRoot(), DirectReadRelativePath));
+
+        Assert.False(HasForbiddenRequestShape(text));
+        Assert.Contains("HttpMethod.Get", text, StringComparison.Ordinal);
+        Assert.Contains("AllowAutoRedirect = false", text, StringComparison.Ordinal);
+        Assert.Contains("UseCookies = false", text, StringComparison.Ordinal);
+        Assert.Contains("Uri.UriSchemeHttps", text, StringComparison.Ordinal);
+        Assert.Contains("_baseUri.Host", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("HttpMethod.Post", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("HttpMethod.Put", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("HttpMethod.Delete", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("PostAsync", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("PutAsync", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("DeleteAsync", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("request.Content", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("File.", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("LogService", text, StringComparison.Ordinal);
+        Assert.DoesNotMatch(@"https://[A-Za-z0-9.\-]+", text); // no address of its own: the site comes from the reader
+    }
+
+    [Fact]
+    public void The_direct_readers_ask_only_their_providers_usage_session_and_account_routes_and_no_chat_surface()
+    {
+        string[] allowedFixed = ["/api/organizations", "/api/auth/session", "/backend-api/me"];
+        foreach (var relative in new[] { ClaudeDirectReaderRelativePath, CodexDirectReaderRelativePath })
+        {
+            var text = File.ReadAllText(Path.Combine(FindRepoRoot(), relative));
+            Assert.False(HasForbiddenRequestShape(text), relative);
+            Assert.DoesNotContain("Post", text.Replace("PostFix", ""), StringComparison.Ordinal);
+
+            // Every path literal is one of the fixed routes: the usage addresses come from the endpoint
+            // scripts' own candidate lists, never from a literal here.
+            foreach (Match literal in Regex.Matches(text, "(?<![\\w=])\"(/[^\"\\r\\n]*)\""))
+                Assert.Contains(literal.Groups[1].Value, allowedFixed);
+        }
+
+        // The site each reader hands its cookies to: the provider's own, nothing else.
+        var claude = File.ReadAllText(Path.Combine(FindRepoRoot(), ClaudeDirectReaderRelativePath));
+        var codex = File.ReadAllText(Path.Combine(FindRepoRoot(), CodexDirectReaderRelativePath));
+        Assert.Equal(["https://claude.ai"], Regex.Matches(claude, @"https://[A-Za-z0-9.\-]+").Select(m => m.Value).Distinct());
+        Assert.Equal(["https://chatgpt.com"], Regex.Matches(codex, @"https://[A-Za-z0-9.\-]+").Select(m => m.Value).Distinct());
     }
 
     [Fact]

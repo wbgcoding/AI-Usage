@@ -1,3 +1,4 @@
+using System.Net.Http;
 using System.Text.Json;
 using AiUsage.Models;
 using AiUsage.Services;
@@ -51,6 +52,30 @@ public sealed class WebUsageSource
     // raw path; a stored placeholder with no id here is rediscovered.
     private string? _organizationId;
     private string? _accountId;
+
+    // The direct read (see DirectReadRoutes): the cookies one browser read handed over, in memory only,
+    // and the last state a line was written for, so a steady direct read logs once, not every tick.
+    private DirectReadOptions? _direct;
+    private CapturedSession? _session;
+    private string? _loggedDirectState;
+
+    /// <summary>What a route needs to read without a browser: its own requests, the way to take the
+    /// session's cookies out of the browser after a read that worked, and the way to release that
+    /// browser at once. <paramref name="Handler"/> is a test's fake network.</summary>
+    internal sealed record DirectReadOptions(
+        IDirectWebReader Reader,
+        Func<CancellationToken, Task<CapturedSession?>> Capture,
+        Func<Task> Release,
+        Func<bool>? IsClosed = null,
+        HttpMessageHandler? Handler = null);
+
+    /// <summary>Lets this source read directly after a browser read, when its provider is on
+    /// <see cref="DirectReadRoutes"/>. Returns this instance.</summary>
+    internal WebUsageSource WithDirectRead(DirectReadOptions options)
+    {
+        _direct = options;
+        return this;
+    }
 
     /// <summary>Which provider this instance reads for - carried mainly so callers and future
     /// providers have one place to confirm which session a given instance belongs to.</summary>
@@ -109,7 +134,8 @@ public sealed class WebUsageSource
             else
             {
                 var held = _extras.Current();
-                var (envelopeJson, (cached, _)) = await RunEnvelopeAsync(_endpoint.Fetch(cachedPath, held), ct);
+                var (envelopeJson, (cached, _)) = await RunEnvelopeAsync(
+                    _endpoint.Fetch(cachedPath, held), (reader, http, token) => reader.FetchAsync(cachedPath, held, http, token), ct);
                 switch (cached.Outcome)
                 {
                     case WebUsageOutcome.NotSignedIn:
@@ -247,7 +273,8 @@ public sealed class WebUsageSource
 
     private async Task<(WebUsageResult Result, string? Path)> RunDiscoveryAsync(CancellationToken ct)
     {
-        var (envelopeJson, result) = await RunEnvelopeAsync(_endpoint.Discover(), ct);
+        var (envelopeJson, result) = await RunEnvelopeAsync(
+            _endpoint.Discover(), (reader, http, token) => reader.DiscoverAsync(http, token), ct);
         if (envelopeJson is not null && result.Result.Outcome == WebUsageOutcome.Failed && !result.Result.SessionSignedIn)
             ReportMovedEndpoint(envelopeJson);
         if (_log is not null && envelopeJson is not null)
@@ -511,8 +538,38 @@ public sealed class WebUsageSource
     /// failed) and its interpretation, so a caller that wants more out of the envelope than the
     /// result does not have to run the script twice.</summary>
     private async Task<(string? EnvelopeJson, (WebUsageResult Result, string? Path) Result)> RunEnvelopeAsync(
-        string script, CancellationToken ct)
+        string script, Func<IDirectWebReader, DirectWebHttp, CancellationToken, Task<string>>? direct, CancellationToken ct)
     {
+        var directOptions = direct is not null && _direct is not null && DirectReadRoutes.IsEnabled(Descriptor.ProviderId)
+            ? _direct
+            : null;
+        if (directOptions is not null && _session is { } session)
+        {
+            if (directOptions.IsClosed?.Invoke() == true)
+            {
+                _session = null;
+            }
+            else
+            {
+                try
+                {
+                    var directEnvelope = await direct!(directOptions.Reader, new DirectWebHttp(directOptions.Reader.BaseUri, session, directOptions.Handler), ct);
+                    LogDirectState("direct read ok");
+                    _loggedFailureKind = null;
+                    var direct1 = Interpret(directEnvelope);
+                    LogOutcomeChange(direct1.Result.Outcome, directEnvelope);
+                    return (directEnvelope, direct1);
+                }
+                catch (DirectReadFallbackException ex)
+                {
+                    // The cookies are dropped with the first answer that does not look like the signed-in
+                    // site; the browser read below re-captures them.
+                    _session = null;
+                    LogDirectState($"direct read fallback ({ex.Reason})");
+                }
+            }
+        }
+
         string envelopeJson;
         try
         {
@@ -536,7 +593,36 @@ public sealed class WebUsageSource
         _loggedFailureKind = null;
         var interpreted = Interpret(envelopeJson);
         LogOutcomeChange(interpreted.Result.Outcome, envelopeJson);
+        if (directOptions is not null && interpreted.Result.Outcome == WebUsageOutcome.Ok)
+            await TakeOverSessionAsync(directOptions, ct);
         return (envelopeJson, interpreted);
+    }
+
+    /// <summary>After a browser read that signed in: takes the browser's cookies for the next reads and
+    /// releases the browser at once. A browser that hands over nothing stays as it is.</summary>
+    private async Task TakeOverSessionAsync(DirectReadOptions options, CancellationToken ct)
+    {
+        try
+        {
+            _session = await options.Capture(ct);
+            if (_session is not null)
+                await options.Release();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            _session = null;
+            LogDirectState($"direct read fallback (capture {ex.GetType().Name})");
+        }
+    }
+
+    /// <summary>One line per change of the direct read's state, never an address, a cookie or a body.</summary>
+    private void LogDirectState(string state)
+    {
+        if (_log is null || state == _loggedDirectState)
+            return;
+
+        _loggedDirectState = state;
+        _log($"{Descriptor.ProviderId}: {state}");
     }
 
     /// <summary>Names the answer of a read whenever it differs from the last one: a session that

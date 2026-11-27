@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using System.Text.RegularExpressions;
+using AiUsage.Providers;
 using AiUsage.Services;
 using AiUsage.Web;
 using Xunit;
@@ -1546,6 +1547,81 @@ public class WebSessionScriptRunnerTests
     }
 
     [Fact]
+    public async Task The_running_browsers_session_is_handed_out_and_nothing_without_a_browser()
+    {
+        var fake = new FakeHiddenBrowserHost { Session = new CapturedSession("a=1", "agent") };
+        var runner = new WebSessionScriptRunner(() => fake);
+
+        Assert.Null(await runner.CaptureSessionAsync(CancellationToken.None));
+
+        fake.CompleteNavigate(true);
+        var call = runner.ExecuteScriptAsync("script", CancellationToken.None);
+        await WaitUntilAsync(() => fake.ExecuteCalls == 1);
+        fake.CompleteScript("{}");
+        await call;
+
+        var session = await runner.CaptureSessionAsync(CancellationToken.None);
+        Assert.Equal("a=1", session!.CookieHeader);
+        Assert.Equal("agent", session.UserAgent);
+    }
+
+    [Fact]
+    public async Task Releasing_closes_the_browser_at_once_and_the_next_script_starts_a_fresh_one()
+    {
+        var starts = 0;
+        var first = new FakeHiddenBrowserHost();
+        var second = new FakeHiddenBrowserHost();
+        var runner = new WebSessionScriptRunner(() => ++starts == 1 ? first : second);
+        first.CompleteNavigate(true);
+        second.CompleteNavigate(true);
+
+        var call = runner.ExecuteScriptAsync("script", CancellationToken.None);
+        await WaitUntilAsync(() => first.ExecuteCalls == 1);
+        first.CompleteScript("{}");
+        await call;
+        Assert.False(first.Disposed);
+
+        await runner.ReleaseBrowserAsync();
+        Assert.True(first.Disposed);
+        Assert.Null(await runner.CaptureSessionAsync(CancellationToken.None));
+
+        call = runner.ExecuteScriptAsync("script", CancellationToken.None);
+        await WaitUntilAsync(() => second.ExecuteCalls == 1);
+        second.CompleteScript("{}");
+        await call;
+        Assert.Equal(2, starts);
+    }
+
+    [Fact]
+    public async Task Releasing_leaves_a_browser_alone_while_a_script_runs()
+    {
+        var fake = new FakeHiddenBrowserHost();
+        fake.CompleteNavigate(true);
+        var runner = new WebSessionScriptRunner(() => fake);
+
+        var call = runner.ExecuteScriptAsync("script", CancellationToken.None);
+        await WaitUntilAsync(() => fake.ExecuteCalls == 1);
+
+        await runner.ReleaseBrowserAsync();
+        Assert.False(fake.Disposed);
+
+        fake.CompleteScript("{}");
+        await call;
+    }
+
+    [Fact]
+    public async Task A_disposed_runner_reports_itself_closed_and_hands_out_no_session()
+    {
+        var runner = new WebSessionScriptRunner(() => new FakeHiddenBrowserHost { Session = new CapturedSession("a=1", "agent") });
+        Assert.False(runner.IsClosed);
+
+        await runner.DisposeAsync();
+
+        Assert.True(runner.IsClosed);
+        Assert.Null(await runner.CaptureSessionAsync(CancellationToken.None));
+    }
+
+    [Fact]
     public async Task A_read_without_a_browser_process_logs_the_time_only()
     {
         var fake = new FakeHiddenBrowserHost();
@@ -1591,6 +1667,10 @@ public class WebSessionScriptRunnerTests
         public IReadOnlyList<int> ProcessIds { get; init; } = [];
 
         public IReadOnlyList<int> BrowserProcessIds => ProcessIds;
+
+        public CapturedSession? Session { get; init; }
+
+        public Task<CapturedSession?> CaptureSessionAsync(CancellationToken ct) => Task.FromResult(Session);
 
         public int SuspendCalls { get; private set; }
 
