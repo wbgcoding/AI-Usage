@@ -339,7 +339,6 @@
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Usuń ten próg</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Brak własnych progów. Każdy agent używa wartości powyżej.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Codziennie sprawdzaj aktualizacje</value></data>
-  <data name="Settings.AutoUpdate" xml:space="preserve"><value>Aktualizuj przy zablokowanym ekranie</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Bez powiadomień między</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>a</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
@@ -831,8 +830,7 @@
   <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Dzień tygodnia, w którym zapisywany jest plik CSV.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Pora dnia, o której zapisywany jest plik CSV.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Uruchamia AI-Usage po zalogowaniu do Windows.</value></data>
-  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Raz dziennie sprawdza, czy jest nowsza wersja, i informuje, gdy jest dostępna.</value></data>
-  <data name="Tip.Settings.AutoUpdate" xml:space="preserve"><value>Instaluje nowszą wersję samodzielnie, gdy ekran jest zablokowany. Tylko podpisane aktualizacje; aplikacja uruchomi się ponownie w tym samym miejscu.</value></data>
+  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Raz dziennie sprawdza, czy jest nowsza wersja, i informuje, gdy jest dostępna. Podpisana aktualizacja instaluje się sama zaraz po odblokowaniu ekranu.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Kombinacja klawiszy, która pokazuje lub ukrywa okno z dowolnej aplikacji. Kliknij pole poniżej i naciśnij klawisze.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Język aplikacji. System podąża za językiem wyświetlania Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Jak długo przechowywana jest historia użycia. Starsze wpisy są usuwane.</value></data>

@@ -332,7 +332,6 @@
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Remove this threshold</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>No own thresholds. Every agent uses the values above.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Check for updates daily</value></data>
-  <data name="Settings.AutoUpdate" xml:space="preserve"><value>Install updates when the screen locks</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>No notifications between</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>and</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
@@ -809,8 +808,7 @@
   <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Weekday on which the CSV file is saved.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Time of day at which the CSV file is saved.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Starts AI-Usage when you sign in to Windows.</value></data>
-  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Looks for a newer version once a day and tells you when one is available.</value></data>
-  <data name="Tip.Settings.AutoUpdate" xml:space="preserve"><value>Installs a newer version on its own while the screen is locked. Signed updates only; the app restarts in the same place.</value></data>
+  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Looks for a newer version once a day and tells you when one is available. A signed update installs on its own right after you unlock the screen.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>A key combination that shows or hides the window from any app. Click the box below and press the keys.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Language of the app. System follows the Windows display language.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>How long the usage history is kept. Older entries are deleted.</value></data>

@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The tray menu has "Pause notifications": for 1 hour or until tomorrow, without stopping the reads. Alerts that fall into the pause are dropped, not shown afterwards; "Resume notifications" ends it early, and a pause survives a restart.
 - Settings > Token usage has "Shared folder for other PCs": pick a synced folder (OneDrive or similar) on each PC, and every PC puts a copy of its token history there once a day and reads in the copies of the others. Re-reading a PC replaces its earlier rows, so nothing is counted twice; "Stop sharing" ends it, the imported histories stay.
 - An account added in Settings is named after its plan on its first read (for example "Claude · Max", "Max 2" for a second one on the same plan) instead of a number. A name you give it is never replaced.
-- Signed updates can install on their own while the screen is locked (Settings > System, on by default): the app checks the signature as for a click, installs, and starts again in the same place. It waits while a backup or import runs, skips an install that would need administrator rights, and tries a failed update only once; the update notice stays for a manual install.
+- Signed updates install on their own right after the screen is unlocked while the daily update check is on: the app checks the signature as for a click, installs, and starts again in the same place. It waits while a backup or import runs, skips an install that would need administrator rights, and tries a failed update only once; the update notice stays for a manual install.
 
 ### Changed
 - Windows 11 (22H2 or later) is now required. The installer checks the Windows version before installing.

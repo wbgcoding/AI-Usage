@@ -331,7 +331,6 @@
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Diese Schwelle entfernen</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Keine eigenen Schwellen. Jeder Agent nutzt die Werte oben.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Täglich nach Updates suchen</value></data>
-  <data name="Settings.AutoUpdate" xml:space="preserve"><value>Bei gesperrtem Bildschirm updaten</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Keine Meldungen zwischen</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>und</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
@@ -808,8 +807,7 @@
   <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Wochentag, an dem die CSV-Datei gespeichert wird.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Uhrzeit, zu der die CSV-Datei gespeichert wird.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Startet AI-Usage, wenn du dich bei Windows anmeldest.</value></data>
-  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Sucht einmal täglich nach einer neueren Version und sagt dir, wenn es eine gibt.</value></data>
-  <data name="Tip.Settings.AutoUpdate" xml:space="preserve"><value>Installiert eine neuere Version selbst, solange der Bildschirm gesperrt ist. Nur signierte Updates; die App startet an derselben Stelle neu.</value></data>
+  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Sucht einmal täglich nach einer neueren Version und sagt dir, wenn es eine gibt. Ein signiertes Update installiert sich direkt nach dem Entsperren des Bildschirms selbst.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Eine Tastenkombination, die das Fenster aus jeder App heraus ein- oder ausblendet. Klicke in das Feld darunter und drücke die Tasten.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Sprache der App. System folgt der Anzeigesprache von Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Wie lange der Verlauf aufbewahrt wird. Ältere Einträge werden gelöscht.</value></data>

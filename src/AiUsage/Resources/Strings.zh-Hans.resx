@@ -326,7 +326,6 @@
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>移除此阈值</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>没有自定义阈值。所有代理都使用上方的值。</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>每天检查更新</value></data>
-  <data name="Settings.AutoUpdate" xml:space="preserve"><value>屏幕锁定时自动更新</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>免打扰时段</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>至</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
@@ -788,8 +787,7 @@
   <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>每周哪一天保存 CSV 文件。</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>保存 CSV 文件的时间。</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>你登录 Windows 时启动 AI-Usage。</value></data>
-  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>每天检查一次是否有新版本,有的话会告诉你。</value></data>
-  <data name="Tip.Settings.AutoUpdate" xml:space="preserve"><value>屏幕锁定时自动安装较新的版本。仅限已签名的更新；应用会在原位置重新启动。</value></data>
+  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>每天检查一次是否有新版本,有的话会告诉你。已签名的更新会在你解锁屏幕后立即自动安装。</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>可在任何应用中显示或隐藏窗口的组合键。点击下方的框,然后按下按键。</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>应用的语言。系统会跟随 Windows 的显示语言。</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>用量历史保留多久。更早的记录会被删除。</value></data>

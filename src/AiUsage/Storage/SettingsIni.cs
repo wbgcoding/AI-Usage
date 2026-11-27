@@ -57,6 +57,10 @@ public static class SettingsIni
     private static readonly string[] ThemeOrder =
         [nameof(AppTheme.System), nameof(AppTheme.Nebula), nameof(AppTheme.Terminal), nameof(AppTheme.Dark), nameof(AppTheme.Light)];
 
+    /// <summary>Keys of settings that no longer exist: a file written before their removal still loads
+    /// without a complaint, and the next write leaves them out.</summary>
+    private static readonly (string Section, string Name)[] RetiredKeys = [("general", "auto_install_updates")];
+
     private static readonly (string Name, Key[] Keys)[] Sections =
     [
         ("general",
@@ -71,8 +75,6 @@ public static class SettingsIni
                 s => Flag(s.Autostart), (s, v) => SetFlag(v, x => s.Autostart = x)),
             new("check_for_updates", "Look for a newer version once a day: on or off",
                 s => Flag(s.CheckForUpdates), (s, v) => SetFlag(v, x => s.CheckForUpdates = x)),
-            new("auto_install_updates", "Install signed updates while the screen is locked: on or off",
-                s => Flag(s.AutoInstallUpdates), (s, v) => SetFlag(v, x => s.AutoInstallUpdates = x)),
             new("save_energy_on_battery", "On battery read half as often, local files only in energy saver: on or off",
                 s => Flag(s.SaveEnergyOnBattery), (s, v) => SetFlag(v, x => s.SaveEnergyOnBattery = x)),
             new("refresh_seconds", $"How often local files are read, in seconds: {SettingsRanges.MinRefreshSeconds} to {SettingsRanges.MaxRefreshSeconds}",
@@ -347,7 +349,9 @@ public static class SettingsIni
             {
                 var keys = Sections.First(s => string.Equals(s.Name, section, StringComparison.OrdinalIgnoreCase)).Keys;
                 var key = keys.FirstOrDefault(k => k.Name == name);
-                taken = key is not null && key.Set(target, value);
+                taken = key is not null
+                    ? key.Set(target, value)
+                    : RetiredKeys.Any(r => r.Name == name && string.Equals(r.Section, section, StringComparison.OrdinalIgnoreCase));
             }
 
             if (!taken)

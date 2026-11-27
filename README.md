@@ -36,8 +36,9 @@ installer sets it up; the portable exe shows a download link). Browser sign-in u
 runtime, which the app offers to install when missing. Copilot needs `gh` signed in.
 
 **Updates:** a notice bar offers each new release; the installer updates the installed copy, the
-portable copy swaps its own exe. By default a signed update also installs on its own while the
-screen is locked. Both are under **Settings > System**. Changes per version: [changelog](CHANGELOG.md).
+portable copy swaps its own exe. While the daily update check is on, a signed update installs on its
+own right after you unlock the screen. The check is under **Settings > System**. Changes per version:
+[changelog](CHANGELOG.md).
 
 Uninstalling asks whether to remove your data too (settings, history and saved sign-ins); answer no
 and it stays.

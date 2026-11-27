@@ -294,12 +294,10 @@ public sealed class AppSettings
 
     /// <summary>Opt-out: the app ships as a file, not through a store, so this is the only way a
     /// user ever learns a newer version exists. See <see cref="Services.UpdateCheck"/> - the check
-    /// itself only reads; installing is a separate, signature-gated step.</summary>
+    /// itself only reads; installing is a separate, signature-gated step. While it is on, a known newer
+    /// release also installs on its own right after the screen is unlocked; the signature check of <see
+    /// cref="Services.UpdateInstaller"/> stays the only gate, nothing unsigned is ever run.</summary>
     public bool CheckForUpdates { get; set; } = true;
-
-    /// <summary>Installs a known newer release on its own while the screen is locked. The signature check
-    /// of <see cref="Services.UpdateInstaller"/> stays the only gate; nothing unsigned is ever run.</summary>
-    public bool AutoInstallUpdates { get; set; } = true;
 
     /// <summary>On battery fetch half as often, and while the system energy saver is on read only the
     /// local sources (see <see cref="Services.RefreshScheduler"/>).</summary>

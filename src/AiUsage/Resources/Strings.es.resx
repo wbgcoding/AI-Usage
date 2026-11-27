@@ -332,7 +332,6 @@
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Quitar este umbral</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Sin umbrales propios. Todos los agentes usan los valores de arriba.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Buscar actualizaciones a diario</value></data>
-  <data name="Settings.AutoUpdate" xml:space="preserve"><value>Actualizar con la pantalla bloqueada</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Sin avisos entre las</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>y las</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
@@ -809,8 +808,7 @@
   <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Día de la semana en que se guarda el archivo CSV.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Hora del día a la que se guarda el archivo CSV.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Inicia AI-Usage cuando inicias sesión en Windows.</value></data>
-  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Busca una versión más reciente una vez al día y te avisa cuando hay una.</value></data>
-  <data name="Tip.Settings.AutoUpdate" xml:space="preserve"><value>Instala una versión más reciente por sí sola mientras la pantalla está bloqueada. Solo actualizaciones firmadas; la aplicación se reinicia en el mismo lugar.</value></data>
+  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Busca una versión más reciente una vez al día y te avisa cuando hay una. Una actualización firmada se instala sola justo después de desbloquear la pantalla.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Una combinación de teclas que muestra u oculta la ventana desde cualquier app. Haz clic en el cuadro de abajo y pulsa las teclas.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Idioma de la app. Sistema sigue el idioma de pantalla de Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Cuánto tiempo se conserva el historial de uso. Las entradas más antiguas se eliminan.</value></data>

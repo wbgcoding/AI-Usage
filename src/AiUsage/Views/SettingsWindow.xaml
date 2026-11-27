@@ -1213,9 +1213,6 @@
                              than in the notifications card it used to sit in. -->
                         <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.CheckForUpdates]}"
                                   IsChecked="{Binding CheckForUpdates}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.CheckForUpdates]}" Style="{StaticResource CheckBox.GapS}"/>
-                        <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AutoUpdate]}"
-                                  AutomationProperties.AutomationId="Settings.AutoUpdate"
-                                  IsChecked="{Binding AutoInstallUpdates}" IsEnabled="{Binding CheckForUpdates}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.AutoUpdate]}" Style="{StaticResource CheckBox.GapS}"/>
 
                         <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Hotkey]}"
                                   IsChecked="{Binding Main.HotkeyEnabled}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Hotkey]}" Style="{StaticResource CheckBox.GapM}"/>

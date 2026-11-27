@@ -968,6 +968,21 @@ public class SettingsStoreTests : IDisposable
 
     // Other windows used the weekly default until they got their own: an older file keeps them there.
     [Fact]
+    public void Load_skips_the_removed_automatic_install_switch_and_keeps_the_rest()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(
+            Path.Combine(directory, "settings.json"),
+            """{"schemaVersion":1,"autoInstallUpdates":false,"checkForUpdates":false,"refreshSeconds":45}""");
+        using var store = new SettingsStore(directory);
+
+        var settings = store.Load();
+
+        Assert.False(settings.CheckForUpdates);
+        Assert.Equal(45, settings.RefreshSeconds);
+    }
+
+    [Fact]
     public void Load_gives_other_windows_the_weekly_default_of_a_file_from_before_their_own()
     {
         var directory = TempDirectory();

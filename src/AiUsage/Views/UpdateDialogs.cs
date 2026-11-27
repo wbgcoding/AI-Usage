@@ -27,13 +27,13 @@ internal static class UpdateDialogs
         ShowResult(owner, result);
     }
 
-    /// <summary>An automatic install on a locked screen stays silent unless the user has to act: the new
+    /// <summary>An automatic install after an unlock stays silent unless the user has to act: the new
     /// version waits for a restart, or the old program file needs its name back.</summary>
-    public static async Task InstallOnLockAsync(Window owner, UpdateNoticeViewModel update)
+    public static async Task InstallOnUnlockAsync(Window owner, UpdateNoticeViewModel update)
     {
         try
         {
-            var result = await update.InstallOnLockAsync(CancellationToken.None);
+            var result = await update.InstallOnUnlockAsync(CancellationToken.None);
             if (result?.Outcome is UpdateOutcome.InstalledRestartNeeded or UpdateOutcome.SwapFailedRestoreNeeded)
                 ShowResult(owner, result);
         }

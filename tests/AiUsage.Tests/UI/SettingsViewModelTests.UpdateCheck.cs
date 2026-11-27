@@ -4,7 +4,7 @@ using Xunit;
 namespace AiUsage.Tests;
 
 /// <summary>The update check switch: turning it off takes a known newer release off the notice at once,
-/// from the window and from an edited settings.ini, so the next screen lock has nothing to install.</summary>
+/// from the window and from an edited settings.ini, so the next unlock has nothing to install.</summary>
 public partial class SettingsViewModelTests
 {
     private const string KnownRelease = "https://example.invalid/release";

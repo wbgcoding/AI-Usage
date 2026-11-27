@@ -9,12 +9,13 @@ using Xunit;
 namespace AiUsage.Tests;
 
 /// <summary>
-/// The automatic install on a locked screen: it runs the same signed-file gate as a click, so an
-/// unsigned or wrongly signed release is never started, and it stays away while the user said no, a
-/// backup runs or the setup would need an administrator prompt.
+/// The automatic install right after an unlock: it runs the same signed-file gate as a click, so an
+/// unsigned or wrongly signed release is never started, and it stays away while the update check is
+/// off, a backup runs or the setup would need an administrator prompt. The lock events themselves
+/// only arm and cancel it (<see cref="UnlockInstallTrigger"/>).
 /// </summary>
 [Trait("Layer", "Logic")]
-public class AutoUpdateOnLockTests
+public class AutoUpdateOnUnlockTests
 {
     private const string Page = "https://github.com/wbgcoding/AI-Usage/releases/tag/v9.0.0";
     private const string ExeUrl = "https://github.com/wbgcoding/AI-Usage/releases/download/v9.0.0/AI-Usage.exe";
@@ -91,13 +92,13 @@ public class AutoUpdateOnLockTests
     }
 
     [Fact]
-    public async Task A_lock_installs_a_signed_newer_release_once()
+    public async Task An_unlock_installs_a_signed_newer_release_once()
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var rig = Build(key, Sign(key, Exe), Signed());
 
-        var first = await rig.Update.InstallOnLockAsync(CancellationToken.None);
-        var second = await rig.Update.InstallOnLockAsync(CancellationToken.None);
+        var first = await rig.Update.InstallOnUnlockAsync(CancellationToken.None);
+        var second = await rig.Update.InstallOnUnlockAsync(CancellationToken.None);
 
         Assert.Equal(UpdateOutcome.Started, first?.Outcome);
         Assert.Null(second);
@@ -105,12 +106,12 @@ public class AutoUpdateOnLockTests
     }
 
     [Fact]
-    public async Task A_release_without_a_signature_file_is_never_installed_on_lock()
+    public async Task A_release_without_a_signature_file_is_never_installed_on_unlock()
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var rig = Build(key, Sign(key, Exe), Unsigned());
 
-        var result = await rig.Update.InstallOnLockAsync(CancellationToken.None);
+        var result = await rig.Update.InstallOnUnlockAsync(CancellationToken.None);
 
         Assert.Equal(UpdateOutcome.NotVerified, result?.Outcome);
         Assert.Empty(rig.Host.Ran);
@@ -118,14 +119,14 @@ public class AutoUpdateOnLockTests
     }
 
     [Fact]
-    public async Task A_signature_from_another_key_is_never_installed_on_lock_and_not_retried()
+    public async Task A_signature_from_another_key_is_never_installed_on_unlock_and_not_retried()
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         using var stranger = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var rig = Build(key, Sign(stranger, Exe), Signed());
 
-        var first = await rig.Update.InstallOnLockAsync(CancellationToken.None);
-        var second = await rig.Update.InstallOnLockAsync(CancellationToken.None);
+        var first = await rig.Update.InstallOnUnlockAsync(CancellationToken.None);
+        var second = await rig.Update.InstallOnUnlockAsync(CancellationToken.None);
 
         Assert.Equal(UpdateOutcome.NotVerified, first?.Outcome);
         Assert.Null(second);
@@ -135,25 +136,14 @@ public class AutoUpdateOnLockTests
     }
 
     [Fact]
-    public async Task A_signature_over_other_bytes_is_never_installed_on_lock()
+    public async Task A_signature_over_other_bytes_is_never_installed_on_unlock()
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var rig = Build(key, Sign(key, [9, 9, 9]), Signed());
 
-        var result = await rig.Update.InstallOnLockAsync(CancellationToken.None);
+        var result = await rig.Update.InstallOnUnlockAsync(CancellationToken.None);
 
         Assert.Equal(UpdateOutcome.NotVerified, result?.Outcome);
-        Assert.Empty(rig.Host.Ran);
-    }
-
-    [Fact]
-    public async Task Nothing_happens_when_automatic_installs_are_off()
-    {
-        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var rig = Build(key, Sign(key, Exe), Signed(), new AppSettings { AutoInstallUpdates = false });
-
-        Assert.Null(await rig.Update.InstallOnLockAsync(CancellationToken.None));
-        Assert.Equal(0, rig.Fetches());
         Assert.Empty(rig.Host.Ran);
     }
 
@@ -163,22 +153,22 @@ public class AutoUpdateOnLockTests
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var rig = Build(key, Sign(key, Exe), Signed(), new AppSettings { CheckForUpdates = false });
 
-        Assert.Null(await rig.Update.InstallOnLockAsync(CancellationToken.None));
+        Assert.Null(await rig.Update.InstallOnUnlockAsync(CancellationToken.None));
         Assert.Equal(0, rig.Fetches());
     }
 
     [Fact]
-    public async Task Switching_the_update_check_off_mid_session_stops_the_next_lock_install()
+    public async Task Switching_the_update_check_off_mid_session_stops_the_next_unlock_install()
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var settings = new AppSettings { CheckForUpdates = true, AutoInstallUpdates = true };
+        var settings = new AppSettings { CheckForUpdates = true };
         var rig = Build(key, Sign(key, Exe), Signed(), settings);
         Assert.True(rig.Update.HasUpdate);
 
-        // Only the stored value changes, the notice is not refreshed: the lock gate alone must hold.
+        // Only the stored value changes, the notice is not refreshed: the install gate alone must hold.
         settings.CheckForUpdates = false;
 
-        Assert.Null(await rig.Update.InstallOnLockAsync(CancellationToken.None));
+        Assert.Null(await rig.Update.InstallOnUnlockAsync(CancellationToken.None));
         Assert.Equal(0, rig.Fetches());
         Assert.Empty(rig.Host.Ran);
     }
@@ -212,7 +202,7 @@ public class AutoUpdateOnLockTests
             NeedsAdminPrompt = () => false,
         };
 
-        Assert.Null(await update.InstallOnLockAsync(CancellationToken.None));
+        Assert.Null(await update.InstallOnUnlockAsync(CancellationToken.None));
         Assert.Empty(rig.Host.Ran);
     }
 
@@ -225,24 +215,24 @@ public class AutoUpdateOnLockTests
         var admin = Build(key, Sign(key, Exe), Signed());
         admin.Update.NeedsAdminPrompt = () => true;
 
-        Assert.Null(await paused.Update.InstallOnLockAsync(CancellationToken.None));
-        Assert.Null(await admin.Update.InstallOnLockAsync(CancellationToken.None));
+        Assert.Null(await paused.Update.InstallOnUnlockAsync(CancellationToken.None));
+        Assert.Null(await admin.Update.InstallOnUnlockAsync(CancellationToken.None));
         Assert.Equal(0, paused.Fetches() + admin.Fetches());
     }
 
     [Fact]
-    public async Task A_running_backup_holds_the_install_back_until_the_next_lock()
+    public async Task A_running_backup_holds_the_install_back_until_the_next_unlock()
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var rig = Build(key, Sign(key, Exe), Signed());
         var busy = true;
         rig.Update.InstallBlocked = () => busy;
 
-        Assert.Null(await rig.Update.InstallOnLockAsync(CancellationToken.None));
+        Assert.Null(await rig.Update.InstallOnUnlockAsync(CancellationToken.None));
         Assert.Empty(rig.Host.Ran);
 
         busy = false;
-        var later = await rig.Update.InstallOnLockAsync(CancellationToken.None);
+        var later = await rig.Update.InstallOnUnlockAsync(CancellationToken.None);
 
         Assert.Equal(UpdateOutcome.Started, later?.Outcome);
         Assert.Equal(["replace"], rig.Host.Ran);
@@ -268,7 +258,7 @@ public class AutoUpdateOnLockTests
         using (BackupActivity.Begin())
         {
             Assert.True(BackupActivity.IsBusy);
-            Assert.Null(await update.InstallOnLockAsync(CancellationToken.None));
+            Assert.Null(await update.InstallOnUnlockAsync(CancellationToken.None));
         }
 
         Assert.False(fetched);
@@ -288,8 +278,112 @@ public class AutoUpdateOnLockTests
     }
 
     [Fact]
-    public void The_setting_is_on_by_default()
+    public void The_update_check_that_gates_it_is_on_by_default()
     {
-        Assert.True(new AppSettings().AutoInstallUpdates);
+        Assert.True(new AppSettings().CheckForUpdates);
+    }
+
+    /// <summary>A trigger whose settle time is a gate the test opens, with a count of installs.</summary>
+    private sealed class TriggerRig
+    {
+        private TaskCompletionSource _settled = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public int Installs { get; private set; }
+
+        public UnlockInstallTrigger Trigger { get; }
+
+        public TriggerRig() =>
+            Trigger = new UnlockInstallTrigger(
+                () =>
+                {
+                    Installs++;
+                    return Task.CompletedTask;
+                },
+                UnlockInstallTrigger.DefaultSettleTime,
+                (_, ct) => _settled.Task.WaitAsync(ct));
+
+        /// <summary>A cancel that does not end the wait fails the test here instead of hanging it.</summary>
+        public static Task Finished(Task run) => run.WaitAsync(TimeSpan.FromSeconds(10));
+
+        public void Settle()
+        {
+            _settled.TrySetResult();
+            _settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
+    }
+
+    [Fact]
+    public void A_lock_alone_installs_nothing()
+    {
+        var rig = new TriggerRig();
+
+        rig.Trigger.Locked();
+        rig.Settle();
+
+        Assert.Equal(0, rig.Installs);
+    }
+
+    [Fact]
+    public async Task A_lock_then_an_unlock_installs_once_after_the_settle_time()
+    {
+        var rig = new TriggerRig();
+
+        rig.Trigger.Locked();
+        var run = rig.Trigger.UnlockedAsync();
+        Assert.Equal(0, rig.Installs);
+        rig.Settle();
+        await TriggerRig.Finished(run);
+        await TriggerRig.Finished(rig.Trigger.UnlockedAsync());
+
+        Assert.Equal(1, rig.Installs);
+    }
+
+    [Fact]
+    public async Task An_unlock_without_a_lock_before_it_installs_nothing()
+    {
+        var rig = new TriggerRig();
+
+        var run = rig.Trigger.UnlockedAsync();
+        rig.Settle();
+        await TriggerRig.Finished(run);
+
+        Assert.Equal(0, rig.Installs);
+    }
+
+    [Fact]
+    public async Task A_second_lock_within_the_settle_time_cancels_the_install()
+    {
+        var rig = new TriggerRig();
+
+        rig.Trigger.Locked();
+        var run = rig.Trigger.UnlockedAsync();
+        rig.Trigger.Locked();
+        await TriggerRig.Finished(run);
+        rig.Settle();
+
+        Assert.Equal(0, rig.Installs);
+
+        // The new lock arms the next unlock again.
+        var next = rig.Trigger.UnlockedAsync();
+        rig.Settle();
+        await TriggerRig.Finished(next);
+        Assert.Equal(1, rig.Installs);
+    }
+
+    [Fact]
+    public async Task Closing_the_app_within_the_settle_time_cancels_the_install_and_every_later_event()
+    {
+        var rig = new TriggerRig();
+
+        rig.Trigger.Locked();
+        var run = rig.Trigger.UnlockedAsync();
+        rig.Trigger.Stop();
+        await TriggerRig.Finished(run);
+        rig.Trigger.Locked();
+        var later = rig.Trigger.UnlockedAsync();
+        rig.Settle();
+        await TriggerRig.Finished(later);
+
+        Assert.Equal(0, rig.Installs);
     }
 }

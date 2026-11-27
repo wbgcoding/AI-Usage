@@ -332,7 +332,6 @@
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Deze drempel verwijderen</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Geen eigen drempels. Elke agent gebruikt de waarden hierboven.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Dagelijks op updates controleren</value></data>
-  <data name="Settings.AutoUpdate" xml:space="preserve"><value>Bijwerken als het scherm vergrendeld is</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Geen meldingen tussen</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>en</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
@@ -809,8 +808,7 @@
   <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Weekdag waarop het csv-bestand wordt opgeslagen.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Tijdstip waarop het csv-bestand wordt opgeslagen.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Start AI-Usage wanneer je je aanmeldt bij Windows.</value></data>
-  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Zoekt één keer per dag naar een nieuwere versie en laat het je weten als er een is.</value></data>
-  <data name="Tip.Settings.AutoUpdate" xml:space="preserve"><value>Installeert zelf een nieuwere versie terwijl het scherm vergrendeld is. Alleen ondertekende updates; de app start op dezelfde plek opnieuw.</value></data>
+  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Zoekt één keer per dag naar een nieuwere versie en laat het je weten als er een is. Een ondertekende update installeert zichzelf direct nadat je het scherm ontgrendelt.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Een toetsencombinatie die het venster vanuit elke app toont of verbergt. Klik op het vak hieronder en druk op de toetsen.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Taal van de app. Systeem volgt de weergavetaal van Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Hoe lang de verbruiksgeschiedenis wordt bewaard. Oudere items worden verwijderd.</value></data>

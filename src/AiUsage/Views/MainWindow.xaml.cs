@@ -67,6 +67,10 @@ public partial class MainWindow : Window, IDisposable
     // so the process and its tray icon stay alive until the user really asks to quit.
     private bool _reallyClosing;
 
+    /// <summary>Installs a known signed update right after the screen is unlocked, never while it is
+    /// locked; a new lock or closing the app within the settle time cancels it.</summary>
+    private readonly UnlockInstallTrigger _unlockInstall;
+
     // The work area the automatic height was last measured against. Only read while the height is
     // automatic; a hand-dragged height is the user's own business.
     private MonitorArea? _autoHeightArea;
@@ -157,6 +161,9 @@ public partial class MainWindow : Window, IDisposable
         SystemEvents.DisplaySettingsChanged += SystemEvents_DisplaySettingsChanged;
         SystemParameters.StaticPropertyChanged += SystemParameters_HighContrastChanged;
         SystemEvents.UserPreferenceChanged += SystemEvents_UserPreferenceChanged;
+        _unlockInstall = new UnlockInstallTrigger(
+            () => _reallyClosing ? Task.CompletedTask : UpdateDialogs.InstallOnUnlockAsync(this, ViewModel.Update),
+            UnlockInstallTrigger.DefaultSettleTime);
         SystemEvents.SessionSwitch += SystemEvents_SessionSwitch;
         SystemEvents.PowerModeChanged += SystemEvents_PowerModeChanged;
         SystemEvents.TimeChanged += SystemEvents_TimeChanged;
@@ -689,15 +696,20 @@ public partial class MainWindow : Window, IDisposable
         switch (e.Reason)
         {
             case SessionSwitchReason.SessionLock:
-                Dispatcher.BeginInvoke(async () =>
+                Dispatcher.BeginInvoke(() =>
                 {
                     SetSessionLocked(true);
                     if (!_reallyClosing)
-                        await UpdateDialogs.InstallOnLockAsync(this, ViewModel.Update);
+                        _unlockInstall.Locked();
                 });
                 break;
             case SessionSwitchReason.SessionUnlock:
-                Dispatcher.BeginInvoke(() => SetSessionLocked(false));
+                Dispatcher.BeginInvoke(async () =>
+                {
+                    SetSessionLocked(false);
+                    if (!_reallyClosing)
+                        await _unlockInstall.UnlockedAsync();
+                });
                 break;
         }
     }
@@ -1968,6 +1980,7 @@ public partial class MainWindow : Window, IDisposable
     private void Application_SessionEnding(object? sender, SessionEndingCancelEventArgs e)
     {
         _reallyClosing = true;
+        _unlockInstall.Stop();
         App.MarkShutdownRequested();
         SaveWindowSettings();
         _settingsStore.SaveNow(_settings);
@@ -2015,7 +2028,11 @@ public partial class MainWindow : Window, IDisposable
     /// <summary>Marks the window as really closing, so the Closing event WPF raises during an
     /// application shutdown tears down instead of hiding into the tray (WPF ignores the cancel there).
     /// Every shutdown goes through <see cref="App.RequestShutdown"/>, which calls this first.</summary>
-    public void PrepareForShutdown() => _reallyClosing = true;
+    public void PrepareForShutdown()
+    {
+        _reallyClosing = true;
+        _unlockInstall.Stop();
+    }
 
     private void TitleBarControl_CollapseToggleRequested(object? sender, EventArgs e)
     {
@@ -2063,6 +2080,7 @@ public partial class MainWindow : Window, IDisposable
         SystemParameters.StaticPropertyChanged -= SystemParameters_HighContrastChanged;
         SystemEvents.UserPreferenceChanged -= SystemEvents_UserPreferenceChanged;
         SystemEvents.SessionSwitch -= SystemEvents_SessionSwitch;
+        _unlockInstall.Stop();
         SystemEvents.PowerModeChanged -= SystemEvents_PowerModeChanged;
         SystemEvents.TimeChanged -= SystemEvents_TimeChanged;
         NetworkChange.NetworkAvailabilityChanged -= NetworkChange_NetworkAvailabilityChanged;

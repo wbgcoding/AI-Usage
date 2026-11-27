@@ -539,9 +539,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private bool checkForUpdates;
 
     [ObservableProperty]
-    private bool autoInstallUpdates;
-
-    [ObservableProperty]
     private bool quietHoursEnabled;
 
     [ObservableProperty]
@@ -755,7 +752,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         limitReachedAlertEnabled = settings.LimitReachedAlertEnabled;
         showAttentionMark = settings.ShowAttentionMark;
         checkForUpdates = settings.CheckForUpdates;
-        autoInstallUpdates = settings.AutoInstallUpdates;
         quietHoursEnabled = settings.QuietHoursEnabled;
         allDaysAllowed = settings.AllDaysAllowed;
         showPaceMarker = settings.ShowPaceMarker;
@@ -1526,12 +1522,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _store.RequestSave(_settings);
         // Also reached through an import and an edited settings.ini: both set this property.
         Main.Update.SettingsChanged();
-    }
-
-    partial void OnAutoInstallUpdatesChanged(bool value)
-    {
-        _settings.AutoInstallUpdates = value;
-        _store.RequestSave(_settings);
     }
 
     /// <summary>The About window's own seam into the daily update check, shared with the notice bar in
@@ -2531,7 +2521,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.ShowAttentionMark = source.ShowAttentionMark;
         _settings.AttentionMaxAgeMinutes = source.AttentionMaxAgeMinutes;
         _settings.CheckForUpdates = source.CheckForUpdates;
-        _settings.AutoInstallUpdates = source.AutoInstallUpdates;
         _settings.SaveEnergyOnBattery = source.SaveEnergyOnBattery;
         _settings.StatsWeeklyCopy = source.StatsWeeklyCopy;
         _settings.StatsWeeklyCsv = source.StatsWeeklyCsv;
@@ -2638,7 +2627,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         LimitReachedAlertEnabled = _settings.LimitReachedAlertEnabled;
         ShowAttentionMark = _settings.ShowAttentionMark;
         CheckForUpdates = _settings.CheckForUpdates;
-        AutoInstallUpdates = _settings.AutoInstallUpdates;
         SaveEnergyOnBattery = _settings.SaveEnergyOnBattery;
         StatsWeeklyCopy = _settings.StatsWeeklyCopy;
         // Taken over without the picker: switching on without a folder would open it during an import.

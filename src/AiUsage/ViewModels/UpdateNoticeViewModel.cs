@@ -134,13 +134,13 @@ public sealed partial class UpdateNoticeViewModel : ObservableObject
         }
     }
 
-    /// <summary>The screen was locked: installs a known newer release on its own when the user allows it.
-    /// It goes through <see cref="InstallAsync"/>, so the signature check of the update installer is the
-    /// same gate as for a click. Returns null when nothing was tried; a failure only leaves the notice
+    /// <summary>The screen was unlocked after a lock: installs a known newer release on its own while the
+    /// daily update check is on. It goes through <see cref="InstallAsync"/>, so the signature check of
+    /// the update installer is the same gate as for a click. Returns null when nothing was tried; a failure only leaves the notice
     /// for a manual install, and the same release is not tried again in this session.</summary>
-    public async Task<UpdateInstallResult?> InstallOnLockAsync(CancellationToken ct)
+    public async Task<UpdateInstallResult?> InstallOnUnlockAsync(CancellationToken ct)
     {
-        if (!_settings.CheckForUpdates || !_settings.AutoInstallUpdates || !HasUpdate || IsInstalling || _settings.KnownLatestTag is not { } tag
+        if (!_settings.CheckForUpdates || !HasUpdate || IsInstalling || _settings.KnownLatestTag is not { } tag
             || string.Equals(tag, _autoTriedTag, StringComparison.OrdinalIgnoreCase)
             || !NetworkAllowed() || InstallBlocked() || NeedsAdminPrompt())
             return null;
@@ -173,7 +173,7 @@ public sealed partial class UpdateNoticeViewModel : ObservableObject
     }
 
     /// <summary>The update check was switched on or off: the notice follows at once, so a release found
-    /// while it was on neither stays on screen nor gets installed on the next lock.</summary>
+    /// while it was on neither stays on screen nor gets installed after the next unlock.</summary>
     public void SettingsChanged() => Refresh();
 
     private void Refresh() =>

@@ -326,7 +326,6 @@
   <data name="Settings.Threshold.Remove" xml:space="preserve"><value>Bu eşiği kaldır</value></data>
   <data name="Settings.Threshold.Empty" xml:space="preserve"><value>Özel eşik yok. Her ajan yukarıdaki değerleri kullanır.</value></data>
   <data name="Settings.CheckForUpdates" xml:space="preserve"><value>Güncellemeleri günlük denetle</value></data>
-  <data name="Settings.AutoUpdate" xml:space="preserve"><value>Ekran kilitliyken güncelle</value></data>
   <data name="Settings.QuietHours" xml:space="preserve"><value>Şu saatler arasında bildirim yok</value></data>
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>ile</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
@@ -788,8 +787,7 @@
   <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>CSV dosyasının kaydedildiği haftanın günü.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>CSV dosyasının kaydedildiği günün saati.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Windows'ta oturum açtığında AI-Usage'ı başlatır.</value></data>
-  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Günde bir kez daha yeni bir sürüm arar ve varsa sana haber verir.</value></data>
-  <data name="Tip.Settings.AutoUpdate" xml:space="preserve"><value>Ekran kilitliyken daha yeni bir sürümü kendiliğinden yükler. Yalnızca imzalı güncellemeler; uygulama aynı yerde yeniden başlar.</value></data>
+  <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Günde bir kez daha yeni bir sürüm arar ve varsa sana haber verir. İmzalı bir güncelleme, ekran kilidini açtıktan hemen sonra kendiliğinden yüklenir.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Pencereyi herhangi bir uygulamadan gösteren veya gizleyen bir tuş birleşimi. Aşağıdaki kutuya tıkla ve tuşlara bas.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Uygulamanın dili. Sistem, Windows görüntüleme dilini izler.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Kullanım geçmişinin ne kadar süre tutulduğu. Daha eski kayıtlar silinir.</value></data>
