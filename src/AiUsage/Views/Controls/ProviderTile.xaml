@@ -214,6 +214,11 @@
                           Visibility="{Binding ShowSignOut, Converter={StaticResource BoolToVis}}"/>
             </ContextMenu>
         </Border.ContextMenu>
+        <!-- A left double-click on the tile body opens the usage page as a quick cross-check. Tiles
+             never drag, and the buttons and links on the tile handle their own press first. -->
+        <Border.InputBindings>
+            <MouseBinding Gesture="LeftDoubleClick" Command="{Binding OpenUsagePageCommand}"/>
+        </Border.InputBindings>
         <Border.Style>
             <Style TargetType="Border" BasedOn="{StaticResource TileFrame}">
                 <Style.Triggers>
