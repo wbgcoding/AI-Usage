@@ -45,10 +45,11 @@ public partial class SettingsViewModelTests
     }
 
     [Fact]
-    public void TheAddButtonAddsARowAtTheCurrentDefaultForTheFirstAccountsFirstFreeWindow()
+    public void TheAddButtonAddsARowAtThatWindowsCurrentDefaultForTheFirstAccountsFirstFreeWindow()
     {
         var (vm, settings) = Build();
         vm.DefaultThreshold = 72;
+        vm.DefaultThresholdWeekly = 64;
         var first = vm.Main.Tiles.First(t => !t.IsHidden).ProviderId;
 
         vm.AddThresholdOverrideCommand.Execute(null);
@@ -58,9 +59,9 @@ public partial class SettingsViewModelTests
         Assert.Equal(
             [(first, OverrideWindow.FiveHour), (first, OverrideWindow.Weekly)],
             vm.OverrideRows.Select(r => (r.AgentId, r.Window)).ToList());
-        Assert.All(vm.OverrideRows, r => Assert.Equal((72.0, true), (r.Percent, r.Enabled)));
+        Assert.Equal([(72.0, true), (64.0, true)], vm.OverrideRows.Select(r => (r.Percent, r.Enabled)).ToList());
         Assert.Equal(
-            [(WindowKind.FiveHour, 72.0), (WindowKind.Weekly, 72.0)],
+            [(WindowKind.FiveHour, 72.0), (WindowKind.Weekly, 64.0)],
             settings.Providers[first].ThresholdOverrides.Select(own => (own.KindValue, own.Percent)).ToList());
     }
 

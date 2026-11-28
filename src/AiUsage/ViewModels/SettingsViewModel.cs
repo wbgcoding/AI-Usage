@@ -1013,14 +1013,20 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         PersistOverrides();
     }
 
-    /// <summary>Adds an own threshold at the current default for the first account that has a window
-    /// without one (a visible account first), on that window.</summary>
+    /// <summary>Adds an own threshold for the first account that has a window without one (a visible
+    /// account first), on that window, starting at that window's current default.</summary>
     [RelayCommand(CanExecute = nameof(CanAddThresholdOverride))]
     private void AddThresholdOverride()
     {
         if (FirstFreeOverride() is not { } free)
             return;
-        OverrideRows.Add(NewOverrideRow(free.AgentId, free.Window, _settings.DefaultThreshold, true, true, true));
+        var start = free.Window switch
+        {
+            OverrideWindow.Weekly => _settings.DefaultThresholdWeekly,
+            OverrideWindow.Other => _settings.DefaultThresholdOther,
+            _ => _settings.DefaultThreshold,
+        };
+        OverrideRows.Add(NewOverrideRow(free.AgentId, free.Window, start, true, true, true));
         OnPropertyChanged(nameof(HasNoOverrides));
         NarrowOverrideChoices();
         PersistOverrides();
