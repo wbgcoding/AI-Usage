@@ -286,6 +286,28 @@ public class SettingsIniTests
     }
 
     [Fact]
+    public void An_off_line_for_a_window_without_an_own_alert_starts_it_at_that_windows_default()
+    {
+        var settings = new AppSettings { DefaultThreshold = 61, DefaultThresholdWeekly = 52, DefaultThresholdOther = 43 };
+
+        var errors = SettingsIni.Parse(
+            "[account.codex]\r\nthreshold_5h = off\r\nthreshold_week = off\r\nthreshold_other = off\r\n", settings);
+
+        Assert.Empty(errors);
+        var overrides = settings.Providers["codex"].ThresholdOverrides;
+        Assert.Equal(3, overrides.Count);
+        Assert.Equal((61, false), Pair(overrides, WindowKind.FiveHour));
+        Assert.Equal((52, false), Pair(overrides, WindowKind.Weekly));
+        Assert.Equal((43, false), Pair(overrides, WindowKind.Other));
+
+        static (double Percent, bool Enabled) Pair(List<ThresholdOverride> all, WindowKind kind)
+        {
+            var own = Assert.Single(all, o => o.KindValue == kind);
+            return (own.Percent, own.Enabled);
+        }
+    }
+
+    [Fact]
     public void A_value_never_breaks_onto_a_second_line()
     {
         var settings = new AppSettings();

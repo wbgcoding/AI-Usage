@@ -40,7 +40,7 @@ public static class SettingsIni
     /// the key out of the sections of other accounts, and the reader skips it there without a
     /// complaint, so a file written before the key narrowed still loads cleanly.</summary>
     private sealed record AccountKey(
-        string Name, Func<string, string> Comment, Func<ProviderSettings, string> Get, Func<ProviderSettings, string, string, bool> Set,
+        string Name, Func<string, string> Comment, Func<ProviderSettings, string> Get, Func<ProviderSettings, string, string, AppSettings, bool> Set,
         Func<string, bool>? AppliesTo = null)
     {
         public bool Applies(string accountId) => AppliesTo?.Invoke(accountId) ?? true;
@@ -198,36 +198,36 @@ public static class SettingsIni
     private static readonly AccountKey[] AccountKeys =
     [
         new("show", _ => "Show this tile: on or off",
-            p => Flag(p.Visible), (p, _, v) => SetFlag(v, x => p.Visible = x)),
+            p => Flag(p.Visible), (p, _, v, _) => SetFlag(v, x => p.Visible = x)),
         new("order", _ => "Tile position, lower comes first: 0 or more",
-            p => Number(p.Order), (p, _, v) => SetInt(v, -1, 999, x => p.Order = x)),
+            p => Number(p.Order), (p, _, v, _) => SetInt(v, -1, 999, x => p.Order = x)),
         new("name", _ => $"Own name shown after the provider name, up to {ProviderSettings.MaxAccountNameLength} characters",
-            p => OneLine(p.AccountName), (p, _, v) => { p.AccountName = ProviderSettings.NormalizeAccountName(v); return true; }),
+            p => OneLine(p.AccountName), (p, _, v, _) => { p.AccountName = ProviderSettings.NormalizeAccountName(v); return true; }),
         new("reading", _ => "Read this account at all: on or off (off keeps the sign-in)",
-            p => Flag(!p.ReadingOff), (p, _, v) => SetFlag(v, x => p.ReadingOff = !x)),
+            p => Flag(!p.ReadingOff), (p, _, v, _) => SetFlag(v, x => p.ReadingOff = !x)),
         new("local_only", _ => "Read only what is on this PC, never the web sign-in: on or off",
-            p => Flag(p.LocalOnly), (p, _, v) => SetFlag(v, x => p.LocalOnly = x), OffersLocalOnly),
+            p => Flag(p.LocalOnly), (p, _, v, _) => SetFlag(v, x => p.LocalOnly = x), OffersLocalOnly),
         new("refresh_minutes", _ => "Read at most every: default (as in general) or " + string.Join(", ", ProviderSettings.AllowedRefreshMinutes) + " minutes",
             p => p.RefreshMinutes is { } m ? Number(m) : DefaultWord, SetRefreshMinutes),
         new("five_hour_row", _ => "Show the 5-hour row: on or off",
-            p => Flag(p.ShowFiveHour), (p, _, v) => SetFlag(v, x => p.ShowFiveHour = x)),
+            p => Flag(p.ShowFiveHour), (p, _, v, _) => SetFlag(v, x => p.ShowFiveHour = x)),
         new("weekly_row", _ => "Show the weekly row: on or off",
-            p => Flag(p.ShowWeekly), (p, _, v) => SetFlag(v, x => p.ShowWeekly = x)),
+            p => Flag(p.ShowWeekly), (p, _, v, _) => SetFlag(v, x => p.ShowWeekly = x)),
         new("hidden_windows", _ => "Other rows hidden on this tile, by their name, separated by ;",
-            p => List(p.HiddenWindows), (p, _, v) => { p.HiddenWindows = SplitList(v); return true; }),
+            p => List(p.HiddenWindows), (p, _, v, _) => { p.HiddenWindows = SplitList(v); return true; }),
         new("chart", _ => "Show the history chart on this tile: on or off",
-            p => Flag(!p.ChartHidden), (p, _, v) => SetFlag(v, x => p.ChartHidden = !x)),
+            p => Flag(!p.ChartHidden), (p, _, v, _) => SetFlag(v, x => p.ChartHidden = !x)),
         new("attention_mark", _ => "Mark this tile when its agent waits for you: on or off",
-            p => Flag(!p.AttentionDisabled), (p, _, v) => SetFlag(v, x => p.AttentionDisabled = !x)),
+            p => Flag(!p.AttentionDisabled), (p, _, v, _) => SetFlag(v, x => p.AttentionDisabled = !x)),
         new("tray_popup", _ => "Show this account in the tray popup: on or off",
-            p => Flag(p.ShowInTrayPopup), (p, _, v) => SetFlag(v, x => p.ShowInTrayPopup = x)),
+            p => Flag(p.ShowInTrayPopup), (p, _, v, _) => SetFlag(v, x => p.ShowInTrayPopup = x)),
         new("bar_color", key => "Bar color by: " + string.Join(", ", BarColorModes.OfferedFor(ProviderRegistry.BaseProviderId(key))),
             p => p.BarColorMode,
-            (p, key, v) => SetChoice(v, BarColorModes.OfferedFor(ProviderRegistry.BaseProviderId(key)), x => p.BarColorMode = x)),
+            (p, key, v, _) => SetChoice(v, BarColorModes.OfferedFor(ProviderRegistry.BaseProviderId(key)), x => p.BarColorMode = x)),
         new("notifications", _ => "Notifications of this account, all windows: on or off",
-            p => Flag(p.NotificationsEnabled), (p, _, v) => SetFlag(v, x => p.NotificationsEnabled = x)),
+            p => Flag(p.NotificationsEnabled), (p, _, v, _) => SetFlag(v, x => p.NotificationsEnabled = x)),
         new("notify_on_reset", _ => "Tell when a window of this account is free again: on or off",
-            p => Flag(p.NotifyOnResetEnabled), (p, _, v) => SetFlag(v, x => p.NotifyOnResetEnabled = x)),
+            p => Flag(p.NotifyOnResetEnabled), (p, _, v, _) => SetFlag(v, x => p.NotifyOnResetEnabled = x)),
         ThresholdKey("threshold_5h", WindowKind.FiveHour, "5-hour window"),
         ThresholdKey("threshold_week", WindowKind.Weekly, "weekly window"),
         ThresholdKey("threshold_other", WindowKind.Other, "other windows"),
@@ -343,7 +343,7 @@ public static class SettingsIni
                 var key = AccountKeys.FirstOrDefault(k => k.Name == name);
                 if (key is not null && ThresholdKeyNames.Contains(name))
                     thresholdsSeen[accountId].Add(name);
-                taken = key is not null && (!key.Applies(accountId) || key.Set(account, accountId, value));
+                taken = key is not null && (!key.Applies(accountId) || key.Set(account, accountId, value, target));
             }
             else
             {
@@ -375,9 +375,9 @@ public static class SettingsIni
     private static AccountKey ThresholdKey(string name, WindowKind kind, string label) =>
         new(name, _ => $"Own alert for the {label}: default, off or {Range}",
             p => p.ThresholdOverrides.FirstOrDefault(o => o.KindValue == kind) is { } own ? Threshold(own.Percent, own.Enabled) : DefaultWord,
-            (p, _, v) => SetOverride(p, kind, v));
+            (p, _, v, settings) => SetOverride(p, kind, v, settings));
 
-    private static bool SetOverride(ProviderSettings provider, WindowKind kind, string value)
+    private static bool SetOverride(ProviderSettings provider, WindowKind kind, string value, AppSettings settings)
     {
         if (string.Equals(value, DefaultWord, StringComparison.OrdinalIgnoreCase))
         {
@@ -393,7 +393,12 @@ public static class SettingsIni
                 own = new ThresholdOverride
                 {
                     Kind = kind.ToString(),
-                    Percent = kind == WindowKind.FiveHour ? AppSettings.DefaultThresholdPercent : AppSettings.DefaultThresholdWeeklyPercent,
+                    Percent = kind switch
+                    {
+                        WindowKind.Weekly => settings.DefaultThresholdWeekly,
+                        WindowKind.Other => settings.DefaultThresholdOther,
+                        _ => settings.DefaultThreshold,
+                    },
                 };
                 provider.ThresholdOverrides.Add(own);
             }
@@ -557,7 +562,7 @@ public static class SettingsIni
         return true;
     }
 
-    private static bool SetRefreshMinutes(ProviderSettings provider, string accountId, string value)
+    private static bool SetRefreshMinutes(ProviderSettings provider, string accountId, string value, AppSettings settings)
     {
         if (string.Equals(value, DefaultWord, StringComparison.OrdinalIgnoreCase))
         {
