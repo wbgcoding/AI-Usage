@@ -223,6 +223,7 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
     /// task (completed when nothing was started). Never throws.</summary>
     internal Task RefreshIfDueAsync()
     {
+        TaskCompletionSource slot;
         lock (_gate)
         {
             if (_disposed || !_running.IsCompleted)
@@ -234,7 +235,26 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
             if (!_hasProfile())
                 return Task.CompletedTask;
 
-            return _running = ReadAsync();
+            // The slot is taken under the lock, the read starts after it: its first steps (runner
+            // creation, script start, a change notice) never run while the lock is held.
+            _lastAttemptAt = now;
+            slot = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _running = slot.Task;
+        }
+
+        _ = RunReadAsync(slot);
+        return slot.Task;
+    }
+
+    private async Task RunReadAsync(TaskCompletionSource slot)
+    {
+        try
+        {
+            await ReadAsync();
+        }
+        finally
+        {
+            slot.SetResult();
         }
     }
 
@@ -304,9 +324,6 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         var outcome = new List<string>();
         try
         {
-            lock (_gate)
-                _lastAttemptAt = _time.GetUtcNow();
-
             var ct = _lifetime.Token;
             foreach (var route in RouteOrder())
             {

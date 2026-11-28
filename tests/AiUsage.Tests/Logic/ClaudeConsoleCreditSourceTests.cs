@@ -375,6 +375,39 @@ public class ClaudeConsoleCreditSourceTests
     }
 
     [Fact]
+    public async Task Concurrent_callers_share_one_read_that_starts_outside_the_lock()
+    {
+        var release = new TaskCompletionSource<string>();
+        ClaudeConsoleCreditSource? source = null;
+        var organizationCalls = 0;
+        var lockFreeAtStart = false;
+        Task<string> Site(string script, CancellationToken ct)
+        {
+            if (!script.Contains("'/api/organizations'", StringComparison.Ordinal))
+                return Task.FromResult(CreditsOk(1840));
+
+            // The read's first step runs on the calling thread: another thread must still get the lock.
+            if (Interlocked.Increment(ref organizationCalls) == 1)
+                lockFreeAtStart = Task.Run(() => source!.StatusReading()).Wait(TimeSpan.FromSeconds(5));
+            return release.Task;
+        }
+
+        source = new ClaudeConsoleCreditSource(Site, null, new ManualTime());
+
+        var first = source.RefreshIfDueAsync();
+        var second = source.RefreshIfDueAsync();
+
+        Assert.False(first.IsCompleted);
+        Assert.False(second.IsCompleted);
+        release.SetResult(OrgsOk);
+        await Task.WhenAll(first, second);
+
+        Assert.True(lockFreeAtStart);
+        Assert.Equal(1, organizationCalls);
+        Assert.Equal(18.40m, source.Current!.Amount);
+    }
+
+    [Fact]
     public async Task ReadNowAsync_reads_the_console_even_when_a_plan_change_refresh_started_a_read_first()
     {
         // The source runs on the UI thread in the app; one loop thread keeps the order of the
