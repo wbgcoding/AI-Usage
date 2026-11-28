@@ -16,25 +16,21 @@ public class NotificationRowTests
         new("cursor", windows, null, SourceKind.WebSession, Now, Now, status, null, AccountLabel: accountLabel);
 
     [Fact]
-    public void A_tile_offers_every_window_kind_until_its_provider_has_reported_any()
+    public void A_tile_knows_no_window_kind_until_its_provider_has_reported_any()
     {
         var tile = new ProviderTileViewModel("cursor", "Cursor");
 
-        Assert.True(tile.HasFiveHourWindow);
-        Assert.True(tile.HasWeeklyWindow);
-        Assert.True(tile.HasOtherWindow);
+        Assert.Empty(tile.KnownWindowKinds);
     }
 
     [Fact]
-    public void A_provider_with_only_other_windows_offers_no_five_hour_or_weekly_switch()
+    public void A_provider_with_only_other_windows_knows_no_five_hour_or_weekly_kind()
     {
         var tile = new ProviderTileViewModel("cursor", "Cursor");
 
         tile.Apply(Snapshot([new UsageWindow("Window_CursorModels", WindowKind.Other, 29, Now.AddDays(10), null)]), Now);
 
-        Assert.False(tile.HasFiveHourWindow);
-        Assert.False(tile.HasWeeklyWindow);
-        Assert.True(tile.HasOtherWindow);
+        Assert.Equal([WindowKind.Other], tile.KnownWindowKinds);
     }
 
     [Fact]
@@ -45,7 +41,7 @@ public class NotificationRowTests
 
         tile.Apply(Snapshot([], ProviderStatus.Failed), Now);
 
-        Assert.False(tile.HasFiveHourWindow);
+        Assert.Equal([WindowKind.Other], tile.KnownWindowKinds);
     }
 
     [Fact]

@@ -1599,7 +1599,7 @@ public class ProviderTileViewModelTests
         Assert.True(tile.IsMini);
         Assert.False(tile.ShowRows);
         Assert.False(tile.ShowPlaceholder); // Mini folds the message into MiniRow instead
-        Assert.True(tile.IsNotOk);
+        Assert.False(tile.IsOk);
     }
 
     [Fact]

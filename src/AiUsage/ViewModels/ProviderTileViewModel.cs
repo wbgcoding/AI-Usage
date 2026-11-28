@@ -45,18 +45,6 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// is known yet.</summary>
     private HashSet<WindowKind>? _knownWindowKinds;
 
-    /// <summary>Whether a setting about this kind of window means anything for this tile - a provider
-    /// that never reports a 5-hour window (Cursor, Copilot) gets no 5-hour switch or slider.</summary>
-    public bool HasFiveHourWindow => _knownWindowKinds?.Contains(WindowKind.FiveHour) ?? true;
-    public bool HasWeeklyWindow => _knownWindowKinds?.Contains(WindowKind.Weekly) ?? true;
-    public bool HasOtherWindow => _knownWindowKinds?.Contains(WindowKind.Other) ?? true;
-
-    private string _otherWindowName = "";
-
-    /// <summary>What the provider's Other windows are really called (the distinct row names of its last
-    /// snapshot that carried any window, joined with ", "); empty while none is known.</summary>
-    public string OtherWindowName => _otherWindowName;
-
     /// <summary>This tile's own hidden Other-row labels (see <see
     /// cref="Models.ProviderSettings.HiddenWindows"/>) - set by <see
     /// cref="ViewModels.MainViewModel.BuildTile"/> right after construction and again by <see
@@ -68,9 +56,8 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     public HashSet<string> HiddenWindows { get; set; } = [];
 
     /// <summary>One switch per distinct row the latest snapshot carries, in tile order - the
-    /// Settings window's Providers card renders these instead of the two fixed checkboxes it used
-    /// to show, so a provider with several Other rows (Cursor's model breakdown, for instance) can
-    /// hide them one at a time. Rebuilt only when the set of distinct labels changes (see <see
+    /// Settings window's Providers card renders these, so a provider with several Other rows
+    /// (Cursor's model breakdown, for instance) can hide them one at a time. Rebuilt only when the set of distinct labels changes (see <see
     /// cref="RebuildWindowToggles"/>); a plain re-apply of the same snapshot just refreshes <see
     /// cref="WindowToggleViewModel.DisplayText"/> in place.</summary>
     public ObservableCollection<WindowToggleViewModel> WindowToggles { get; } = [];
@@ -82,8 +69,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// events.</summary>
     public event EventHandler? OtherWindowVisibilityChanged;
 
-    /// <summary>The window kinds actually reported so far: empty until a snapshot carried any, unlike
-    /// the three flags above, which offer everything while nothing is known.</summary>
+    /// <summary>The window kinds actually reported so far: empty until a snapshot carried any.</summary>
     public IReadOnlyCollection<WindowKind> KnownWindowKinds => _knownWindowKinds ?? [];
 
     /// <summary>Mirrors the last marker lookup handed to <see cref="Apply"/>, so
@@ -481,7 +467,6 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOk))]
-    [NotifyPropertyChangedFor(nameof(IsNotOk))]
     [NotifyPropertyChangedFor(nameof(IsStale))]
     [NotifyPropertyChangedFor(nameof(HasNumbers))]
     [NotifyPropertyChangedFor(nameof(ShowRows))]
@@ -606,7 +591,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// <summary>"• $18.40" after the plan in the header: the balance needs no row of its own; the
     /// name's tooltip says what the figure is. Shown only when it fits whole beside the name.</summary>
     public string HeaderCreditText => ShowApiCredit && !ShowsExpiredCredit && _apiCredit is { } credit
-        ? "\u2022\u2002" + credit.FormatAmount(LocalizationService.Instance.DisplayCulture)
+        ? LocalizationService.Instance.Format("Tile.HeaderCredit", credit.FormatAmount(LocalizationService.Instance.DisplayCulture))
         : "";
 
     /// <summary>The console's free credit grants as one bar row like a usage window: used of granted
@@ -1367,9 +1352,6 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     }
 
     public bool IsOk => Status == ProviderStatus.Ok;
-
-    public bool IsNotOk => !IsOk;
-
     public bool IsStale => Status == ProviderStatus.Stale;
 
     /// <summary>The sign-in button shows only for a provider that supports it, and never before a
@@ -1434,7 +1416,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// mode sorts by. A tile without windows counts as normal.</summary>
     public UsageLevel UrgencyLevel => Rows.Select(r => r.Level).DefaultIfEmpty(UsageLevel.Ok).Max();
 
-    /// <summary>Wired up by the eye-menu/visibility feature once it exists - this tile only raises intent.</summary>
+    /// <summary>Raised when the user hides this tile; MainViewModel applies it.</summary>
     public event EventHandler? HideRequested;
 
     /// <summary>Raised by the tile header's own refresh button - wired up to a single-provider
@@ -1696,22 +1678,9 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
             if (_knownWindowKinds is null || !_knownWindowKinds.SetEquals(kinds))
             {
                 _knownWindowKinds = kinds;
-                OnPropertyChanged(nameof(HasFiveHourWindow));
-                OnPropertyChanged(nameof(HasWeeklyWindow));
-                OnPropertyChanged(nameof(HasOtherWindow));
                 OnPropertyChanged(nameof(KnownWindowKinds));
             }
             RebuildWindowToggles(snapshot.Windows);
-            var otherName = TextCompose.List(snapshot.Windows
-                .Where(window => window.Kind == WindowKind.Other)
-                .Select(window => StatusTextMap.Resolve(window.Label))
-                .Where(name => name.Length > 0)
-                .Distinct());
-            if (otherName != _otherWindowName)
-            {
-                _otherWindowName = otherName;
-                OnPropertyChanged(nameof(OtherWindowName));
-            }
         }
         _lastShowAttentionMark = showAttentionMark;
         _lastRefreshInterval = refreshInterval;
