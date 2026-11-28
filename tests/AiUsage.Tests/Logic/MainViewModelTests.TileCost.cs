@@ -119,6 +119,32 @@ public partial class MainViewModelTests
     }
 
     [Fact]
+    public async Task A_price_that_lands_after_the_switch_went_off_stays_off_the_tile()
+    {
+        var vm = BuildTileCost(out var tiles, tileCost: true);
+        using var queryEntered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var priced = vm.WindowRecordsQuery!;
+        vm.WindowRecordsQuery = (provider, start) =>
+        {
+            queryEntered.Set();
+            release.Wait(TimeSpan.FromSeconds(10));
+            return priced(provider, start);
+        };
+
+        vm.RefreshWindowTokens(Now);
+        Assert.True(queryEntered.Wait(TimeSpan.FromSeconds(10)));
+        _statsSettings!.ShowTileTokenCost = false;
+        vm.CostSettingsChanged();
+        release.Set();
+
+        await TestWait.UntilAsync(() => tiles.All(tile => tile.Rows.All(row => row.WindowTokens == 1_000_000)));
+        // Negative proof: the late price may not appear after the figure itself landed.
+        await Task.Delay(200);
+        Assert.All(tiles, tile => Assert.All(tile.Rows, row => Assert.Equal("", row.WindowCost)));
+    }
+
+    [Fact]
     public async Task Switching_the_tile_cost_off_takes_the_figure_back_at_once()
     {
         var vm = BuildTileCost(out var tiles, tileCost: true);

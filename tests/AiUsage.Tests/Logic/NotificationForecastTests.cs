@@ -331,4 +331,42 @@ public class NotificationForecastTests : IDisposable
 
         Assert.Empty(raised);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_forecast_switched_off_after_the_read_raises_nothing_on_a_later_history_refresh(bool providerSwitch)
+    {
+        var id = $"forecast-test-{Guid.NewGuid():N}";
+        var settings = new AppSettings();
+        settings.Providers[id] = new ProviderSettings { Visible = true };
+        var clock = DateTimeOffset.Now;
+        var store = new HistoryStore(TempDirectory(), () => clock);
+        var now = clock;
+        var resetsAt = now.AddHours(2);
+        var vm = new MainViewModel(new SettingsStore(TempDirectory()), settings, [new SteadyProvider(id)], store);
+        var raised = new List<ForecastNotification>();
+        vm.ForecastRaised += raised.Add;
+
+        // No history yet, so the good read alone raises nothing but keeps its numbers for the forecast.
+        vm.OnSnapshotReady(new ProviderSnapshot(
+            id, [FiveHour(89, resetsAt)], "Plus", SourceKind.LocalFile, now, now, ProviderStatus.Ok, null));
+        await vm.WaitForPendingHistoryReadsAsync();
+        if (providerSwitch)
+            settings.Providers[id].NotificationsEnabled = false;
+        else
+            settings.ForecastAlertEnabled = false;
+
+        for (var i = 0; i < 8; i++)
+        {
+            clock = now.AddMinutes(-49 + (i * 7));
+            store.Append(id, WindowKind.FiveHour, 40 + (i * 7), resetsAt);
+        }
+
+        clock = now;
+        vm.RefreshHistoryForAllTiles();
+        await vm.WaitForPendingHistoryReadsAsync();
+
+        Assert.Empty(raised);
+    }
 }
