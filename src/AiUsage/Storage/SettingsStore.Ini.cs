@@ -167,7 +167,7 @@ public sealed partial class SettingsStore
                 return false;
             if (!File.Exists(SettingsFilePath))
                 return true;
-            // Every save writes the json first and the ini right after, so a json that is newer was
+            // Only asked for a json without an ini hash. Such a json is newer than the ini when it was
             // written by something that did not know the ini (an older version, a hand edit).
             return File.GetLastWriteTimeUtc(IniFilePath) >= File.GetLastWriteTimeUtc(SettingsFilePath);
         }
