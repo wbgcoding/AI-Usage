@@ -579,6 +579,7 @@
   <data name="Settings.AccountName" xml:space="preserve"><value>Nome</value></data>
   <data name="Settings.AccountName.Hint" xml:space="preserve"><value>es. Lavoro</value></data>
   <data name="Update.RestoreNeeded" xml:space="preserve"><value>L'aggiornamento non è stato completato. Il file del programma si trova ora in {0}. Rinominalo in AI-Usage.exe per avviare di nuovo l'app.</value></data>
+  <data name="Update.SwapFailed" xml:space="preserve"><value>L'aggiornamento è stato scaricato, ma non è stato possibile sostituire il file del programma. Controlla che la cartella di AI-Usage.exe sia scrivibile, oppure scarica la nuova versione dalla pagina della release.</value></data>
   <data name="Update.NotStarted" xml:space="preserve"><value>Il programma di installazione non si è avviato. Se hai chiuso la richiesta di amministratore, riprova.</value></data>
   <data name="Settings.ForecastAlert" xml:space="preserve"><value>Preavviso prima di un limite</value></data>
   <data name="Settings.ForecastLead.Hours" xml:space="preserve"><value>{0} h</value></data>

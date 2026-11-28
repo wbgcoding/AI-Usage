@@ -252,12 +252,12 @@ public sealed class UpdateHost(Action exitApplication) : IUpdateHost
 
     public bool ReplaceRunningAndRestart(byte[] verifiedExe)
     {
-        var running = Environment.ProcessPath ?? throw new IOException("The program file could not be replaced.");
-        var swap = PortableSwap.Replace(running, verifiedExe);
+        var running = Environment.ProcessPath ?? throw new UpdateSwapFailedException("program path unknown");
+        var swap = PortableSwap.Replace(running, verifiedExe, out var failure);
         if (swap == SwapResult.RestoreNeeded)
             throw new UpdateRestoreNeededException(PortableSwap.OldPathFor(running));
         if (swap != SwapResult.Replaced)
-            throw new IOException("The program file could not be replaced.");
+            throw new UpdateSwapFailedException(failure ?? "not replaced");
 
         try
         {

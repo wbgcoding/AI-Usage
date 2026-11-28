@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Use local sources only" is gone for Claude: its session files on this PC hold no live percentages, so Claude always reads through its signed-in browser session. Codex keeps the switch.
 
 ### Fixed
+- A portable copy whose program file cannot be replaced now says so, instead of reporting a failed download.
 - The number icon in the notification area stays sharp after a change of the display scale: it is drawn again in the size the new scale needs, instead of a blurry enlarged copy of the old one.
 - The shared folder for several PCs tries a copy again on the next pass when a sync program held it open, instead of skipping it until that PC writes again; a PC with a clock running ahead no longer blocks its later copies.
 - The history chart and its forecast no longer draw a line for a window you hid on the tile (for example a model window, the 5-hour or the weekly limit); showing it again brings the line back. The previous-week line follows the same rule.

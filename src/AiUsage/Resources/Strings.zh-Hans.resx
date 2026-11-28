@@ -563,6 +563,7 @@
   <data name="Settings.AccountName" xml:space="preserve"><value>名称</value></data>
   <data name="Settings.AccountName.Hint" xml:space="preserve"><value>例如:工作</value></data>
   <data name="Update.RestoreNeeded" xml:space="preserve"><value>更新未能完成。你的程序文件现在位于 {0}。请把它改回 AI-Usage.exe 的名称,以便再次启动应用。</value></data>
+  <data name="Update.SwapFailed" xml:space="preserve"><value>更新已下载,但无法替换程序文件。请检查 AI-Usage.exe 所在的文件夹是否可写,或从发布页面下载新版本。</value></data>
   <data name="Update.NotStarted" xml:space="preserve"><value>安装程序没有启动。如果你关闭了管理员权限提示,请重试。</value></data>
   <data name="Settings.ForecastAlert" xml:space="preserve"><value>接近上限前提前预警</value></data>
   <data name="Settings.ForecastLead.Hours" xml:space="preserve"><value>{0} 小时</value></data>

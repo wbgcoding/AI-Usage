@@ -579,6 +579,7 @@
   <data name="Settings.AccountName" xml:space="preserve"><value>Name</value></data>
   <data name="Settings.AccountName.Hint" xml:space="preserve"><value>e.g. Work</value></data>
   <data name="Update.RestoreNeeded" xml:space="preserve"><value>The update could not finish. Your program file is now at {0}. Rename it back to AI-Usage.exe to start the app again.</value></data>
+  <data name="Update.SwapFailed" xml:space="preserve"><value>The update was downloaded, but the program file could not be replaced. Check that the folder of AI-Usage.exe is writable, or download the new version from the release page.</value></data>
   <data name="Update.NotStarted" xml:space="preserve"><value>The installer did not start. If you closed the administrator prompt, try again.</value></data>
   <data name="Settings.ForecastAlert" xml:space="preserve"><value>Early warning before a limit</value></data>
   <data name="Settings.ForecastLead.Hours" xml:space="preserve"><value>{0} h</value></data>

@@ -563,6 +563,7 @@
   <data name="Settings.AccountName" xml:space="preserve"><value>名前</value></data>
   <data name="Settings.AccountName.Hint" xml:space="preserve"><value>例: 仕事用</value></data>
   <data name="Update.RestoreNeeded" xml:space="preserve"><value>アップデートを完了できませんでした。プログラムファイルは現在 {0} にあります。アプリを再び起動するには、AI-Usage.exe に名前を戻してください。</value></data>
+  <data name="Update.SwapFailed" xml:space="preserve"><value>アップデートはダウンロードされましたが、プログラムファイルを置き換えられませんでした。AI-Usage.exe のフォルダーに書き込めるか確認するか、リリースページから新しいバージョンをダウンロードしてください。</value></data>
   <data name="Update.NotStarted" xml:space="preserve"><value>インストーラーが起動しませんでした。管理者の確認を閉じた場合は、もう一度お試しください。</value></data>
   <data name="Settings.ForecastAlert" xml:space="preserve"><value>上限前の早期警告</value></data>
   <data name="Settings.ForecastLead.Hours" xml:space="preserve"><value>{0}時間</value></data>

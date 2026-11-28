@@ -596,6 +596,7 @@
   <data name="Settings.AccountName" xml:space="preserve"><value>Nazwa</value></data>
   <data name="Settings.AccountName.Hint" xml:space="preserve"><value>np. Praca</value></data>
   <data name="Update.RestoreNeeded" xml:space="preserve"><value>Nie udało się zakończyć aktualizacji. Plik programu to teraz {0}. Zmień jego nazwę z powrotem na AI-Usage.exe, aby znów uruchomić aplikację.</value></data>
+  <data name="Update.SwapFailed" xml:space="preserve"><value>Aktualizacja została pobrana, ale nie udało się zastąpić pliku programu. Sprawdź, czy folder AI-Usage.exe jest zapisywalny, albo pobierz nową wersję ze strony wydania.</value></data>
   <data name="Update.NotStarted" xml:space="preserve"><value>Instalator nie wystartował. Jeśli monit administratora został zamknięty, spróbuj ponownie.</value></data>
   <data name="Settings.ForecastAlert" xml:space="preserve"><value>Wczesne ostrzeżenie o limicie</value></data>
   <data name="Settings.ForecastLead.Hours" xml:space="preserve"><value>{0} h</value></data>

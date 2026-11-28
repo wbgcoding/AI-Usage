@@ -79,6 +79,7 @@ internal static class UpdateDialogs
         UpdateOutcome.AlreadyCurrent => "About.UpToDate",
         UpdateOutcome.InstalledRestartNeeded => "Update.InstalledRestart",
         UpdateOutcome.SwapFailedRestoreNeeded => "Update.RestoreNeeded",
+        UpdateOutcome.SwapFailed => "Update.SwapFailed",
         UpdateOutcome.NotStarted => "Update.NotStarted",
         _ => "Update.NotLoaded",
     };

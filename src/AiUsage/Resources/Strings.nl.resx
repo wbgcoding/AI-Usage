@@ -579,6 +579,7 @@
   <data name="Settings.AccountName" xml:space="preserve"><value>Naam</value></data>
   <data name="Settings.AccountName.Hint" xml:space="preserve"><value>bijv. Werk</value></data>
   <data name="Update.RestoreNeeded" xml:space="preserve"><value>De update kon niet worden voltooid. Je programmabestand staat nu op {0}. Hernoem het terug naar AI-Usage.exe om de app weer te starten.</value></data>
+  <data name="Update.SwapFailed" xml:space="preserve"><value>De update is gedownload, maar het programmabestand kon niet worden vervangen. Controleer of de map van AI-Usage.exe beschrijfbaar is, of download de nieuwe versie via de releasepagina.</value></data>
   <data name="Update.NotStarted" xml:space="preserve"><value>Het installatieprogramma is niet gestart. Als je de beheerdersmelding hebt gesloten, probeer het dan opnieuw.</value></data>
   <data name="Settings.ForecastAlert" xml:space="preserve"><value>Vroege waarschuwing voor limiet</value></data>
   <data name="Settings.ForecastLead.Hours" xml:space="preserve"><value>{0} u</value></data>

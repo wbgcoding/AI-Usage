@@ -28,6 +28,10 @@ public enum UpdateOutcome
     /// it sits beside the exe under the <c>.old</c> name and the user has to rename it back.</summary>
     SwapFailedRestoreNeeded,
 
+    /// <summary>The verified file was downloaded, but the running exe could not be replaced (for example
+    /// its folder is not writable); nothing changed and the previous program is still in place.</summary>
+    SwapFailed,
+
     /// <summary>The setup was verified but did not start (for example the administrator prompt was
     /// declined); nothing was installed and the running copy stays up.</summary>
     NotStarted,
@@ -76,10 +80,11 @@ public interface IUpdateHost
     void StartSetupAndExit(string setupPath);
 
     /// <summary>Puts the verified exe bytes in place of the running exe and starts it, ending the running
-    /// copy. Throws <see cref="IOException"/> when the exe could not be replaced (the previous program
-    /// is then still in place) and <see cref="UpdateRestoreNeededException"/> when it could not be put
-    /// back either. Returns false when the exe was replaced but the new copy could not be
-    /// started: the running copy then stays alive.</summary>
+    /// copy. Throws <see cref="UpdateSwapFailedException"/> (or another <see cref="IOException"/>) when
+    /// the exe could not be replaced (the previous program is then still in place) and
+    /// <see cref="UpdateRestoreNeededException"/> when it could not be put back either. Returns false
+    /// when the exe was replaced but the new copy could not be started: the running copy then stays
+    /// alive.</summary>
     bool ReplaceRunningAndRestart(byte[] verifiedExe);
 }
 
@@ -89,6 +94,13 @@ public sealed class UpdateRestoreNeededException(string oldPath)
     : IOException("The previous program file could not be put back; it is at " + oldPath + ".")
 {
     public string OldPath { get; } = oldPath;
+}
+
+/// <summary>The running exe of a portable update could not be replaced and nothing changed: the
+/// previous program is still in place. <see cref="Cause"/> names the kind of failure, never a path.</summary>
+public sealed class UpdateSwapFailedException(string cause) : IOException("The program file could not be replaced.")
+{
+    public string Cause { get; } = cause;
 }
 
 /// <summary>
@@ -301,6 +313,15 @@ public sealed class UpdateInstaller(IUpdateHost host, Action<string>? log = null
             log?.Invoke($"Update swap failed and the previous program could not be put back: it is at {ex.OldPath}.");
             return UpdateOutcome.SwapFailedRestoreNeeded;
         }
+        catch (Exception ex) when (!host.IsInstalled && ex is IOException or UnauthorizedAccessException)
+        {
+            // The download and the signature were fine; only the program file stayed as it was.
+            held.Dispose();
+            CleanUpRun(runFolder, filePath);
+            var cause = ex is UpdateSwapFailedException swap ? swap.Cause : ex.GetType().Name;
+            log?.Invoke($"Update: the program file could not be replaced ({cause}).");
+            return UpdateOutcome.SwapFailed;
+        }
         catch (System.ComponentModel.Win32Exception ex)
         {
             // The setup itself did not start (a declined administrator prompt is code 1223): not a failed download.
@@ -384,7 +405,12 @@ public static class PortableSwap
     /// is only touched once a complete, identical copy of the new one exists.
     /// <see cref="SwapResult.RestoreNeeded"/> when even moving the previous program back failed.</summary>
     public static SwapResult Replace(string runningExePath, byte[] newExe) =>
-        Replace(runningExePath, newExe, (from, to, overwrite) => File.Move(from, to, overwrite));
+        Replace(runningExePath, newExe, out _);
+
+    /// <summary>As <see cref="Replace(string, byte[])"/>; <paramref name="failure"/> names what kept the
+    /// exe from being replaced (an exception type, or a short reason), never a path; null on success.</summary>
+    public static SwapResult Replace(string runningExePath, byte[] newExe, out string? failure) =>
+        Replace(runningExePath, newExe, (from, to, overwrite) => File.Move(from, to, overwrite), out failure);
 
     /// <summary>The name the previous program is parked under during a swap.</summary>
     public static string OldPathFor(string runningExePath) => runningExePath + OldSuffix;
@@ -411,13 +437,16 @@ public static class PortableSwap
     }
 
     /// <summary>The move is a parameter so a test can fail one of the renames.</summary>
-    internal static SwapResult Replace(string runningExePath, byte[] newExe, Action<string, string, bool> move)
+    internal static SwapResult Replace(string runningExePath, byte[] newExe, Action<string, string, bool> move) =>
+        Replace(runningExePath, newExe, move, out _);
+
+    internal static SwapResult Replace(string runningExePath, byte[] newExe, Action<string, string, bool> move, out string? failure)
     {
         lock (SwapGate)
             _swapsRunning++;
         try
         {
-            return ReplaceCore(runningExePath, newExe, move);
+            return ReplaceCore(runningExePath, newExe, move, out failure);
         }
         finally
         {
@@ -429,10 +458,14 @@ public static class PortableSwap
         }
     }
 
-    private static SwapResult ReplaceCore(string runningExePath, byte[] newExe, Action<string, string, bool> move)
+    private static SwapResult ReplaceCore(string runningExePath, byte[] newExe, Action<string, string, bool> move, out string? failure)
     {
+        failure = null;
         if (!File.Exists(runningExePath))
+        {
+            failure = "program file missing";
             return SwapResult.Unchanged;
+        }
 
         var oldPath = runningExePath + OldSuffix;
         var stagedPath = runningExePath + StagedSuffix;
@@ -453,6 +486,7 @@ public static class PortableSwap
             if (!HasContent(staged, newExe))
             {
                 DiscardStaged(ref staged, stagedPath);
+                failure = "written copy differs";
                 return SwapResult.Unchanged;
             }
 
@@ -466,6 +500,7 @@ public static class PortableSwap
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 // The previous program goes back where it was; if even that fails, only the .old file holds it.
+                failure = ex.GetType().Name;
                 var restored = true;
                 try
                 {
@@ -485,6 +520,7 @@ public static class PortableSwap
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             DiscardStaged(ref staged, stagedPath);
+            failure = ex.GetType().Name;
             return SwapResult.Unchanged;
         }
         finally

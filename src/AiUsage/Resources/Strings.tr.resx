@@ -563,6 +563,7 @@
   <data name="Settings.AccountName" xml:space="preserve"><value>Ad</value></data>
   <data name="Settings.AccountName.Hint" xml:space="preserve"><value>örn. İş</value></data>
   <data name="Update.RestoreNeeded" xml:space="preserve"><value>Güncelleme tamamlanamadı. Program dosyan şimdi {0} konumunda. Uygulamayı yeniden başlatmak için adını AI-Usage.exe olarak geri değiştir.</value></data>
+  <data name="Update.SwapFailed" xml:space="preserve"><value>Güncelleme indirildi, ancak program dosyası değiştirilemedi. AI-Usage.exe klasörünün yazılabilir olduğunu kontrol et veya yeni sürümü sürüm sayfasından indir.</value></data>
   <data name="Update.NotStarted" xml:space="preserve"><value>Yükleyici başlamadı. Yönetici istemini kapattıysan yeniden dene.</value></data>
   <data name="Settings.ForecastAlert" xml:space="preserve"><value>Sınır öncesi erken uyarı</value></data>
   <data name="Settings.ForecastLead.Hours" xml:space="preserve"><value>{0} sa</value></data>

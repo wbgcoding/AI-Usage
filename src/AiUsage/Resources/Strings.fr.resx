@@ -579,6 +579,7 @@
   <data name="Settings.AccountName" xml:space="preserve"><value>Nom</value></data>
   <data name="Settings.AccountName.Hint" xml:space="preserve"><value>p. ex. Travail</value></data>
   <data name="Update.RestoreNeeded" xml:space="preserve"><value>La mise à jour n'a pas pu se terminer. Ton fichier programme se trouve maintenant à {0}. Renomme-le en AI-Usage.exe pour relancer l'application.</value></data>
+  <data name="Update.SwapFailed" xml:space="preserve"><value>La mise à jour a été téléchargée, mais le fichier programme n'a pas pu être remplacé. Vérifie que le dossier de AI-Usage.exe est accessible en écriture, ou télécharge la nouvelle version depuis la page de la version.</value></data>
   <data name="Update.NotStarted" xml:space="preserve"><value>L'installateur ne s'est pas lancé. Si tu as fermé la demande d'administrateur, réessaie.</value></data>
   <data name="Settings.ForecastAlert" xml:space="preserve"><value>Alerte précoce avant une limite</value></data>
   <data name="Settings.ForecastLead.Hours" xml:space="preserve"><value>{0} h</value></data>

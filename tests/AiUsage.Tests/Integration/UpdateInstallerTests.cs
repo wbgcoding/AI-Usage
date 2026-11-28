@@ -302,11 +302,80 @@ public class UpdateInstallerTests
         Assert.Contains(oldPath, AiUsage.Views.UpdateDialogs.RestoreMessage(LocalizationService.Instance["Update.RestoreNeeded"], installer.RestoreNeededPath));
     }
 
+    // The download and the signature check worked; only the program file could not be replaced (its
+    // folder is not writable). That must not read as a failed download.
+    [Fact]
+    public async Task AFailedSwapIsReportedAsSuchNotAsAFailedDownload()
+    {
+        var (publicKey, key) = NewKey();
+        var host = new FakeHost { IsInstalled = false, PublicKey = publicKey, SwapThrows = new IOException("blocked") };
+        host.Files[ExeUrl] = Payload;
+        host.Files[SigUrl] = [.. System.Text.Encoding.ASCII.GetBytes(Sign(key, Payload))];
+        var logged = new List<string>();
+
+        var outcome = await new UpdateInstaller(host, logged.Add).InstallAsync(PortableRelease(), CancellationToken.None);
+
+        Assert.NotEqual(UpdateOutcome.DownloadFailed, outcome);
+        Assert.Equal("Update.SwapFailed", AiUsage.Views.UpdateDialogs.MessageKey(outcome));
+        Assert.Contains(logged, line => line == "Update: the program file could not be replaced (IOException).");
+        Assert.DoesNotContain("replace", host.Ran);
+        Assert.Empty(Directory.GetFiles(host.WorkFolder, "*", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public async Task TheHostsSwapFailureNamesItsCauseInTheLogWithoutAPath()
+    {
+        var (publicKey, key) = NewKey();
+        var host = new FakeHost
+        {
+            IsInstalled = false, PublicKey = publicKey, SwapThrows = new UpdateSwapFailedException(nameof(UnauthorizedAccessException)),
+        };
+        host.Files[ExeUrl] = Payload;
+        host.Files[SigUrl] = [.. System.Text.Encoding.ASCII.GetBytes(Sign(key, Payload))];
+        var logged = new List<string>();
+
+        var installer = new UpdateInstaller(host, logged.Add);
+        var outcome = await installer.InstallAsync(PortableRelease(), CancellationToken.None);
+
+        Assert.Equal(UpdateOutcome.SwapFailed, outcome);
+        Assert.Null(installer.RestoreNeededPath);
+        var line = Assert.Single(logged);
+        Assert.Equal("Update: the program file could not be replaced (UnauthorizedAccessException).", line);
+        Assert.DoesNotContain(host.WorkFolder, line, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void AnUnwritableProgramFolderLeavesTheProgramAndNamesTheCause()
+    {
+        var folder = TestPaths.CreateDirectory("swap");
+        var running = Path.Combine(folder, "AI-Usage.exe");
+        File.WriteAllText(running, "old");
+
+        var result = PortableSwap.Replace(running, [.. "new"u8], (_, _, _) => throw new UnauthorizedAccessException("denied"), out var failure);
+
+        Assert.Equal(SwapResult.Unchanged, result);
+        Assert.Equal(nameof(UnauthorizedAccessException), failure);
+        Assert.Equal("old", File.ReadAllText(running));
+        Assert.False(File.Exists(running + ".new"));
+    }
+
+    [Fact]
+    public void ASwapThatWorksReportsNoFailure()
+    {
+        var folder = TestPaths.CreateDirectory("swap");
+        var running = Path.Combine(folder, "AI-Usage.exe");
+        File.WriteAllText(running, "old");
+
+        Assert.Equal(SwapResult.Replaced, PortableSwap.Replace(running, [.. "new"u8], out var failure));
+        Assert.Null(failure);
+    }
+
     [Theory]
     [InlineData(UpdateOutcome.NotNewer, "Update.NotNewer")]
     [InlineData(UpdateOutcome.NotVerified, "Update.NotVerified")]
     [InlineData(UpdateOutcome.InstalledRestartNeeded, "Update.InstalledRestart")]
     [InlineData(UpdateOutcome.SwapFailedRestoreNeeded, "Update.RestoreNeeded")]
+    [InlineData(UpdateOutcome.SwapFailed, "Update.SwapFailed")]
     [InlineData(UpdateOutcome.NotStarted, "Update.NotStarted")]
     [InlineData(UpdateOutcome.DownloadFailed, "Update.NotLoaded")]
     [InlineData(UpdateOutcome.NoMatchingFile, "Update.NoMatchingFile")]

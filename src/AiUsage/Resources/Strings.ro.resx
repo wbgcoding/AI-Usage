@@ -595,6 +595,7 @@
   <data name="Settings.AccountName" xml:space="preserve"><value>Nume</value></data>
   <data name="Settings.AccountName.Hint" xml:space="preserve"><value>ex. Serviciu</value></data>
   <data name="Update.RestoreNeeded" xml:space="preserve"><value>Actualizarea nu a putut fi finalizată. Fișierul programului se află acum la {0}. Redenumește-l înapoi în AI-Usage.exe pentru a porni din nou aplicația.</value></data>
+  <data name="Update.SwapFailed" xml:space="preserve"><value>Actualizarea a fost descărcată, dar fișierul programului nu a putut fi înlocuit. Verifică dacă se poate scrie în folderul lui AI-Usage.exe sau descarcă noua versiune de pe pagina versiunii.</value></data>
   <data name="Update.NotStarted" xml:space="preserve"><value>Programul de instalare nu a pornit. Dacă ai închis solicitarea de administrator, încearcă din nou.</value></data>
   <data name="Settings.ForecastAlert" xml:space="preserve"><value>Avertizare timpurie la limită</value></data>
   <data name="Settings.ForecastLead.Hours" xml:space="preserve"><value>{0} h</value></data>
