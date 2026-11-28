@@ -359,6 +359,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// window disables the button and shows the "moving" text meanwhile.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ChooseDataFolderCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateBackupCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RestoreBackupCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ImportPcCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportHistoryCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveImportedPcCommand))]
     private bool isMovingData;
 
     /// <summary><see cref="DataFolderPath"/> trimmed for the settings row, the full path always kept
@@ -1736,9 +1741,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ExportHistoryCommand))]
     [NotifyCanExecuteChangedFor(nameof(RemoveImportedPcCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChooseDataFolderCommand))]
     private bool isDataWorkBusy;
 
-    private bool CanRunDataWork() => !IsDataWorkBusy;
+    // Not while the data folder moves: the work would write the old folder after the copy has run.
+    private bool CanRunDataWork() => !IsDataWorkBusy && !IsMovingData;
 
     /// <summary>Every current setting, written the same way the store itself would, to a path the
     /// user picks - never the window's own position/size (see <see cref="ApplyLoaded"/>'s doc), since
@@ -1998,7 +2005,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
-    private bool CanChooseDataFolder() => !IsMovingData;
+    // A move, a backup or restore and the data work each change the folder the others read or write.
+    private bool CanChooseDataFolder() => !IsMovingData && !IsBackupBusy && !IsDataWorkBusy;
 
     internal static void CopyIndexFiles(string source, string destination)
     {
@@ -2038,6 +2046,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(CreateBackupCommand))]
     [NotifyCanExecuteChangedFor(nameof(RestoreBackupCommand))]
     [NotifyCanExecuteChangedFor(nameof(ImportPcCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChooseDataFolderCommand))]
     private bool isBackupBusy;
 
     // Held while a backup, restore or import runs, so an automatic update waits until it is over.
@@ -2054,7 +2063,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
-    private bool CanRunBackupAction() => !IsBackupBusy;
+    private bool CanRunBackupAction() => !IsBackupBusy && !IsMovingData;
 
     /// <summary>The other PCs whose token history sits in this PC's index, listed under the import button.</summary>
     public ObservableCollection<ImportedPcRow> ImportedPcs { get; } = [];
