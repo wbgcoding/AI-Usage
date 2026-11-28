@@ -40,7 +40,11 @@ public sealed class SharedFolderSync : IDisposable
     /// <summary>What one run did; <paramref name="Refused"/> lists the copies that could not be read,
     /// with their file time, so the same copy is not tried again until it changes.</summary>
     internal sealed record CycleResult(bool Wrote, List<ImportedCopy> Imported, List<(string Id, DateTimeOffset Written)> Refused,
-        string? Failure);
+        string? Failure)
+    {
+        /// <summary>Copies another program held open (or the index was busy): tried again on the next pass.</summary>
+        public List<(string Id, DateTimeOffset Written)> Held { get; } = [];
+    }
 
     /// <summary>Everything one run needs, taken on the UI thread so the run never reads the live settings.</summary>
     internal sealed record CycleInput(string Folder, string DataDirectory, string OwnId, string MachineName, string AppVersion,
@@ -56,6 +60,10 @@ public sealed class SharedFolderSync : IDisposable
     private readonly DispatcherTimer _changeTimer;
     // Copies that could not be read, by PC id: skipped until the file changes, and logged once.
     private readonly Dictionary<string, DateTimeOffset> _refused = new(StringComparer.Ordinal);
+
+    // Each held copy is logged once per file time, so a copy that stays locked shows up in the log
+    // without a line on every pass.
+    private readonly Dictionary<string, DateTimeOffset> _heldLogged = new(StringComparer.Ordinal);
     private FileSystemWatcher? _watcher;
     private Task? _running;
     private bool _importAgain;
@@ -221,6 +229,15 @@ public sealed class SharedFolderSync : IDisposable
             }
         }
 
+        foreach (var (id, written) in result.Held)
+        {
+            if (!_heldLogged.TryGetValue(id, out var known) || written != known)
+            {
+                _heldLogged[id] = written;
+                _log?.LogInfo("Shared folder: a copy of another PC is held open by another program; the next pass tries again.");
+            }
+        }
+
         if (result.Failure is { } failure && failure != _lastFailure)
             _log?.LogError($"Shared folder: {failure}.");
         _lastFailure = result.Failure;
@@ -325,7 +342,7 @@ public sealed class SharedFolderSync : IDisposable
         }
 
         if (input.Import)
-            ImportOthers(input, store, result.Imported, result.Refused);
+            ImportOthers(input, store, result.Imported, result.Refused, result.Held);
 
         return result with { Wrote = wrote, Failure = failure };
     }
@@ -363,7 +380,7 @@ public sealed class SharedFolderSync : IDisposable
     }
 
     private static void ImportOthers(CycleInput input, StatsStore store, List<ImportedCopy> imported,
-        List<(string Id, DateTimeOffset Written)> refused)
+        List<(string Id, DateTimeOffset Written)> refused, List<(string Id, DateTimeOffset Written)> held)
     {
         List<string> files;
         try
@@ -417,11 +434,14 @@ public sealed class SharedFolderSync : IDisposable
                     imported.Add(new ImportedCopy(id, BackupService.CleanMachineName(source.Manifest.MachineName, id), written, days));
                 else if (!busy)
                     refused.Add((id, written));
+                else
+                    held.Add((id, written));
                 // Busy (the index is locked by another write right now): the next pass tries the same copy.
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 // Still being synced or locked: the next change notice or check tries again.
+                held.Add((id, written));
             }
         }
     }

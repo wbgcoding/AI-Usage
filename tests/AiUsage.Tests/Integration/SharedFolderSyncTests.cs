@@ -129,6 +129,7 @@ public sealed class SharedFolderSyncTests : IDisposable
             var busy = SharedFolderSync.RunCycle(Input(shared, dataA, IdA), storeA);
             Assert.Empty(busy.Imported);
             Assert.Empty(busy.Refused);
+            Assert.Equal(IdB, Assert.Single(busy.Held).Id);
         }
 
         var retry = SharedFolderSync.RunCycle(Input(shared, dataA, IdA), storeA);
@@ -159,6 +160,7 @@ public sealed class SharedFolderSyncTests : IDisposable
             var busy = SharedFolderSync.RunCycle(Input(shared, dataA, IdA), storeA);
             Assert.Empty(busy.Imported);
             Assert.Empty(busy.Refused);
+            Assert.Equal(IdB, Assert.Single(busy.Held).Id);
         }
 
         var retry = SharedFolderSync.RunCycle(Input(shared, dataA, IdA), storeA);
