@@ -106,6 +106,23 @@ public class AutoUpdateOnUnlockTests
     }
 
     [Fact]
+    public async Task A_release_list_that_did_not_arrive_is_tried_again_on_the_next_unlock()
+    {
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var rig = Build(key, Sign(key, Exe), Signed());
+        var fetches = 0;
+        rig.Update.FetchLatestRelease = _ =>
+            Task.FromResult(++fetches == 1 ? null : (UpdateCheck.Release?)Signed());
+
+        var offline = await rig.Update.InstallOnUnlockAsync(CancellationToken.None);
+        var online = await rig.Update.InstallOnUnlockAsync(CancellationToken.None);
+
+        Assert.Equal(UpdateOutcome.DownloadFailed, offline?.Outcome);
+        Assert.Equal(UpdateOutcome.Started, online?.Outcome);
+        Assert.Equal(["replace"], rig.Host.Ran);
+    }
+
+    [Fact]
     public async Task A_release_without_a_signature_file_is_never_installed_on_unlock()
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);

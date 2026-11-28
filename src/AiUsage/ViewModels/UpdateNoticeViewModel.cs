@@ -51,6 +51,10 @@ public sealed partial class UpdateNoticeViewModel : ObservableObject
     // The release an automatic install was already tried for; a failed one is not retried on every lock.
     private string? _autoTriedTag;
 
+    /// <summary>The last <see cref="InstallAsync"/> got no release back (offline, rate limit): nothing was
+    /// downloaded or checked, so the automatic install may try that tag again on the next unlock.</summary>
+    private bool _lastFetchFailed;
+
     /// <summary>The version a newer release carries (without the "v"), null while there is none.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUpdate))]
@@ -110,11 +114,15 @@ public sealed partial class UpdateNoticeViewModel : ObservableObject
             return new UpdateInstallResult(UpdateOutcome.DownloadFailed, ReleaseUrl);
 
         IsInstalling = true;
+        _lastFetchFailed = false;
         try
         {
             var release = await FetchLatestRelease(ct);
             if (release is null)
+            {
+                _lastFetchFailed = true;
                 return new UpdateInstallResult(UpdateOutcome.DownloadFailed, ReleaseUrl);
+            }
 
             Record(release);
             if (!UpdateCheck.IsNewer(AppInfo.Version, release.TagName))
@@ -156,6 +164,11 @@ public sealed partial class UpdateNoticeViewModel : ObservableObject
             LogService.Shared.LogError($"Automatic update failed ({ex.GetType().Name}): {ex.Message}");
             result = new UpdateInstallResult(UpdateOutcome.DownloadFailed, ReleaseUrl);
         }
+
+        // Right after an unlock the network is often still reconnecting: a release list that did not
+        // arrive used up nothing, so the next unlock tries again. A failed download or check still counts.
+        if (result.Outcome == UpdateOutcome.DownloadFailed && _lastFetchFailed)
+            _autoTriedTag = null;
 
         if (result.Outcome is not (UpdateOutcome.Started or UpdateOutcome.AlreadyCurrent))
             LogService.Shared.LogInfo($"Automatic update to {tag} did not install ({result.Outcome}); the update notice stays for a manual install.");
