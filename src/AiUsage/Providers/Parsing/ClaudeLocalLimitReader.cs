@@ -14,7 +14,7 @@ public sealed record ClaudeQuotaLimit(DateTimeOffset ResetsAt, string RateLimitT
 /// <summary>
 /// Reads the most recent already-triggered rate limit out of Claude's local session transcripts.
 /// There is no running percentage locally - "rateLimits" is almost always
-/// null; only a rejection leaves behind a "quotaLimits" object with a reset time. Never throws.
+/// null; only a rejection leaves behind a "quotaLimits" object with a reset time. Never throws, except an <see cref="OperationCanceledException"/> for the caller's own cancellation.
 /// </summary>
 public static class ClaudeLocalLimitReader
 {

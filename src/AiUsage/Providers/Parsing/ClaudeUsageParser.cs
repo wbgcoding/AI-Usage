@@ -19,9 +19,8 @@ public sealed record ClaudeUsageResult(ClaudeUsageOutcome Outcome, IReadOnlyList
 
 /// <summary>
 /// Pure function over the usage endpoint's response text - no network, no WebView2, so it is
-/// testable against inline fixtures alone. The exact field names it looks for are an open question
-/// until seen once on a real, signed-in response: an unrecognised shape yields
-/// <see cref="ClaudeUsageOutcome.Failed"/>, never a guessed percentage.
+/// testable against inline fixtures alone. An unrecognised shape yields
+/// <see cref="ClaudeUsageOutcome.Failed"/>, never a guessed percentage; <c>ChangeNotes</c> names what changed.
 /// </summary>
 public static class ClaudeUsageParser
 {
@@ -198,7 +197,7 @@ public static class ClaudeUsageParser
     /// covers a Cloudflare or similar page even when it answers with a JSON content-type.</summary>
     private static bool LooksLikeChallenge(string text)
     {
-        var trimmed = text.TrimStart('﻿').TrimStart();
+        var trimmed = text.TrimStart('\uFEFF').TrimStart();
         if (trimmed.StartsWith('<'))
             return true;
 

@@ -4,8 +4,7 @@ using AiUsage.Storage;
 namespace AiUsage.Providers.Parsing;
 
 /// <summary>
-/// Sweeps leftover snapshot copies of Antigravity's state database that older versions made, and
-/// shortens plan-tier wording for every producer of a plan name.
+/// Sweeps leftover snapshot copies of Antigravity's state database that older versions made.
 /// </summary>
 public static class AntigravityStateReader
 {
