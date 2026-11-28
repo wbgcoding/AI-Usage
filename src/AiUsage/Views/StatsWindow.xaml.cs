@@ -54,6 +54,7 @@ public partial class StatsWindow : Window
         _settings = settings;
         _settingsStore = settingsStore;
         _viewModel.FirstDayOfWeek = () => StatsDisplayChoices.ResolveFirstDay(_settings?.StatsWeekStart, CultureInfo.CurrentCulture);
+        _viewModel.AskForExportChoice = () => ExportDialog.Ask(this);
         if (settings is not null)
         {
             _viewModel.AccountKeysOf = providerId =>

@@ -168,8 +168,16 @@
   <data name="Chart.Range.All" xml:space="preserve"><value>Alles</value></data>
   <data name="StatsWindow.Title" xml:space="preserve"><value>Tokenverbruik</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12 maanden</value></data>
-  <data name="StatsWindow.ExportCsv" xml:space="preserve"><value>Opslaan als CSV…</value></data>
-  <data name="Stats.ExportJson" xml:space="preserve"><value>JSON exporteren</value></data>
+  <data name="Stats.Export" xml:space="preserve"><value>Exporteren…</value></data>
+  <data name="Stats.ExportDialog.Title" xml:space="preserve"><value>Statistieken exporteren</value></data>
+  <data name="Stats.ExportDialog.Format" xml:space="preserve"><value>Formaat</value></data>
+  <data name="Stats.ExportDialog.Content" xml:space="preserve"><value>Inhoud</value></data>
+  <data name="Stats.ExportDialog.Totals" xml:space="preserve"><value>Totalen en uitsplitsingen</value></data>
+  <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>Tijdsverloop (dag, uur, weekdag)</value></data>
+  <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sessies</value></data>
+  <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Afzonderlijke records</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Gebruikt de filters die in dit venster zijn ingesteld.</value></data>
+  <data name="Stats.ExportDialog.Export" xml:space="preserve"><value>Exporteren</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>Het bestand kon niet worden opgeslagen.</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>Cijfers</value></data>
   <data name="Stats.Total" xml:space="preserve"><value>Totaal</value></data>

@@ -182,6 +182,11 @@ internal static class ReviewSurfaces
         list.Add(new Surface("dialog.restore-confirm", GroupDialogs, context => ReviewDialogs.RenderRestoreConfirm(context.OutputPath("dialog.restore-confirm"))));
         list.Add(new Surface("dialog.restore-notice", GroupDialogs, context => ReviewDialogs.RenderRestoreNotice(context.OutputPath("dialog.restore-notice"))));
         list.Add(new Surface("dialog.crash", GroupDialogs, context => ReviewDialogs.RenderCrash(context.OutputPath("dialog.crash"))));
+        list.Add(new Surface("dialog.stats-export", GroupDialogs,
+            context => ReviewDialogs.RenderStatsExport(StatsExportChoice.Default, context.OutputPath("dialog.stats-export"))));
+        list.Add(new Surface("dialog.stats-export-none", GroupDialogs,
+            context => ReviewDialogs.RenderStatsExport(
+                new StatsExportChoice(StatsExportFormat.Json, StatsExportParts.None), context.OutputPath("dialog.stats-export-none"))));
 
         list.Add(new Surface("menu.titlebar", GroupMenus, context => ReviewMenus.RenderTitleBarMenu(context, "menu.titlebar")));
         list.Add(new Surface("popup.layout", GroupMenus, context => ReviewMenus.RenderLayoutPopup(context, "popup.layout")));

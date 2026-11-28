@@ -1,0 +1,83 @@
+<Window x:Class="AiUsage.Views.ExportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AiUsage.Views.Controls"
+        xmlns:services="clr-namespace:AiUsage.Services"
+        Icon="pack://application:,,,/AI-Usage;component/Assets/app.ico"
+        RenderOptions.BitmapScalingMode="HighQuality"
+        WindowStyle="None"
+        Background="{DynamicResource Bg.Window}"
+        FontFamily="{DynamicResource Font.Ui}"
+        Width="356" MinWidth="356" SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Foreground="{DynamicResource Text.Primary}">
+    <Window.Resources>
+        <Style x:Key="GroupHeading" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+            <Setter Property="FontSize" Value="{StaticResource Font.Size.Body}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,16,0,0"/>
+        </Style>
+        <Style x:Key="GroupHeading.First" TargetType="TextBlock" BasedOn="{StaticResource GroupHeading}">
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+    </Window.Resources>
+    <Border x:Name="ChromeBorder" Style="{StaticResource WindowChrome}">
+        <DockPanel LastChildFill="True">
+            <controls:TitleBar x:Name="TitleBarControl" DockPanel.Dock="Top" ShowEyeMenu="False" ShowRefresh="False"
+                               ShowSettings="False" ShowMinimize="False" AllowCollapse="False"
+                               CloseRequested="TitleBarControl_CloseRequested"/>
+            <StackPanel Margin="{StaticResource Space.Xl}">
+                <TextBlock x:Name="FormatHeading" Style="{StaticResource GroupHeading.First}"
+                           Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Format]}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <RadioButton x:Name="CsvChoice" GroupName="ExportFormat" Content="CSV" AutomationProperties.Name="CSV"
+                                 IsChecked="{Binding IsCsv, Mode=TwoWay}" Foreground="{DynamicResource Text.Primary}"/>
+                    <RadioButton x:Name="JsonChoice" GroupName="ExportFormat" Content="JSON" AutomationProperties.Name="JSON"
+                                 IsChecked="{Binding IsJson, Mode=TwoWay}" Foreground="{DynamicResource Text.Primary}" Margin="24,0,0,0"/>
+                </StackPanel>
+
+                <TextBlock x:Name="ContentHeading" Style="{StaticResource GroupHeading}"
+                           Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Content]}"/>
+                <CheckBox x:Name="TotalsChoice" IsChecked="{Binding Totals, Mode=TwoWay}" Margin="0,8,0,0"
+                          Foreground="{DynamicResource Text.Primary}"
+                          AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Totals]}">
+                    <TextBlock TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Totals]}"/>
+                </CheckBox>
+                <CheckBox x:Name="TimelineChoice" IsChecked="{Binding Timeline, Mode=TwoWay}" Margin="0,8,0,0"
+                          Foreground="{DynamicResource Text.Primary}"
+                          AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Timeline]}">
+                    <TextBlock TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Timeline]}"/>
+                </CheckBox>
+                <CheckBox x:Name="SessionsChoice" IsChecked="{Binding Sessions, Mode=TwoWay}" Margin="0,8,0,0"
+                          Foreground="{DynamicResource Text.Primary}"
+                          AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Sessions]}">
+                    <TextBlock TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Sessions]}"/>
+                </CheckBox>
+                <CheckBox x:Name="RowsChoice" IsChecked="{Binding Rows, Mode=TwoWay}" Margin="0,8,0,0"
+                          Foreground="{DynamicResource Text.Primary}"
+                          AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Rows]}">
+                    <TextBlock TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Rows]}"/>
+                </CheckBox>
+
+                <TextBlock x:Name="FiltersHint" TextWrapping="Wrap" Margin="0,16,0,0"
+                           FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
+                           Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Filters]}"/>
+
+                <!-- One row, never wrapped: a wide font (the Terminal theme) widens the window
+                     instead, see FitWidthToButtons. -->
+                <StackPanel x:Name="ButtonRow" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                    <Button x:Name="ExportButton" Style="{StaticResource AiUsageButton}" Padding="16,4" Margin="0,0,8,0" IsDefault="True"
+                            IsEnabled="{Binding CanExport}" Click="ExportButton_Click"
+                            Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Export]}"
+                            AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Export]}"/>
+                    <Button x:Name="CancelButton" Style="{StaticResource AiUsageButton}" Padding="16,4" IsCancel="True" Click="CancelButton_Click"
+                            Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Action.Cancel]}"
+                            AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Action.Cancel]}"/>
+                </StackPanel>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</Window>

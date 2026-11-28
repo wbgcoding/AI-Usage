@@ -168,8 +168,16 @@
   <data name="Chart.Range.All" xml:space="preserve"><value>Tudo</value></data>
   <data name="StatsWindow.Title" xml:space="preserve"><value>Uso de tokens</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12 meses</value></data>
-  <data name="StatsWindow.ExportCsv" xml:space="preserve"><value>Salvar como CSV…</value></data>
-  <data name="Stats.ExportJson" xml:space="preserve"><value>Exportar JSON</value></data>
+  <data name="Stats.Export" xml:space="preserve"><value>Exportar…</value></data>
+  <data name="Stats.ExportDialog.Title" xml:space="preserve"><value>Exportar estatísticas</value></data>
+  <data name="Stats.ExportDialog.Format" xml:space="preserve"><value>Formato</value></data>
+  <data name="Stats.ExportDialog.Content" xml:space="preserve"><value>Conteúdo</value></data>
+  <data name="Stats.ExportDialog.Totals" xml:space="preserve"><value>Totais e detalhamentos</value></data>
+  <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>Série temporal (dia, hora, dia da semana)</value></data>
+  <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sessões</value></data>
+  <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Registros individuais</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Usa os filtros definidos nesta janela.</value></data>
+  <data name="Stats.ExportDialog.Export" xml:space="preserve"><value>Exportar</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>Não foi possível salvar o arquivo.</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>Números</value></data>
   <data name="Stats.Total" xml:space="preserve"><value>Total</value></data>

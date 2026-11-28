@@ -8,6 +8,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using AiUsage.Models;
 using AiUsage.Services;
+using AiUsage.Stats;
 using AiUsage.ViewModels;
 using AiUsage.Views;
 using AiUsage.Web;
@@ -15,8 +16,8 @@ using AiUsage.Web;
 namespace ReadmeShots;
 
 /// <summary>The review pictures of the error texts and dialogs: tiles in the failed and the blocked
-/// state, the sign-in window's blocked notice, the welcome window and the remove-account
-/// confirmation. Everything is drawn offscreen from a window that is never shown, in whatever theme
+/// state, the sign-in window's blocked notice, the welcome window, the remove-account
+/// confirmation and the statistics export dialog. Everything is drawn offscreen from a window that is never shown, in whatever theme
 /// and language the review loop has set when it calls a render method.</summary>
 internal static class ReviewDialogs
 {
@@ -159,6 +160,14 @@ internal static class ReviewDialogs
     {
         var loc = LocalizationService.Instance;
         var window = new ConfirmWindow(AppInfo.ProductName, loc.Format("Backup.Restored", SampleSetAsideFolder), loc["Action.Ok"], "");
+        RenderWindowContent(window, window.Width, double.NaN, outputPath);
+    }
+
+    /// <summary>The statistics export dialog with the given format and parts ticked; with no part
+    /// ticked its export button shows disabled.</summary>
+    internal static void RenderStatsExport(StatsExportChoice choice, string outputPath)
+    {
+        var window = new ExportDialog(choice);
         RenderWindowContent(window, window.Width, double.NaN, outputPath);
     }
 

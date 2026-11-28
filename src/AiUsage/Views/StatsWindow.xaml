@@ -215,12 +215,10 @@
                                         Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.Layout.Reset]}"
                                         ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Stats.Layout.Reset]}"
                                         AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.Layout.Reset]}"/>
-                                <Button x:Name="ExportCsvButton" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[StatsWindow.ExportCsv]}"
-                                        Command="{Binding ExportCsvCommand}" Style="{StaticResource AiUsageQuietButton}"
+                                <Button x:Name="ExportButton" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.Export]}"
+                                        Command="{Binding ExportCommand}" Style="{StaticResource AiUsageQuietButton}"
+                                        AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.Export]}"
                                         Padding="8,4" VerticalAlignment="Center"/>
-                                <Button x:Name="ExportJsonButton" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportJson]}"
-                                        Command="{Binding ExportJsonCommand}" Style="{StaticResource AiUsageQuietButton}"
-                                        Padding="8,4" Margin="8,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Grid>
 

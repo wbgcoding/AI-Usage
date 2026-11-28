@@ -163,8 +163,16 @@
   <data name="Chart.Range.All" xml:space="preserve"><value>すべて</value></data>
   <data name="StatsWindow.Title" xml:space="preserve"><value>トークン使用量</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12か月</value></data>
-  <data name="StatsWindow.ExportCsv" xml:space="preserve"><value>CSVで保存…</value></data>
-  <data name="Stats.ExportJson" xml:space="preserve"><value>JSONで書き出し</value></data>
+  <data name="Stats.Export" xml:space="preserve"><value>書き出し…</value></data>
+  <data name="Stats.ExportDialog.Title" xml:space="preserve"><value>統計を書き出し</value></data>
+  <data name="Stats.ExportDialog.Format" xml:space="preserve"><value>形式</value></data>
+  <data name="Stats.ExportDialog.Content" xml:space="preserve"><value>内容</value></data>
+  <data name="Stats.ExportDialog.Totals" xml:space="preserve"><value>合計と内訳</value></data>
+  <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>時系列（日・時間・曜日）</value></data>
+  <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>セッション</value></data>
+  <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>個別の記録</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>このウィンドウで設定したフィルターを使います。</value></data>
+  <data name="Stats.ExportDialog.Export" xml:space="preserve"><value>書き出し</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>ファイルを保存できませんでした。</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>数値</value></data>
   <data name="Stats.Total" xml:space="preserve"><value>合計</value></data>

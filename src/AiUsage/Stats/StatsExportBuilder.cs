@@ -25,35 +25,64 @@ internal static class StatsExportBuilder
 {
     private const int TopProjectCount = 12;
 
-    public static IReadOnlyList<StatsExportRow> Build(StatsExportData data)
+    /// <summary>The part a section name belongs to, for the export dialog's choices.</summary>
+    public static StatsExportParts PartOf(string section) => section switch
+    {
+        "by_day" or "by_hour" or "by_weekday_hour" => StatsExportParts.Timeline,
+        "sessions" => StatsExportParts.Sessions,
+        "rows" => StatsExportParts.Rows,
+        _ => StatsExportParts.Totals,
+    };
+
+    /// <summary>The export lines of the chosen <paramref name="parts"/>, in the same order as with every
+    /// part chosen; a part left out adds no line at all.</summary>
+    public static IReadOnlyList<StatsExportRow> Build(StatsExportData data, StatsExportParts parts = StatsExportParts.All)
     {
         var rows = new List<StatsExportRow>();
+        if (parts.HasFlag(StatsExportParts.Totals))
+            AddTotals(rows, data);
+        if (parts.HasFlag(StatsExportParts.Timeline))
+            AddTimeline(rows, data);
+        if (parts.HasFlag(StatsExportParts.Totals))
+            AddRankingAndFigures(rows, data);
+        if (parts.HasFlag(StatsExportParts.Sessions))
+            AddSessions(rows, data);
+        if (parts.HasFlag(StatsExportParts.Rows))
+            AddRecords(rows, data);
+        return rows;
+    }
+
+    private static StatsExportRow Priced(StatsExportRow row, IReadOnlyCollection<StatsRecord> group, StatsCostView cost) =>
+        Costed(Tokens(row, group), cost, cost.Active ? cost.Sum(group) : CostSummary.Empty);
+
+    private static void AddTotals(List<StatsExportRow> rows, StatsExportData data)
+    {
         var records = data.InRange;
         var cost = data.Cost;
-
-        StatsExportRow Priced(StatsExportRow row, IReadOnlyCollection<StatsRecord> group) =>
-            Costed(Tokens(row, group), cost, cost.Active ? cost.Sum(group) : CostSummary.Empty);
-
-        rows.Add(Priced(new StatsExportRow("total"), records));
+        rows.Add(Priced(new StatsExportRow("total"), records, cost));
 
         foreach (var group in OrderedByTotal(records.GroupBy(record => record.Provider, StringComparer.Ordinal)))
-            rows.Add(Priced(new StatsExportRow("by_provider") { Provider = group.Key }, group.ToList()));
+            rows.Add(Priced(new StatsExportRow("by_provider") { Provider = group.Key }, group.ToList(), cost));
 
         foreach (var group in OrderedByTotal(records.GroupBy(record => record.Model, StringComparer.Ordinal)))
-            rows.Add(Priced(new StatsExportRow("by_model") { Model = group.Key }, group.ToList()));
+            rows.Add(Priced(new StatsExportRow("by_model") { Model = group.Key }, group.ToList(), cost));
 
-        var projects = ProjectGroups(records);
-        foreach (var group in projects)
-            rows.Add(Priced(new StatsExportRow("by_project") { Project = ProjectOf(group) }, group.ToList()));
+        foreach (var group in ProjectGroups(records))
+            rows.Add(Priced(new StatsExportRow("by_project") { Project = ProjectOf(group) }, group.ToList(), cost));
 
         foreach (var group in OrderedByTotal(records.GroupBy(record => record.Effort, StringComparer.Ordinal)))
-            rows.Add(Priced(new StatsExportRow("by_effort") { Effort = group.Key }, group.ToList()));
+            rows.Add(Priced(new StatsExportRow("by_effort") { Effort = group.Key }, group.ToList(), cost));
+    }
 
+    private static void AddTimeline(List<StatsExportRow> rows, StatsExportData data)
+    {
+        var records = data.InRange;
+        var cost = data.Cost;
         foreach (var group in records.GroupBy(record => record.Day).OrderBy(group => group.Key))
-            rows.Add(Priced(new StatsExportRow("by_day") { Day = Iso(group.Key) }, group.ToList()));
+            rows.Add(Priced(new StatsExportRow("by_day") { Day = Iso(group.Key) }, group.ToList(), cost));
 
         foreach (var group in records.GroupBy(record => record.Hour).OrderBy(group => group.Key))
-            rows.Add(Priced(new StatsExportRow("by_hour") { Hour = Number(group.Key) }, group.ToList()));
+            rows.Add(Priced(new StatsExportRow("by_hour") { Hour = Number(group.Key) }, group.ToList(), cost));
 
         foreach (var group in records
             .GroupBy(record => (Weekday: ((int)record.Day.DayOfWeek + 6) % 7, record.Hour))
@@ -62,17 +91,26 @@ internal static class StatsExportBuilder
             var weekday = (DayOfWeek)((group.Key.Weekday + 1) % 7);
             rows.Add(Priced(
                 new StatsExportRow("by_weekday_hour") { Label = weekday.ToString().ToLowerInvariant(), Hour = Number(group.Key.Hour) },
-                group.ToList()));
+                group.ToList(), cost));
         }
+    }
 
+    /// <summary>The rest of the totals part; it follows the time series so a full export keeps the
+    /// order it always had.</summary>
+    private static void AddRankingAndFigures(List<StatsExportRow> rows, StatsExportData data)
+    {
         var rank = 0;
-        foreach (var group in projects.Take(TopProjectCount))
-            rows.Add(Priced(new StatsExportRow("top_projects") { Label = Number(++rank), Project = ProjectOf(group) }, group.ToList()));
+        foreach (var group in ProjectGroups(data.InRange).Take(TopProjectCount))
+            rows.Add(Priced(new StatsExportRow("top_projects") { Label = Number(++rank), Project = ProjectOf(group) }, group.ToList(), data.Cost));
 
-        AddCacheSplit(rows, records, cost);
+        AddCacheSplit(rows, data.InRange, data.Cost);
         AddFigures(rows, data);
         AddLimits(rows, data);
+    }
 
+    private static void AddSessions(List<StatsExportRow> rows, StatsExportData data)
+    {
+        var cost = data.Cost;
         foreach (var session in data.Sessions)
         {
             var start = session.FirstUtc.ToLocalTime();
@@ -97,7 +135,11 @@ internal static class StatsExportBuilder
                 : CostSummary.Empty;
             rows.Add(Costed(row, cost, summary));
         }
+    }
 
+    private static void AddRecords(List<StatsExportRow> rows, StatsExportData data)
+    {
+        var cost = data.Cost;
         foreach (var record in data.Raw)
         {
             var row = new StatsExportRow("rows")
@@ -112,8 +154,6 @@ internal static class StatsExportBuilder
             };
             rows.Add(Costed(Tokens(row, [record]), cost, cost.Active ? cost.Sum([record]) : CostSummary.Empty));
         }
-
-        return rows;
     }
 
     private static void AddCacheSplit(List<StatsExportRow> rows, IReadOnlyList<StatsRecord> records, StatsCostView cost)

@@ -170,6 +170,13 @@ public class StatsViewModelCostTests
         Assert.Contains(viewModel.Bars, bar => bar.ExtraTooltipLine?.Contains("~$3.00") == true);
     }
 
+    /// <summary>The export button with every part chosen in the given format.</summary>
+    private static void Export(StatsViewModel viewModel, StatsExportFormat format)
+    {
+        viewModel.AskForExportChoice = () => new StatsExportChoice(format, StatsExportParts.All);
+        viewModel.ExportCommand.Execute(null);
+    }
+
     private static StatsViewModel CreateForExport(CostService cost, out string path)
     {
         var target = Path.Combine(TestPaths.CreateDisposableDirectory("stats-cost-csv").Path, "out.csv");
@@ -181,7 +188,7 @@ public class StatsViewModelCostTests
     public void The_export_is_one_csv_with_every_section_and_the_same_column_count_per_row()
     {
         var viewModel = CreateForExport(Service(), out var path);
-        viewModel.ExportCsvCommand.Execute(null);
+        Export(viewModel, StatsExportFormat.Csv);
 
         var bytes = File.ReadAllBytes(path);
         Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, bytes.Take(3).ToArray());
@@ -199,8 +206,8 @@ public class StatsViewModelCostTests
     {
         var directory = TestPaths.CreateDisposableDirectory("stats-cost-json").Path;
         var viewModel = Create(Service(), save: name => Path.Combine(directory, name));
-        viewModel.ExportCsvCommand.Execute(null);
-        viewModel.ExportJsonCommand.Execute(null);
+        Export(viewModel, StatsExportFormat.Csv);
+        Export(viewModel, StatsExportFormat.Json);
 
         var jsonPath = Directory.GetFiles(directory, "*.json").Single();
         var csvPath = Directory.GetFiles(directory, "*.csv").Single();
@@ -218,7 +225,7 @@ public class StatsViewModelCostTests
     public void The_days_of_the_export_add_up_to_the_total()
     {
         var viewModel = CreateForExport(Service(), out var path);
-        viewModel.ExportCsvCommand.Execute(null);
+        Export(viewModel, StatsExportFormat.Csv);
 
         var rows = StatsExportTests.Parse(File.ReadAllText(path)).Skip(1).ToList();
         var total = long.Parse(rows.Single(cells => cells[0] == "total")[13]);
@@ -232,7 +239,7 @@ public class StatsViewModelCostTests
     public void The_export_has_a_dollar_amount_and_the_shown_amount_and_leaves_an_unpriced_model_empty()
     {
         var viewModel = CreateForExport(Service(), out var path);
-        viewModel.ExportCsvCommand.Execute(null);
+        Export(viewModel, StatsExportFormat.Csv);
 
         var rows = StatsExportTests.Parse(File.ReadAllText(path)).Skip(1).ToList();
         var priced = rows.Single(cells => cells[0] == "by_model" && cells[5] == "claude-sonnet-4-5");
@@ -247,7 +254,7 @@ public class StatsViewModelCostTests
     public void The_export_leaves_the_cost_columns_empty_when_the_estimate_is_off()
     {
         var viewModel = CreateForExport(Service(enabled: false), out var path);
-        viewModel.ExportCsvCommand.Execute(null);
+        Export(viewModel, StatsExportFormat.Csv);
 
         var rows = StatsExportTests.Parse(File.ReadAllText(path)).Skip(1).ToList();
         Assert.All(rows, cells => Assert.Equal(new[] { "", "", "" }, cells.Skip(14).ToArray()));
@@ -257,7 +264,7 @@ public class StatsViewModelCostTests
     public void The_rows_section_keeps_the_raw_project_and_adds_the_merged_one()
     {
         var viewModel = CreateForExport(Service(), out var path);
-        viewModel.ExportCsvCommand.Execute(null);
+        Export(viewModel, StatsExportFormat.Csv);
 
         var rows = StatsExportTests.Parse(File.ReadAllText(path)).Where(cells => cells[0] == "rows").ToList();
         Assert.Contains(rows, cells => cells[6] == "projA" && cells[7] == "projA");

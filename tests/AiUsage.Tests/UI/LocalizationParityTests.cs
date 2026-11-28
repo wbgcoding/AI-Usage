@@ -191,9 +191,10 @@ public class LocalizationParityTests
     }
 
     // Content="AI-Usage" (product name) and the About window's interim "AI" glyph (a later change
-    // replaces it with real artwork) are the two deliberate, disclosed exceptions - everything else visible
-    // must come from a resource key.
-    private static readonly HashSet<string> AllowedXamlLiterals = ["AI-Usage", "AI"];
+    // replaces it with real artwork) are deliberate, disclosed exceptions, as are the file format names
+    // of the statistics export dialog ("CSV", "JSON": the same in every language); everything else
+    // visible must come from a resource key.
+    private static readonly HashSet<string> AllowedXamlLiterals = ["AI-Usage", "AI", "CSV", "JSON"];
 
     private static readonly Regex XamlAttribute = new(
         @"(?<![A-Za-z])(Content|Text|Header|ToolTip|Title|AutomationProperties\.Name|AutomationProperties\.HelpText)\s*=\s*""([^""]*)""",
