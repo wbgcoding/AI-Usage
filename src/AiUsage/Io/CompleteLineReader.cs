@@ -37,8 +37,18 @@ internal static class CompleteLineReader
         var buffer = new byte[65536];
         var remaining = endOffset - startOffset;
 
+        // A byte order mark at offset 0 would decode as U+FEFF and keep the first record from parsing.
+        var atFileStart = startOffset == 0;
+
         void Deliver(ReadOnlySpan<byte> lineBytes)
         {
+            if (atFileStart)
+            {
+                atFileStart = false;
+                if (lineBytes.StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]))
+                    lineBytes = lineBytes[3..];
+            }
+
             if (prefilter is not null && !prefilter(lineBytes))
             {
                 onFiltered?.Invoke();

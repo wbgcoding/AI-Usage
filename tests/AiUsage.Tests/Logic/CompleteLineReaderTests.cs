@@ -27,6 +27,29 @@ public class CompleteLineReaderTests
     }
 
     [Fact]
+    public void A_byte_order_mark_at_the_file_start_is_skipped_but_still_consumed()
+    {
+        using var stream = new MemoryStream([0xEF, 0xBB, 0xBF, .. "{\"a\":1}\n{\"b\":2}\n"u8.ToArray()]);
+        var lines = new List<string>();
+
+        var consumed = CompleteLineReader.Read(stream, 0, false, Mib, () => { }, lines.Add, CancellationToken.None);
+
+        Assert.Equal(["{\"a\":1}", "{\"b\":2}"], lines);
+        Assert.Equal(stream.Length, consumed);
+    }
+
+    [Fact]
+    public void A_byte_order_mark_shaped_line_past_the_file_start_is_left_as_it_is()
+    {
+        using var stream = new MemoryStream([.. "x\n"u8.ToArray(), 0xEF, 0xBB, 0xBF, .. "y\n"u8.ToArray()]);
+        var lines = new List<string>();
+
+        CompleteLineReader.Read(stream, 2, false, Mib, () => { }, lines.Add, CancellationToken.None);
+
+        Assert.Equal(["﻿y"], lines);
+    }
+
+    [Fact]
     public void A_discarded_tail_of_a_stream_that_shrank_is_consumed_only_as_far_as_it_was_read()
     {
         using var stream = new ShrunkStream(new byte[3 * Mib], 4 * Mib);
