@@ -542,7 +542,8 @@ public sealed class TrayService : IDisposable
         _hwndSource.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
         {
             _redrawQueued = false;
-            RedrawIfSizeChanged();
+            if (!_disposed)
+                RedrawIfSizeChanged();
         });
     }
 
@@ -587,12 +588,13 @@ public sealed class TrayService : IDisposable
         DestroyIcon(previousHandle);
     }
 
-    /// <summary>A threshold warning as a balloon tip: the shell's own balloon notification.</summary>
-    public void ShowBalloon(string text)
+    /// <summary>A notice as a balloon tip, the shell's own balloon notification, under
+    /// <paramref name="title"/> or else the product name.</summary>
+    public void ShowBalloon(string text, string? title = null)
     {
         var data = NewNotifyIconData(NIF_INFO);
         data.szInfo = text;
-        data.szInfoTitle = AppInfo.ProductName;
+        data.szInfoTitle = string.IsNullOrWhiteSpace(title) ? AppInfo.ProductName : title;
         data.dwInfoFlags = NIIF_WARNING;
         Shell_NotifyIcon(NIM_MODIFY, ref data);
     }

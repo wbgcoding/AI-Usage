@@ -284,7 +284,7 @@ public partial class MainWindow : Window, IDisposable
     {
         var text = string.Join('\n', alert.Lines);
         if (!_toasts.TryShow(alert.Title, text, alert.Buttons))
-            _tray.ShowBalloon(text);
+            _tray.ShowBalloon(text, alert.Title);
     }
 
     /// <summary>A toast click: the mute button only silences that account and leaves the widget alone;
@@ -605,6 +605,9 @@ public partial class MainWindow : Window, IDisposable
     private void ViewModel_Tiles_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         UpdateDensity();
+        // A move hands the moved tile in NewItems too; it is wired already.
+        if (e.Action == NotifyCollectionChangedAction.Move)
+            return;
         foreach (var tile in e.NewItems?.OfType<ProviderTileViewModel>() ?? [])
             WireSignIn(tile);
     }
@@ -631,7 +634,6 @@ public partial class MainWindow : Window, IDisposable
     /// cref="ProviderTileViewModel.SupportsSignOut"/>).</summary>
     private void WireSignIn(ProviderTileViewModel tile)
     {
-
         // A tile that can skip its web session is wired even while the switch is on, so turning it off
         // again finds the sign-in already connected; the branch is chosen per click.
         if (!tile.SupportsSignOut && !tile.CanSkipWebSession)
