@@ -24,16 +24,18 @@ internal static class SettingsIniApplier
         if (JsonSerializer.Serialize(edited, SettingsStore.JsonOptions) == before)
             return errors;
 
+        // Decided before a view model is built: its constructor puts the real autostart state into the live settings.
+        var autostartEdited = edited.Autostart != live.Autostart;
         if (openViewModel is not null)
         {
-            openViewModel.ApplyFromIni(edited);
+            openViewModel.ApplyFromIni(edited, autostartEdited);
             return errors;
         }
 
         var transient = createViewModel();
         try
         {
-            transient.ApplyFromIni(edited);
+            transient.ApplyFromIni(edited, autostartEdited);
         }
         finally
         {

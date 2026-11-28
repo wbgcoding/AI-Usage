@@ -762,6 +762,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         // The registry is the single source of truth, never the remembered settings
         // value - a manual registry edit or a failed previous write must show up as the true state.
         autostart = _isAutostartEnabled();
+        // The remembered value is written to settings.ini; it must show the real state, not an old one.
+        settings.Autostart = autostart;
 
         ThemeChoices =
         [
@@ -2430,9 +2432,28 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     /// <summary>Takes over an edited settings.ini: <paramref name="edited"/> is a copy of the live
     /// settings with the file laid over it. The same path as an import, plus the two folder lists an
-    /// import leaves alone because another PC's folders mean nothing here.</summary>
-    internal void ApplyFromIni(AppSettings edited)
+    /// import leaves alone because another PC's folders mean nothing here. The autostart line counts
+    /// only when the user changed it (<paramref name="autostartEdited"/>, by default: it differs from
+    /// the live value); otherwise an edit of another line keeps the real autostart state, which the
+    /// Windows startup list can have changed behind the remembered value.</summary>
+    internal void ApplyFromIni(AppSettings edited, bool? autostartEdited = null)
     {
+        if (!(autostartEdited ?? edited.Autostart != _settings.Autostart))
+        {
+            // Keep what Windows says; the window's switch follows it without writing to the registry.
+            var actual = _isAutostartEnabled();
+            edited.Autostart = actual;
+            _revertingAutostart = true;
+            try
+            {
+                Autostart = actual;
+            }
+            finally
+            {
+                _revertingAutostart = false;
+            }
+        }
+
         _settings.StatsWeeklyCsvFolder = edited.StatsWeeklyCsvFolder;
         _settings.StatsExtraFolders = [.. edited.StatsExtraFolders];
         var sharedFolderChanged = !string.Equals(_settings.SharedFolder, edited.SharedFolder, StringComparison.Ordinal);
