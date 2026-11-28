@@ -650,12 +650,17 @@ public sealed partial class SettingsStore : IDisposable
     /// read-only one is logged once and the save goes on without it. Called under <c>_writeGate</c>.</summary>
     private void TryBackUpCurrentFile()
     {
+        // Copied beside it first, so a copy that breaks off halfway never truncates the last good backup.
+        var temporary = BackupFilePath + ".tmp";
         try
         {
-            File.Copy(SettingsFilePath, BackupFilePath, overwrite: true);
+            File.Copy(SettingsFilePath, temporary, overwrite: true);
+            File.Move(temporary, BackupFilePath, overwrite: true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Io.QuietDelete.Delete(temporary);
+
             if (_backupFailureLogged)
                 return;
             _backupFailureLogged = true;
