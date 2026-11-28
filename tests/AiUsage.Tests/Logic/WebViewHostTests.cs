@@ -9,6 +9,17 @@ namespace AiUsage.Tests;
 public class WebViewHostTests : IDisposable
 {
     [Fact]
+    public void Without_a_test_override_every_profile_lies_below_the_test_root_not_the_real_one()
+    {
+        WebViewHost.ClearRootOverrideForTests();
+
+        var profile = WebViewHost.ProfileFolderPath("claude-2");
+
+        Assert.StartsWith(Path.Combine(TestPaths.Root, "ai-usage-webview-root-"), profile, StringComparison.OrdinalIgnoreCase);
+        Assert.False(profile.StartsWith(WebViewHost.SharedRootFolder(), StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public async Task Twenty_concurrent_calls_share_the_same_environment_creation_instead_of_starting_twenty()
     {
         var starts = 0;

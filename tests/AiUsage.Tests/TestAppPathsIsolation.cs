@@ -14,8 +14,11 @@ namespace AiUsage.Tests;
 internal static class TestAppPathsIsolation
 {
     [ModuleInitializer]
-    internal static void Install() =>
+    internal static void Install()
+    {
         AppPaths.EstablishOverrideFloorForTests(TestPaths.CreateDirectory("ai-usage-data-root"));
+        Web.WebViewHost.EstablishRootFloorForTests(TestPaths.CreateDirectory("ai-usage-webview-root"));
+    }
 }
 
 /// <summary>

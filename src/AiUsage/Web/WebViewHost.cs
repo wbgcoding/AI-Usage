@@ -67,7 +67,10 @@ public sealed class WebViewHost : IAsyncDisposable
     /// ever pointing at the real shared webview folder.</summary>
     private static string? _rootOverride;
 
-    private static string RootFolder() => _rootOverride ?? SharedRootFolder();
+    // The test assembly's own root, used whenever no test has set an override of its own.
+    private static string? _rootFloor;
+
+    private static string RootFolder() => _rootOverride ?? _rootFloor ?? SharedRootFolder();
 
     /// <summary>The ordinary profile root, ignoring any override - what a second instance's own root
     /// is derived from (see <see cref="Services.SecondInstanceMode"/>).</summary>
@@ -92,6 +95,10 @@ public sealed class WebViewHost : IAsyncDisposable
     /// <summary>Test seam only: undoes <see cref="SetRootOverride"/> so one test's fake root does not
     /// leak into whichever test happens to run in this process next.</summary>
     internal static void ClearRootOverrideForTests() => _rootOverride = null;
+
+    /// <summary>Test seam only: the root every session falls back to in the test process instead of
+    /// the real shared one, so no test ever reads or deletes a real sign-in profile.</summary>
+    internal static void EstablishRootFloorForTests(string root) => _rootFloor = root;
 
     // Which provider's sign-in a still-flat profile root can only have belonged to: back then the
     // primary account was the only one with a web session at all.
