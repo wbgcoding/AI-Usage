@@ -154,7 +154,12 @@ public sealed class WebUsageSource
                 switch (cached.Outcome)
                 {
                     case WebUsageOutcome.NotSignedIn:
+                        // The next sign-in may be another account or organisation: its ids, cookies and
+                        // extras are found again instead of reusing this session's.
                         _extras.Clear();
+                        _organizationId = null;
+                        _accountId = null;
+                        _session = null;
                         break;
                     case WebUsageOutcome.Ok:
                         // What this read fetched is held from now on; what it left out comes from the hold.
@@ -292,6 +297,9 @@ public sealed class WebUsageSource
             _endpoint.Discover(), (reader, http, token) => reader.DiscoverAsync(http, token), ct);
         if (envelopeJson is not null && result.Result.Outcome == WebUsageOutcome.Failed && !result.Result.SessionSignedIn)
             ReportMovedEndpoint(envelopeJson);
+        // Held like a cached read's, so the next cached read does not fetch plan and email again.
+        if (envelopeJson is not null && result.Result.Outcome == WebUsageOutcome.Ok)
+            RememberExtras(envelopeJson);
         if (_log is not null && envelopeJson is not null)
         {
             var attempts = ReadAttempts(envelopeJson);
