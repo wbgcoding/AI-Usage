@@ -1809,6 +1809,13 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
             _lastSnapshot = expired;
             ApplyRows(expired.Windows, now, _lastThresholds);
         }
+        if (!IsSignedOutVerdictFromBeforeTheSignIn(snapshot))
+        {
+            if (snapshot.WebSessionSignedIn is { } webSignedIn)
+                SetWebSessionSignedIn(webSignedIn);
+            else if (snapshot.Status == ProviderStatus.NotSignedIn)
+                SetWebSessionSignedIn(false);
+        }
         if (snapshot.Status == ProviderStatus.NotSignedIn)
         {
             SignInState = SignInState.SignedOut;

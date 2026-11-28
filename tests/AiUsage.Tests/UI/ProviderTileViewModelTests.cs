@@ -1129,6 +1129,20 @@ public class ProviderTileViewModelTests
             GeminiTile(GeminiSnapshot(SourceKind.LocalLogin, webSignedIn: true)).SettingsRowText);
 
     [Fact]
+    public void ALostSignInThatKeepsTheLastValuesAlsoDropsTheWebSignInFromTheRow()
+    {
+        var tile = GeminiTile(GeminiSnapshot(SourceKind.LocalLogin, webSignedIn: true));
+        Assert.EndsWith(Via("Settings.Via.WebAlsoSignedIn"), tile.SettingsRowText);
+
+        tile.Apply(
+            Snapshot(ProviderStatus.NotSignedIn, sourceKind: SourceKind.None) with { ProviderId = "gemini", Windows = [], WebSessionSignedIn = false },
+            Now.AddMinutes(1));
+
+        Assert.True(tile.IsShowingLastValues);
+        Assert.DoesNotContain(Via("Settings.Via.WebAlsoSignedIn"), tile.SettingsRowText);
+    }
+
+    [Fact]
     public void AFinishedSignInWindowAddsTheWebSignInToTheRowUntilASignOutClearsIt()
     {
         var tile = GeminiTile(GeminiSnapshot(SourceKind.LocalLogin, webSignedIn: null));
