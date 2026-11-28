@@ -862,7 +862,9 @@ public sealed class StatsHorizontalBarChart : FrameworkElement
         }
 
         var figureText = new FormattedText(
-            $"{StatsAggregator.ShortenTokenCount(row.Total, ThousandSuffix, MillionSuffix, BillionSuffix)} · {StatusTextMap.FormatShare(row.Percent, LocalizationService.Instance.DisplayCulture)}",
+            TextCompose.Pair(
+                StatsAggregator.ShortenTokenCount(row.Total, ThousandSuffix, MillionSuffix, BillionSuffix),
+                StatusTextMap.FormatShare(row.Percent, LocalizationService.Instance.DisplayCulture)),
             culture, FlowDirection.LeftToRight, regular, ChartTheme.SmallSize(this), TextBrush, dpi);
         var costText = string.IsNullOrEmpty(row.CostText)
             ? null

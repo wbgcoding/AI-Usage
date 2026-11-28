@@ -934,7 +934,7 @@ public partial class StatsWindow : Window
             return mutedBrush;
         if (TryParseModelKey(series.ColorKey, out var modelProvider, out var modelRank))
             return new SolidColorBrush(ChartPalette.ForModel(modelProvider, modelRank));
-        if (series.ColorKey.StartsWith("cat:", StringComparison.Ordinal) && int.TryParse(series.ColorKey.AsSpan(4), out var index))
+        if (series.ColorKey.StartsWith("cat:", StringComparison.Ordinal) && int.TryParse(series.ColorKey.AsSpan(4), NumberStyles.None, CultureInfo.InvariantCulture, out var index))
             return new SolidColorBrush(ChartPalette.Categorical(index));
         return new SolidColorBrush(ChartPalette.ForProvider(series.ColorKey));
     }
