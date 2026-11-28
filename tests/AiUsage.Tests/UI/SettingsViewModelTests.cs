@@ -769,21 +769,21 @@ public partial class SettingsViewModelTests : IDisposable
     public async Task ImportingLocalOnlyKeepsASignedOutAccountSignedOut()
     {
         var sourceSettings = new AppSettings();
-        sourceSettings.Providers["claude"] = new ProviderSettings { LocalOnly = true };
+        sourceSettings.Providers["codex"] = new ProviderSettings { LocalOnly = true };
         var exportPath = Path.Combine(TempDirectory(), "export-local-only.json");
         var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath,
-            providers: [new("claude", canSkipWebSession: true)]);
+            providers: [new("codex", canSkipWebSession: true)]);
         sourceVm.ExportSettingsCommand.Execute(null);
 
         var targetSettings = new AppSettings();
-        targetSettings.Providers["claude"] = new ProviderSettings { Disconnected = true };
+        targetSettings.Providers["codex"] = new ProviderSettings { Disconnected = true };
         var (targetVm, _) = Build(targetSettings, askForSettingsImportPath: () => exportPath,
-            providers: [new("claude", canSkipWebSession: true)]);
+            providers: [new("codex", canSkipWebSession: true)]);
         await targetVm.ImportSettingsCommand.ExecuteAsync(null);
 
-        Assert.True(targetSettings.Providers["claude"].LocalOnly);
-        Assert.True(targetSettings.Providers["claude"].Disconnected);
-        Assert.True(targetVm.Main.IsAccountDisconnected("claude"));
+        Assert.True(targetSettings.Providers["codex"].LocalOnly);
+        Assert.True(targetSettings.Providers["codex"].Disconnected);
+        Assert.True(targetVm.Main.IsAccountDisconnected("codex"));
     }
 
     // A stray LocalOnly on an account that cannot skip its web session must not reach the tile.
@@ -1121,23 +1121,23 @@ public partial class SettingsViewModelTests : IDisposable
     public async Task TheLocalOnlySwitchTravelsThroughExportAndImportAndResetClearsIt()
     {
         var sourceSettings = new AppSettings();
-        sourceSettings.Providers["claude"].LocalOnly = true;
+        sourceSettings.Providers["codex"].LocalOnly = true;
         var exportPath = Path.Combine(TempDirectory(), "export-local-only.json");
         var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
         sourceVm.ExportSettingsCommand.Execute(null);
 
         var (targetVm, targetSettings) = Build(askForSettingsImportPath: () => exportPath,
-            providers: [new("codex"), new("claude", canSkipWebSession: true)]);
+            providers: [new("claude"), new("codex", canSkipWebSession: true)]);
         await targetVm.ImportSettingsCommand.ExecuteAsync(null);
 
-        Assert.True(targetSettings.Providers["claude"].LocalOnly);
-        var tile = targetVm.Main.Tiles.Single(t => t.ProviderId == "claude");
+        Assert.True(targetSettings.Providers["codex"].LocalOnly);
+        var tile = targetVm.Main.Tiles.Single(t => t.ProviderId == "codex");
         Assert.True(tile.LocalOnly);
-        Assert.False(targetSettings.Providers["codex"].LocalOnly);
+        Assert.False(targetSettings.Providers["claude"].LocalOnly);
 
         targetVm.ResetToDefaults();
 
-        Assert.False(targetSettings.Providers["claude"].LocalOnly);
+        Assert.False(targetSettings.Providers["codex"].LocalOnly);
         Assert.False(tile.LocalOnly);
     }
 
