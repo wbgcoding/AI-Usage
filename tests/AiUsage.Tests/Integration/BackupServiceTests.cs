@@ -124,6 +124,26 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
+    public void A_stale_scratch_folder_is_removed_at_start_and_a_fresh_or_foreign_one_stays()
+    {
+        var root = Temp();
+        var now = DateTime.UtcNow;
+        var stale = Directory.CreateDirectory(Path.Combine(root, BackupService.ScratchPrefix + "old")).FullName;
+        File.WriteAllText(Path.Combine(stale, "stats.db"), "x");
+        Directory.SetLastWriteTimeUtc(stale, now - TimeSpan.FromHours(2));
+        var fresh = Directory.CreateDirectory(Path.Combine(root, BackupService.ScratchPrefix + "new")).FullName;
+        Directory.SetLastWriteTimeUtc(fresh, now - TimeSpan.FromMinutes(10));
+        var foreign = Directory.CreateDirectory(Path.Combine(root, "SomeOtherApp-old")).FullName;
+        Directory.SetLastWriteTimeUtc(foreign, now - TimeSpan.FromDays(3));
+
+        BackupService.CleanUpStaleScratch(root, now);
+
+        Assert.False(Directory.Exists(stale));
+        Assert.True(Directory.Exists(fresh));
+        Assert.True(Directory.Exists(foreign));
+    }
+
+    [Fact]
     public void A_plain_entry_name_lands_directly_in_the_target_folder()
     {
         var folder = Path.Combine("C:" + Path.DirectorySeparatorChar, "data", "staging"); // string checks only, nothing is written

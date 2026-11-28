@@ -69,6 +69,10 @@ public static class BackupService
     /// opens the files (see <see cref="ApplyPendingRestore"/>).</summary>
     public const string PendingFileName = "restore-pending.txt";
 
+    /// <summary>Name start of the per-run scratch folders that hold a full copy of the token index
+    /// while a backup is written or read.</summary>
+    internal const string ScratchPrefix = "AI-Usage-backup-";
+
     /// <summary>The local copy of the chosen backup a scheduled restore reads, so a zip picked on a
     /// network share still works after the restart (the request itself only names local paths).</summary>
     public const string PendingCopyFileName = "restore-source.zip";
@@ -213,7 +217,7 @@ public static class BackupService
             throw new IOException("There is no token index to copy yet.");
         Directory.CreateDirectory(folder);
         var temp = $"{full}.{Guid.NewGuid():N}.tmp";
-        var scratch = Path.Combine(scratchDirectory ?? Path.GetTempPath(), $"AI-Usage-backup-{Guid.NewGuid():N}");
+        var scratch = Path.Combine(scratchDirectory ?? Path.GetTempPath(), $"{ScratchPrefix}{Guid.NewGuid():N}");
         var manifest = new BackupManifest(FormatVersion, appVersion, machineId, machineName, now);
 
         try
@@ -582,7 +586,7 @@ public static class BackupService
     /// </summary>
     public static BackupInspection Inspect(string zipPath, string? scratchDirectory = null)
     {
-        var scratch = Path.Combine(scratchDirectory ?? Path.GetTempPath(), $"AI-Usage-backup-{Guid.NewGuid():N}");
+        var scratch = Path.Combine(scratchDirectory ?? Path.GetTempPath(), $"{ScratchPrefix}{Guid.NewGuid():N}");
         try
         {
             using var backup = OpenedBackup.Open(zipPath);
@@ -699,7 +703,7 @@ public static class BackupService
     /// token index; <paramref name="refusal"/> then says why.</summary>
     public static ImportSource? OpenForImport(string zipPath, out BackupRefusal refusal, string? scratchDirectory = null)
     {
-        var scratch = Path.Combine(scratchDirectory ?? Path.GetTempPath(), $"AI-Usage-backup-{Guid.NewGuid():N}");
+        var scratch = Path.Combine(scratchDirectory ?? Path.GetTempPath(), $"{ScratchPrefix}{Guid.NewGuid():N}");
         try
         {
             using var backup = OpenedBackup.Open(zipPath, requireSettings: false);
@@ -1214,6 +1218,35 @@ public static class BackupService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+        }
+    }
+
+    /// <summary>Removes scratch folders a run that ended mid-backup left in the temp folder. Only
+    /// folders untouched for an hour go, so a backup still running in another copy keeps its own.</summary>
+    public static void CleanUpStaleScratch() => CleanUpStaleScratch(Path.GetTempPath(), DateTime.UtcNow);
+
+    internal static void CleanUpStaleScratch(string tempRoot, DateTime nowUtc)
+    {
+        List<string> folders;
+        try
+        {
+            folders = Directory.EnumerateDirectories(tempRoot, ScratchPrefix + "*").ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return;
+        }
+
+        foreach (var folder in folders)
+        {
+            try
+            {
+                if (nowUtc - Directory.GetLastWriteTimeUtc(folder) > TimeSpan.FromHours(1))
+                    TryDeleteDirectory(folder);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
         }
     }
 

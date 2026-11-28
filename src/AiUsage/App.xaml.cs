@@ -124,6 +124,7 @@ public partial class App : Application, IDisposable
 
         // Same reasoning, for a settings/history temp file a process killed mid-save left behind.
         AppPaths.CleanUpLeftoverTempFiles();
+        BackupService.CleanUpStaleScratch();
 
         _settingsStore = new SettingsStore(logService: _logService);
         var settings = _settingsStore.Load();
