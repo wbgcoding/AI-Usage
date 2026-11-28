@@ -1241,6 +1241,23 @@ public class ProviderTileViewModelTests
     }
 
     [Fact]
+    public void AFailedReadThatKeepsTheLastValuesDropsTheForecastAndALaterGoodReadBringsItBack()
+    {
+        var tile = TileWithARisingFiveHourForecast();
+        Assert.NotEqual("", tile.Rows.Single().ForecastText);
+
+        tile.Apply(Snapshot(ProviderStatus.Failed) with { Windows = [] }, Now.AddMinutes(1));
+
+        Assert.True(tile.IsShowingLastValues);
+        Assert.Equal("", tile.Rows.Single().ForecastText);
+
+        tile.Apply(Snapshot(ProviderStatus.Ok, percent: 57), Now.AddMinutes(2));
+
+        Assert.False(tile.IsShowingLastValues);
+        Assert.NotEqual("", tile.Rows.Single().ForecastText);
+    }
+
+    [Fact]
     public void ATileThatTurnsSilentByTimePassingAloneDropsItsForecast()
     {
         var tile = TileWithARisingFiveHourForecast();

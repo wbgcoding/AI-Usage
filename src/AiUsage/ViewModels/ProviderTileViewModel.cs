@@ -537,6 +537,10 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     [NotifyPropertyChangedFor(nameof(ShowCodexSignInLink))]
     private bool isShowingLastValues;
 
+    // Rows kept from a failed read are old numbers: the forecast leaves with them and comes back with
+    // the next good read.
+    partial void OnIsShowingLastValuesChanged(bool value) => RefreshForecastsFromLastSeries();
+
     /// <summary>The failed read's headline and reason as one line, shown while <see cref="IsShowingLastValues"/>.</summary>
     [ObservableProperty]
     private string failureNoticeText = "";
@@ -2246,12 +2250,13 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     }
 
     /// <summary>A guess on old numbers is worse than silence: a forecast only ever shows at Full
-    /// density, for an Ok, non-silent provider - every other row is explicitly cleared rather than
-    /// left holding a stale answer from before the density/status changed.</summary>
+    /// density, for an Ok, non-silent provider that is not showing the last values of a failed read -
+    /// every other row is explicitly cleared rather than left holding a stale answer from before the
+    /// density/status changed.</summary>
     private void RefreshForecasts(
         IReadOnlyList<HistoryChart.ChartPoint> fiveHour, IReadOnlyList<HistoryChart.ChartPoint> weekly, DateTimeOffset now)
     {
-        var eligible = Density == TileDensity.Full && IsOk && !IsSilent;
+        var eligible = Density == TileDensity.Full && IsOk && !IsSilent && !IsShowingLastValues;
         foreach (var row in Rows)
         {
             if (!eligible)
