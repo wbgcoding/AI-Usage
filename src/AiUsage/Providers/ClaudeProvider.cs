@@ -104,7 +104,7 @@ public sealed class ClaudeProvider : IUsageProvider
 
     // The local session logs hold only limit-hit lines and token sums, no live percentages, so no
     // Claude account offers to skip its web session; a LocalOnly flag stored by an older version
-    // has no effect here.
+    // turns into ReadingOff on load (SettingsStore.MigrateRetiredLocalOnly).
     public bool CanSkipWebSession => false;
 
     public bool SupportsSignOut => _webSource is not null;

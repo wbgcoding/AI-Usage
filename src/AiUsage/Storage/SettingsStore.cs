@@ -304,6 +304,7 @@ public sealed partial class SettingsStore : IDisposable
         MigrateWindowLayer(loaded);
         MigrateStatsPerDayView(loaded);
         MigrateQuietWeekend(loaded);
+        MigrateRetiredLocalOnly(loaded);
         ClampToValidRanges(loaded);
         return (loaded, null);
     }
@@ -400,6 +401,23 @@ public sealed partial class SettingsStore : IDisposable
 
     /// <summary>A file with the old "quiet all weekend" switch on opens with Saturday and Sunday unchecked
     /// in the weekday list; the old key is cleared so it is never written back.</summary>
+    /// <summary>Only Codex still has a local source next to its web session. A Claude or Gemini account
+    /// that an older version set to "local sources only" read no live numbers at all, so it becomes an
+    /// account that is not read (sign-in kept) instead of silently starting web reads again.</summary>
+    internal static void MigrateRetiredLocalOnly(AppSettings settings)
+    {
+        foreach (var (accountId, provider) in settings.Providers)
+        {
+            if (!provider.LocalOnly)
+                continue;
+            var providerId = settings.Accounts.TryGetValue(accountId, out var real) ? real : accountId;
+            if (providerId == "codex")
+                continue;
+            provider.ReadingOff = true;
+            provider.LocalOnly = false;
+        }
+    }
+
     internal static void MigrateQuietWeekend(AppSettings settings)
     {
         if (settings.LegacyQuietWeekend == true)

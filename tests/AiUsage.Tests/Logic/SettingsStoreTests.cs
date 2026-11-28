@@ -689,6 +689,20 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Validate_turns_a_retired_local_only_choice_into_an_account_that_is_not_read()
+    {
+        var (settings, _) = SettingsStore.Validate("""
+            {"providers": {"claude": {"localOnly": true}, "gemini": {"localOnly": true}, "codex": {"localOnly": true}}}
+            """);
+
+        Assert.True(settings!.Providers["claude"].ReadingOff);
+        Assert.False(settings.Providers["claude"].LocalOnly);
+        Assert.True(settings.Providers["gemini"].ReadingOff);
+        Assert.False(settings.Providers["codex"].ReadingOff);
+        Assert.True(settings.Providers["codex"].LocalOnly);
+    }
+
+    [Fact]
     public void Validate_replaces_unknown_zoom_and_statistics_choices_with_their_defaults()
     {
         var (settings, refusal) = SettingsStore.Validate(

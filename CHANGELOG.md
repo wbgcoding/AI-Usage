@@ -41,7 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The window opacity setting is gone: the widget is always fully opaque. The click-through overlay keeps its own fixed transparency.
 - The window level "On the desktop" is gone; a widget that used it opens as a normal window.
 - The widget no longer remembers a separate place for up to three display setups. It keeps one place and, when its monitor is gone, moves to the main one.
-- "Use local sources only" is gone for Claude: its session files on this PC hold no live percentages, so Claude always reads through its signed-in browser session. Codex keeps the switch.
+- "Use local sources only" is gone for Claude: its session files on this PC hold no live percentages, so Claude always reads through its signed-in browser session. Codex keeps the switch. A Claude account that had it on is now set to "Don't read this provider", so it starts no web read on its own.
 
 ### Fixed
 - A portable copy whose program file cannot be replaced now says so, instead of reporting a failed download.
