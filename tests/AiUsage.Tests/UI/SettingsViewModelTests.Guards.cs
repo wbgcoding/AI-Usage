@@ -16,7 +16,7 @@ public partial class SettingsViewModelTests
         public int Disables;
     }
 
-    private (SettingsViewModel Vm, AppSettings Settings) BuildWithAutostartProbe(AutostartProbe probe, AppSettings? settings = null)
+    private (SettingsViewModel Vm, AppSettings Settings) BuildWithAutostartProbe(AutostartProbe probe, AppSettings? settings = null, bool forIniApply = false)
     {
         settings ??= new AppSettings();
         var providers = new List<FakeProvider> { new("codex"), new("claude"), new("gemini"), new("copilot") };
@@ -29,7 +29,8 @@ public partial class SettingsViewModelTests
             applyLanguage: _ => { },
             loadThemeDictionary: LoadThemeFixture,
             showMessage: _ => { },
-            statsStore: new Stats.StatsStore(TempDirectory()));
+            statsStore: new Stats.StatsStore(TempDirectory()),
+            forIniApply: forIniApply);
         vm.ImportedPcsLoadTask.GetAwaiter().GetResult();
         return (vm, settings);
     }
@@ -60,7 +61,7 @@ public partial class SettingsViewModelTests
 
         var transientProbe = probe;
         var errors = SettingsIniApplier.Apply(text, settings, windowOpen ? open : null,
-            () => BuildWithAutostartProbe(transientProbe, settings).Vm);
+            () => BuildWithAutostartProbe(transientProbe, settings, forIniApply: true).Vm);
 
         Assert.Empty(errors);
         Assert.False(settings.ShowTooltips);
@@ -138,5 +139,19 @@ public partial class SettingsViewModelTests
 
         vm.IsBackupBusy = false;
         Assert.False(BackupActivity.IsBusy);
+    }
+
+    [Fact]
+    public void AViewModelOnlyForAnIniEditStartsNoBackgroundReads()
+    {
+        var (shown, _) = BuildWithAutostartProbe(new AutostartProbe());
+        var (transient, _) = BuildWithAutostartProbe(new AutostartProbe(), forIniApply: true);
+
+        Assert.NotSame(Task.CompletedTask, shown.ImportedPcsLoadTask);
+        Assert.NotSame(Task.CompletedTask, shown.HistorySizeLoadTask);
+        Assert.NotSame(Task.CompletedTask, shown.StatsIndexInfoLoadTask);
+        Assert.Same(Task.CompletedTask, transient.ImportedPcsLoadTask);
+        Assert.Same(Task.CompletedTask, transient.HistorySizeLoadTask);
+        Assert.Same(Task.CompletedTask, transient.StatsIndexInfoLoadTask);
     }
 }

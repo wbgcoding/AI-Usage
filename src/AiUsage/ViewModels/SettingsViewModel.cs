@@ -559,8 +559,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private bool quietHoursEndInvalid;
 
     /// <summary>Filled in from a background read once construction finishes - opening the window
-    /// never waits on disk. A fresh instance is created every time the window opens (see the class
-    /// summary), so this is naturally refreshed then, with no subscription needed.</summary>
+    /// never waits on disk. A fresh instance is created every time the window opens, so this is naturally refreshed then, with no subscription needed.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RetentionSummaryText))]
     private string historySizeText = "";
@@ -670,8 +669,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private void OnSigningOutChanged(object? sender, EventArgs e) => RemoveAccountCommand.NotifyCanExecuteChanged();
 
     public SettingsViewModel(MainViewModel main, AppSettings settings, SettingsStore store)
+        : this(main, settings, store, forIniApply: false)
+    {
+    }
+
+    /// <summary>With <paramref name="forIniApply"/> the instance only carries an edited settings.ini
+    /// into the running app and is disposed at once, so the machine list, the index size and the history
+    /// size, which only a shown window needs, are not read.</summary>
+    internal SettingsViewModel(MainViewModel main, AppSettings settings, SettingsStore store, bool forIniApply)
         : this(main, settings, store, AutostartService.IsEnabled, AutostartService.Enable, AutostartService.Disable,
-            LocalizationService.Instance.SetLanguage, LoadThemeDictionary)
+            LocalizationService.Instance.SetLanguage, LoadThemeDictionary, forIniApply: forIniApply)
     {
     }
 
@@ -698,9 +705,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Func<string, string, bool>? confirmRestore = null, Func<bool>? restartApp = null, Stats.StatsStore? statsStore = null,
         Func<string, bool>? removeMachine = null, Func<string, bool>? confirmRiskyFolder = null,
         Func<string, bool>? confirmReplaceOldCopy = null, Func<string?>? askForExtraFolder = null,
-        Func<string, CancellationToken, Task<(int FilesRead, int FilesAdded)>>? importFolderOnce = null)
+        Func<string, CancellationToken, Task<(int FilesRead, int FilesAdded)>>? importFolderOnce = null,
+        bool forIniApply = false)
     {
         Main = main;
+        _forIniApply = forIniApply;
         _askForExtraFolder = askForExtraFolder ?? ShowRealExtraFolderDialog;
         _importFolderOnce = importFolderOnce ?? ImportFolderOnSharedIndexer;
         _settings = settings;
@@ -796,7 +805,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Choice.Select(AttentionMaxAgeChoices, AttentionMaxAgeSelection(settings));
         RefreshForecastLeadChoices();
 
-        RebuildImportedPcs();
+        if (!_forIniApply)
+            RebuildImportedPcs();
         // Copies read from the shared folder add PCs while this window is open.
         _sharedFolderSync = Stats.SharedFolderSync.Shared;
         if (_sharedFolderSync is not null)
@@ -814,8 +824,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         // process-lifetime LocalizationService.Instance.
         LocalizationService.Instance.PropertyChanged += OnLocalizationChanged;
 
-        StartHistorySizeLoad();
+        if (!_forIniApply)
+            StartHistorySizeLoad();
     }
+
+    private readonly bool _forIniApply;
 
     public void Dispose()
     {
@@ -1216,7 +1229,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// the dropdown can never itself produce an out-of-range value, but going through
     /// <see cref="SettingsRanges.ClampAttentionMaxAgeMinutes"/> anyway keeps this the one path a
     /// future rung list could never bypass.</summary>
-    [RelayCommand]
     private void SetAttentionMaxAge(int hours)
     {
         Choice.Select(AttentionMaxAgeChoices, hours);
@@ -2426,7 +2438,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// Copies every preference <paramref name="source"/> carries into the live <see cref="AppSettings"/>
     /// and re-applies each one to the running app immediately, then saves - the one code path behind
     /// both <see cref="ResetToDefaults"/> (source is a brand new <see cref="AppSettings"/>) and
-    /// <see cref="ImportSettings"/> (source is whatever <see cref="SettingsStore.Validate"/> just
+    /// <see cref="ImportSettingsAsync"/> (source is whatever <see cref="SettingsStore.Validate"/> just
     /// accepted), so neither can leave the window and the settings file disagreeing with each other.
     /// <see cref="Models.AppSettings.Window"/> is deliberately never copied: a rectangle from a fresh
     /// default or from another machine is the one value that is certainly wrong for this one, so the

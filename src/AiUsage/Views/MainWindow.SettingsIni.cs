@@ -13,9 +13,9 @@ public partial class MainWindow
 
     /// <summary>A settings view model with the main window's reactions wired in: the one the settings
     /// window shows, and the short-lived one an ini edit applies through while that window is closed.</summary>
-    private SettingsViewModel CreateSettingsViewModel()
+    private SettingsViewModel CreateSettingsViewModel(bool forIniApply = false)
     {
-        var settingsViewModel = new SettingsViewModel(ViewModel, _settings, _settingsStore);
+        var settingsViewModel = new SettingsViewModel(ViewModel, _settings, _settingsStore, forIniApply);
         settingsViewModel.SettingsReplaced += (_, _) => _statsWindow?.ReloadFromSettings();
         settingsViewModel.StatsDisplayChanged += (_, _) => _statsWindow?.ApplyDisplaySettings();
         settingsViewModel.PropertyChanged += (_, e) =>
@@ -43,7 +43,7 @@ public partial class MainWindow
 
     private void ApplySettingsIni(string text)
     {
-        var errors = SettingsIniApplier.Apply(text, _settings, _settingsViewModel, CreateSettingsViewModel);
+        var errors = SettingsIniApplier.Apply(text, _settings, _settingsViewModel, () => CreateSettingsViewModel(forIniApply: true));
         _settingsStore.LogIniErrors(errors);
         ShowSettingsIniErrors(errors);
     }
