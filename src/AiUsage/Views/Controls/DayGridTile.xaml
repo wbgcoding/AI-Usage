@@ -39,7 +39,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="{Binding HeaderDisplayName}" FontFamily="{DynamicResource Font.Ui}"
                            FontSize="{StaticResource Font.Size.Title}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}"
-                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" controls:TrimmedToolTip.Enabled="True"/>
                 <TextBlock Grid.Column="1" FontFamily="{DynamicResource Font.Numeric}"
                            FontSize="{StaticResource Font.Size.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}"
                            Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" Margin="8,0,0,0"

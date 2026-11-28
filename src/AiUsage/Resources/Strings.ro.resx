@@ -362,6 +362,14 @@
   <data name="Settings.OpenLogsFolder" xml:space="preserve"><value>Deschide folderul de jurnale</value></data>
   <data name="Settings.Ini.Open" xml:space="preserve"><value>Deschide settings.ini</value></data>
   <data name="Tip.Settings.Ini.Open" xml:space="preserve"><value>Toate setările ca text, cu o scurtă explicație. Modificările se aplică în două secunde.</value></data>
+  <data name="Tip.Settings.Threshold.Agent" xml:space="preserve"><value>Contul pentru care se aplică acest prag.</value></data>
+  <data name="Tip.Settings.Threshold.Window" xml:space="preserve"><value>Fereastra de utilizare pentru care se aplică acest prag.</value></data>
+  <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Un nume propriu pentru acest cont, afișat lângă numele furnizorului pe dala sa.</value></data>
+  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Salvează setările, istoricul și indexul de tokeni într-un singur fișier zip.</value></data>
+  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Înlocuiește setările, istoricul și indexul de tokeni cu cele dintr-o copie de rezervă. Se aplică la următoarea pornire.</value></data>
+  <data name="Tip.Settings.Export" xml:space="preserve"><value>Salvează setările într-un fișier pe care îl poți importa pe alt PC.</value></data>
+  <data name="Tip.Settings.Import" xml:space="preserve"><value>Înlocuiește setările cu cele dintr-un fișier exportat. Poziția și dimensiunea ferestrei rămân neschimbate.</value></data>
+  <data name="Tip.Settings.Reset" xml:space="preserve"><value>Readuce toate setările la valorile implicite. Cere mai întâi confirmarea.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini rândul {0}: {1} ignorat, rămâne valoarea veche.</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>Salvează istoricul ca CSV…</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Fișierul nu a putut fi scris. Alege alt folder.</value></data>

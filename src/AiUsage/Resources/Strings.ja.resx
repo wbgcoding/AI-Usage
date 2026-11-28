@@ -350,6 +350,14 @@
   <data name="Settings.OpenLogsFolder" xml:space="preserve"><value>ログフォルダーを開く</value></data>
   <data name="Settings.Ini.Open" xml:space="preserve"><value>settings.ini を開く</value></data>
   <data name="Tip.Settings.Ini.Open" xml:space="preserve"><value>すべての設定を短い説明付きのテキストで表示します。変更は 2 秒以内に反映されます。</value></data>
+  <data name="Tip.Settings.Threshold.Agent" xml:space="preserve"><value>このしきい値を適用するアカウント。</value></data>
+  <data name="Tip.Settings.Threshold.Window" xml:space="preserve"><value>このしきい値を適用する使用量の期間。</value></data>
+  <data name="Tip.Settings.AccountName" xml:space="preserve"><value>このアカウントの独自の名前。タイルのプロバイダー名の横に表示されます。</value></data>
+  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>設定、履歴、トークンインデックスを 1 つの zip ファイルに保存します。</value></data>
+  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>設定、履歴、トークンインデックスをバックアップの内容で置き換えます。次回の起動時に適用されます。</value></data>
+  <data name="Tip.Settings.Export" xml:space="preserve"><value>設定をファイルに保存します。別の PC でインポートできます。</value></data>
+  <data name="Tip.Settings.Import" xml:space="preserve"><value>設定をエクスポートしたファイルの内容で置き換えます。ウィンドウの位置とサイズはそのままです。</value></data>
+  <data name="Tip.Settings.Reset" xml:space="preserve"><value>すべての設定を既定値に戻します。実行前に確認します。</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini の {0} 行目: {1} は無視され、以前の値のままです。</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>履歴をCSVで保存…</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>ファイルを書き込めませんでした。別のフォルダーを選んでください。</value></data>

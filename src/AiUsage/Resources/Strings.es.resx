@@ -356,6 +356,14 @@
   <data name="Settings.OpenLogsFolder" xml:space="preserve"><value>Abrir carpeta de registros</value></data>
   <data name="Settings.Ini.Open" xml:space="preserve"><value>Abrir settings.ini</value></data>
   <data name="Tip.Settings.Ini.Open" xml:space="preserve"><value>Todos los ajustes como texto con una nota breve. Los cambios se aplican en dos segundos.</value></data>
+  <data name="Tip.Settings.Threshold.Agent" xml:space="preserve"><value>La cuenta a la que se aplica este umbral.</value></data>
+  <data name="Tip.Settings.Threshold.Window" xml:space="preserve"><value>La ventana de uso a la que se aplica este umbral.</value></data>
+  <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Un nombre propio para esta cuenta, junto al nombre del proveedor en su tarjeta.</value></data>
+  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Guarda tus ajustes, el historial y el índice de tokens en un archivo zip.</value></data>
+  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Sustituye tus ajustes, el historial y el índice de tokens por los de una copia de seguridad. Se aplica en el próximo inicio.</value></data>
+  <data name="Tip.Settings.Export" xml:space="preserve"><value>Guarda tus ajustes en un archivo que puedes importar en otro PC.</value></data>
+  <data name="Tip.Settings.Import" xml:space="preserve"><value>Sustituye tus ajustes por los de un archivo exportado. La posición y el tamaño de la ventana se mantienen.</value></data>
+  <data name="Tip.Settings.Reset" xml:space="preserve"><value>Restablece todos los ajustes a sus valores predeterminados. Pregunta antes.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini línea {0}: {1} ignorado, se mantiene el valor anterior.</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>Guardar historial como CSV…</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>No se pudo escribir el archivo. Elige otra carpeta.</value></data>

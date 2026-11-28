@@ -350,6 +350,14 @@
   <data name="Settings.OpenLogsFolder" xml:space="preserve"><value>Günlük klasörünü aç</value></data>
   <data name="Settings.Ini.Open" xml:space="preserve"><value>settings.ini dosyasını aç</value></data>
   <data name="Tip.Settings.Ini.Open" xml:space="preserve"><value>Tüm ayarlar kısa bir açıklamayla metin olarak. Değişiklikler iki saniye içinde uygulanır.</value></data>
+  <data name="Tip.Settings.Threshold.Agent" xml:space="preserve"><value>Bu eşiğin uygulandığı hesap.</value></data>
+  <data name="Tip.Settings.Threshold.Window" xml:space="preserve"><value>Bu eşiğin uygulandığı kullanım penceresi.</value></data>
+  <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Bu hesap için kendi adınız; kutucuğunda sağlayıcı adının yanında görünür.</value></data>
+  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Ayarlarınızı, geçmişi ve token dizinini tek bir zip dosyasına kaydeder.</value></data>
+  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Ayarlarınızı, geçmişi ve token dizinini bir yedektekilerle değiştirir. Bir sonraki başlatmada uygulanır.</value></data>
+  <data name="Tip.Settings.Export" xml:space="preserve"><value>Ayarlarınızı başka bir bilgisayarda içe aktarabileceğiniz bir dosyaya kaydeder.</value></data>
+  <data name="Tip.Settings.Import" xml:space="preserve"><value>Ayarlarınızı dışa aktarılmış bir dosyadakilerle değiştirir. Pencere konumu ve boyutu aynı kalır.</value></data>
+  <data name="Tip.Settings.Reset" xml:space="preserve"><value>Tüm ayarları varsayılan değerlerine döndürür. Önce onay ister.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini satır {0}: {1} yok sayıldı, eski değer kalıyor.</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>Geçmişi CSV olarak kaydet…</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Dosya yazılamadı. Başka bir klasör seç.</value></data>

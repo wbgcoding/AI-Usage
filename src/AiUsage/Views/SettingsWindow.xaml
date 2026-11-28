@@ -809,9 +809,9 @@
                                              with its sign-in that does not fit half puts the window list below. -->
                                         <controls:HalfWidthWrapPanel Grid.Column="0" Margin="0,0,8,0">
                                             <ComboBox ItemsSource="{Binding Agents}" SelectedItem="{Binding SelectedAgent, Mode=TwoWay}"
-                                                      AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Agent]}"/>
+                                                      AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Agent]}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Threshold.Agent]}"/>
                                             <ComboBox ItemsSource="{Binding Windows}" SelectedItem="{Binding SelectedWindow, Mode=TwoWay}"
-                                                      AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Window]}" MinWidth="120"/>
+                                                      AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Threshold.Window]}" MinWidth="120" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Threshold.Window]}"/>
                                         </controls:HalfWidthWrapPanel>
                                         <Button Grid.Column="1" Command="{Binding RemoveCommand}" VerticalAlignment="Top"
                                                 Style="{StaticResource AiUsageQuietButton}" Padding="8,4" MinWidth="0" Cursor="Hand"
@@ -882,7 +882,7 @@
                                                    VerticalAlignment="Center" Margin="0,0,8,0"/>
                                         <TextBox x:Name="AccountNameBox" Grid.Column="1" MaxLength="24"
                                                  Text="{Binding AccountName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                                                 AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AccountName]}"/>
+                                                 AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AccountName]}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.AccountName]}"/>
                                         <!-- The hint shows while the box is empty and never takes a click. -->
                                         <TextBlock Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
                                                    Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AccountName.Hint]}"
@@ -1124,7 +1124,7 @@
                                             Command="{Binding DataContext.RemoveImportedPcCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                             CommandParameter="{Binding Id}"/>
                                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                               FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"/>
+                                               FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}" controls:TrimmedToolTip.Enabled="True"/>
                                 </DockPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -1311,8 +1311,8 @@
                             <ColumnDefinition Width="8"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Button Grid.Row="0" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Create]}" Style="{StaticResource SystemAction}" Command="{Binding CreateBackupCommand}"/>
-                        <Button Grid.Row="0" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Restore]}" Style="{StaticResource SystemAction}" Command="{Binding RestoreBackupCommand}"/>
+                        <Button Grid.Row="0" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Create]}" Style="{StaticResource SystemAction}" Command="{Binding CreateBackupCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.Create]}"/>
+                        <Button Grid.Row="0" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Restore]}" Style="{StaticResource SystemAction}" Command="{Binding RestoreBackupCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.Restore]}"/>
                     </Grid>
 
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Transfer.Heading]}" Style="{StaticResource FieldLabel}"/>
@@ -1326,9 +1326,9 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <Button Grid.Row="0" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Export]}" Style="{StaticResource SystemAction}" Command="{Binding ExportSettingsCommand}"/>
-                        <Button Grid.Row="0" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Import]}" Style="{StaticResource SystemAction}" Command="{Binding ImportSettingsCommand}"/>
-                        <Button Grid.Row="1" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ResetShort]}" Style="{StaticResource SystemAction}" Click="ResetSettings_Click"/>
+                        <Button Grid.Row="0" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Export]}" Style="{StaticResource SystemAction}" Command="{Binding ExportSettingsCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Export]}"/>
+                        <Button Grid.Row="0" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Import]}" Style="{StaticResource SystemAction}" Command="{Binding ImportSettingsCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Import]}"/>
+                        <Button Grid.Row="1" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ResetShort]}" Style="{StaticResource SystemAction}" Click="ResetSettings_Click" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Reset]}"/>
                     </Grid>
                 </StackPanel>
             </Border>

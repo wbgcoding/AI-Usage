@@ -350,6 +350,14 @@
   <data name="Settings.OpenLogsFolder" xml:space="preserve"><value>打开日志文件夹</value></data>
   <data name="Settings.Ini.Open" xml:space="preserve"><value>打开 settings.ini</value></data>
   <data name="Tip.Settings.Ini.Open" xml:space="preserve"><value>以文本形式列出所有设置并附简短说明。更改会在两秒内生效。</value></data>
+  <data name="Tip.Settings.Threshold.Agent" xml:space="preserve"><value>此阈值适用的账户。</value></data>
+  <data name="Tip.Settings.Threshold.Window" xml:space="preserve"><value>此阈值适用的用量窗口。</value></data>
+  <data name="Tip.Settings.AccountName" xml:space="preserve"><value>为此账户自定的名称，显示在其磁贴上的提供商名称旁边。</value></data>
+  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>将设置、历史记录和令牌索引保存到一个 zip 文件中。</value></data>
+  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>用备份中的内容替换设置、历史记录和令牌索引。下次启动时生效。</value></data>
+  <data name="Tip.Settings.Export" xml:space="preserve"><value>将设置保存到文件中，可在另一台电脑上导入。</value></data>
+  <data name="Tip.Settings.Import" xml:space="preserve"><value>用导出文件中的设置替换当前设置。窗口位置和大小保持不变。</value></data>
+  <data name="Tip.Settings.Reset" xml:space="preserve"><value>将所有设置恢复为默认值。操作前会先确认。</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini 第 {0} 行：{1} 已忽略，保留原值。</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>将历史另存为 CSV…</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>无法写入文件。请选择其他文件夹。</value></data>

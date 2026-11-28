@@ -355,6 +355,14 @@
   <data name="Settings.OpenLogsFolder" xml:space="preserve"><value>Protokollordner öffnen</value></data>
   <data name="Settings.Ini.Open" xml:space="preserve"><value>settings.ini öffnen</value></data>
   <data name="Tip.Settings.Ini.Open" xml:space="preserve"><value>Alle Einstellungen als Text mit kurzer Erklärung. Änderungen gelten nach zwei Sekunden.</value></data>
+  <data name="Tip.Settings.Threshold.Agent" xml:space="preserve"><value>Das Konto, für das diese Schwelle gilt.</value></data>
+  <data name="Tip.Settings.Threshold.Window" xml:space="preserve"><value>Das Nutzungsfenster, für das diese Schwelle gilt.</value></data>
+  <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Ein eigener Name für dieses Konto, auf seiner Kachel neben dem Anbieternamen.</value></data>
+  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Speichert Einstellungen, Verlauf und Token-Index in einer ZIP-Datei.</value></data>
+  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Ersetzt Einstellungen, Verlauf und Token-Index durch die einer Sicherung. Gilt ab dem nächsten Start.</value></data>
+  <data name="Tip.Settings.Export" xml:space="preserve"><value>Speichert die Einstellungen in eine Datei, die du auf einem anderen PC importieren kannst.</value></data>
+  <data name="Tip.Settings.Import" xml:space="preserve"><value>Ersetzt die Einstellungen durch die einer exportierten Datei. Fensterposition und -größe bleiben.</value></data>
+  <data name="Tip.Settings.Reset" xml:space="preserve"><value>Setzt alle Einstellungen auf ihre Standardwerte zurück. Fragt vorher nach.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini Zeile {0}: {1} ignoriert, der alte Wert bleibt.</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>Verlauf als CSV speichern…</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Die Datei konnte nicht geschrieben werden. Wähle einen anderen Ordner.</value></data>
