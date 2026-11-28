@@ -31,7 +31,8 @@ internal sealed record GitHubAccount(string Host, string Login, bool Active);
 /// asks <c>gh</c> as its own active user, so the app never sees that account's token. A further
 /// account takes its token from <c>gh auth token --user</c>, held in memory for the one request only
 /// and handed to the child process as <c>GH_TOKEN</c>, never in its arguments; it is never logged
-/// and never written to a file. Never throws.
+/// and never written to a file. Never throws, except an <see cref="OperationCanceledException"/>
+/// for the caller's own cancellation.
 /// </summary>
 internal static partial class GitHubCliUsage
 {
