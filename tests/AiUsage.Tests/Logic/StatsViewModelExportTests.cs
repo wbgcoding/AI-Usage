@@ -91,11 +91,12 @@ public class StatsViewModelExportTests
     }
 
     [Fact]
-    public void A_provider_filter_narrows_the_file_to_that_provider()
+    public async Task A_provider_filter_narrows_the_file_to_that_provider()
     {
         var probe = new Probe();
         var viewModel = Create(probe, StatsExportChoice.Default);
         viewModel.SetProviderCommand.Execute("codex");
+        await viewModel.LastRebuild;
 
         viewModel.ExportCommand.Execute(null);
 
@@ -105,11 +106,12 @@ public class StatsViewModelExportTests
     }
 
     [Fact]
-    public void A_model_filter_narrows_the_file_to_that_model()
+    public async Task A_model_filter_narrows_the_file_to_that_model()
     {
         var probe = new Probe();
         var viewModel = Create(probe, StatsExportChoice.Default);
         viewModel.ToggleFilter(StatsFilterKind.Model, ModelDisplayNames.Resolve("claude-sonnet-4-5"));
+        await viewModel.LastRebuild;
 
         viewModel.ExportCommand.Execute(null);
 
@@ -119,11 +121,12 @@ public class StatsViewModelExportTests
     }
 
     [Fact]
-    public void A_project_filter_narrows_the_file_to_that_project()
+    public async Task A_project_filter_narrows_the_file_to_that_project()
     {
         var probe = new Probe();
         var viewModel = Create(probe, StatsExportChoice.Default);
         viewModel.ToggleFilter(StatsFilterKind.Project, StatsAggregator.ProjectKey("projB"));
+        await viewModel.LastRebuild;
 
         viewModel.ExportCommand.Execute(null);
 

@@ -478,12 +478,14 @@ public class StatsForecastViewModelTests
         using (directory)
         {
             viewModel.SetProviderCommand.Execute("codex");
+            await viewModel.LastRebuild;
             await viewModel.ForecastRefreshForTest;
             Assert.Equal("codex", viewModel.SelectedForecastProvider);
             Assert.Single(viewModel.ForecastButtons);
             Assert.False(viewModel.HasForecastChoice);
 
             viewModel.SetProviderCommand.Execute("");
+            await viewModel.LastRebuild;
             await viewModel.ForecastRefreshForTest;
             Assert.Equal("claude", viewModel.SelectedForecastProvider);
             Assert.True(viewModel.HasForecastChoice);
@@ -498,6 +500,7 @@ public class StatsForecastViewModelTests
         {
             viewModel.ForecastButtons[0].IsChecked = true;
             viewModel.SetProviderCommand.Execute("claude,codex");
+            await viewModel.LastRebuild;
             await viewModel.ForecastRefreshForTest;
             viewModel.ForecastButtons[1].IsChecked = true;
             Assert.Equal("codex", viewModel.SelectedForecastProvider);
@@ -511,14 +514,17 @@ public class StatsForecastViewModelTests
         using (directory)
         {
             viewModel.SetProviderCommand.Execute("gemini");
+            await viewModel.LastRebuild;
             await viewModel.ForecastRefreshForTest;
             Assert.False(viewModel.HasForecast);
 
             viewModel.SetProviderCommand.Execute("claude");
+            await viewModel.LastRebuild;
             await viewModel.ForecastRefreshForTest;
             Assert.True(viewModel.HasForecast);
 
             viewModel.SetProviderCommand.Execute("");
+            await viewModel.LastRebuild;
             await viewModel.ForecastRefreshForTest;
             Assert.True(viewModel.HasForecast);
         }

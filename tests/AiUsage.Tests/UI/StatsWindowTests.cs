@@ -885,6 +885,50 @@ public class StatsWindowTests
     }
 
     [Fact]
+    public void A_filter_clicked_during_the_first_rebuild_runs_off_the_window_thread_and_wins()
+    {
+        using var directory = TestPaths.CreateDisposableDirectory("stats-first-load-filter");
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var viewModel = new StatsViewModel(new StatsStore(directory))
+        {
+            LoadRecords = () => [new StatsRecord("claude", today, "modelA", "projA", 100, 0, 0, 0),
+                new StatsRecord("codex", today, "modelB", "projB", 200, 0, 0, 0)],
+        };
+        using var release = new ManualResetEventSlim();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var windowThread = Environment.CurrentManagedThreadId;
+        var filterThread = windowThread;
+        viewModel.BeforeAggregate = _ =>
+        {
+            if (entered.TrySetResult())
+                release.Wait(TimeSpan.FromSeconds(10));
+            else
+                filterThread = Environment.CurrentManagedThreadId;
+        };
+
+        PumpUntilDone(async () =>
+        {
+            var first = viewModel.RecomputeAsync();
+            try
+            {
+                await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                viewModel.ToggleFilter(StatsFilterKind.Project, "projA");
+                await viewModel.LastRebuild;
+                Assert.NotEqual(windowThread, filterThread);
+                Assert.Equal(100, viewModel.PeriodTotalRaw);
+                Assert.False(first.IsCompleted);
+            }
+            finally
+            {
+                release.Set();
+                await first;
+            }
+
+            Assert.Equal(100, viewModel.PeriodTotalRaw);
+        });
+    }
+
+    [Fact]
     public void A_ready_snapshot_fills_the_opening_window_without_reading_the_store()
     {
         RunInWindow(null, (window, _) =>
@@ -900,7 +944,11 @@ public class StatsWindowTests
             var today = DateOnly.FromDateTime(DateTime.Now);
             viewModel.TakeSnapshot = () => new StatsDataSnapshot([new StatsRecord("claude", today, "modelA", "projA", 100, 50, 0, 0)], []);
 
-            Assert.True(viewModel.TryShowSnapshot());
+            PumpUntilDone(async () =>
+            {
+                Assert.True(viewModel.TryShowSnapshot());
+                await viewModel.LastRebuild;
+            });
 
             Assert.NotEmpty(viewModel.Bars);
             Assert.Equal(0, reads);

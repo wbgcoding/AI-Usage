@@ -10,7 +10,7 @@ namespace AiUsage.Tests;
 public class StatsViewModelLanguageTests
 {
     [Fact]
-    public void ALanguageSwitchRebuildsTheChoiceLabelsAndTheTextsTheViewModelComposes()
+    public async Task ALanguageSwitchRebuildsTheChoiceLabelsAndTheTextsTheViewModelComposes()
     {
         var loc = LocalizationService.Instance;
         // The suite's ambient language is German; exactly that is put back afterwards.
@@ -28,6 +28,7 @@ public class StatsViewModelLanguageTests
 
             loc.SetLanguage("de");
             viewModel.RefreshLanguage();
+            await viewModel.LastRebuild;
 
             Assert.NotEqual(rangeBefore, viewModel.RangeChoices[0].Label);
             Assert.NotEqual(headBefore, viewModel.SelectedDayHeadText);

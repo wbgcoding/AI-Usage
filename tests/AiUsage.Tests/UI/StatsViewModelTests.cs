@@ -1155,6 +1155,7 @@ public class StatsViewModelTests
         var providerBars = viewModel.Bars.Select(bar => bar.Label + ":" + string.Join(",", bar.StackedValues)).ToList();
 
         viewModel.SelectedColorByChoice = viewModel.ColorByChoices.Single(choice => choice.Value == StatsColorBy.Model);
+        await viewModel.LastRebuild;
 
         Assert.True(viewModel.IsModelStack);
         Assert.InRange(viewModel.ChartSeries.Count, 2, 7);
@@ -1172,6 +1173,7 @@ public class StatsViewModelTests
         var viewModel = HeatmapViewModel(new StatsStore(dataDir));
         await viewModel.SetGroupingCommand.ExecuteAsync(StatsGrouping.WeekdayHour);
         viewModel.SelectedColorByChoice = viewModel.ColorByChoices.Single(choice => choice.Value == StatsColorBy.Model);
+        await viewModel.LastRebuild;
 
         var ringColorByLabel = new Dictionary<string, Color>();
         var rankByProvider = new Dictionary<string, int>();
@@ -1208,11 +1210,13 @@ public class StatsViewModelTests
         await viewModel.SetGroupingCommand.ExecuteAsync(StatsGrouping.WeekdayHour);
 
         viewModel.SelectedColorByChoice = viewModel.ColorByChoices.Single(choice => choice.Value == StatsColorBy.Agent);
+        await viewModel.LastRebuild;
 
         Assert.Equal(["cat:0", "cat:1"], viewModel.ChartSeries.Select(series => series.ColorKey).ToArray());
         Assert.Contains("cat:1", viewModel.HeatmapLeaderKeys);
 
         viewModel.SelectedColorByChoice = viewModel.ColorByChoices.Single(choice => choice.Value == StatsColorBy.Provider);
+        await viewModel.LastRebuild;
         Assert.Equal(StatsAggregator.StackedProviderOrder, viewModel.ChartSeries.Select(series => series.ColorKey).ToArray());
 
         await viewModel.SetGroupingCommand.ExecuteAsync(StatsGrouping.Model);
@@ -1239,6 +1243,7 @@ public class StatsViewModelTests
         Assert.Equal(3, viewModel.Bars[^1].StackedValues.Count);
 
         viewModel.SelectedColorByChoice = viewModel.ColorByChoices.Single(choice => choice.Value == StatsColorBy.Model);
+        await viewModel.LastRebuild;
 
         Assert.True(viewModel.IsModelStack);
         Assert.Equal(new[] { "modelA", "modelB" }.Select(ModelDisplayNames.Resolve).ToArray(), viewModel.ChartSeries.Select(series => series.Label).ToArray());
@@ -1255,6 +1260,7 @@ public class StatsViewModelTests
         Assert.True(viewModel.IsModelStack);
 
         viewModel.SetColorByCommand.Execute(StatsColorBy.Provider);
+        await viewModel.LastRebuild;
         Assert.Equal(["claude", "codex", "gemini"], viewModel.ChartSeries.Select(series => series.ColorKey).ToArray());
     }
 
@@ -1371,12 +1377,13 @@ public class StatsViewModelTests
     }
 
     [Fact]
-    public void ARestoredCustomRangeIsClampedToo()
+    public async Task ARestoredCustomRangeIsClampedToo()
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-viewmodel-restore-clamp");
         var viewModel = StatsVm.Create(new StatsStore(dataDir));
 
         viewModel.RestoreSelection("Custom", null, null, DateOnly.MinValue, DateOnly.MaxValue);
+        await viewModel.LastRebuild;
 
         Assert.Equal((new DateOnly(2000, 1, 1), DateOnly.FromDateTime(DateTime.Now)), viewModel.CustomPeriod);
     }
@@ -1476,12 +1483,13 @@ public class StatsViewModelTests
     }
 
     [Fact]
-    public void RestoreSelectionTakesUpWhatTheWindowWasLeftOn()
+    public async Task RestoreSelectionTakesUpWhatTheWindowWasLeftOn()
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-viewmodel-restore");
         var viewModel = StatsVm.Create(new StatsStore(dataDir));
 
         viewModel.RestoreSelection("Custom", "Week", "Model", new DateOnly(2026, 9, 30), new DateOnly(2026, 9, 1));
+        await viewModel.LastRebuild;
 
         Assert.Equal("Custom", viewModel.SelectedRange);
         Assert.Equal(StatsGrouping.Week, viewModel.SelectedGrouping);
@@ -1496,12 +1504,13 @@ public class StatsViewModelTests
     [InlineData("Decade", "Sideways", "Rainbow")]
     [InlineData("Custom", "Day", "Provider")] // a custom range without its two days
     [InlineData(null, null, null)]
-    public void RestoreSelectionKeepsTheDefaultsForAnythingItDoesNotKnow(string? range, string? grouping, string? colorBy)
+    public async Task RestoreSelectionKeepsTheDefaultsForAnythingItDoesNotKnow(string? range, string? grouping, string? colorBy)
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-viewmodel-restore-unknown");
         var viewModel = StatsVm.Create(new StatsStore(dataDir));
 
         viewModel.RestoreSelection(range, grouping, colorBy, null, null);
+        await viewModel.LastRebuild;
 
         Assert.Equal("Week", viewModel.SelectedRange);
         Assert.Equal(StatsGrouping.Day, viewModel.SelectedGrouping);
@@ -1732,7 +1741,7 @@ public class StatsViewModelCaptionTests
 
     // Codex tokens carry no subagent role, so this card's own count stays out of the per-active-day tests above.
     [Fact]
-    public void SubagentShareCardShowsTheShareOfClaudeTokensAndHidesWithoutClaudeTokens()
+    public async Task SubagentShareCardShowsTheShareOfClaudeTokensAndHidesWithoutClaudeTokens()
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-viewmodel-subagent-share");
         var store = new StatsStore(dataDir);
@@ -1756,6 +1765,7 @@ public class StatsViewModelCaptionTests
 
             LocalizationService.Instance.SetLanguage("de");
             viewModel.RefreshLanguage();
+            await viewModel.LastRebuild;
             Assert.Equal("25 %", viewModel.SubagentShareText);
             Assert.Equal("der Claude-Token", viewModel.SubagentShareCaption);
         }
@@ -1775,7 +1785,7 @@ public class StatsViewModelCaptionTests
     }
 
     [Fact]
-    public void ColoringByAgentStacksTheColumnsIntoMainAndSubagent()
+    public async Task ColoringByAgentStacksTheColumnsIntoMainAndSubagent()
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-viewmodel-color-agent");
         var store = new StatsStore(dataDir);
@@ -1787,6 +1797,7 @@ public class StatsViewModelCaptionTests
         var viewModel = StatsVm.Create(store);
 
         viewModel.SelectedColorByChoice = viewModel.ColorByChoices.Single(choice => choice.Value == StatsColorBy.Agent);
+        await viewModel.LastRebuild;
 
         Assert.True(viewModel.IsAgentStack);
         Assert.False(viewModel.IsModelStack);
@@ -1795,6 +1806,7 @@ public class StatsViewModelCaptionTests
         Assert.Equal(1000, viewModel.Bars.Sum(bar => bar.StackedValues.Sum()));
 
         viewModel.SetColorByCommand.Execute(StatsColorBy.Provider);
+        await viewModel.LastRebuild;
         Assert.False(viewModel.IsAgentStack);
         Assert.Equal(["claude", "codex", "gemini"], viewModel.ChartSeries.Select(series => series.ColorKey).ToArray());
     }
@@ -1819,6 +1831,7 @@ public class StatsViewModelCaptionTests
         Assert.Equal(1300, viewModel.Bars.Sum(bar => bar.StackedValues.Sum()));
 
         viewModel.SetProviderCommand.Execute("codex");
+        await viewModel.LastRebuild;
 
         Assert.Equal("codex", viewModel.SelectedProvider);
         Assert.Equal(["codex"], viewModel.ProviderChoices.Where(choice => choice.IsChecked).Select(choice => choice.Value));
@@ -1832,6 +1845,7 @@ public class StatsViewModelCaptionTests
         Assert.Single(viewModel.Rows);
 
         viewModel.SetProviderCommand.Execute("");
+        await viewModel.LastRebuild;
         Assert.Equal(1300L, viewModel.Rows.Sum(row => row.TotalTokens));
     }
 
@@ -1850,21 +1864,24 @@ public class StatsViewModelCaptionTests
         Assert.Equal(2, viewModel.SessionRows.Count);
 
         viewModel.SetProviderCommand.Execute("codex");
+        await viewModel.LastRebuild;
 
         Assert.Single(viewModel.SessionRows);
         Assert.Equal((200L).ToString("N0", CultureInfo.CurrentCulture), viewModel.SessionRows[0].Tokens);
     }
 
     [Fact]
-    public void ARestoredProviderIsKeptAndAnUnknownOneFallsBackToAllProviders()
+    public async Task ARestoredProviderIsKeptAndAnUnknownOneFallsBackToAllProviders()
     {
         var viewModel = TwoProviderViewModel("stats-viewmodel-provider-restore");
         viewModel.RestoreSelection(null, null, null, null, null, "codex");
+        await viewModel.LastRebuild;
         Assert.Equal("codex", viewModel.SelectedProvider);
         Assert.Equal(300, viewModel.Bars.Sum(bar => bar.StackedValues.Sum()));
 
         var other = TwoProviderViewModel("stats-viewmodel-provider-restore-unknown");
         other.RestoreSelection(null, null, null, null, null, "copilot");
+        await other.LastRebuild;
         Assert.Equal("", other.SelectedProvider);
     }
 
@@ -1884,7 +1901,7 @@ public class StatsViewModelCaptionTests
     }
 
     [Fact]
-    public void TwoSelectedProvidersFilterTheFiguresTogetherAndComeBackFromTheStoredText()
+    public async Task TwoSelectedProvidersFilterTheFiguresTogetherAndComeBackFromTheStoredText()
     {
         var viewModel = TwoProviderViewModel("stats-viewmodel-provider-two");
         var changed = new List<string?>();
@@ -1892,6 +1909,7 @@ public class StatsViewModelCaptionTests
 
         viewModel.SetProviderCommand.Execute("codex");
         viewModel.ToggleProviderCommand.Execute("claude");
+        await viewModel.LastRebuild;
 
         Assert.Equal("claude,codex", viewModel.SelectedProvider);
         Assert.Contains(nameof(StatsViewModel.SelectedProvider), changed);
@@ -1900,29 +1918,33 @@ public class StatsViewModelCaptionTests
 
         var restored = TwoProviderViewModel("stats-viewmodel-provider-two-restore");
         restored.RestoreSelection(null, null, null, null, null, viewModel.SelectedProvider);
+        await restored.LastRebuild;
         Assert.Equal(["claude", "codex"], restored.SelectedProviders);
         Assert.Equal(1300, restored.Bars.Sum(bar => bar.StackedValues.Sum()));
 
         // An old value with a single id reads as that one provider.
         var old = TwoProviderViewModel("stats-viewmodel-provider-old");
         old.RestoreSelection(null, null, null, null, null, "codex");
+        await old.LastRebuild;
         Assert.Equal(["codex"], old.SelectedProviders);
         Assert.Equal(300, old.Bars.Sum(bar => bar.StackedValues.Sum()));
     }
 
     [Fact]
-    public void ClickingPillsSwitchesProvidersOffAndOnAndSwitchingAllOnMeansAll()
+    public async Task ClickingPillsSwitchesProvidersOffAndOnAndSwitchingAllOnMeansAll()
     {
         var viewModel = TwoProviderViewModel("stats-viewmodel-provider-all");
         Assert.All(viewModel.ProviderChoices, choice => Assert.True(choice.IsChecked));
 
         // From "all", a click switches that one off and keeps the others.
         viewModel.ToggleProviderCommand.Execute("gemini");
+        await viewModel.LastRebuild;
         Assert.Equal(["claude", "codex"], viewModel.SelectedProviders);
         Assert.Equal(["claude", "codex"], viewModel.ProviderChoices.Where(choice => choice.IsChecked).Select(choice => choice.Value));
         Assert.Equal(1300, viewModel.Bars.Sum(bar => bar.StackedValues.Sum()));
 
         viewModel.ToggleProviderCommand.Execute("claude");
+        await viewModel.LastRebuild;
         Assert.Equal(["codex"], viewModel.SelectedProviders);
         Assert.Equal(300, viewModel.Bars.Sum(bar => bar.StackedValues.Sum()));
 
@@ -1939,6 +1961,7 @@ public class StatsViewModelCaptionTests
         viewModel.ToggleProviderCommand.Execute("claude");
         Assert.Equal(["claude", "codex"], viewModel.SelectedProviders);
         viewModel.ToggleProviderCommand.Execute("gemini");
+        await viewModel.LastRebuild;
         Assert.Empty(viewModel.SelectedProviders);
         Assert.Equal("", viewModel.SelectedProvider);
         Assert.False(viewModel.HasProviderFilter);
@@ -2025,6 +2048,7 @@ public class StatsViewModelCaptionTests
         await viewModel.LastProjectColorRefresh;
         var opus = viewModel.Rows[0];
         viewModel.ToggleFilter(opus.FilterKind, opus.FilterKey);
+        await viewModel.LastRebuild;
         await viewModel.LastProjectColorRefresh;
 
         Assert.True(viewModel.HasModelFilter);
@@ -2039,6 +2063,7 @@ public class StatsViewModelCaptionTests
         Assert.Equal(1000, viewModel.TopProjectRows.Sum(row => row.Total));
 
         viewModel.ToggleFilter(StatsFilterKind.Model, opus.FilterKey);
+        await viewModel.LastRebuild;
 
         Assert.False(viewModel.HasModelFilter);
         Assert.Equal(3, viewModel.Rows.Count);
@@ -2050,6 +2075,7 @@ public class StatsViewModelCaptionTests
     {
         var viewModel = ThreeModelViewModel("stats-viewmodel-project-filter");
         viewModel.ActivateTopProject(0);
+        await viewModel.LastRebuild;
 
         Assert.True(viewModel.HasProjectFilter);
         Assert.Equal("C:/Projects/One", viewModel.SelectedProjectFilter, ignoreCase: true);
@@ -2057,22 +2083,25 @@ public class StatsViewModelCaptionTests
         Assert.Single(viewModel.TopProjectRows);
 
         viewModel.SetProviderCommand.Execute("codex");
+        await viewModel.LastRebuild;
         Assert.Equal(300, viewModel.PeriodTotalRaw);
 
         viewModel.SetProviderCommand.Execute("");
         await viewModel.SetGroupingCommand.ExecuteAsync(StatsGrouping.Model);
         viewModel.ToggleFilter(StatsFilterKind.Model, viewModel.Rows[0].FilterKey);
+        await viewModel.LastRebuild;
         Assert.Equal(1000, viewModel.PeriodTotalRaw);
         Assert.True(viewModel.HasAnyFilter);
 
         viewModel.ClearProjectFilterCommand.Execute(null);
         viewModel.ClearModelFilterCommand.Execute(null);
+        await viewModel.LastRebuild;
         Assert.False(viewModel.HasAnyFilter);
         Assert.Equal(1700, viewModel.PeriodTotalRaw);
     }
 
     [Fact]
-    public void TheNoProjectFilterSurvivesALanguageSwitch()
+    public async Task TheNoProjectFilterSurvivesALanguageSwitch()
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-viewmodel-noproject-language");
         var store = new StatsStore(dataDir);
@@ -2089,11 +2118,13 @@ public class StatsViewModelCaptionTests
             Assert.True(index >= 0);
 
             viewModel.ActivateTopProject(index);
+            await viewModel.LastRebuild;
             Assert.Equal(500, viewModel.PeriodTotalRaw);
             Assert.Equal("Project: No project", viewModel.ProjectFilterText);
 
             LocalizationService.Instance.SetLanguage("de");
             viewModel.RefreshLanguage();
+            await viewModel.LastRebuild;
 
             Assert.True(viewModel.HasProjectFilter);
             Assert.Equal(500, viewModel.PeriodTotalRaw);
@@ -2101,6 +2132,7 @@ public class StatsViewModelCaptionTests
 
             // The row of the new language lifts the filter again.
             viewModel.ActivateTopProject(viewModel.TopProjectRows.ToList().FindIndex(row => row.FullPath == "Ohne Projekt"));
+            await viewModel.LastRebuild;
             Assert.False(viewModel.HasProjectFilter);
             Assert.Equal(600, viewModel.PeriodTotalRaw);
         }
@@ -2121,15 +2153,18 @@ public class StatsViewModelCaptionTests
         await viewModel.SetGroupingCommand.ExecuteAsync(StatsGrouping.Project);
         Assert.True(viewModel.BarsFilterable);
         viewModel.ActivateBar(0);
+        await viewModel.LastRebuild;
         Assert.True(viewModel.HasProjectFilter);
         Assert.Equal(1300, viewModel.PeriodTotalRaw);
         viewModel.ActivateBar(0);
+        await viewModel.LastRebuild;
         Assert.False(viewModel.HasProjectFilter);
 
         // The ring's pooled entry names no model.
         viewModel.ActivateModelSlice(99);
         Assert.False(viewModel.HasModelFilter);
         viewModel.ActivateModelSlice(0);
+        await viewModel.LastRebuild;
         Assert.True(viewModel.HasModelFilter);
     }
 
@@ -2146,10 +2181,12 @@ public class StatsViewModelCaptionTests
         Assert.Equal(2, viewModel.SessionRows.Count);
 
         viewModel.ToggleFilter(StatsFilterKind.Project, "C:/Projects/Two");
+        await viewModel.LastRebuild;
         Assert.Single(viewModel.SessionRows);
         Assert.Equal((700L).ToString("N0", CultureInfo.CurrentCulture), viewModel.SessionRows[0].Tokens);
 
         viewModel.ToggleFilter(StatsFilterKind.Model, ModelDisplayNames.Resolve("claude-opus-4-5"));
+        await viewModel.LastRebuild;
         Assert.Empty(viewModel.SessionRows);
     }
 
@@ -2232,7 +2269,7 @@ public class StatsViewModelCaptionTests
     }
 
     [Fact]
-    public void TryShowSnapshot_leaves_data_already_on_screen_alone_and_rebuilds_only_for_new_data()
+    public async Task TryShowSnapshot_leaves_data_already_on_screen_alone_and_rebuilds_only_for_new_data()
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-viewmodel-snapshot-again");
         var today = DateOnly.FromDateTime(DateTime.Now);
@@ -2244,14 +2281,17 @@ public class StatsViewModelCaptionTests
         var shown = viewModel.Bars;
 
         Assert.True(viewModel.TryShowSnapshot());
+        await viewModel.LastRebuild;
         Assert.Same(shown, viewModel.Bars); // the prepared window opened: same data, no rebuild
 
         snapshot = new StatsDataSnapshot([.. records], []);
         Assert.True(viewModel.TryShowSnapshot());
+        await viewModel.LastRebuild;
         Assert.Same(shown, viewModel.Bars); // a new index run with the same counts: no rebuild
 
         snapshot = new StatsDataSnapshot([.. records, new StatsRecord("codex", today, "modelB", "projB", 10, 5, 0, 0)], []);
         Assert.True(viewModel.TryShowSnapshot());
+        await viewModel.LastRebuild;
         Assert.NotSame(shown, viewModel.Bars);
     }
 
@@ -2312,7 +2352,7 @@ public class StatsViewModelCaptionTests
     }
 
     [Fact]
-    public void EmptyChartText_says_loading_until_the_first_load_and_the_empty_text_after()
+    public async Task EmptyChartText_says_loading_until_the_first_load_and_the_empty_text_after()
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-viewmodel-empty-text");
         try
@@ -2331,6 +2371,7 @@ public class StatsViewModelCaptionTests
             LocalizationService.Instance.SetLanguage("de");
             changed.Clear();
             viewModel.RefreshLanguage();
+            await viewModel.LastRebuild;
 
             Assert.Equal(LocalizationService.Instance["Stats.Chart.Empty"], viewModel.EmptyChartText);
             Assert.Contains(nameof(StatsViewModel.EmptyChartText), changed);

@@ -140,8 +140,8 @@ public sealed partial class StatsViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedGroupingChoice));
         OnPropertyChanged(nameof(SelectedColorByChoice));
         OnPropertyChanged(nameof(IsStackedByProvider));
-        if (RecordsLoaded)
-            RecomputeFrom(_sourceRecords);
+        if (_hasRebuildSource)
+            RequestRebuild(_sourceRecords);
     }
 
     /// <summary>Puts the combo back on the range that is really applied - after the date popup was
@@ -656,8 +656,7 @@ public sealed partial class StatsViewModel : ObservableObject
     /// <summary>The month grid's own input - every day from the grid's start up to today (local time):
     /// the last twelve months, reaching further back on a window wide enough to show more weeks than
     /// that at the normal cell size. Independent of <see cref="SelectedRange"/> and <see cref="SelectedGrouping"/> alike, each
-    /// carrying every provider that contributed to it (across all five, not just the ones <see
-    /// cref="StatsAggregator.StackedProviderOrder"/> stacks) and whichever led, largest first.</summary>
+    /// carrying every provider that contributed to it, largest first.</summary>
     [ObservableProperty]
     private IReadOnlyList<Views.Controls.StatsMonthGrid.DayValue> monthGridDays = [];
 
@@ -714,9 +713,8 @@ public sealed partial class StatsViewModel : ObservableObject
     [ObservableProperty]
     private DayDetailView selectedDayDetail = DayDetailView.Empty;
 
-    /// <summary>The records the currently shown period holds - kept from the last <see
-    /// cref="RecomputeFrom"/> so a day click can build its own detail without re-reading the whole
-    /// store.</summary>
+    /// <summary>The records in the current period, kept from the last rebuild so a day click can
+    /// build its own detail without reading the store again.</summary>
     private IReadOnlyList<StatsRecord> _currentPeriodRecords = [];
 
     /// <summary>Every stored record, kept for the day detail: the day grid spans the whole year
@@ -726,6 +724,8 @@ public sealed partial class StatsViewModel : ObservableObject
 
     /// <summary>Every stored record before the filters; <see cref="_allRecords"/> is what they let through.</summary>
     private IReadOnlyList<StatsRecord> _sourceRecords = [];
+    // The first load can supply a filter's records while its own aggregation is still running.
+    private bool _hasRebuildSource;
 
     // Set when the newest rebuild failed: what is shown no longer matches _sourceRecords, so the next
     // read must rebuild even when its data is unchanged.
@@ -1118,8 +1118,8 @@ public sealed partial class StatsViewModel : ObservableObject
         SelectedColorBy = colorBy;
         Choice.Select(ColorByChoices, SelectedColorBy);
         OnPropertyChanged(nameof(SelectedColorByChoice));
-        if (RecordsLoaded)
-            RecomputeFrom(_sourceRecords);
+        if (_hasRebuildSource)
+            RequestRebuild(_sourceRecords);
     }
 
     /// <summary>Limits every figure to exactly the given provider (a stored selection text is
@@ -1139,8 +1139,8 @@ public sealed partial class StatsViewModel : ObservableObject
         var changed = !selection.SequenceEqual(_selectedProviders);
         _selectedProviders = selection;
         SyncProviderOptions();
-        if (changed && RecordsLoaded)
-            RecomputeFrom(_sourceRecords);
+        if (changed && _hasRebuildSource)
+            RequestRebuild(_sourceRecords);
     }
 
     /// <summary>Keeps the sessions the active filters let through.</summary>
@@ -1169,8 +1169,8 @@ public sealed partial class StatsViewModel : ObservableObject
                 return;
         }
 
-        if (RecordsLoaded)
-            RecomputeFrom(_sourceRecords);
+        if (_hasRebuildSource)
+            RequestRebuild(_sourceRecords);
     }
 
     /// <summary>A click on bar <paramref name="index"/> of the breakdown chart.</summary>
@@ -1266,23 +1266,25 @@ public sealed partial class StatsViewModel : ObservableObject
     /// in); null means the window has to read the store itself.</summary>
     internal Func<StatsDataSnapshot?> TakeSnapshot { get; set; } = () => null;
 
-    /// <summary>Shows the prepared data right away, without reading the store. False when there is
-    /// none, which leaves the window to its normal load. Data already on screen (the window was
-    /// prepared with it, or a new index run found nothing new) is left as it is, so opening the window
-    /// never rebuilds and lays out every chart a second time.</summary>
+    /// <summary>Fills the window from the first snapshot and schedules a rebuild for changed data.
+    /// Returns false when the window needs to read the store.</summary>
     public bool TryShowSnapshot()
     {
         if (TakeSnapshot() is not { } snapshot)
             return false;
 
-        if (!ReferenceEquals(snapshot, _shownSnapshot)
+        if ((_rebuildFailed || !ReferenceEquals(snapshot, _shownSnapshot))
             && !(RecordsLoaded && MatchesShown(snapshot.Records, snapshot.Sessions)))
         {
             _allSessions = snapshot.Sessions;
             // A store read already under way started before this data and must not put older rows back.
             _recomputeGeneration++;
             Aliases = snapshot.Aliases ?? ProjectAliases.None;
-            RecomputeFrom(snapshot.Records);
+            // The first offscreen layout measures the populated charts as soon as this method returns.
+            if (RecordsLoaded)
+                RequestRebuild(snapshot.Records);
+            else
+                RecomputeFrom(snapshot.Records);
         }
 
         _shownSnapshot = snapshot;
@@ -1499,16 +1501,35 @@ public sealed partial class StatsViewModel : ObservableObject
             RecomputeFrom(_sourceRecords);
     }
 
-    private async Task RefreshCostAsync()
+    private Task RefreshCostAsync() => _sourceRecords.Count > 0 ? RebuildLoggedAsync(_sourceRecords) : Task.CompletedTask;
+
+    /// <summary>The most recent rebuild requested by a synchronous UI callback.</summary>
+    internal Task LastRebuild { get; private set; } = Task.CompletedTask;
+
+    private void RequestRebuild(IReadOnlyList<StatsRecord> source)
     {
+        // Without a window context there is no dispatcher to return the bound updates to.
+        if (SynchronizationContext.Current is null)
+        {
+            RecomputeFrom(source);
+            LastRebuild = Task.CompletedTask;
+        }
+        else
+            LastRebuild = RebuildLoggedAsync(source);
+    }
+
+    private async Task RebuildLoggedAsync(IReadOnlyList<StatsRecord> source)
+    {
+        var generation = BeginRebuildRequest();
         try
         {
-            if (_sourceRecords.Count > 0)
-                await RecomputeFromAsync(_sourceRecords, BeginRebuildRequest());
+            await RecomputeFromAsync(source, generation);
         }
         catch (Exception ex)
         {
-            LogService.Shared.LogError($"Stats costs could not be refreshed ({ex.GetType().Name}): {ex.Message}");
+            if (generation == _rebuildGeneration)
+                _rebuildFailed = true;
+            LogService.Shared.LogError($"Stats view could not be rebuilt ({ex.GetType().Name}): {ex.Message}");
         }
     }
 
@@ -1699,6 +1720,7 @@ public sealed partial class StatsViewModel : ObservableObject
     private RebuildInput PrepareRebuild(IReadOnlyList<StatsRecord> source, LimitInputs? inputs, int generation)
     {
         _sourceRecords = source;
+        _hasRebuildSource = true;
         ++_selectionGeneration;
         if (inputs is not null)
             AdoptLimitInputs(inputs);
@@ -1869,9 +1891,7 @@ public sealed partial class StatsViewModel : ObservableObject
             barProjectLabels is not null ? ProjectPathOf(row) : null)).ToList();
 
         // The month grid's own by-day list: the last twelve months up to today (local time), or further
-        // back for a wide window (see MonthGridAvailableWidth), never the selected range or grouping -
-        // stacked by every indexed provider rather than just the ones
-        // StackedProviderOrder names, since any of them can lead a day on this grid. Built by
+        // back for a wide window (see MonthGridAvailableWidth), never the selected range or grouping. Built by
         // StatsMonthGridBuilder, the one place this computation lives - the widget's own day-grid tile
         // (DayGridTileViewModel) reads the same store through the same builder, so the two never
         // disagree about a day's color or total.
@@ -2512,14 +2532,14 @@ public sealed partial class StatsViewModel : ObservableObject
         UpdateCustomChoiceLabel();
         OnPropertyChanged(nameof(ChartTooltip));
         OnPropertyChanged(nameof(EmptyChartText));
-        RecomputeFrom(_sourceRecords);
+        RequestRebuild(_sourceRecords);
     }
 
     private static string ShortenTokens(long value, LocalizationService loc) =>
         StatsAggregator.ShortenTokenCount(value, loc["Number.Thousand"], loc["Number.Million"], loc["Number.Billion"]);
 
     /// <summary>Formats <see cref="StatsAggregator.ComputeHeadlineFigures"/>'s pure result into the
-    /// four bound strings the view shows - the only place a shortened number or an em dash for "no
+    /// four bound strings the view shows - the only place a shortened number or the dash placeholder for "no
     /// figure to show" gets decided.</summary>
     private static void WriteHeadlineFigures(
         RebuildOutput o, StatsHeadlineFigures figures, long previousTotal, LocalizationService loc,
@@ -2570,13 +2590,11 @@ public sealed partial class StatsViewModel : ObservableObject
             : "";
 
         o.HasPreviousPeriod = figures.HasPreviousPeriod;
-        o.VsPreviousCaption = figures.HasPreviousPeriod
-            ? string.Format(CultureInfo.CurrentCulture, loc["Stats.VsPreviousValue"],
-                StatsAggregator.ShortenTokenCount(previousTotal, thousand, million, billion)
-                    + (previousCostText.Length > 0 ? " " + previousCostText : ""))
-            : loc["Stats.VsPrevious"];
         if (figures.HasPreviousPeriod)
         {
+            var tokens = StatsAggregator.ShortenTokenCount(previousTotal, thousand, million, billion);
+            o.VsPreviousCaption = string.Format(CultureInfo.CurrentCulture, loc["Stats.VsPreviousValue"],
+                previousCostText.Length > 0 ? TextCompose.Pair(tokens, previousCostText) : tokens);
             // The one shared percentage-rounding helper (StatusTextMap.UsagePercent) rounds away
             // from zero regardless of sign, which is exactly the "+12%"/"-8%" behaviour this figure
             // wants too.
@@ -2586,6 +2604,7 @@ public sealed partial class StatsViewModel : ObservableObject
         }
         else
         {
+            o.VsPreviousCaption = loc["Stats.VsPrevious"];
             o.ChangeFigureText = "–";
             o.ChangeIsIncrease = true;
         }

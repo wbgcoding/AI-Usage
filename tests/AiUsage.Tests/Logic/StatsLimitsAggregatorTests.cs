@@ -280,13 +280,14 @@ public class StatsViewModelLimitsTests
     }
 
     [Fact]
-    public void The_provider_filter_limits_the_rows_to_that_provider()
+    public async Task The_provider_filter_limits_the_rows_to_that_provider()
     {
         var reset = DateTimeOffset.Now.AddDays(2);
         var viewModel = Create((id, _, _) => id is "claude" or "codex" ? [Weekly(50, reset)] : []);
         Assert.Equal(2, viewModel.LimitGroups.SelectMany(group => group.Rows).Count());
 
         viewModel.SetProviderCommand.Execute("codex");
+        await viewModel.LastRebuild;
 
         Assert.Single(viewModel.LimitGroups.SelectMany(group => group.Rows));
         Assert.Equal(StatsViewModel.ProviderDisplayNames["codex"], Assert.Single(viewModel.LimitGroups).ProviderName);
@@ -308,20 +309,23 @@ public class StatsViewModelLimitsTests
     }
 
     [Fact]
-    public void The_default_limits_provider_is_the_filtered_one_when_exactly_one_is_selected()
+    public async Task The_default_limits_provider_is_the_filtered_one_when_exactly_one_is_selected()
     {
         var reset = DateTimeOffset.Now.AddDays(2);
         var viewModel = Create((id, _, _) => id is "claude" or "codex" ? [Weekly(50, reset)] : []);
 
         viewModel.SetProviderCommand.Execute("codex");
+        await viewModel.LastRebuild;
         Assert.Equal("codex", viewModel.SelectedLimitProvider);
         Assert.Equal("codex", Assert.Single(viewModel.ShownLimitGroups).ProviderId);
 
         // Two selected providers: the first one with rows.
         viewModel.ToggleProviderCommand.Execute("claude");
+        await viewModel.LastRebuild;
         Assert.Equal("claude", viewModel.SelectedLimitProvider);
 
         viewModel.SetProviderCommand.Execute("");
+        await viewModel.LastRebuild;
         Assert.Equal("claude", viewModel.SelectedLimitProvider);
     }
 

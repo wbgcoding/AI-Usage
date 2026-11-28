@@ -99,6 +99,7 @@ public class StatsRebuildOrderTests
         viewModel.TakeSnapshot = () => new StatsDataSnapshot(
             [new StatsRecord("claude", today, "modelA", "projA", 500, 0, 0, 0, 1), new StatsRecord("codex", today, "modelB", "projB", 10, 0, 0, 0, 1)], []);
         Assert.True(viewModel.TryShowSnapshot());
+        await viewModel.LastRebuild;
         var shown = viewModel.Bars;
 
         rig.Gate.Set();
