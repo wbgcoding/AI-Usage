@@ -123,4 +123,20 @@ public partial class SettingsViewModelTests
         Assert.True(vm.ExportHistoryCommand.CanExecute(null));
         Assert.True(vm.RemoveImportedPcCommand.CanExecute("pc"));
     }
+
+    [Fact]
+    public void ClosingTheWindowDuringABackupKeepsTheBackupScopeUntilItEnds()
+    {
+        var (vm, _) = Build();
+        Assert.False(BackupActivity.IsBusy);
+
+        vm.IsBackupBusy = true;
+        Assert.True(BackupActivity.IsBusy);
+
+        vm.Dispose();
+        Assert.True(BackupActivity.IsBusy);
+
+        vm.IsBackupBusy = false;
+        Assert.False(BackupActivity.IsBusy);
+    }
 }

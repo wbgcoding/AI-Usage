@@ -825,8 +825,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Main.SigningOutChanged -= OnSigningOutChanged;
         if (_sharedFolderSync is not null)
             _sharedFolderSync.MachinesImported -= OnSharedMachinesImported;
-        _backupActivity?.Dispose();
-        _backupActivity = null;
+        // _backupActivity stays: a backup still running on its worker ends it when its command finishes.
         UnwatchTileNames();
     }
 
