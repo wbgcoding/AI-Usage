@@ -1717,14 +1717,7 @@ public sealed partial class StatsStore
                 cache_creation_tokens = cache_creation_tokens + excluded.cache_creation_tokens,
                 cache_read_tokens = cache_read_tokens + excluded.cache_read_tokens
             """;
-        var provider = AddParameter(command, "$provider", SqliteType.Text);
-        var day = AddParameter(command, "$day", SqliteType.Text);
-        var hour = AddParameter(command, "$hour", SqliteType.Integer);
-        var model = AddParameter(command, "$model", SqliteType.Text);
-        var project = AddParameter(command, "$project", SqliteType.Text);
-        var effort = AddParameter(command, "$effort", SqliteType.Text);
-        var machine = AddParameter(command, "$machine", SqliteType.Text);
-        var subagent = AddParameter(command, "$subagent", SqliteType.Integer);
+        var key = AddUsageKey(command);
         var input = AddParameter(command, "$input", SqliteType.Integer);
         var output = AddParameter(command, "$output", SqliteType.Integer);
         var cacheCreation = AddParameter(command, "$cacheCreation", SqliteType.Integer);
@@ -1733,14 +1726,7 @@ public sealed partial class StatsStore
 
         foreach (var record in records)
         {
-            provider.Value = record.Provider;
-            day.Value = record.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            hour.Value = record.Hour;
-            model.Value = record.Model;
-            project.Value = record.Project;
-            effort.Value = record.Effort;
-            machine.Value = record.Machine;
-            subagent.Value = record.Subagent ? 1 : 0;
+            key.Set(record);
             input.Value = record.InputTokens;
             output.Value = record.OutputTokens;
             cacheCreation.Value = record.CacheCreationTokens;
