@@ -54,7 +54,7 @@
   <data name="State.NoLocalData.Head" xml:space="preserve"><value>ローカルデータなし</value></data>
   <data name="State.NoLocalData.Reason" xml:space="preserve"><value>このPCにはまだ読み取れるものがありません。自動的に再確認します。</value></data>
   <data name="State.SourceUnavailable.Head" xml:space="preserve"><value>読み取れるソースなし</value></data>
-  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>このプロバイダーは使用量をサーバー側で管理しているため、ローカルでは読み取れません。</value></data>
+  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>現在、このプロバイダーの使用量を読み取れる情報源がありません。</value></data>
   <data name="State.ReadingOff" xml:space="preserve"><value>読み取りなし（設定でオフ）</value></data>
   <data name="State.GitHubCliMissing.Reason" xml:space="preserve"><value>このタイルはGitHub CLI経由でCopilotの使用量を読み取りますが、このPCにはインストールされていません。cli.github.com からインストールし、「gh auth login」でサインインしてください。</value></data>
   <data name="State.GitHubCliMissing.Head" xml:space="preserve"><value>GitHub CLIが未導入</value></data>
@@ -391,7 +391,7 @@
   <data name="Unit.Requests" xml:space="preserve"><value>リクエスト</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>AI-Usageへようこそ</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>このウィジェットは、各プロバイダーの使用枠の残りと、その枠がリセットされる時刻を表示します。</value></data>
-  <data name="Welcome.WhatItReads" xml:space="preserve"><value>これらのツールがこのPCにすでに保存している使用状況ファイルを読み取ります。下でサインインした場合は、そのプロバイダーのご自身の使用状況ページも読み取ります。</value></data>
+  <data name="Welcome.WhatItReads" xml:space="preserve"><value>ライブの上限は、内蔵ブラウザーでのサインインを通じて各プロバイダー自身のページから取得します(Codex はセッションファイルからも、Copilot は GitHub CLI 経由)。トークン統計は、これらのツールがこのPCに保存しているファイルから取得します。</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>使用状況データはこのPCから出ません。AI-Usageが通信するのは、各プロバイダー自身の使用状況ページと、更新確認のためのGitHubだけです。チャットのエンドポイントは呼び出さないため、使用枠を消費することはありません。</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>完了</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>データを読み込み中…</value></data>
@@ -512,7 +512,7 @@
   <data name="Window.OtherModels" xml:space="preserve"><value>APIモデル</value></data>
   <data name="Window.GrokBotWeekly" xml:space="preserve"><value>Grok Bot</value></data>
   <data name="About.ProviderGroupHeader" xml:space="preserve"><value>読み取り対象: {0}</value></data>
-  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usageはこれらのファイルとページを読み取るだけです。</value></data>
+  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usageはこれらの情報源を読み取るだけで、変更することはありません。</value></data>
   <data name="Settings.SizeKilobytes" xml:space="preserve"><value>{0:0} kB</value></data>
   <data name="Settings.SizeMegabytes" xml:space="preserve"><value>{0:0.#} MB</value></data>
   <data name="State.UnreadableAnswer.Reason" xml:space="preserve"><value>プロバイダーがページを変更しました。修正版が公開されると、ウィジェットがアップデートとして案内します。</value></data>

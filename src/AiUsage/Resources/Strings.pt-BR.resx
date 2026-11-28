@@ -56,7 +56,7 @@
   <data name="State.NoLocalData.Head" xml:space="preserve"><value>Ainda sem dados locais</value></data>
   <data name="State.NoLocalData.Reason" xml:space="preserve"><value>Ainda não há nada para ler neste PC. Uma nova verificação será feita automaticamente.</value></data>
   <data name="State.SourceUnavailable.Head" xml:space="preserve"><value>Nenhuma fonte legível</value></data>
-  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Este provedor mantém os números de uso nos servidores dele, então não há nada para ler localmente.</value></data>
+  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>No momento não há nenhuma fonte de onde ler o uso deste provedor.</value></data>
   <data name="State.ReadingOff" xml:space="preserve"><value>Não consultado (desativado nas Configurações)</value></data>
   <data name="State.GitHubCliMissing.Reason" xml:space="preserve"><value>Este bloco lê o uso do Copilot pela CLI do GitHub, que não está instalada neste PC. Instale-a em cli.github.com e entre com "gh auth login".</value></data>
   <data name="State.GitHubCliMissing.Head" xml:space="preserve"><value>CLI do GitHub ausente</value></data>
@@ -397,7 +397,7 @@
   <data name="Unit.Requests" xml:space="preserve"><value>Solicitações</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Boas-vindas ao AI-Usage</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>Este widget mostra quanto da sua janela de uso ainda resta em cada provedor. Ele também mostra quando essa janela é redefinida.</value></data>
-  <data name="Welcome.WhatItReads" xml:space="preserve"><value>Ele lê os arquivos de uso que essas ferramentas já mantêm neste PC. Onde você entrar abaixo, ele também lê a sua própria página de uso nesse provedor.</value></data>
+  <data name="Welcome.WhatItReads" xml:space="preserve"><value>Os limites ao vivo vêm da própria página de cada provedor, por um login no navegador integrado (o Codex também dos seus arquivos de sessão, o Copilot pelo GitHub CLI). As estatísticas de tokens vêm dos arquivos que essas ferramentas mantêm neste PC.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Seus dados de uso ficam neste PC. O AI-Usage só se comunica com a página de uso de cada provedor e com o GitHub para verificar atualizações. Ele nunca chama um endpoint de chat, então nunca pode gastar nada da sua cota.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Pronto</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Carregando dados…</value></data>
@@ -525,7 +525,7 @@
   <data name="Window.OtherModels" xml:space="preserve"><value>Modelos de API</value></data>
   <data name="Window.GrokBotWeekly" xml:space="preserve"><value>Grok Bot</value></data>
   <data name="About.ProviderGroupHeader" xml:space="preserve"><value>Lê: {0}</value></data>
-  <data name="About.ReadsOnly" xml:space="preserve"><value>O AI-Usage só lê esses arquivos e páginas.</value></data>
+  <data name="About.ReadsOnly" xml:space="preserve"><value>O AI-Usage só lê dessas fontes e nunca as altera.</value></data>
   <data name="Settings.SizeKilobytes" xml:space="preserve"><value>{0:0} kB</value></data>
   <data name="Settings.SizeMegabytes" xml:space="preserve"><value>{0:0.#} MB</value></data>
   <data name="State.UnreadableAnswer.Reason" xml:space="preserve"><value>O provedor mudou a página dele. Assim que sair uma versão corrigida, o widget a oferece como atualização.</value></data>

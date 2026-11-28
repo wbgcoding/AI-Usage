@@ -9,7 +9,7 @@ namespace AiUsage.Providers;
 /// Reads GitHub Copilot's quota through the GitHub CLI the user has already signed in on this
 /// machine (see <see cref="GitHubCliUsage"/>): <c>gh api copilot_internal/user</c>. There is no
 /// local file with these numbers, and GitHub exposes no personal REST endpoint for them, so the
-/// signed-in CLI is the route. The widget never touches the CLI's token. Never throws.
+/// signed-in CLI is the route; how a further account's token is held is described there. Never throws.
 /// </summary>
 public sealed class CopilotProvider : IUsageProvider
 {

@@ -15,9 +15,9 @@ so the next "usage limit reached" never catches you mid-flow.
 
 </div>
 
-AI-Usage sits in a corner of your screen (or just in the tray), reads the numbers straight from the
-tools you already use and shows them as bars, countdowns and history charts. No accounts to create,
-no API keys to paste.
+AI-Usage sits in a corner of your screen (or just in the tray), reads the numbers straight from each
+provider's own pages and the tools you already use, and shows them as bars, countdowns and history
+charts. No accounts to create, no API keys to paste.
 
 ## Get started
 
@@ -47,8 +47,8 @@ and it stays.
 
 | Agent | What you see | Where the numbers come from |
 | --- | --- | --- |
-| **Claude** (Claude Code) | 5-hour and weekly limits, every extra window, token statistics, the Claude Console credit balance | A signed-in browser session (claude.ai); token statistics from Claude Code's local session logs |
-| **OpenAI Codex** | 5-hour and weekly limits, token statistics | Codex's local session files, and a signed-in browser session |
+| **Claude** (Claude Code) | 5-hour and weekly limits, every extra window, token statistics, the Claude Console credit balance | A signed-in browser session (claude.ai), afterwards direct reads with that session, the Console credit included; token statistics from Claude Code's local session logs |
+| **OpenAI Codex** | 5-hour and weekly limits, token statistics | Codex's local session files, and a signed-in browser session (chatgpt.com), afterwards direct reads with that session |
 | **Cursor** | Monthly plan usage, split into Cursor's own models and API models | A signed-in browser session |
 | **Google Gemini** (Antigravity) | Quota windows with their reset times, token statistics | A signed-in browser session; token statistics from the local Antigravity conversation files |
 | **GitHub Copilot** | Monthly premium requests | The GitHub CLI (`gh`) you are already signed in with |

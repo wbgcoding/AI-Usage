@@ -56,7 +56,7 @@
   <data name="State.NoLocalData.Head" xml:space="preserve"><value>Nog geen lokale gegevens</value></data>
   <data name="State.NoLocalData.Reason" xml:space="preserve"><value>Er is op deze pc nog niets om te lezen. Er wordt automatisch opnieuw gecontroleerd.</value></data>
   <data name="State.SourceUnavailable.Head" xml:space="preserve"><value>Geen leesbare bron</value></data>
-  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Deze aanbieder bewaart zijn verbruikscijfers op eigen servers, dus er is lokaal niets te lezen.</value></data>
+  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Er is nu geen bron om het verbruik van deze aanbieder uit te lezen.</value></data>
   <data name="State.ReadingOff" xml:space="preserve"><value>Wordt niet uitgelezen (uitgeschakeld in Instellingen)</value></data>
   <data name="State.GitHubCliMissing.Reason" xml:space="preserve"><value>Deze tegel leest het Copilot-verbruik via de GitHub CLI, die niet op deze pc is geïnstalleerd. Installeer hem via cli.github.com en meld je aan met "gh auth login".</value></data>
   <data name="State.GitHubCliMissing.Head" xml:space="preserve"><value>GitHub CLI ontbreekt</value></data>
@@ -397,7 +397,7 @@
   <data name="Unit.Requests" xml:space="preserve"><value>Verzoeken</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Welkom bij AI-Usage</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>Deze widget toont hoeveel van je verbruiksvenster er bij elke aanbieder nog over is. Ook toont hij wanneer dat venster reset.</value></data>
-  <data name="Welcome.WhatItReads" xml:space="preserve"><value>Hij leest de verbruiksbestanden die deze tools al op deze pc bewaren. Waar je hieronder inlogt, leest hij ook je eigen verbruikspagina bij die aanbieder.</value></data>
+  <data name="Welcome.WhatItReads" xml:space="preserve"><value>Live limieten komen van de eigen pagina van elke aanbieder, via een aanmelding in de ingebouwde browser (Codex ook uit zijn sessiebestanden, Copilot via de GitHub CLI). De tokenstatistiek komt uit de bestanden die deze tools op deze pc bewaren.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Je verbruiksgegevens blijven op deze pc. AI-Usage praat alleen met de eigen verbruikspagina van elke aanbieder en met GitHub voor de updatecontrole. Het roept nooit een chat-endpoint aan, dus het kan nooit iets van je quotum verbruiken.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Klaar</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Gegevens laden…</value></data>
@@ -525,7 +525,7 @@
   <data name="Window.OtherModels" xml:space="preserve"><value>API-modellen</value></data>
   <data name="Window.GrokBotWeekly" xml:space="preserve"><value>Grok Bot</value></data>
   <data name="About.ProviderGroupHeader" xml:space="preserve"><value>Leest: {0}</value></data>
-  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usage leest alleen deze bestanden en pagina's.</value></data>
+  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usage leest alleen uit deze bronnen en verandert ze nooit.</value></data>
   <data name="Settings.SizeKilobytes" xml:space="preserve"><value>{0:0} kB</value></data>
   <data name="Settings.SizeMegabytes" xml:space="preserve"><value>{0:0.#} MB</value></data>
   <data name="State.UnreadableAnswer.Reason" xml:space="preserve"><value>De aanbieder heeft zijn pagina gewijzigd. Zodra er een aangepaste versie is, biedt de widget die als update aan.</value></data>

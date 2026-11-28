@@ -58,7 +58,7 @@
   <data name="State.NoLocalData.Head" xml:space="preserve"><value>Brak danych lokalnych</value></data>
   <data name="State.NoLocalData.Reason" xml:space="preserve"><value>Na tym komputerze nie ma jeszcze nic do odczytania. Sprawdzam ponownie automatycznie.</value></data>
   <data name="State.SourceUnavailable.Head" xml:space="preserve"><value>Brak źródła do odczytu</value></data>
-  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Ten dostawca trzyma dane o użyciu na swoich serwerach, więc lokalnie nie ma nic do odczytania.</value></data>
+  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Obecnie nie ma źródła, z którego można odczytać użycie tego dostawcy.</value></data>
   <data name="State.ReadingOff" xml:space="preserve"><value>Nie jest odczytywany (wyłączono w Ustawieniach)</value></data>
   <data name="State.GitHubCliMissing.Reason" xml:space="preserve"><value>Ten kafelek odczytuje użycie Copilota przez GitHub CLI, którego nie ma na tym komputerze. Zainstaluj go ze strony cli.github.com i zaloguj się poleceniem "gh auth login".</value></data>
   <data name="State.GitHubCliMissing.Head" xml:space="preserve"><value>Brak GitHub CLI</value></data>
@@ -404,7 +404,7 @@
   <data name="Unit.Requests" xml:space="preserve"><value>Żądania</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Witaj w AI-Usage</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>Ten widżet pokazuje, ile z okna użycia zostało u każdego dostawcy. Pokazuje też, kiedy to okno się resetuje.</value></data>
-  <data name="Welcome.WhatItReads" xml:space="preserve"><value>Odczytuje pliki użycia, które te narzędzia już trzymają na tym komputerze. Tam, gdzie zalogujesz się poniżej, odczytuje także Twoją stronę użycia u danego dostawcy.</value></data>
+  <data name="Welcome.WhatItReads" xml:space="preserve"><value>Limity na żywo pochodzą ze strony każdego dostawcy, przez logowanie we wbudowanej przeglądarce (Codex także z plików sesji, Copilot przez GitHub CLI). Statystyki tokenów pochodzą z plików, które te narzędzia trzymają na tym komputerze.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Dane o użyciu zostają na tym komputerze. AI-Usage łączy się tylko ze stroną użycia każdego dostawcy i z GitHubem, by sprawdzić aktualizacje. Nigdy nie wywołuje punktu czatu, więc nie może zużyć Twojego limitu.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Gotowe</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Wczytywanie danych…</value></data>
@@ -539,7 +539,7 @@
   <data name="Window.OtherModels" xml:space="preserve"><value>Modele API</value></data>
   <data name="Window.GrokBotWeekly" xml:space="preserve"><value>Grok Bot</value></data>
   <data name="About.ProviderGroupHeader" xml:space="preserve"><value>Odczytuje: {0}</value></data>
-  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usage odczytuje tylko te pliki i strony.</value></data>
+  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usage tylko odczytuje te źródła i nigdy ich nie zmienia.</value></data>
   <data name="Settings.SizeKilobytes" xml:space="preserve"><value>{0:0} kB</value></data>
   <data name="Settings.SizeMegabytes" xml:space="preserve"><value>{0:0.#} MB</value></data>
   <data name="State.UnreadableAnswer.Reason" xml:space="preserve"><value>Dostawca zmienił swoją stronę. Gdy tylko pojawi się poprawiona wersja, widżet zaproponuje ją jako aktualizację.</value></data>

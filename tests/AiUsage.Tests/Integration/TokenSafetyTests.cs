@@ -466,6 +466,25 @@ public class TokenSafetyTests
         Assert.True(offenders.Count == 0, "'auth logout' found in:\n" + string.Join('\n', offenders));
     }
 
+    // A further Copilot account's token is asked from the GitHub CLI for one request and lives only in
+    // a local of that call. The class that holds it never logs and never writes a file, so the token
+    // cannot reach a log line or the disk.
+    [Theory]
+    [InlineData("LogService")]
+    [InlineData("File.Write")]
+    [InlineData("File.Append")]
+    [InlineData("FileStream")]
+    [InlineData("StreamWriter")]
+    [InlineData("Console.")]
+    [InlineData("Debug.Write")]
+    [InlineData("Trace.")]
+    public void The_github_cli_token_route_never_logs_or_writes(string forbidden)
+    {
+        var text = File.ReadAllText(Path.Combine(FindRepoRoot(), "src", "AiUsage", "Providers", "LocalLogin", "GitHubCliUsage.cs"));
+
+        Assert.DoesNotContain(forbidden, text, StringComparison.Ordinal);
+    }
+
     // Claude is read through the app's own browser session and the session logs only: no source file
     // may name Claude Code's credentials file, its token-bearing usage address or its client name.
     [Theory]

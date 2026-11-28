@@ -54,7 +54,7 @@
   <data name="State.NoLocalData.Head" xml:space="preserve"><value>暂无本地数据</value></data>
   <data name="State.NoLocalData.Reason" xml:space="preserve"><value>这台电脑上暂时没有可读取的内容。将自动重新检查。</value></data>
   <data name="State.SourceUnavailable.Head" xml:space="preserve"><value>没有可读取的来源</value></data>
-  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>该服务商把用量数据保存在其服务器上,因此无法在本地读取。</value></data>
+  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>目前没有可读取该服务商用量的来源。</value></data>
   <data name="State.ReadingOff" xml:space="preserve"><value>未读取（已在设置中关闭）</value></data>
   <data name="State.GitHubCliMissing.Reason" xml:space="preserve"><value>此磁贴通过 GitHub CLI 读取 Copilot 用量,但这台电脑上没有安装它。请从 cli.github.com 安装,并用“gh auth login”登录。</value></data>
   <data name="State.GitHubCliMissing.Head" xml:space="preserve"><value>缺少 GitHub CLI</value></data>
@@ -391,7 +391,7 @@
   <data name="Unit.Requests" xml:space="preserve"><value>次请求</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>欢迎使用 AI-Usage</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>此小组件显示各服务商的用量窗口还剩多少,以及该窗口何时重置。</value></data>
-  <data name="Welcome.WhatItReads" xml:space="preserve"><value>它会读取这些工具已保存在这台电脑上的用量文件。在下方登录后,它还会读取你在该服务商处的个人用量页面。</value></data>
+  <data name="Welcome.WhatItReads" xml:space="preserve"><value>实时限额通过内置浏览器中的登录,来自各服务商自己的页面(Codex 也来自其会话文件,Copilot 通过 GitHub CLI)。Token 统计来自这些工具保存在这台电脑上的文件。</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>你的用量数据只保存在这台电脑上。AI-Usage 只会访问各服务商自己的用量页面,以及访问 GitHub 检查更新。它从不调用聊天接口,因此绝不会消耗你的任何额度。</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>完成</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>正在加载数据…</value></data>
@@ -512,7 +512,7 @@
   <data name="Window.OtherModels" xml:space="preserve"><value>API 模型</value></data>
   <data name="Window.GrokBotWeekly" xml:space="preserve"><value>Grok Bot</value></data>
   <data name="About.ProviderGroupHeader" xml:space="preserve"><value>读取:{0}</value></data>
-  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usage 只读取这些文件和页面。</value></data>
+  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usage 只读取这些来源,从不更改它们。</value></data>
   <data name="Settings.SizeKilobytes" xml:space="preserve"><value>{0:0} kB</value></data>
   <data name="Settings.SizeMegabytes" xml:space="preserve"><value>{0:0.#} MB</value></data>
   <data name="State.UnreadableAnswer.Reason" xml:space="preserve"><value>服务商更改了其页面。修复版本发布后,小组件会以更新的形式提供。</value></data>

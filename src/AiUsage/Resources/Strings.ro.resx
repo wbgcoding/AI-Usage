@@ -58,7 +58,7 @@
   <data name="State.NoLocalData.Head" xml:space="preserve"><value>Încă fără date locale</value></data>
   <data name="State.NoLocalData.Reason" xml:space="preserve"><value>Nu există încă nimic de citit pe acest PC. Se verifică din nou automat.</value></data>
   <data name="State.SourceUnavailable.Head" xml:space="preserve"><value>Nicio sursă lizibilă</value></data>
-  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Acest furnizor își păstrează cifrele de consum pe serverele proprii, deci nu există nimic de citit local.</value></data>
+  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Momentan nu există nicio sursă din care să se citească consumul acestui furnizor.</value></data>
   <data name="State.ReadingOff" xml:space="preserve"><value>Nu este interogat (dezactivat în Setări)</value></data>
   <data name="State.GitHubCliMissing.Reason" xml:space="preserve"><value>Acest card citește consumul Copilot prin GitHub CLI, care nu este instalat pe acest PC. Instalează-l de la cli.github.com și conectează-te cu "gh auth login".</value></data>
   <data name="State.GitHubCliMissing.Head" xml:space="preserve"><value>GitHub CLI lipsește</value></data>
@@ -403,7 +403,7 @@
   <data name="Unit.Requests" xml:space="preserve"><value>Cereri</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Bun venit în AI-Usage</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>Acest widget arată cât din fereastra ta de consum a mai rămas la fiecare furnizor. Arată și când se resetează acea fereastră.</value></data>
-  <data name="Welcome.WhatItReads" xml:space="preserve"><value>Citește fișierele de consum pe care aceste instrumente le păstrează deja pe acest PC. Acolo unde te conectezi mai jos, citește și propria ta pagină de consum la furnizorul respectiv.</value></data>
+  <data name="Welcome.WhatItReads" xml:space="preserve"><value>Limitele live vin de pe pagina fiecărui furnizor, printr-o conectare în browserul integrat (Codex și din fișierele sale de sesiune, Copilot prin GitHub CLI). Statisticile de tokeni vin din fișierele pe care aceste instrumente le păstrează pe acest PC.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Datele tale de consum rămân pe acest PC. AI-Usage comunică doar cu pagina de consum a fiecărui furnizor și cu GitHub pentru verificarea actualizărilor. Nu apelează niciodată un endpoint de chat, deci nu poate consuma niciodată din cota ta.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Gata</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Se încarcă datele…</value></data>
@@ -538,7 +538,7 @@
   <data name="Window.OtherModels" xml:space="preserve"><value>Modele API</value></data>
   <data name="Window.GrokBotWeekly" xml:space="preserve"><value>Grok Bot</value></data>
   <data name="About.ProviderGroupHeader" xml:space="preserve"><value>Citește: {0}</value></data>
-  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usage citește doar aceste fișiere și pagini.</value></data>
+  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usage doar citește din aceste surse și nu le modifică niciodată.</value></data>
   <data name="Settings.SizeKilobytes" xml:space="preserve"><value>{0:0} kB</value></data>
   <data name="Settings.SizeMegabytes" xml:space="preserve"><value>{0:0.#} MB</value></data>
   <data name="State.UnreadableAnswer.Reason" xml:space="preserve"><value>Furnizorul și-a schimbat pagina. Imediat ce apare o versiune corectată, widgetul o oferă ca actualizare.</value></data>

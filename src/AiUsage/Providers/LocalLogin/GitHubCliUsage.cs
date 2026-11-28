@@ -27,8 +27,11 @@ internal sealed record GitHubAccount(string Host, string Login, bool Active);
 
 /// <summary>
 /// Reads GitHub Copilot's quota through the GitHub CLI the user has already signed in on this
-/// machine: <c>gh api copilot_internal/user</c>. The widget never touches the CLI's token - it only
-/// asks the tool the user already trusts, which reads usage numbers only. Never throws.
+/// machine: <c>gh api copilot_internal/user</c>, which reads usage numbers only. The primary account
+/// asks <c>gh</c> as its own active user, so the app never sees that account's token. A further
+/// account takes its token from <c>gh auth token --user</c>, held in memory for the one request only
+/// and handed to the child process as <c>GH_TOKEN</c>, never in its arguments; it is never logged
+/// and never written to a file. Never throws.
 /// </summary>
 internal static partial class GitHubCliUsage
 {

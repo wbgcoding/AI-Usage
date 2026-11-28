@@ -56,7 +56,7 @@
   <data name="State.NoLocalData.Head" xml:space="preserve"><value>No local data yet</value></data>
   <data name="State.NoLocalData.Reason" xml:space="preserve"><value>Nothing to read on this PC yet. Checking again automatically.</value></data>
   <data name="State.SourceUnavailable.Head" xml:space="preserve"><value>No readable source</value></data>
-  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>This provider keeps its usage figures on its servers, so there is nothing to read locally.</value></data>
+  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>There is no source to read this provider's usage from right now.</value></data>
   <data name="State.ReadingOff" xml:space="preserve"><value>Not read (switched off in Settings)</value></data>
   <data name="State.GitHubCliMissing.Reason" xml:space="preserve"><value>This tile reads Copilot usage through the GitHub CLI, which is not installed on this PC. Install it from cli.github.com and sign in with "gh auth login".</value></data>
   <data name="State.GitHubCliMissing.Head" xml:space="preserve"><value>GitHub CLI missing</value></data>
@@ -397,7 +397,7 @@
   <data name="Unit.Requests" xml:space="preserve"><value>Requests</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>Welcome to AI-Usage</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>This widget shows how much of your usage window is left at each provider. It also shows when that window resets.</value></data>
-  <data name="Welcome.WhatItReads" xml:space="preserve"><value>It reads the usage files these tools already keep on this PC. Where you sign in below, it also reads your own usage page at that provider.</value></data>
+  <data name="Welcome.WhatItReads" xml:space="preserve"><value>Live limits come from each provider's own page through a sign-in in the built-in browser (Codex also from its session files, Copilot through the GitHub CLI). Token statistics come from the files these tools keep on this PC.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Your usage data stays on this PC. AI-Usage only talks to each provider's own usage page and to GitHub for the update check. It never calls a chat endpoint, so it can never spend any of your quota.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Done</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Loading data…</value></data>
@@ -525,7 +525,7 @@
   <data name="Window.OtherModels" xml:space="preserve"><value>API models</value></data>
   <data name="Window.GrokBotWeekly" xml:space="preserve"><value>Grok Bot</value></data>
   <data name="About.ProviderGroupHeader" xml:space="preserve"><value>Reads: {0}</value></data>
-  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usage only reads these files and pages.</value></data>
+  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usage only reads from these sources and never changes them.</value></data>
   <data name="Settings.SizeKilobytes" xml:space="preserve"><value>{0:0} kB</value></data>
   <data name="Settings.SizeMegabytes" xml:space="preserve"><value>{0:0.#} MB</value></data>
   <data name="State.UnreadableAnswer.Reason" xml:space="preserve"><value>The provider has changed its page. As soon as a fixed version is out, the widget offers it as an update.</value></data>

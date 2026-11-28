@@ -54,7 +54,7 @@
   <data name="State.NoLocalData.Head" xml:space="preserve"><value>Henüz yerel veri yok</value></data>
   <data name="State.NoLocalData.Reason" xml:space="preserve"><value>Bu bilgisayarda henüz okunacak bir şey yok. Otomatik olarak yeniden denenecek.</value></data>
   <data name="State.SourceUnavailable.Head" xml:space="preserve"><value>Okunabilir kaynak yok</value></data>
-  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Bu sağlayıcı kullanım rakamlarını kendi sunucularında tutuyor, bu yüzden yerelde okunacak bir şey yok.</value></data>
+  <data name="State.SourceUnavailable.Reason" xml:space="preserve"><value>Şu anda bu sağlayıcının kullanımını okuyacak bir kaynak yok.</value></data>
   <data name="State.ReadingOff" xml:space="preserve"><value>Okunmuyor (Ayarlar'da kapatıldı)</value></data>
   <data name="State.GitHubCliMissing.Reason" xml:space="preserve"><value>Bu kutucuk Copilot kullanımını GitHub CLI üzerinden okur, ancak bu bilgisayarda yüklü değil. cli.github.com adresinden yükle ve "gh auth login" ile oturum aç.</value></data>
   <data name="State.GitHubCliMissing.Head" xml:space="preserve"><value>GitHub CLI eksik</value></data>
@@ -391,7 +391,7 @@
   <data name="Unit.Requests" xml:space="preserve"><value>istek</value></data>
   <data name="Welcome.Title" xml:space="preserve"><value>AI-Usage'a hoş geldin</value></data>
   <data name="Welcome.WhatItDoes" xml:space="preserve"><value>Bu pencere öğesi, her sağlayıcıda kullanım pencerenden ne kadarının kaldığını gösterir. Ayrıca pencerenin ne zaman sıfırlanacağını da gösterir.</value></data>
-  <data name="Welcome.WhatItReads" xml:space="preserve"><value>Bu araçların bu bilgisayarda zaten tuttuğu kullanım dosyalarını okur. Aşağıda oturum açtığın yerlerde, o sağlayıcıdaki kendi kullanım sayfanı da okur.</value></data>
+  <data name="Welcome.WhatItReads" xml:space="preserve"><value>Canlı limitler, yerleşik tarayıcıdaki bir oturum açma ile her sağlayıcının kendi sayfasından gelir (Codex ayrıca oturum dosyalarından, Copilot GitHub CLI üzerinden). Token istatistikleri, bu araçların bu bilgisayarda tuttuğu dosyalardan gelir.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Kullanım verilerin bu bilgisayarda kalır. AI-Usage yalnızca her sağlayıcının kendi kullanım sayfasıyla ve güncelleme denetimi için GitHub ile konuşur. Hiçbir zaman bir sohbet uç noktasını çağırmaz, bu yüzden kotanın hiçbir kısmını harcayamaz.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Bitti</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Veriler yükleniyor…</value></data>
@@ -512,7 +512,7 @@
   <data name="Window.OtherModels" xml:space="preserve"><value>API modelleri</value></data>
   <data name="Window.GrokBotWeekly" xml:space="preserve"><value>Grok Bot</value></data>
   <data name="About.ProviderGroupHeader" xml:space="preserve"><value>Okur: {0}</value></data>
-  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usage yalnızca bu dosyaları ve sayfaları okur.</value></data>
+  <data name="About.ReadsOnly" xml:space="preserve"><value>AI-Usage bu kaynakları yalnızca okur ve asla değiştirmez.</value></data>
   <data name="Settings.SizeKilobytes" xml:space="preserve"><value>{0:0} kB</value></data>
   <data name="Settings.SizeMegabytes" xml:space="preserve"><value>{0:0.#} MB</value></data>
   <data name="State.UnreadableAnswer.Reason" xml:space="preserve"><value>Sağlayıcı sayfasını değiştirmiş. Düzeltilmiş bir sürüm çıkar çıkmaz pencere öğesi onu güncelleme olarak sunar.</value></data>
