@@ -136,10 +136,11 @@ public class AccountExtrasCacheTests
         answers.Enqueue(Envelope(ClaudePath, ClaudeBody, plan: PlanText));
         await source.FetchAsync(settings, _ => { }, CancellationToken.None);
 
-        // The second read still held the first answer; the signed-out answer cleared it, so the third asks again.
+        // The second read still held the first answer; the signed-out answer cleared it, so the third
+        // runs a fresh discovery, which reads the plan with the organisation it finds.
         Assert.Contains("await readPlan()", scripts[0], StringComparison.Ordinal);
         Assert.DoesNotContain("await readPlan()", scripts[1], StringComparison.Ordinal);
-        Assert.Contains("await readPlan()", scripts[2], StringComparison.Ordinal);
+        Assert.Contains("plan: planOf(org)", scripts[2], StringComparison.Ordinal);
     }
 
     [Fact]
