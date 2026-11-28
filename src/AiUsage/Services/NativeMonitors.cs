@@ -86,6 +86,19 @@ internal static class NativeMonitors
         return (ToRect(info.Monitor), ToRect(info.WorkArea), ScaleOf(monitor));
     }
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindow(string className, string? windowName);
+
+    private const uint MonitorDefaultToPrimary = 1;
+
+    /// <summary>The DPI of the monitor the taskbar with the tray sits on (the primary one when the
+    /// taskbar cannot be found), or 0 when it cannot be told.</summary>
+    public static uint TaskbarDpi()
+    {
+        var monitor = Win32.MonitorFromWindow(FindWindow("Shell_TrayWnd", null), MonitorDefaultToPrimary);
+        return monitor != IntPtr.Zero && GetDpiForMonitor(monitor, MdtEffectiveDpi, out var dpiX, out _) == 0 ? dpiX : 0;
+    }
+
     private static double ScaleOf(IntPtr monitor) =>
         monitor != IntPtr.Zero && GetDpiForMonitor(monitor, MdtEffectiveDpi, out var dpiX, out _) == 0 && dpiX > 0
             ? dpiX / 96.0

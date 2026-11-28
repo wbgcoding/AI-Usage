@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Use local sources only" is gone for Claude: its session files on this PC hold no live percentages, so Claude always reads through its signed-in browser session. Codex keeps the switch.
 
 ### Fixed
+- The number icon in the notification area stays sharp after a change of the display scale: it is drawn again in the size the new scale needs, instead of a blurry enlarged copy of the old one.
 - The shared folder for several PCs tries a copy again on the next pass when a sync program held it open, instead of skipping it until that PC writes again; a PC with a clock running ahead no longer blocks its later copies.
 - The history chart and its forecast no longer draw a line for a window you hid on the tile (for example a model window, the 5-hour or the weekly limit); showing it again brings the line back. The previous-week line follows the same rule.
 - A number and the word it counts now agree in every language, for example "1 token" instead of "1 tokens", "1 day" instead of "1 days" and the right Polish and Romanian forms. Texts with two numbers read as labels, for example "Cycles at the limit: 1 of 2".

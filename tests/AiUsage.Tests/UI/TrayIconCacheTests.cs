@@ -45,6 +45,25 @@ public class TrayIconCacheTests
     }
 
     [Fact]
+    public void A_scale_change_alone_draws_the_tray_icon_again()
+    {
+        var at100 = new TrayIconState(UsageLevel.Ok, 42, Dimmed: false, Size: TrayService.IconSizeForDpi(96));
+        var at150 = at100 with { Size = TrayService.IconSizeForDpi(144) };
+
+        Assert.False(TrayService.NeedsRedraw(at100, at100));
+        Assert.True(TrayService.NeedsRedraw(at100, at150));
+        Assert.True(TrayService.NeedsRedraw(null, at100));
+    }
+
+    [Theory]
+    [InlineData(96u, 16)]
+    [InlineData(120u, 20)]
+    [InlineData(144u, 24)]
+    [InlineData(192u, 32)]
+    public void The_tray_icon_size_follows_the_given_scale_not_the_start_scale(uint dpi, int expected) =>
+        Assert.Equal(expected, TrayService.IconSizeForDpi(dpi));
+
+    [Fact]
     public void Each_caller_gets_its_own_bitmap_to_dispose()
     {
         const int size = 41;

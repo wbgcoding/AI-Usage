@@ -88,10 +88,16 @@ public sealed class TrayService : IDisposable
     [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int index);
 
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetricsForDpi(int index, uint dpi);
+
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern uint RegisterWindowMessage(string message);
 
     private const int SM_CXSMICON = 49;
+    private const int WM_SETTINGCHANGE = 0x001A;
+    private const int WM_DISPLAYCHANGE = 0x007E;
+    private const int WM_DPICHANGED = 0x02E0;
 
     private readonly HwndSource _hwndSource;
     private readonly uint _taskbarCreatedMessage;
@@ -123,9 +129,10 @@ public sealed class TrayService : IDisposable
     private readonly MemoryStream _appIconStream;
     private readonly System.ComponentModel.PropertyChangedEventHandler _localizationChanged;
     private string _tooltipText = AppInfo.ProductName;
-    private UsageLevel? _lastLevel;
-    private int? _lastPercent;
-    private bool _lastDimmed;
+    // What the icon showing now was drawn from, its pixel size included: a scale change alone must
+    // draw the icon again, in the new size. Null after ShowAppIcon.
+    private TrayIconState? _lastState;
+    private bool _redrawQueued;
     private Icon? _renderedIcon;
     private IntPtr _renderedIconHandle;
     // Whatever icon is showing right now, rendered or one of the plain files - what an Explorer
@@ -328,9 +335,18 @@ public sealed class TrayService : IDisposable
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        if (msg is WM_DPICHANGED or WM_SETTINGCHANGE or WM_DISPLAYCHANGE)
+        {
+            // A scale change reaches this window as one or more of these; the icon is drawn again
+            // only when the size the taskbar wants really changed.
+            QueueRedraw();
+            return IntPtr.Zero;
+        }
+
         if (_taskbarCreatedMessage != 0 && msg == (int)_taskbarCreatedMessage)
         {
             HidePopup();
+            RedrawIfSizeChanged();
             AddIcon();
             handled = true;
             return IntPtr.Zero;
@@ -481,12 +497,11 @@ public sealed class TrayService : IDisposable
     /// <paramref name="dimmed"/> greys the tile: the number comes from old values.</summary>
     public void UpdateIcon(UsageLevel highestLevel, int? percent, bool dimmed = false)
     {
-        if (_lastLevel == highestLevel && _lastPercent == percent && _lastDimmed == dimmed)
+        var state = new TrayIconState(highestLevel, percent, dimmed, CurrentIconSize());
+        if (!NeedsRedraw(_lastState, state))
             return;
 
-        _lastLevel = highestLevel;
-        _lastPercent = percent;
-        _lastDimmed = dimmed;
+        _lastState = state;
 
         if (percent is not { } value)
         {
@@ -499,19 +514,49 @@ public sealed class TrayService : IDisposable
             return;
         }
 
-        var size = TrayIconRenderer.IconSizeFor(GetSystemMetrics(SM_CXSMICON));
-        using var bitmap = TrayIconRenderer.Render(highestLevel, value, size, dimmed);
+        using var bitmap = TrayIconRenderer.Render(highestLevel, value, state.Size, dimmed);
         var handle = bitmap.GetHicon();
         AssignIcon(Icon.FromHandle(handle), renderedHandle: handle);
+    }
+
+    /// <summary>True when <paramref name="next"/> differs from what the icon was last drawn from,
+    /// its pixel size included.</summary>
+    internal static bool NeedsRedraw(TrayIconState? last, TrayIconState next) => last != next;
+
+    /// <summary>The small icon size in pixels at <paramref name="dpi"/>. The plain system metric keeps
+    /// the scale the app started with, so a later scale change would leave the icon blurry.</summary>
+    internal static int IconSizeForDpi(uint dpi)
+    {
+        var metric = dpi > 0 ? GetSystemMetricsForDpi(SM_CXSMICON, dpi) : 0;
+        return TrayIconRenderer.IconSizeFor(metric > 0 ? metric : GetSystemMetrics(SM_CXSMICON));
+    }
+
+    private static int CurrentIconSize() => IconSizeForDpi(NativeMonitors.TaskbarDpi());
+
+    // Several of the display messages arrive for one change; one redraw after them is enough.
+    private void QueueRedraw()
+    {
+        if (_redrawQueued)
+            return;
+        _redrawQueued = true;
+        _hwndSource.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            _redrawQueued = false;
+            RedrawIfSizeChanged();
+        });
+    }
+
+    private void RedrawIfSizeChanged()
+    {
+        if (_lastState is { } last)
+            UpdateIcon(last.Level, last.Percent, last.Dimmed);
     }
 
     /// <summary>Shows the plain program icon, without a number, and forgets the last level and
     /// number so the next <see cref="UpdateIcon"/> always draws again.</summary>
     public void ShowAppIcon()
     {
-        _lastLevel = null;
-        _lastPercent = null;
-        _lastDimmed = false;
+        _lastState = null;
         if (ReferenceEquals(_currentIcon, _appIcon))
             return;
 
@@ -669,3 +714,6 @@ public enum AlertPauseChoice
     Tomorrow,
     Resume,
 }
+
+/// <summary>What a tray icon is drawn from: level, number, greyed state and pixel size.</summary>
+internal readonly record struct TrayIconState(UsageLevel Level, int? Percent, bool Dimmed, int Size);
