@@ -28,15 +28,11 @@ internal static class PriceListKeys
         return double.IsFinite(number) && number >= 0 && number < MaxTokenPrice ? number : null;
     }
 
-    /// <summary>Writes a cache file whole or not at all: the bytes go to a temporary file that then
-    /// replaces the cache file.</summary>
+    /// <summary>Writes a cache file whole or not at all.</summary>
     internal static void WriteCache(string directory, string fileName, byte[] bytes)
     {
         Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, fileName);
-        var temporary = path + ".tmp";
-        File.WriteAllBytes(temporary, bytes);
-        File.Move(temporary, path, overwrite: true);
+        Io.AtomicFile.WriteAllBytes(Path.Combine(directory, fileName), bytes);
     }
 
     /// <summary>The path part just before the model name in a list key ("minimax" in

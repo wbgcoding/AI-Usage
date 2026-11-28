@@ -465,7 +465,10 @@ public static class AppPaths
 
     internal static bool IsOwnCacheTempFileName(string name) =>
         name.StartsWith(Stats.StatsSnapshotFile.FileName + ".", StringComparison.OrdinalIgnoreCase)
-        || name.StartsWith(Stats.ProjectColorResolver.CacheFileName + ".", StringComparison.OrdinalIgnoreCase);
+        || name.StartsWith(Stats.ProjectColorResolver.CacheFileName + ".", StringComparison.OrdinalIgnoreCase)
+        || name.StartsWith(Stats.Pricing.ModelPriceList.CacheFileName + ".", StringComparison.OrdinalIgnoreCase)
+        || name.StartsWith(Stats.Pricing.FallbackPriceList.CacheFileName + ".", StringComparison.OrdinalIgnoreCase)
+        || name.StartsWith(Stats.Pricing.EurRate.CacheFileName + ".", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsOwnTempFileName(string name) =>
         name.StartsWith(SettingsFileName + ".", StringComparison.OrdinalIgnoreCase)
