@@ -1651,8 +1651,12 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         bool showAttentionMark = true, bool advanceSilenceClock = true, TimeSpan? refreshInterval = null,
         bool keepLastValues = true)
     {
-        SetApiCredit(snapshot.ApiCredit);
         var staleSignedOut = IsSignedOutVerdictFromBeforeTheSignIn(snapshot);
+        // The scheduler builds its own failed answers (a timeout, an exception) and they carry no
+        // balance; neither does a sign-out verdict from before the sign-in. Both leave the balance on
+        // show, like the account name and the plan below.
+        if (snapshot.ApiCredit is not null || (snapshot.Status != ProviderStatus.Failed && !staleSignedOut))
+            SetApiCredit(snapshot.ApiCredit);
         // An answer that carries nothing but that stale verdict has nothing else to show either: the
         // read that follows the sign-in replaces it.
         if (staleSignedOut && snapshot.Windows.Count == 0 && snapshot.Status == ProviderStatus.NotSignedIn)

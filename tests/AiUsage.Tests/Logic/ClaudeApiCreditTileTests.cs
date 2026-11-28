@@ -34,6 +34,45 @@ public class ClaudeApiCreditTileTests
     }
 
     [Fact]
+    public void A_failed_read_without_a_balance_keeps_the_balance_on_show()
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        tile.Apply(Snapshot(new ClaudeApiCredit(18.40m, "USD")), Now);
+        var shown = tile.HeaderCreditText;
+        Assert.NotEqual("", shown);
+
+        tile.Apply(Snapshot(null, ProviderStatus.Failed) with { Windows = [] }, Now.AddMinutes(1));
+
+        Assert.True(tile.IsShowingLastValues);
+        Assert.True(tile.ShowApiCredit);
+        Assert.Equal(shown, tile.HeaderCreditText);
+    }
+
+    [Fact]
+    public void A_signed_out_verdict_from_before_the_sign_in_keeps_the_balance_on_show()
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        tile.Apply(Snapshot(new ClaudeApiCredit(18.40m, "USD")), Now);
+        tile.MarkSignedIn(Now.AddMinutes(5));
+
+        tile.Apply(Snapshot(null, ProviderStatus.NotSignedIn) with { Windows = [] }, Now.AddMinutes(6));
+
+        Assert.True(tile.ShowApiCredit);
+    }
+
+    [Fact]
+    public void A_sign_out_forgets_the_balance()
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        tile.Apply(Snapshot(new ClaudeApiCredit(18.40m, "USD")), Now);
+
+        tile.Apply(Snapshot(null, ProviderStatus.NotSignedIn) with { Windows = [] }, Now.AddMinutes(1), keepLastValues: false);
+
+        Assert.Equal("", tile.HeaderCreditText);
+        Assert.False(tile.ShowApiCredit);
+    }
+
+    [Fact]
     public void The_tiles_sign_in_link_asks_for_the_console_sign_in()
     {
         var tile = new ProviderTileViewModel("claude", "Claude") { HasConsoleSession = true };
