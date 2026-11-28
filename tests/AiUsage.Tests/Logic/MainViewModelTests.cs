@@ -1460,7 +1460,8 @@ public partial class MainViewModelTests : IDisposable
         var (vm, _, _) = Build(settings);
         var path = Path.Combine(TempDirectory(), StatusFileWriter.FileName);
         vm.StatusFile = new StatusFileWriter(() => path, TimeSpan.FromHours(1));
-        var window = new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42, Now.AddHours(2), 300);
+        // Still ahead on the real clock the view model reads, so the kept window has not reset.
+        var window = new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42, DateTimeOffset.Now.AddHours(2), 300);
 
         vm.OnSnapshotReady(new ProviderSnapshot("claude", [window], null, SourceKind.WebSession, Now, Now, ProviderStatus.Ok, null));
         vm.OnSnapshotReady(new ProviderSnapshot("claude", [], null, SourceKind.None, Now, null, ProviderStatus.Failed, null));

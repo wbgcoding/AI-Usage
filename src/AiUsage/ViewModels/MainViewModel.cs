@@ -100,6 +100,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private readonly Dictionary<string, DateTimeOffset> _fetchStartedAt = new();
     private readonly HashSet<string> _pendingFetchClear = new();
 
+    internal int PendingFetchClearCount => _pendingFetchClear.Count;
+
     // Passed to every scheduler fetch and to the maintenance loop, so a shutdown actually stops a
     // running file scan or WebView request instead of leaving it going against a half-torn-down app.
     // Cancelled and disposed by DisposeAsync, never anywhere else.
@@ -177,6 +179,11 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private void EvaluateForecasts(string providerId, IReadOnlyList<HistoryPoint> points, DateTimeOffset now)
     {
         if (!_forecastInputs.TryGetValue(providerId, out var input))
+            return;
+
+        // The input outlives a switch turned off meanwhile (it is only replaced by the next read), and a
+        // chart refresh in between must not raise the alert on it.
+        if (!_settings.ForecastAlertEnabled || !GetOrCreateProviderSettings(providerId).NotificationsEnabled)
             return;
 
         foreach (var window in input.Windows)
@@ -795,7 +802,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         if (deferLastReading)
             _tilesAwaitingLastReading.Add(tile);
         else if (LastRecordedReadingFor(tile.ProviderId, DateTimeOffset.Now) is { } lastReading)
+        {
             ApplyLastReading(tile, lastReading);
+            SeedStatusReading(tile.ProviderId, lastReading, null);
+        }
         Tiles.Add(tile);
         // Mirrors Tiles.Add: a freshly built tile (startup, or a further account added later) always
         // joins at the very end of the on-screen order too - RebuildDisplayRowsInitial (constructor
@@ -832,6 +842,19 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         {
             _applyingLastReading = false;
         }
+    }
+
+    // The restored reading is what the tile shows, so the status file keeps it too when the first live
+    // read fails, as it does for a reading of this session. A reading that came in first stays.
+    private void SeedStatusReading(string accountKey, ProviderSnapshot reading, ProviderSnapshot? failure)
+    {
+        if (_statusReadings.ContainsKey(accountKey))
+            return;
+
+        var now = DateTimeOffset.Now;
+        _statusReadings[accountKey] = (failure?.Status ?? reading.Status,
+            ProviderSnapshots.ExpirePastWindows(reading, now).Windows, reading.Extra, null);
+        QueueStatusFile(now);
     }
 
     /// <summary>Reads the start readings of every tile built with <c>deferLastReading</c> in one pool
@@ -895,6 +918,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                     && !IsAccountNotRead(tile.ProviderId))
                 {
                     ApplyLastReading(tile, reading, failure);
+                    SeedStatusReading(tile.ProviderId, reading, failure);
                 }
             }
         }
@@ -1289,7 +1313,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                     foreach (var tile in Tiles.Where(t => t.RealProviderId == providerId))
                     {
                         tile.SetWindowAnswer(slice, tokens, shares);
-                        if (cost is not null)
+                        // Priced before the figure was switched off: an answer that lands late must not bring it back.
+                        if (cost is not null && TileCostService is not null)
                             tile.SetWindowCost(slice, cost);
                     }
                 }
@@ -1611,7 +1636,13 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         if (!value)
         {
-            RefreshProvider(providerId);
+            // A read the switch-off cancelled may still be winding down: it ends by pushing the account's
+            // next read a whole interval out, and a refresh asked for meanwhile finds it in flight and
+            // does nothing. So the refresh waits for the stop to finish.
+            if (_readingStopTasks.TryGetValue(providerId, out var stopping) && !stopping.IsCompleted)
+                _ = RefreshAfterStopAsync(providerId, stopping);
+            else
+                RefreshProvider(providerId);
             return;
         }
 
@@ -1621,7 +1652,19 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _statusReadings[providerId] = (ProviderStatus.SourceUnavailable, [], null, null);
         _forecastInputs.Remove(providerId);
         QueueStatusFile(now);
-        _ = StopReadingAsync(providerId);
+        _readingStopTasks[providerId] = StopReadingAsync(providerId);
+    }
+
+    // The running stop of each switched-off account, so switching it on again can wait for it.
+    private readonly Dictionary<string, Task> _readingStopTasks = [];
+
+    private async Task RefreshAfterStopAsync(string providerId, Task stopping)
+    {
+        await stopping;
+        if (_readingStopTasks.TryGetValue(providerId, out var current) && ReferenceEquals(current, stopping))
+            _readingStopTasks.Remove(providerId);
+        if (!IsAccountReadingOff(providerId) && _tilesById.ContainsKey(providerId))
+            RefreshProvider(providerId);
     }
 
     /// <summary>Cancels what is running for a switched-off account and closes its hidden browser now
@@ -1906,8 +1949,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 && snapshot.Status is ProviderStatus.Failed or ProviderStatus.Stale or ProviderStatus.NotSignedIn
                 && _statusReadings.ContainsKey(snapshot.ProviderId);
             var before = keepLast ? _statusReadings[snapshot.ProviderId] : default;
+            // A window that reset since the last good read stands at 0 % again, as on the tile.
             _statusReadings[snapshot.ProviderId] = keepLast
-                ? (snapshot.Status, before.Windows, before.Extra, StatusCreditOf(snapshot, now))
+                ? (snapshot.Status, ProviderSnapshots.ExpirePastWindows(snapshot with { Windows = before.Windows }, now).Windows,
+                    before.Extra, StatusCreditOf(snapshot, now))
                 : (snapshot.Status, snapshot.Windows, snapshot.Extra, StatusCreditOf(snapshot, now));
             QueueStatusFile(now);
             SnapshotApplied?.Invoke();
@@ -1941,7 +1986,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     /// <summary>The balance of a snapshot as the status file keeps it: a Claude account's last known balance with
     /// its read time (also when too old for the tile), any other provider's balance as of now.</summary>
     private ApiCreditReading? StatusCreditOf(ProviderSnapshot snapshot, DateTimeOffset now) =>
-        _providersByKey.TryGetValue(snapshot.ProviderId, out var provider) && provider is ClaudeProvider claude
+        IsAccountReadingOff(snapshot.ProviderId) ? null
+        : _providersByKey.TryGetValue(snapshot.ProviderId, out var provider) && provider is ClaudeProvider claude
             ? StatusCreditOf(claude, now) ?? (snapshot.ApiCredit is { } credit ? new ApiCreditReading(credit, now, false, false) : null)
             : snapshot.ApiCredit is { } other ? new ApiCreditReading(other, now, false, false) : null;
 
@@ -1949,12 +1995,15 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         claude.StatusApiCredit ?? (claude.CurrentApiCredit is { } credit ? new ApiCreditReading(credit, now, false, false) : null);
 
     /// <summary>A balance read landed between two usage reads: the tile and the status file take it at once.
-    /// Raised on a pool thread, so the work moves to the UI thread like a snapshot does.</summary>
+    /// Raised on a pool thread, so the work moves to the UI thread like a snapshot does. A balance that
+    /// lands after the account was switched off changes nothing: its tile stays empty. A signed-out account
+    /// still shows the balance of its own Console sign-in.</summary>
     private void OnApiCreditChanged(string accountKey)
     {
         void Apply()
         {
-            if (!_tilesById.TryGetValue(accountKey, out var tile) || _providersByKey[accountKey] is not ClaudeProvider claude)
+            if (IsAccountReadingOff(accountKey) || !_tilesById.TryGetValue(accountKey, out var tile)
+                || _providersByKey[accountKey] is not ClaudeProvider claude)
                 return;
 
             ApplyApiCredit(tile, accountKey, claude);
@@ -2015,7 +2064,16 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             return;
         }
 
-        var startedAt = _fetchStartedAt.TryGetValue(providerId, out var at) ? at : _timeProvider.GetUtcNow();
+        // No start on record: this account was skipped since startup, so no fetch was ever shown and
+        // there is no minimum duration to wait out.
+        if (!_fetchStartedAt.TryGetValue(providerId, out var startedAt))
+        {
+            tile.IsFetching = false;
+            tile.ShowRefreshSpinner = false;
+            _pendingFetchClear.Remove(providerId);
+            return;
+        }
+
         var minDuration = tile.ShowRefreshSpinner ? MinManualSpinnerDuration : MinFetchingDuration;
         if (_timeProvider.GetUtcNow() - startedAt >= minDuration)
         {

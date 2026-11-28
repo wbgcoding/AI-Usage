@@ -85,11 +85,19 @@ public sealed partial class MainViewModel
         GetOrCreateProviderSettings(accountKey).AccountNameIsAuto = true;
         _webRunners[accountKey] = runner;
 
+        CompleteAddedAccount(provider);
+    }
+
+    /// <summary>The steps both ways of adding an account share once its settings entry exists: tile,
+    /// scheduler entry, row order and counters (an added tile ends an "everything hidden" state).</summary>
+    private void CompleteAddedAccount(IUsageProvider provider)
+    {
         BuildTile(provider);
         _scheduler.AddProvider(provider);
         RenumberRowOrders();
         ApplyTileOrder();
         RefreshMoveEligibility();
+        RefreshHiddenCount();
 
         _settingsStore.RequestSave(_settings);
     }
@@ -164,14 +172,7 @@ public sealed partial class MainViewModel
         _settings.CopilotAccountLogins[accountKey] = githubLogin;
         GetOrCreateProviderSettings(accountKey).AccountNameIsAuto = true;
 
-        var provider = ProviderRegistry.CreateCopilotAccount(accountKey, _settings);
-        BuildTile(provider);
-        _scheduler.AddProvider(provider);
-        RenumberRowOrders();
-        ApplyTileOrder();
-        RefreshMoveEligibility();
-
-        _settingsStore.RequestSave(_settings);
+        CompleteAddedAccount(ProviderRegistry.CreateCopilotAccount(accountKey, _settings));
     }
 
     /// <summary>The first account-key suffix not already taken, so removing "claude#2" and adding
@@ -189,7 +190,8 @@ public sealed partial class MainViewModel
     private bool KeyIsTaken(string accountKey) =>
         _settings.Accounts.ContainsKey(accountKey)
         || SharesFolderNameWithAnotherAccount(accountKey)
-        || _historyStore.HasHistory(accountKey)
+        || HistoryIdsOf(accountKey).Any(_historyStore.HasHistory)
+        || ConsoleProfileExists(accountKey)
         || Directory.Exists(WebViewHost.ProfileFolderPath(ProviderRegistry.WebSessionFor(accountKey).ProfileFolderName));
 
     // Accounts whose removal is under way: the scheduler skips them (see IsAccountDisconnected) so no
@@ -271,6 +273,8 @@ public sealed partial class MainViewModel
             if (folderResult != SignOutResult.Removed)
             {
                 _logService?.LogError($"Removing {accountKey}: the sign-in folder was not deleted ({folderResult}), the account stays.");
+                // The Console folder goes first, so it may be gone although the account stays.
+                RefreshConsoleSession(tile, accountKey);
                 return RemoveAccountResult.SignInFilesLocked;
             }
 
@@ -284,6 +288,8 @@ public sealed partial class MainViewModel
             _fetchStartedAt.Remove(accountKey);
             _pendingFetchClear.Remove(accountKey);
             _forecastInputs.Remove(accountKey);
+            _lastStatusById.TryRemove(accountKey, out _);
+            _readingStopTasks.Remove(accountKey);
             _notifications.RemoveAccount(accountKey);
             _signInAlerted.Remove(accountKey);
             RenumberRowOrders();
@@ -294,18 +300,15 @@ public sealed partial class MainViewModel
             _settings.Providers.Remove(accountKey);
             _settings.CopilotAccountLogins.Remove(accountKey);
             _settings.WebUsagePaths.Remove(accountKey);
-            // A later account may reuse this key; the tray must not silently follow it.
-            if (_settings.TrayProvider == accountKey)
-            {
-                _settings.TrayProvider = TrayProviderAuto;
-                _settings.TrayWindow = TrayProviderAuto;
-                ReloadTraySelection();
-            }
-
             // Not the debounced save: a queued older one must not write the account back, and a
             // failure has to show up in the log.
             if (!_settingsStore.SaveImmediately(_settings))
+            {
+                // The removal is already done in memory, so the queued save writes it as soon as the
+                // disk allows, instead of leaving the account to come back after a restart.
+                _settingsStore.RequestSave(_settings);
                 _logService?.LogError($"Removing {accountKey}: the settings could not be saved, the account may reappear after a restart.");
+            }
 
             // After the tile and the scheduler entry are gone, so no late snapshot writes the file
             // again; the store only ever deletes this account's own history file.
@@ -346,6 +349,13 @@ public sealed partial class MainViewModel
     // Copilot has no web session, so a removal that keeps its account has no runner to rebuild.
     private static bool IsWebBackedAccount(string accountKey) =>
         ProviderRegistry.BaseProviderId(accountKey) != "copilot";
+
+    // Whether the Console row still has a sign-in to offer a sign-out for, read from disk again.
+    private void RefreshConsoleSession(ProviderTileViewModel tile, string accountKey)
+    {
+        if (ProviderRegistry.BaseProviderId(accountKey) == "claude")
+            tile.HasConsoleSession = ConsoleProfileExists(accountKey);
+    }
 
     /// <summary>Whether another account (or a built-in provider id) cleans down to the same sign-in
     /// folder and history file name as <paramref name="accountKey"/>, compared without case because
@@ -421,9 +431,15 @@ public sealed partial class MainViewModel
 
             if (_tilesById.TryGetValue(accountKey, out var tile))
             {
-                ApplyApiCredit(tile, accountKey, claude);
                 tile.HasConsoleSession = ConsoleProfileExists(accountKey);
-                RefreshStatusCredit(accountKey, claude);
+                // A full sign-out that ran meanwhile rebuilt the provider: the old one's balance must
+                // not go back onto the signed-out tile or into the status file; a switched-off account shows none.
+                if (_providersByKey.TryGetValue(accountKey, out var current) && ReferenceEquals(current, claude)
+                    && !IsAccountReadingOff(accountKey))
+                {
+                    ApplyApiCredit(tile, accountKey, claude);
+                    RefreshStatusCredit(accountKey, claude);
+                }
             }
 
             (_logService ?? LogService.Shared).LogInfo(result == SignOutResult.Removed
@@ -550,6 +566,10 @@ public sealed partial class MainViewModel
             // Nor may a chart refresh before the next read raise a forecast on its old numbers.
             _forecastInputs.Remove(accountKey);
             QueueStatusFile(now);
+            // The sign-out deletes the Console folder too: its row must not offer a sign-out for it.
+            RefreshConsoleSession(tile, accountKey);
+            if (ProviderRegistry.BaseProviderId(accountKey) == "claude")
+                tile.SetConsoleSignInExpired(false);
         }
 
         return signedOut;
