@@ -36,7 +36,10 @@ public static class AtomicFile
                         File.Move(tempPath, path, overwrite: true);
                     return;
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < moveAttempts)
+                // A failed File.Replace can already have removed the target (error 1176/1177); one extra
+                // plain move after the last swap attempt then still puts the new content in place.
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
+                    && (attempt < moveAttempts || (attempt == moveAttempts && moveAttempts > 1 && !File.Exists(path))))
                 {
                     Thread.Sleep(retryDelay ?? TimeSpan.FromMilliseconds(10));
                 }
