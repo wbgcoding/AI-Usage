@@ -821,6 +821,15 @@ public class StatsAggregatorTests
         Assert.Equal("12K", StatsAggregator.ShortenTokenCountCompact(12_000, "K", "M", "B"));
     }
 
+    [Fact]
+    public void ShortenTokenCountCompact_moves_a_value_that_rounds_to_a_thousand_into_the_next_unit()
+    {
+        Assert.Equal("1M", StatsAggregator.ShortenTokenCountCompact(999_960, "K", "M", "B"));
+        Assert.Equal("1B", StatsAggregator.ShortenTokenCountCompact(999_960_000, "K", "M", "B"));
+        Assert.Equal("1M", StatsAggregator.ShortenTokenCountCompact(999_600, "K", "M", "B", wholeNumbers: true));
+        Assert.Equal("1000B", StatsAggregator.ShortenTokenCountCompact(999_960_000_000, "K", "M", "B"));
+    }
+
     // the month grid's day-detail panel: two providers, three models, two projects, all four on
     // the same day - every list comes back sorted by total, descending, and the hour list always
     // holds all 24 hours once the day has any record at all.

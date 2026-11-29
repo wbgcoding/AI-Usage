@@ -544,15 +544,22 @@ public static class StatsAggregator
     public static string ShortenTokenCountCompact(
         long value, string thousandSuffix, string millionSuffix, string billionSuffix, bool wholeNumbers = false)
     {
-        var format = wholeNumbers ? "0" : "0.#";
         var magnitude = Math.Abs(value);
-        if (magnitude >= 1_000_000_000)
-            return $"{(value / 1_000_000_000.0).ToString(format, CultureInfo.CurrentCulture)}{billionSuffix}";
-        if (magnitude >= 1_000_000)
-            return $"{(value / 1_000_000.0).ToString(format, CultureInfo.CurrentCulture)}{millionSuffix}";
-        if (magnitude >= 1_000)
-            return $"{(value / 1_000.0).ToString(format, CultureInfo.CurrentCulture)}{thousandSuffix}";
-        return value.ToString("N0", CultureInfo.CurrentCulture);
+        if (magnitude < 1_000)
+            return value.ToString("N0", CultureInfo.CurrentCulture);
+
+        var units = new (double Divisor, string Suffix)[]
+        {
+            (1_000.0, thousandSuffix), (1_000_000.0, millionSuffix), (1_000_000_000.0, billionSuffix),
+        };
+        var index = magnitude >= 1_000_000_000 ? 2 : magnitude >= 1_000_000 ? 1 : 0;
+        var factor = wholeNumbers ? 1.0 : 10.0;
+        double Round(double scaled) => Math.Sign(scaled) * Math.Floor(Math.Abs(scaled) * factor + 0.5) / factor;
+        var figure = Round(value / units[index].Divisor);
+        // A value that rounds up to a thousand of its unit ("999.96 K") moves up into the next one.
+        if (Math.Abs(figure) >= 1_000 && index < units.Length - 1)
+            figure = Round(value / units[++index].Divisor);
+        return $"{figure.ToString(wholeNumbers ? "0" : "0.#", CultureInfo.CurrentCulture)}{units[index].Suffix}";
     }
 
     /// <summary>The "share per provider" ring - only the providers whose token usage this machine
