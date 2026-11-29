@@ -830,6 +830,17 @@ public static class BackupService
 
         var pending = Path.Combine(dataDirectory, PendingFileName);
         var pendingCopy = Path.Combine(dataDirectory, PendingCopyFileName);
+
+        // A rollback that could not put every file back keeps its journal for the next start. A new
+        // swap now would write its own journal over it and leave those files without a way back, so
+        // a waiting restore holds until the earlier one is fully undone (the request still expires).
+        if (recovered && File.Exists(Path.Combine(dataDirectory, JournalFileName)))
+        {
+            if (File.Exists(pending))
+                log("Restore: the waiting restore holds until the interrupted one is fully put back.");
+            return RestoreOutcome.Unchanged;
+        }
+
         if (!File.Exists(pending))
         {
             QuietDelete.Delete(pendingCopy);

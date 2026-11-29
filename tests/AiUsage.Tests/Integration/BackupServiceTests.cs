@@ -1034,6 +1034,39 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
+    public void A_waiting_restore_holds_while_an_interrupted_one_is_not_fully_put_back()
+    {
+        var source = Temp();
+        var target = Temp();
+        Seed(source, IdA, 100);
+        Seed(target, IdA, 5);
+        var zip = Path.Combine(Temp(), "b.zip");
+        BackupService.Create(source, zip, "1", IdA, "PC-A", Now, Temp());
+        BackupService.SchedulePendingRestore(target, zip, BackupService.PlanSetAside(target, LocalNow));
+
+        // The earlier swap set notifications.json aside, and a file of that name is back in the folder, so the
+        // rollback cannot finish and its journal stays.
+        const string SetAsideName = "before-restore-20261010-120000";
+        Directory.CreateDirectory(Path.Combine(target, SetAsideName));
+        File.WriteAllText(Path.Combine(target, SetAsideName, "notifications.json"), "old");
+        var journalPath = Path.Combine(target, BackupService.JournalFileName);
+        var journalText = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            SetAside = SetAsideName,
+            Aside = new[] { new[] { "notifications.json" } },
+            Place = Array.Empty<string>(),
+        });
+        File.WriteAllText(journalPath, journalText);
+        var before = Snapshot(target);
+
+        Assert.Equal(RestoreOutcome.Unchanged, BackupService.ApplyPendingRestore(target, LocalNow, _ => { }));
+
+        Assert.Equal(journalText, File.ReadAllText(journalPath));
+        Assert.True(File.Exists(Path.Combine(target, "restore-pending.txt")));
+        Assert.Equal(before["settings.json"], File.ReadAllBytes(Path.Combine(target, "settings.json")));
+    }
+
+    [Fact]
     public void An_interrupted_swap_of_many_files_is_rolled_back_from_its_journal()
     {
         const int Count = 70;
