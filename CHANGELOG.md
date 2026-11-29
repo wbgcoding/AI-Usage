@@ -50,6 +50,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The shared folder for several PCs tries a copy again on the next pass when a sync program held it open, instead of skipping it until that PC writes again; a PC with a clock running ahead no longer blocks its later copies.
 - The history chart and its forecast no longer draw a line for a window you hid on the tile (for example a model window, the 5-hour or the weekly limit); showing it again brings the line back. The previous-week line follows the same rule.
 - A number and the word it counts now agree in every language, for example "1 token" instead of "1 tokens", "1 day" instead of "1 days" and the right Polish and Romanian forms. Texts with two numbers read as labels, for example "Cycles at the limit: 1 of 2".
+- A named window chosen for the tray icon (for example a model limit) no longer shows up as an invalid line of `settings.ini`, and a chart range in `settings.ini` that is longer than the history kept falls back to the longest one that fits.
+- The tray popup no longer cuts off the reset time of a window whose label is shorter than the others.
+- The ring charts in the statistics window show "1M" instead of "1000K" for a value just under one million (and "1B" just under one billion).
+- In the statistics window's project list, the share bar of the "no project" row and of rows without a colour is drawn again instead of staying invisible.
+- Settings > About lists an account added while the window is open the next time the page is opened.
+- A restore that was interrupted and could not be fully undone is no longer overwritten by a waiting restore; a partial copy of a restore backup left by a crash is removed at the next start.
 
 ## [1.5.3] - 2026-11-26
 
