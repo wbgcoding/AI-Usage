@@ -1431,7 +1431,8 @@ public class SettingsStoreTests : IDisposable
         var ownNotifications = Path.Combine(directory, "notifications.json.tmp");
         var ownPending = Path.Combine(directory, BackupService.PendingFileName + ".789.tmp");
         var ownJournal = Path.Combine(directory, BackupService.JournalFileName + ".789.tmp");
-        string[] all = [foreign, ownSettings, ownHistory, ownNotifications, ownPending, ownJournal];
+        var ownCopy = Path.Combine(directory, BackupService.PendingCopyFileName + ".copy.tmp");
+        string[] all = [foreign, ownSettings, ownHistory, ownNotifications, ownPending, ownJournal, ownCopy];
         foreach (var path in all)
         {
             File.WriteAllText(path, "old");
@@ -1446,6 +1447,7 @@ public class SettingsStoreTests : IDisposable
         Assert.False(File.Exists(ownNotifications));
         Assert.False(File.Exists(ownPending));
         Assert.False(File.Exists(ownJournal));
+        Assert.False(File.Exists(ownCopy));
     }
 
     [Fact]

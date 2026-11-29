@@ -477,6 +477,7 @@ public static class AppPaths
         || name.StartsWith(NotificationsFileName + ".", StringComparison.OrdinalIgnoreCase)
         || name.StartsWith(BackupService.PendingFileName + ".", StringComparison.OrdinalIgnoreCase)
         || name.StartsWith(BackupService.JournalFileName + ".", StringComparison.OrdinalIgnoreCase)
+        || name.StartsWith(BackupService.PendingCopyFileName + ".", StringComparison.OrdinalIgnoreCase)
         || (name.StartsWith(HistoryFilePrefix, StringComparison.OrdinalIgnoreCase)
             && name.Contains(HistoryFileExtension + ".", StringComparison.OrdinalIgnoreCase))
         || (name.StartsWith("stats.v", StringComparison.OrdinalIgnoreCase)
