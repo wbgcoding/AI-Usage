@@ -246,6 +246,17 @@ public class SettingsIniTests
     }
 
     [Fact]
+    public void A_chart_range_longer_than_the_history_kept_falls_back_to_the_longest_that_fits()
+    {
+        var settings = new AppSettings();
+        var text = Edit(SettingsIni.Write(settings), "window", "chart_range", "Year");
+        text = Edit(text, "general", "history_days", "30");
+
+        Assert.Empty(SettingsIni.Parse(text, settings));
+        Assert.Equal("Month", settings.ChartRange);
+    }
+
+    [Fact]
     public void An_unknown_key_or_section_is_reported_and_the_rest_still_applies()
     {
         var settings = new AppSettings();

@@ -370,6 +370,11 @@ public static class SettingsIni
             }
         }
 
+        // A chart range longer than the history kept falls back to the longest range that history
+        // still covers, as when the retention is shortened in the Settings window.
+        if (SettingsRanges.AvailableChartRanges(target.HistoryRetentionDays).All(option => option.Value != target.ChartRange))
+            target.ChartRange = SettingsRanges.ChartRangeFitting(target.ChartRange, target.HistoryRetentionDays);
+
         return errors;
     }
 
