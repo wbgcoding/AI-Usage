@@ -227,7 +227,8 @@ public class HistoryStore
     }
 
     /// <summary>Runs <paramref name="body"/> under the provider's lock, then writes whatever
-    /// appends queued up meanwhile.</summary>
+    /// appends queued up meanwhile. Appends queued before the lock was taken are written first, so a
+    /// delete or rewrite covers them and a read sees them.</summary>
     private T Locked<T>(string providerId, Func<T> body)
     {
         var state = StateOf(providerId);
@@ -236,6 +237,7 @@ public class HistoryStore
         {
             try
             {
+                FlushPending(providerId, state);
                 result = body();
             }
             finally
