@@ -3,6 +3,7 @@ using System.Text;
 using AiUsage.Models;
 using AiUsage.Services;
 using AiUsage.Stats;
+using AiUsage.ViewModels;
 
 namespace AiUsage.Storage;
 
@@ -94,8 +95,8 @@ public static class SettingsIni
                 s => s.Hotkey, SetHotkey),
             new("tray_account", "Whose usage the tray icon shows: Auto or an account id (claude, claude#2)",
                 s => s.TrayProvider, SetTrayAccount),
-            new("tray_window", "Which window the tray icon shows: Auto, FiveHour, Weekly or Other",
-                s => s.TrayWindow, (s, v) => SetChoice(v, ["Auto", .. Enum.GetNames<WindowKind>()], x => s.TrayWindow = x)),
+            new("tray_window", "Which window the tray icon shows: Auto, FiveHour, Weekly, Other or Label:<window name>",
+                s => s.TrayWindow, SetTrayWindow),
         ]),
         ("window",
         [
@@ -508,6 +509,22 @@ public static class SettingsIni
             return false;
         settings.Hotkey = GlobalHotkey.Format(modifiers, key);
         return true;
+    }
+
+    // A named window ("Label:Opus") is what the tray menu stores for a provider window without a
+    // fixed kind, so the value this file itself writes for it must read back.
+    private static bool SetTrayWindow(AppSettings settings, string value)
+    {
+        var prefix = MainViewModel.TrayWindowLabelPrefix;
+        if (value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            var label = value[prefix.Length..].Trim();
+            if (label.Length == 0)
+                return false;
+            settings.TrayWindow = prefix + label;
+            return true;
+        }
+        return SetChoice(value, ["Auto", .. Enum.GetNames<WindowKind>()], x => settings.TrayWindow = x);
     }
 
     private static bool SetTrayAccount(AppSettings settings, string value)

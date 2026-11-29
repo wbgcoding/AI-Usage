@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json.Serialization;
 using AiUsage.Models;
 using AiUsage.Storage;
+using AiUsage.ViewModels;
 
 namespace AiUsage.Tests;
 
@@ -228,6 +229,20 @@ public class SettingsIniTests
         Assert.Equal(new AppSettings().RefreshSeconds, settings.RefreshSeconds);
         Assert.Equal(new AppSettings().Theme, settings.Theme);
         Assert.Equal(new AppSettings().ZoomPercent, settings.ZoomPercent);
+    }
+
+    [Fact]
+    public void A_named_tray_window_reads_back_from_its_own_file()
+    {
+        var settings = new AppSettings { TrayWindow = MainViewModel.TrayWindowLabelPrefix + "Opus" };
+        var read = new AppSettings();
+
+        Assert.Empty(SettingsIni.Parse(SettingsIni.Write(settings), read));
+        Assert.Equal("Label:Opus", read.TrayWindow);
+
+        var empty = Edit(SettingsIni.Write(settings), "general", "tray_window", "Label:");
+        Assert.Single(SettingsIni.Parse(empty, read));
+        Assert.Equal("Label:Opus", read.TrayWindow);
     }
 
     [Fact]
