@@ -26,7 +26,7 @@ public class StatsIndexerServiceTests
         });
 
         service.StartInBackground();
-        Assert.True(started.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(started.Wait(TimeSpan.FromSeconds(30)));
 
         // The walk is still running at this point - a second call must not start an overlapping one.
         service.StartInBackground();
@@ -48,12 +48,12 @@ public class StatsIndexerServiceTests
         service.IndexCompleted += (_, _) => completed.Set();
 
         service.StartInBackground();
-        Assert.True(completed.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(completed.Wait(TimeSpan.FromSeconds(30)));
         completed.Reset();
         WaitIdle(service);
         service.StartInBackground();
 
-        Assert.True(completed.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(completed.Wait(TimeSpan.FromSeconds(30)));
         Assert.Equal(2, runCount);
     }
 
@@ -67,7 +67,7 @@ public class StatsIndexerServiceTests
 
         service.StartInBackground();
 
-        Assert.True(reached.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(reached.Wait(TimeSpan.FromSeconds(30)));
     }
 
     [Fact]
@@ -82,14 +82,14 @@ public class StatsIndexerServiceTests
         service.IndexCompleted += (_, _) => completed.Set();
 
         service.StartInBackground();
-        Assert.True(completed.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(completed.Wait(TimeSpan.FromSeconds(30)));
         completed.Reset();
         WaitIdle(service);
 
         // The first walk already finished by now, so this call is a fresh walk, not a no op -
         // usage made while the app keeps running must still reach the statistics.
         service.StartInBackground();
-        Assert.True(completed.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(completed.Wait(TimeSpan.FromSeconds(30)));
 
         Assert.Equal(2, runCount);
     }
@@ -108,12 +108,12 @@ public class StatsIndexerServiceTests
         };
 
         service.StartInBackground();
-        Assert.True(finished.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(finished.Wait(TimeSpan.FromSeconds(30)));
         finished.Reset();
         WaitIdle(service);
 
         service.StartInBackground();
-        Assert.True(finished.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(finished.Wait(TimeSpan.FromSeconds(30)));
 
         Assert.Equal(2, completedCount);
     }
@@ -123,8 +123,10 @@ public class StatsIndexerServiceTests
 
     private static StatsDataSnapshot EmptySnapshot() => new([], []);
 
+    // A ceiling, not a wait: it returns as soon as the walk is done. The walk thread runs below normal
+    // priority, so on a loaded machine it can take several seconds to get its turn.
     private static void WaitIdle(StatsIndexerService service) =>
-        Assert.True(SpinWait.SpinUntil(() => !service.IsRunning, TimeSpan.FromSeconds(5)));
+        Assert.True(SpinWait.SpinUntil(() => !service.IsRunning, TimeSpan.FromSeconds(30)));
 
     [Fact]
     public void A_start_while_the_snapshot_loads_is_ignored()
@@ -144,7 +146,7 @@ public class StatsIndexerServiceTests
         });
 
         service.StartInBackground();
-        Assert.True(loading.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(loading.Wait(TimeSpan.FromSeconds(30)));
         service.StartInBackground(); // the first thread is still busy with its snapshot
         release.Set();
         WaitIdle(service);
@@ -158,7 +160,7 @@ public class StatsIndexerServiceTests
         void OnRaised(object? sender, EventArgs e) => raised.Set();
         service.IndexCompleted += OnRaised;
         service.StartInBackground();
-        Assert.True(raised.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(raised.Wait(TimeSpan.FromSeconds(30)));
         service.IndexCompleted -= OnRaised;
         WaitIdle(service);
     }
@@ -180,7 +182,7 @@ public class StatsIndexerServiceTests
         Assert.NotNull(first);
 
         service.StartInBackground();
-        Assert.True(SpinWait.SpinUntil(() => !service.IsRunning, TimeSpan.FromSeconds(5)));
+        WaitIdle(service);
         Thread.Sleep(150); // a quiet walk has nothing to load; give a wrongly started load time to show
         Assert.Same(first, service.Latest);
         Assert.Equal(1, loads);
@@ -204,7 +206,7 @@ public class StatsIndexerServiceTests
 
         service.StartInBackground();
 
-        Assert.True(raised.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(raised.Wait(TimeSpan.FromSeconds(30)));
         Assert.NotNull(seenByHandler);
     }
 
@@ -253,7 +255,7 @@ public class StatsIndexerServiceTests
 
         service.RefreshSnapshotInBackground();
 
-        Assert.True(signal.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(signal.Wait(TimeSpan.FromSeconds(30)));
         Thread.Sleep(150); // a second, wrongly raised event would land by now
         Assert.Equal(1, raised);
         Assert.Same(fresh, seenByHandler);
@@ -277,7 +279,7 @@ public class StatsIndexerServiceTests
 
         service.RefreshSnapshotInBackground();
 
-        Assert.True(signal.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(signal.Wait(TimeSpan.FromSeconds(30)));
         Thread.Sleep(150);
         Assert.Equal(1, raised);
         Assert.Null(service.Latest); // the window reads the store itself
@@ -331,7 +333,7 @@ public class StatsIndexerServiceTests
         void RunWalk()
         {
             service.StartInBackground();
-            Assert.True(SpinWait.SpinUntil(() => !service.IsRunning, TimeSpan.FromSeconds(5)));
+            WaitIdle(service);
             Thread.Sleep(150); // the handler runs just after the walk is marked finished
         }
 
@@ -362,7 +364,7 @@ public class StatsIndexerServiceTests
         });
 
         service.StartInBackground();
-        Assert.True(started.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(started.Wait(TimeSpan.FromSeconds(30)));
 
         service.Dispose();
 
@@ -383,7 +385,7 @@ public class StatsIndexerServiceTests
         });
 
         service.StartInBackground();
-        Assert.True(started.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(started.Wait(TimeSpan.FromSeconds(30)));
 
         service.Dispose();
 
@@ -406,7 +408,7 @@ public class StatsIndexerServiceTests
         try
         {
             service.StartInBackground();
-            Assert.True(started.Wait(TimeSpan.FromSeconds(5)));
+            Assert.True(started.Wait(TimeSpan.FromSeconds(30)));
 
             var dispose = Task.Run(service.Dispose);
 
