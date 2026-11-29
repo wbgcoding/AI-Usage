@@ -29,7 +29,9 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" SharedSizeGroup="WindowLabel"/>
                     <ColumnDefinition Width="Auto" SharedSizeGroup="WindowPercent"/>
-                    <ColumnDefinition Width="*"/>
+                    <!-- Auto, not a star: the shared label column grows to the widest label after this row was
+                         measured, and a star column would hand that growth out of the reset text. -->
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Style="{StaticResource PopupText}" Foreground="{DynamicResource Text.Secondary}"
                            Text="{Binding Label}" Margin="0,0,8,0"/>
