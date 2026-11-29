@@ -889,7 +889,7 @@ public sealed class StatsHorizontalBarChart : FrameworkElement
 
         var barWidth = BarWidth(row.Total, maxValue, width);
         if (barWidth > 0)
-            drawingContext.DrawRectangle(ChartDrawCache.BrushFor(row.Color), null, new Rect(0, y + textAreaHeight + RichBarGap, barWidth, RichBarHeight));
+            drawingContext.DrawRectangle(PlainRowBrush(row, BarBrush), null, new Rect(0, y + textAreaHeight + RichBarGap, barWidth, RichBarHeight));
 
         if (isFocused)
             drawingContext.DrawRectangle(null, ChartDrawCache.PenFor(MutedBrush, 1), new Rect(0.5, y + 0.5, width - 1, RichRowHeight - 1));
