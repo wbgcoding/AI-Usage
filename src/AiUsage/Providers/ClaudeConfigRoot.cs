@@ -35,6 +35,14 @@ internal static class ClaudeConfigRoot
         if (string.IsNullOrWhiteSpace(configDirValue))
             return roots;
 
+        // A comma is legal in a folder name: a value that is itself an existing folder is the one root.
+        var whole = configDirValue.Trim();
+        if (Directory.Exists(whole))
+        {
+            roots.Add(Path.TrimEndingDirectorySeparator(Path.GetFullPath(whole)));
+            return roots;
+        }
+
         foreach (var entry in configDirValue.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             if (!Directory.Exists(entry))

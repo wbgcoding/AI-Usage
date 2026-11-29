@@ -41,6 +41,18 @@ public class ClaudeConfigRootTests
         Assert.Equal([root], roots);
     }
 
+    [Fact]
+    public void A_value_that_is_one_existing_folder_with_a_comma_in_its_name_is_not_split()
+    {
+        using var profile = TestPaths.CreateDisposableDirectory("ccr-comma");
+        var root = Path.Combine(profile, "Work, Projects", "claude");
+        Directory.CreateDirectory(root);
+        Directory.CreateDirectory(Path.Combine(profile, "Work"));
+
+        Assert.Equal([root], ClaudeConfigRoot.ConfiguredRoots(root));
+        Assert.Equal([root], ClaudeConfigRoot.Candidates(root, profile));
+    }
+
     private static bool TryCreateJunction(string link, string target)
     {
         try
