@@ -185,6 +185,11 @@ public partial class SettingsWindow : Window
     {
         if (SizeToContent != SizeToContent.Height)
             SizeToContent = SizeToContent.Height;
+
+        // The About page lists every account's read source; an account added or a source that
+        // changed while this window was open shows up the next time the page is opened.
+        if (IsLoaded && CategoryList.SelectedValue as string == "About")
+            RefreshAboutSection();
     }
 
     private void ResizeLeft_DragDelta(object sender, DragDeltaEventArgs e)
