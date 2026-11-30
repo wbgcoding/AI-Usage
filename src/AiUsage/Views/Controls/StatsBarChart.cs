@@ -920,7 +920,11 @@ public sealed class StatsBarChart : FrameworkElement
         var weekSeparator = label.IndexOf("-W", StringComparison.Ordinal);
         if (weekSeparator > 0
             && int.TryParse(label.AsSpan(0, weekSeparator), NumberStyles.None, CultureInfo.InvariantCulture, out var isoYear)
-            && int.TryParse(label.AsSpan(weekSeparator + 2), NumberStyles.None, CultureInfo.InvariantCulture, out var isoWeek))
+            && int.TryParse(label.AsSpan(weekSeparator + 2), NumberStyles.None, CultureInfo.InvariantCulture, out var isoWeek)
+            // A project folder can be named like a week key ("2024-W60"); ISOWeek.ToDateTime throws for it, and the
+            // Sunday six days on must still be a valid date, hence 9998 as the last year.
+            && isoYear is >= 1 and <= 9998
+            && isoWeek >= 1 && isoWeek <= System.Globalization.ISOWeek.GetWeeksInYear(isoYear))
         {
             monday = DateOnly.FromDateTime(System.Globalization.ISOWeek.ToDateTime(isoYear, isoWeek, DayOfWeek.Monday));
             return true;

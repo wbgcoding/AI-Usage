@@ -118,6 +118,18 @@ public class StatsChartTests
         Assert.Equal(expected, axisText);
     }
 
+    [Theory]
+    [InlineData("2024-W60")]
+    [InlineData("2025-W53")] // 2025 has 52 ISO weeks
+    [InlineData("2024-W0")]
+    [InlineData("0-W1")]
+    [InlineData("9999-W52")]
+    public void AProjectNamedLikeAnImpossibleWeekKeyPassesThroughUnchanged(string label)
+    {
+        Assert.Equal(label, StatsBarChart.FormatAxisLabel(label, CultureInfo.InvariantCulture));
+        Assert.Equal(label, StatsBarChart.BuildTooltipHeaderLine(label, CultureInfo.InvariantCulture));
+    }
+
     [Fact]
     public void BuildTooltipHeaderLinePassesThroughALabelThatIsNeitherADayNorAWeek()
     {
