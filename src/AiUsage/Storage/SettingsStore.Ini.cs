@@ -124,13 +124,17 @@ public sealed partial class SettingsStore
         if (callback is null)
             return;
 
-        if (!TryReadIni(out var bytes))
-            return;
-
-        var hash = HashOf(bytes);
+        // Read and compare under the gate: a save that replaces the ini between an unguarded read and the
+        // compare would make the stale bytes look like a user edit and lay old values over the live ones.
+        byte[] bytes;
+        string hash;
         string? before;
         lock (_writeGate)
         {
+            if (!TryReadIni(out bytes))
+                return;
+
+            hash = HashOf(bytes);
             if (hash == _iniHandledHash)
                 return;
             before = _iniHandledHash;
