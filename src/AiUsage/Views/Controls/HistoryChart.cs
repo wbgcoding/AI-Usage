@@ -909,7 +909,7 @@ public sealed class HistoryChart : FrameworkElement
         foreach (var point in points)
         {
             var fraction = (point.At - start) / span;
-            var bucket = (int)(fraction * columns);
+            var bucket = (int)Math.Floor(fraction * columns); // Floor: a point just before start must not truncate into bucket 0
             if (bucket < 0 || bucket >= columns)
                 continue; // outside the requested range
 

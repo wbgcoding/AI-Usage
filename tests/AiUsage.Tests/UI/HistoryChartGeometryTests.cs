@@ -17,6 +17,18 @@ public class HistoryChartGeometryTests
         Assert.Empty(HistoryChart.ReduceToColumns([], 100, Start, OneDayLater));
 
     [Fact]
+    public void APointJustBeforeTheStartIsSkippedInsteadOfJoiningTheFirstColumn()
+    {
+        var columns = 100;
+        var justBefore = Start - (OneDayLater - Start) / (columns * 2);
+        var inside = Start.AddHours(12);
+
+        var reduced = HistoryChart.ReduceToColumns([new ChartPoint(justBefore, 90.0), new ChartPoint(inside, 10.0)], columns, Start, OneDayLater);
+
+        Assert.Equal([new ChartPoint(inside, 10.0)], reduced);
+    }
+
+    [Fact]
     public void SinglePointPassesThroughUnchanged()
     {
         var at = Start.AddHours(5);
