@@ -276,6 +276,17 @@ public class ProjectIconLoaderTests
         Assert.NotNull(ProjectIconLoader.Load(square, 32));
     }
 
+    [Fact]
+    public void ABitmapOverThePixelBudgetHasNoDominantColorAndASmallOneHas()
+    {
+        using var dir = TestPaths.CreateDisposableDirectory("icon-big-pixels");
+        var huge = WritePng(dir.Path, "huge.png", width: 4100, height: 4100);
+        var square = WritePng(dir.Path, "square.png", width: 8, height: 8);
+
+        Assert.Null(ProjectIconLoader.DominantColor(huge));
+        Assert.NotNull(ProjectIconLoader.DominantColor(square));
+    }
+
     private static string WritePng(string root, string name, int width, int height)
     {
         var pixels = new byte[width * height * 4];

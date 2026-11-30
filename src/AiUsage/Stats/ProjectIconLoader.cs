@@ -136,11 +136,17 @@ internal static partial class ProjectIconLoader
         try
         {
             using var stream = File.OpenRead(path);
+            // A tiny file can declare an enormous image: the header is read first, because the
+            // OnLoad decode below holds every pixel in memory before any check could run.
+            var probe = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+            if (probe.Frames.Count == 0 || !FitsDecodeBudget(probe.Frames[0], probe.Frames[0].PixelWidth))
+                return null;
+            stream.Position = 0;
+
             var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             if (decoder.Frames.Count == 0)
                 return null;
             frame = decoder.Frames[0];
-            // A tiny file can declare an enormous image; converting it would eat memory and time.
             if (!FitsDecodeBudget(frame, frame.PixelWidth))
                 return null;
         }
