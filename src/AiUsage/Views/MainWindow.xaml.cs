@@ -826,7 +826,12 @@ public partial class MainWindow : Window, IDisposable
             var sizes = Current;
             _heightIsAutomatic = sizes.Height is null;
 
-            if (sizes.Height is { } height)
+            if (_settings.Window.Collapsed)
+            {
+                // The collapsed window stays a bare title bar; Restore() applies this height on Expand.
+                _uncollapsedHeight = sizes.Height ?? 0;
+            }
+            else if (sizes.Height is { } height)
             {
                 SizeToContent = SizeToContent.Manual;
                 Height = height;

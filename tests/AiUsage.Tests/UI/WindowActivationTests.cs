@@ -197,6 +197,19 @@ public class WindowActivationTests : IDisposable
     }
 
     [Fact]
+    public void A_layout_switch_while_collapsed_keeps_the_bare_title_bar_height()
+    {
+        var source = Source("Views", "MainWindow.xaml.cs");
+        var start = source.IndexOf("private void ApplyStoredSizeForCurrentLayout()", StringComparison.Ordinal);
+        var body = source[start..source.IndexOf("private void ApplyContentSize()", start, StringComparison.Ordinal)];
+
+        var guard = body.IndexOf("_settings.Window.Collapsed", StringComparison.Ordinal);
+        Assert.True(guard >= 0, "the collapsed state is never checked");
+        Assert.True(guard < body.IndexOf("Height = height;", StringComparison.Ordinal));
+        Assert.Contains("_uncollapsedHeight = sizes.Height ?? 0;", body);
+    }
+
+    [Fact]
     public void The_fullscreen_return_and_the_prebuild_never_activate()
     {
         var main = Source("Views", "MainWindow.xaml.cs");
