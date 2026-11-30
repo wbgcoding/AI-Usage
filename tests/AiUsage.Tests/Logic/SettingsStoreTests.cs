@@ -1688,6 +1688,40 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void A_corrupt_primary_that_cannot_be_moved_aside_never_overwrites_the_good_backup()
+    {
+        var directory = TempDirectory();
+        var primary = Path.Combine(directory, "settings.json");
+        var backup = Path.Combine(directory, "settings.json.bak");
+        using (var seedStore = new SettingsStore(directory))
+        {
+            seedStore.SaveNow(new AppSettings { RefreshSeconds = 45 });
+            seedStore.SaveNow(new AppSettings { RefreshSeconds = 90 }); // now settings.json.bak holds 45
+        }
+
+        File.WriteAllText(primary, "{not valid json");
+        using var store = new SettingsStore(directory);
+
+        AppSettings loaded;
+        bool saved;
+        // A sync client or scanner that reads the file but lets nobody move or replace it.
+        using (new FileStream(primary, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            loaded = store.Load();
+            saved = store.SaveNow(loaded);
+        }
+
+        Assert.Equal(45, loaded.RefreshSeconds);
+        Assert.False(saved);
+        Assert.Equal(45, JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(backup), SettingsStore.JsonOptions)!.RefreshSeconds);
+
+        // Once the file is free the save lands and the backup is taken from a valid primary again.
+        Assert.True(store.SaveNow(new AppSettings { RefreshSeconds = 120 }));
+        Assert.True(store.SaveNow(new AppSettings { RefreshSeconds = 150 }));
+        Assert.Equal(120, JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(backup), SettingsStore.JsonOptions)!.RefreshSeconds);
+    }
+
+    [Fact]
     public void Load_falls_back_to_defaults_when_the_primary_is_corrupt_and_no_backup_exists()
     {
         var directory = TempDirectory();

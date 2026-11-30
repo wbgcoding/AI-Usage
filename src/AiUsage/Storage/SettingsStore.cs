@@ -60,6 +60,11 @@ public sealed partial class SettingsStore : IDisposable
     /// refused for the rest of this session so an older build never destroys the newer file.</summary>
     private bool _readOnly;
 
+    /// <summary>Set by <see cref="Load"/> when a corrupt settings.json could not be moved aside and the
+    /// session runs on the backup: the backup must not be overwritten with that corrupt file until a
+    /// json write has landed. Guarded by <c>_writeGate</c>.</summary>
+    private bool _primaryUnusable;
+
     /// <param name="failedSaveRetryDelay">Test seam: a shorter delay so a test proving the
     /// retry-then-give-up path does not have to wait out the real 5 seconds between attempts.</param>
     /// <param name="timeProvider">Test seam: a fake clock so a test proving the debounce or retry
@@ -133,6 +138,7 @@ public sealed partial class SettingsStore : IDisposable
         LastLoadWasFresh = false;
         _readOnly = false;
         _loadedFromBackup = false;
+        _primaryUnusable = false;
         var path = SettingsFilePath;
         if (!File.Exists(path))
         {
@@ -158,7 +164,8 @@ public sealed partial class SettingsStore : IDisposable
 
             if (loaded is null)
             {
-                QuarantineCorruptFile(path);
+                if (!QuarantineCorruptFile(path))
+                    _primaryUnusable = true;
                 return LoadBackupOrDefault();
             }
 
@@ -617,10 +624,12 @@ public sealed partial class SettingsStore : IDisposable
 
             // Snapshot the previous state before it is overwritten - a valid file carrying a
             // value nobody wanted has no other way back once the new one lands.
-            if (File.Exists(SettingsFilePath))
+            // A corrupt primary that could not be moved aside never becomes the backup.
+            if (!_primaryUnusable && File.Exists(SettingsFilePath))
                 TryBackUpCurrentFile();
 
             AtomicFile.WriteAllBytes(SettingsFilePath, AppEncoding.Utf8NoBom.GetBytes(json));
+            _primaryUnusable = false;
             return true;
         }
         catch (InvalidOperationException ex)
@@ -913,17 +922,29 @@ public sealed partial class SettingsStore : IDisposable
     /// <summary>How many quarantined copies of a settings file stay in the data folder.</summary>
     private const int KeptCorruptCopies = 2;
 
-    private static void QuarantineCorruptFile(string path)
+    /// <summary>Moves a corrupt file aside. Returns whether the move landed.</summary>
+    private static bool QuarantineCorruptFile(string path)
     {
         try
         {
             File.Move(path, $"{path}.corrupt-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}", overwrite: true);
-            DeleteOlderCorruptCopies(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // best effort - the caller runs on defaults either way
+            return false;
         }
+
+        try
+        {
+            DeleteOlderCorruptCopies(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // the move landed; an older copy that cannot be listed or deleted stays
+        }
+
+        return true;
     }
 
     /// <summary>Keeps the newest <see cref="KeptCorruptCopies"/> quarantined copies of
