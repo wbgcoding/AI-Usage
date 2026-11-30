@@ -165,7 +165,7 @@ public partial class SignInWindow : Window
         _loginPagePoll.Stop();
         if (!SignedIn && _sawLoginPage)
             LogService.Shared.LogInfo($"Sign-in window for '{_accountKey}' closed before the sign-in finished.");
-        if (Browser.CoreWebView2 is { } coreWebView2)
+        if (LiveCore() is { } coreWebView2)
         {
             coreWebView2.NavigationStarting -= CoreWebView2_NavigationStarting;
             coreWebView2.NavigationCompleted -= CoreWebView2_NavigationCompleted;
@@ -422,6 +422,21 @@ public partial class SignInWindow : Window
         && !IsOnLoginOrOAuthPage(landing, providerHost);
 
     /// <summary>The popup closed itself (its answer went to the page) or is given up: the page shows again.</summary>
+    /// <summary>The page's core, or null when there is none: not created yet, or the control is in an
+    /// invalid state because the browser process crashed (the getter throws then). Callers on the
+    /// close path and the poll treat that like "nothing to do" instead of taking the app down.</summary>
+    private CoreWebView2? LiveCore()
+    {
+        try
+        {
+            return Browser.CoreWebView2;
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
     private void ClosePopup()
     {
         if (_popup is not { } popup)
@@ -435,7 +450,7 @@ public partial class SignInWindow : Window
             Browser.Visibility = Visibility.Visible;
         popup.Dispose();
         if (_popup is null)
-            TitleHost = TitleHostFor(Browser.CoreWebView2?.Source, _providerHost);
+            TitleHost = TitleHostFor(LiveCore()?.Source, _providerHost);
         if (!_closed)
         {
             LogService.Shared.LogInfo($"Sign-in window for '{_accountKey}': the popup closed.");
@@ -854,7 +869,7 @@ public partial class SignInWindow : Window
     private async void LoginPagePoll_Tick(object? sender, EventArgs e)
     {
         if (_closed || SignedIn || _checkingSession || _sessionCheckScript is null
-            || Browser.CoreWebView2 is not { } core || !Uri.TryCreate(core.Source, UriKind.Absolute, out var page)
+            || LiveCore() is not { } core || !Uri.TryCreate(core.Source, UriKind.Absolute, out var page)
             || !ShouldPollLoginPage(page, _providerHost, DateTimeOffset.UtcNow - _openedAt))
             return;
 
