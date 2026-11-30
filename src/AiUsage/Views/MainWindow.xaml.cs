@@ -1751,7 +1751,7 @@ public partial class MainWindow : Window, IDisposable
             TitleBarControl.OpenEyeMenu();
             e.Handled = true;
         }
-        else if (IsWindowMenuShortcut(e.Key, Keyboard.Modifiers))
+        else if (IsWindowMenuShortcut(EffectiveKey(e.Key, e.SystemKey), Keyboard.Modifiers))
         {
             TitleBarControl.OpenWindowMenu();
             e.Handled = true;
@@ -1765,6 +1765,10 @@ public partial class MainWindow : Window, IDisposable
     internal static bool IsStatsShortcut(Key key, ModifierKeys modifiers) => key == Key.T && modifiers == ModifierKeys.Control;
 
     internal static bool IsEyeMenuShortcut(Key key, ModifierKeys modifiers) => key == Key.L && modifiers == ModifierKeys.Control;
+
+    /// <summary>With Alt held WPF reports <see cref="Key.System"/> and carries the real key in
+    /// <c>SystemKey</c>.</summary>
+    internal static Key EffectiveKey(Key key, Key systemKey) => key == Key.System ? systemKey : key;
 
     /// <summary>Alt+Space is the standard Windows accelerator for a window's system menu - never
     /// reached this window on its own because the borderless window has no native non-client area

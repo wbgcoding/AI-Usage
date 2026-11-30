@@ -28,6 +28,21 @@ public class ShortcutTests
     public void EyeMenuShortcutIsOnlyCtrlL(Key key, ModifierKeys modifiers, bool expected) =>
         Assert.Equal(expected, MainWindow.IsEyeMenuShortcut(key, modifiers));
 
+    [Theory]
+    [InlineData(Key.System, Key.Space, ModifierKeys.Alt, true)]
+    [InlineData(Key.Space, Key.None, ModifierKeys.Alt, true)]
+    [InlineData(Key.System, Key.Space, ModifierKeys.None, false)]
+    [InlineData(Key.System, Key.F4, ModifierKeys.Alt, false)]
+    public void WindowMenuShortcutIsAltSpaceAlsoWhenWpfReportsItAsASystemKey(Key key, Key systemKey, ModifierKeys modifiers, bool expected) =>
+        Assert.Equal(expected, MainWindow.IsWindowMenuShortcut(MainWindow.EffectiveKey(key, systemKey), modifiers));
+
+    [Fact]
+    public void The_main_window_feeds_the_window_menu_shortcut_the_system_key()
+    {
+        var source = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "MainWindow.xaml.cs"));
+        Assert.Contains("IsWindowMenuShortcut(EffectiveKey(e.Key, e.SystemKey), Keyboard.Modifiers)", source);
+    }
+
     [Fact]
     public void The_main_window_routes_both_shortcuts_to_the_stats_window_and_the_eye_popup()
     {
