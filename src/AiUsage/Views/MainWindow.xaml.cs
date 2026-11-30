@@ -358,7 +358,6 @@ public partial class MainWindow : Window, IDisposable
         // Asking for the widget while it is stepping aside shows it, even over the full-screen app.
         if (_hiddenByFullscreen)
         {
-            _hiddenByFullscreen = false;
             ShowAndActivate();
             return;
         }
@@ -393,6 +392,15 @@ public partial class MainWindow : Window, IDisposable
         {
             if (userInitiated)
             {
+                // A full-screen phase hid the real window behind WPF's back, so Show() below is a no-op
+                // for it: bring the native window back first and let the full-screen end event pass.
+                if (_hiddenByFullscreen && WindowChromeNative.SourceOf(this) is { } fullscreenSource)
+                {
+                    _hiddenByFullscreen = false;
+                    NativeWindowStyle.ShowNativeNoActivate(fullscreenSource.Handle);
+                    RepaintAfterNativeShow(fullscreenSource.Handle);
+                }
+
                 Show();
                 WindowState = WindowState.Normal;
             }

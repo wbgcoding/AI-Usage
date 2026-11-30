@@ -183,6 +183,20 @@ public class WindowActivationTests : IDisposable
     }
 
     [Fact]
+    public void An_explicit_show_brings_back_a_window_the_fullscreen_watcher_hid_natively()
+    {
+        var source = Source("Views", "MainWindow.xaml.cs");
+        var start = source.IndexOf("private void ShowAndActivate(bool userInitiated)", StringComparison.Ordinal);
+        var body = source[start..source.IndexOf("else", source.IndexOf("if (userInitiated)", start, StringComparison.Ordinal), StringComparison.Ordinal)];
+
+        // WPF's Show() is a no-op for a window it still thinks is visible, so the native show must come first.
+        var native = body.IndexOf("NativeWindowStyle.ShowNativeNoActivate(", StringComparison.Ordinal);
+        Assert.True(native >= 0, "the explicit show path never un-hides the native window");
+        Assert.Contains("_hiddenByFullscreen", body[..native]);
+        Assert.True(native < body.IndexOf("Show();", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void The_fullscreen_return_and_the_prebuild_never_activate()
     {
         var main = Source("Views", "MainWindow.xaml.cs");
