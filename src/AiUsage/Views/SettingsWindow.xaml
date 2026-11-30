@@ -1252,7 +1252,7 @@
                          it: the two of them together are longer than the slider itself at this window
                          width, and a column that has to share the row with a slider can only cut them
                          off. -->
-                    <Slider Minimum="7" Maximum="3650" Value="{Binding HistoryRetentionDays, Mode=TwoWay}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Retention]}"
+                    <Slider Minimum="7" Maximum="3650" Value="{Binding HistoryRetentionDays, Mode=TwoWay}" IsSnapToTickEnabled="True" Ticks="7,14,30,60,90,180,365,730,1095,1460,1825,2190,2555,2920,3285,3650" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Retention]}"
                             AutomationProperties.Name="{Binding RetentionFullLabel}"/>
                     <TextBlock Text="{Binding RetentionSummaryText, Mode=OneWay}" TextWrapping="Wrap"
                                FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
