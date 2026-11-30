@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -65,6 +66,57 @@ public class SettingsWindowInputTests
 
             Assert.Equal("Work", tile.AccountName);
         });
+    }
+
+    [Fact]
+    public void An_underscore_in_an_account_name_shows_in_the_per_account_check_lists()
+    {
+        RunOnSta((window, viewModel) =>
+        {
+            foreach (var tile in viewModel.Main.Tiles)
+                tile.AccountName = "work_main";
+
+            var shown = new List<string>();
+            foreach (var category in viewModel.Categories)
+            {
+                viewModel.SelectedCategory = category.Value;
+                Lay(window);
+                foreach (var box in FindAllVisual<CheckBox>((UIElement)window.Content, b => b.GetBindingExpression(ToggleButton.IsCheckedProperty)?.ParentBinding.Path.Path is "ChartShown" or "AttentionEnabled"))
+                {
+                    // An access key in the text is an underscore the box swallowed.
+                    var keys = FindAllVisual<System.Windows.Controls.AccessText>(box, _ => true);
+                    var text = string.Concat(FindAllVisual<TextBlock>(box, _ => true).Select(block => block.Text))
+                        + string.Concat(keys.Select(key => key.Text));
+                    if (text.Length > 0)
+                        shown.Add(keys.Any(key => key.AccessKey != default) ? "[access key] " + text : text);
+                }
+            }
+
+            Assert.All(shown, text => Assert.Contains("work_main", text));
+            Assert.DoesNotContain(shown, text => text.StartsWith("[access key]", StringComparison.Ordinal));
+        });
+    }
+
+    [Fact]
+    public void No_check_box_in_the_settings_window_hands_an_account_text_over_as_its_content()
+    {
+        var xaml = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "SettingsWindow.xaml"));
+
+        // A string as CheckBox content is read for an access key: the first underscore disappears.
+        Assert.DoesNotMatch(@"<CheckBox\b[^>]*\bContent=""\{Binding (HeaderDisplayName|AccountChoiceText)\}""", xaml);
+    }
+
+    private static List<T> FindAllVisual<T>(DependencyObject root, Func<T, bool> match) where T : DependencyObject
+    {
+        var found = new List<T>();
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T hit && match(hit))
+                found.Add(hit);
+            found.AddRange(FindAllVisual(child, match));
+        }
+        return found;
     }
 
     private static T FindVisual<T>(DependencyObject root, Func<T, bool> match) where T : DependencyObject

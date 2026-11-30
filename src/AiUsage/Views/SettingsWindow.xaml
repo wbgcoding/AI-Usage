@@ -418,8 +418,10 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <CheckBox Content="{Binding HeaderDisplayName}" IsChecked="{Binding ChartShown}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.ChartPerProvider]}"
-                                          Margin="0,4,16,4"/>
+                                <CheckBox IsChecked="{Binding ChartShown}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.ChartPerProvider]}"
+                                          AutomationProperties.Name="{Binding HeaderDisplayName}" Margin="0,4,16,4">
+                                    <TextBlock Text="{Binding HeaderDisplayName}" TextWrapping="Wrap"/>
+                                </CheckBox>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -466,8 +468,10 @@
                                                 MinWidth="160" Margin="0,0,0,4">
                         <controls:CheckListDropDown.ItemTemplate>
                             <DataTemplate>
-                                <CheckBox Content="{Binding AccountChoiceText}" IsChecked="{Binding ShowInTrayPopup}"
-                                          AutomationProperties.Name="{Binding AccountChoiceText}" Margin="4"/>
+                                <CheckBox IsChecked="{Binding ShowInTrayPopup}"
+                                          AutomationProperties.Name="{Binding AccountChoiceText}" Margin="4">
+                                    <TextBlock Text="{Binding AccountChoiceText}" TextWrapping="Wrap"/>
+                                </CheckBox>
                             </DataTemplate>
                         </controls:CheckListDropDown.ItemTemplate>
                     </controls:CheckListDropDown>
@@ -688,10 +692,13 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <CheckBox Content="{Binding HeaderDisplayName}" IsChecked="{Binding AttentionEnabled}"
+                                <CheckBox IsChecked="{Binding AttentionEnabled}"
                                           ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.AttentionPerProvider]}"
+                                          AutomationProperties.Name="{Binding HeaderDisplayName}"
                                           Margin="0,4,16,4"
-                                          Visibility="{Binding SupportsAttention, Converter={StaticResource BoolToVis}}"/>
+                                          Visibility="{Binding SupportsAttention, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding HeaderDisplayName}" TextWrapping="Wrap"/>
+                                </CheckBox>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
