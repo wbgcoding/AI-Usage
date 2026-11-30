@@ -187,6 +187,22 @@ public class FallbackPriceTests
     }
 
     [Fact]
+    public void Loading_the_cached_second_table_drops_an_earlier_miss()
+    {
+        var directory = TempDirectory();
+        new FallbackPriceList(() => directory).Replace(FallbackPriceList.Parse(Fixture), DateTimeOffset.UtcNow);
+        var list = new ModelPriceList(() => directory);
+        list.Replace(
+            new Dictionary<string, ModelPrice>(StringComparer.OrdinalIgnoreCase) { ["gpt-5"] = new ModelPrice(1e-6, 2e-6, null, null) },
+            DateTimeOffset.UtcNow, persist: false);
+        Assert.Null(list.Find("big-pickle"));
+
+        list.Load();
+
+        Assert.NotNull(list.Find("big-pickle"));
+    }
+
+    [Fact]
     public void The_main_list_asks_the_second_table_only_for_a_miss()
     {
         var list = MainWith("gpt-5");

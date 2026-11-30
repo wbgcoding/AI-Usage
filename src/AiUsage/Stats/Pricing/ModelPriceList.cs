@@ -210,6 +210,8 @@ public sealed class ModelPriceList
     {
         LoadPrices();
         Fallback.Load();
+        lock (_gate)
+            _found.Clear();
     }
 
     private void LoadPrices()
