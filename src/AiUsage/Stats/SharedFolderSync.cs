@@ -81,7 +81,12 @@ public sealed class SharedFolderSync : IDisposable
         _log = log;
         _dispatcher = Dispatcher.CurrentDispatcher;
         _checkTimer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = CheckInterval };
-        _checkTimer.Tick += (_, _) => RunInBackground(import: DateTimeOffset.Now - _lastImport >= ImportInterval);
+        _checkTimer.Tick += (_, _) =>
+        {
+            // A clock set back after an import leaves a negative gap: that import is due too.
+            var sinceImport = DateTimeOffset.Now - _lastImport;
+            RunInBackground(import: sinceImport >= ImportInterval || sinceImport < TimeSpan.Zero);
+        };
         _changeTimer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = ChangeDelay };
         _changeTimer.Tick += (_, _) =>
         {
