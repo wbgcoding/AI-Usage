@@ -291,6 +291,30 @@ public sealed class StatusFileTests : IDisposable
     }
 
     [Fact]
+    public void AReaderThatClosesEarlyEndsTheRunWithOneInsteadOfThrowing()
+    {
+        File.WriteAllText(StatusFileWriter.PathIn(_directory.Path), StatusFileWriter.BuildJson([Claude(), Codex()], Now));
+        var output = new BrokenPipeWriter(failOnCall: 2);
+
+        var exitCode = StatusCommand.Run(["--status"], _directory.Path, Now, output);
+
+        Assert.Equal(1, exitCode);
+        Assert.Equal(2, output.Calls);
+    }
+
+    private sealed class BrokenPipeWriter(int failOnCall) : StringWriter
+    {
+        public int Calls { get; private set; }
+
+        public override void WriteLine(string? value)
+        {
+            if (++Calls >= failOnCall)
+                throw new IOException("The pipe is being closed.");
+            base.WriteLine(value);
+        }
+    }
+
+    [Fact]
     public void TheJsonSwitchPrintsTheFileItself()
     {
         var json = StatusFileWriter.BuildJson([Codex()], Now);

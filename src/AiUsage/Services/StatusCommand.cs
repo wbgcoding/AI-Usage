@@ -28,8 +28,22 @@ public static class StatusCommand
         args.Any(arg => string.Equals(arg, Switch, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Runs the command against the status file in <paramref name="dataDirectory"/> and
-    /// returns the process exit code: 0 when a status was printed, 1 when there is none to print.</summary>
+    /// returns the process exit code: 0 when a status was printed, 1 when there is none to print or the
+    /// reader of the output went away before the last line.</summary>
     public static int Run(IReadOnlyList<string> args, string dataDirectory, DateTimeOffset now, TextWriter output)
+    {
+        try
+        {
+            return RunCore(args, dataDirectory, now, output);
+        }
+        catch (IOException)
+        {
+            // A reader that closes early (`--status | head -n 1`) breaks the pipe on the next line.
+            return 1;
+        }
+    }
+
+    private static int RunCore(IReadOnlyList<string> args, string dataDirectory, DateTimeOffset now, TextWriter output)
     {
         var path = StatusFileWriter.PathIn(dataDirectory);
         string text;
