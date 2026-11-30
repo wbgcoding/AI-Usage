@@ -235,4 +235,14 @@ public class ModelPriceListTests
         Assert.True(list.IsStale(fetched.AddHours(24)));
         Assert.True(new ModelPriceList(() => TestPaths.Root).IsStale(fetched));
     }
+
+    [Fact]
+    public void IsStale_when_the_stamp_lies_in_the_future()
+    {
+        var list = Loaded();
+        var now = new DateTimeOffset(2026, 10, 1, 12, 0, 0, TimeSpan.Zero);
+        list.Replace(ModelPriceList.Parse(Sample), now.AddDays(30), persist: false);
+
+        Assert.True(list.IsStale(now));
+    }
 }

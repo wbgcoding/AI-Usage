@@ -111,7 +111,7 @@ public sealed class ModelPriceList
     public bool IsStale(DateTimeOffset now)
     {
         lock (_gate)
-            return _prices.Count == 0 || FetchedAt is not { } at || now - at >= MaxAge;
+            return _prices.Count == 0 || FetchedAt is not { } at || now - at >= MaxAge || at > now;
     }
 
     /// <summary>Reads the downloaded table. Never throws: text that is not the expected JSON gives an
