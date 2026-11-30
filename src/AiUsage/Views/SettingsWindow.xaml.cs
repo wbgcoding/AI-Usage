@@ -126,6 +126,18 @@ public partial class SettingsWindow : Window
 
     private void TitleBarControl_CloseRequested(object? sender, EventArgs e) => Close();
 
+    /// <summary>A text box that only writes back when it loses focus (the account name) never
+    /// loses it when the window closes under it (Esc, Alt+F4, the title bar), so its pending text is
+    /// written here, before the window goes away.</summary>
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (FocusManager.GetFocusedElement(this) is TextBox box
+            && box.GetBindingExpression(TextBox.TextProperty) is { ParentBinding.Mode: System.Windows.Data.BindingMode.TwoWay } binding)
+            binding.UpdateSource();
+
+        base.OnClosing(e);
+    }
+
     /// <summary>Turns the next key combination pressed while the capture box is focused into the
     /// stored hotkey text - a key without Ctrl, Alt or Win held (Shift alone is enough for F1-F24) is
     /// refused with Settings.HotkeyNeedsModifier instead of being written, since such a global hotkey

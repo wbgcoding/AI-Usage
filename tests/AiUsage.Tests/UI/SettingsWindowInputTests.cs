@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using AiUsage.Models;
@@ -42,6 +43,47 @@ public class SettingsWindowInputTests
             // The same rungs the view model snaps to, so the two lists cannot drift apart.
             Assert.Equal(SettingsRanges.RetentionRungsDays.Select(rung => (double)rung), slider.Ticks);
         });
+    }
+
+    [Fact]
+    public void An_account_name_typed_just_before_the_window_closes_is_kept()
+    {
+        RunOnSta((window, viewModel) =>
+        {
+            viewModel.SelectedCategory = "Providers";
+            Lay(window);
+            var tile = viewModel.Main.Tiles[0];
+            var box = FindVisual<TextBox>((UIElement)window.Content, b => b.Name == "AccountNameBox" && ReferenceEquals(b.DataContext, tile));
+            Assert.Equal("", tile.AccountName);
+
+            // Typed, never left: Esc and Alt+F4 close the window with the box still focused.
+            FocusManager.SetFocusedElement(window, box);
+            box.Text = "Work";
+            Assert.Equal("", tile.AccountName);
+
+            window.Close();
+
+            Assert.Equal("Work", tile.AccountName);
+        });
+    }
+
+    private static T FindVisual<T>(DependencyObject root, Func<T, bool> match) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T hit && match(hit))
+                return hit;
+            try
+            {
+                return FindVisual(child, match);
+            }
+            catch (InvalidOperationException)
+            {
+                // Not under this child; keep looking.
+            }
+        }
+        throw new InvalidOperationException($"No {typeof(T).Name} found.");
     }
 
     // The bindings only attach once the window content has been laid out.
