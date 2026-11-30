@@ -848,12 +848,15 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     // read fails, as it does for a reading of this session. A reading that came in first stays.
     private void SeedStatusReading(string accountKey, ProviderSnapshot reading, ProviderSnapshot? failure)
     {
-        if (_statusReadings.ContainsKey(accountKey))
+        // A failure without numbers that landed first wrote an entry without windows: the restored numbers
+        // still go in, since the tile shows them with the failure notice.
+        var known = _statusReadings.TryGetValue(accountKey, out var existing);
+        if (known && (failure is null || existing.Windows.Count > 0))
             return;
 
         var now = DateTimeOffset.Now;
         _statusReadings[accountKey] = (failure?.Status ?? reading.Status,
-            ProviderSnapshots.ExpirePastWindows(reading, now).Windows, reading.Extra, null);
+            ProviderSnapshots.ExpirePastWindows(reading, now).Windows, reading.Extra, existing.ApiCredit);
         QueueStatusFile(now);
     }
 

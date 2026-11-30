@@ -547,6 +547,27 @@ public partial class MainViewModelTests : IDisposable
         Assert.NotEqual("", claude.FailureNoticeText);
     }
 
+    [Fact]
+    public async Task A_failed_first_read_that_lands_before_the_start_reading_leaves_the_status_file_with_the_restored_numbers()
+    {
+        var gate = new TaskCompletionSource();
+        var vm = BuildWithRecordedReadings(deferLastReadings: true, gate.Task);
+        var path = Path.Combine(TempDirectory(), StatusFileWriter.FileName);
+        vm.StatusFile = new StatusFileWriter(() => path, TimeSpan.FromHours(1));
+
+        vm.OnSnapshotReady(new ProviderSnapshot("claude", [], null, SourceKind.None, Now, null, ProviderStatus.Failed,
+            new ProviderError("Status_Failed_Reason")));
+        gate.SetResult();
+        await vm.LastReadingsLoaded.WaitAsync(TimeSpan.FromSeconds(60));
+        vm.StatusFile.Flush();
+
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        var claude = document.RootElement.GetProperty("providers").EnumerateArray()
+            .Single(p => p.GetProperty("id").GetString() == "claude");
+        Assert.Equal("failed", claude.GetProperty("status").GetString());
+        Assert.Equal(74, claude.GetProperty("windows").EnumerateArray().Single().GetProperty("usedPercent").GetInt32());
+    }
+
     // A snapshot that only repeats an hour-old reading (a held-over expired token, a cached web read)
     // still refreshes the tile but is not a new data point for the chart.
     [Fact]
