@@ -55,9 +55,18 @@ public partial class MainWindow
             return;
 
         var first = errors[0];
-        var line = first.Text.Length > 60 ? first.Text[..57] + "..." : first.Text;
-        var text = LocalizationService.Instance.Format("Settings.Ini.Error", first.Line, line);
+        var text = LocalizationService.Instance.Format("Settings.Ini.Error", first.Line, ShortIniLine(first.Text));
         if (!_toasts.TryShow(SettingsIni.FileName, text, []))
             _tray.ShowBalloon(text);
+    }
+
+    /// <summary>The ignored line as the toast shows it: cut at 57 characters, but never inside a
+    /// surrogate pair (a lone surrogate makes the toast XML unparsable).</summary>
+    internal static string ShortIniLine(string text)
+    {
+        if (text.Length <= 60)
+            return text;
+        var cut = char.IsHighSurrogate(text[56]) ? 56 : 57;
+        return text[..cut] + "...";
     }
 }
