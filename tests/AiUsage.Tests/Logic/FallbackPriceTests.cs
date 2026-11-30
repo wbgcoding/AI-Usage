@@ -121,6 +121,16 @@ public class FallbackPriceTests
     }
 
     [Fact]
+    public void A_table_stamped_in_the_future_is_stale()
+    {
+        var list = new FallbackPriceList(TempDirectory);
+        var now = new DateTimeOffset(2026, 10, 1, 12, 0, 0, TimeSpan.Zero);
+        list.Replace(FallbackPriceList.Parse(Fixture), now.AddDays(30), persist: false);
+
+        Assert.True(list.IsStale(now));
+    }
+
+    [Fact]
     public void The_table_is_cached_and_read_back()
     {
         var directory = TempDirectory();

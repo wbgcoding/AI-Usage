@@ -48,7 +48,7 @@ internal sealed class FallbackPriceList
     internal bool IsStale(DateTimeOffset now)
     {
         lock (_gate)
-            return _count == 0 || FetchedAt is not { } at || now - at >= ModelPriceList.MaxAge;
+            return _count == 0 || FetchedAt is not { } at || now - at >= ModelPriceList.MaxAge || at > now;
     }
 
     /// <summary>True once the main list has met a model it has no price for in this run.</summary>
