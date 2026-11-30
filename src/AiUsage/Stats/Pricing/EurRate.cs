@@ -26,7 +26,7 @@ public sealed class EurRate
 
     public DateTimeOffset? FetchedAt { get; private set; }
 
-    public bool IsStale(DateTimeOffset now) => UsdPerEur is null || FetchedAt is not { } at || now - at >= MaxAge;
+    public bool IsStale(DateTimeOffset now) => UsdPerEur is null || FetchedAt is not { } at || now - at >= MaxAge || at > now;
 
     /// <summary>The USD rate in the ECB daily file, or null when the text is not that file.</summary>
     public static double? ParseEcb(string xml)

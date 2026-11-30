@@ -235,6 +235,16 @@ public class CostEstimateTests
         Assert.True(read.IsStale(at.AddHours(25)));
     }
 
+    [Fact]
+    public void A_rate_stamped_in_the_future_is_stale()
+    {
+        var rate = new EurRate(TempDirectory);
+        var now = new DateTimeOffset(2026, 10, 16, 8, 0, 0, TimeSpan.Zero);
+        rate.Set(1.25, now.AddDays(30), persist: false);
+
+        Assert.True(rate.IsStale(now));
+    }
+
     // ---- service ----
 
     private sealed class FakeHandler(Func<Uri, HttpResponseMessage> respond) : HttpMessageHandler
