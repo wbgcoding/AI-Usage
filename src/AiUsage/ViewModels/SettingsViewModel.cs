@@ -1735,7 +1735,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
                 var byProvider = providerIds.ToDictionary(
                     id => id,
                     IReadOnlyList<HistoryPoint> (id) => _historyStore.Load(id, DateTimeOffset.MinValue, DateTimeOffset.MaxValue));
-                File.WriteAllText(path, HistoryExport.ToCsv(byProvider), AppEncoding.Utf8NoBom);
+                AtomicFile.WriteAllBytes(path, AppEncoding.Utf8NoBom.GetBytes(HistoryExport.ToCsv(byProvider)));
             });
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -1772,7 +1772,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         try
         {
             var json = JsonSerializer.Serialize(WithoutMachineLocalState(_settings), SettingsStore.JsonOptions);
-            File.WriteAllBytes(path, AppEncoding.Utf8NoBom.GetBytes(json));
+            AtomicFile.WriteAllBytes(path, AppEncoding.Utf8NoBom.GetBytes(json));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

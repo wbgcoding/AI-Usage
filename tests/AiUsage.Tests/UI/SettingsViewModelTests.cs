@@ -985,6 +985,26 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void ExportSettingsNeverWritesIntoAnExistingFileInPlace()
+    {
+        var exportPath = Path.Combine(TempDirectory(), "export-settings.json");
+        File.WriteAllText(exportPath, "earlier export");
+        var (vm, _) = Build(askForSettingsExportPath: _ => exportPath, showMessage: _ => { });
+
+        // An open reader that allows writes and deletes: an in-place write would change what it sees,
+        // a swap through a temp file leaves the earlier export intact when the swap is refused.
+        using (var reader = new FileStream(exportPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+        {
+            vm.ExportSettingsCommand.Execute(null);
+
+            reader.Position = 0;
+            Assert.Equal("earlier export", new StreamReader(reader).ReadToEnd());
+        }
+
+        Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(exportPath)!, "*.tmp"));
+    }
+
+    [Fact]
     public async Task ExportSettingsThenImportRoundTripsEveryNonWindowSetting()
     {
         var sourceSettings = new AppSettings { RefreshSeconds = 300, Language = "en", DefaultThreshold = 77, HistoryRetentionDays = 90 };
