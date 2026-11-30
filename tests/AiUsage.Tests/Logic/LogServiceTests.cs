@@ -1,3 +1,4 @@
+using System.Globalization;
 using AiUsage.Services;
 
 namespace AiUsage.Tests;
@@ -139,5 +140,29 @@ public class LogServiceTests : IDisposable
         var text = File.ReadAllText(log.CurrentFile);
         Assert.DoesNotContain(profile, text, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("<user>", text);
+    }
+
+    [Theory]
+    [InlineData("th-TH")]
+    [InlineData("ar-SA")]
+    [InlineData("fi-FI")]
+    public void Log_timestamp_ignores_the_current_culture(string cultureName)
+    {
+        var directory = TempDirectory();
+        var now = new DateTimeOffset(2026, 11, 29, 19, 54, 57, 123, TimeSpan.Zero);
+        var log = new LogService(directory, now: () => now);
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
+
+            log.LogInfo("culture check");
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+
+        Assert.StartsWith("2026-11-29 19:54:57.123 [INFO] culture check", File.ReadAllText(log.CurrentFile));
     }
 }

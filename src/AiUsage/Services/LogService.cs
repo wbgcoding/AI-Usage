@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using AiUsage.Io;
 using AiUsage.Storage;
@@ -60,7 +61,7 @@ public sealed class LogService
             lock (_gate)
             {
                 Directory.CreateDirectory(_directory());
-                var line = $"{_now():yyyy-MM-dd HH:mm:ss.fff} [{level}] {PathSanitizer.Sanitize(message)}{Environment.NewLine}";
+                var line = $"{_now().ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)} [{level}] {PathSanitizer.Sanitize(message)}{Environment.NewLine}";
                 var bytes = AppEncoding.Utf8NoBom.GetBytes(line);
 
                 var current = CurrentFile;
