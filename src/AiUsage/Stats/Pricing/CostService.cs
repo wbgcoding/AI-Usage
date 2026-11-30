@@ -23,6 +23,9 @@ internal static class PriceDownloader
     internal const string RateHost = "www.ecb.europa.eu";
     internal const long RateMaxBytes = 1L * 1024 * 1024;
 
+    /// <summary>Name prefix of the temporary download file; the startup sweep of the cache folder matches it.</summary>
+    internal const string TempFilePrefix = "download-";
+
     /// <summary>Downloads <paramref name="url"/> to a temporary file in <paramref name="directory"/>,
     /// reads it as text and removes the file. Null on any failure (one log line says which host).</summary>
     internal static async Task<string?> FetchTextAsync(
@@ -32,7 +35,7 @@ internal static class PriceDownloader
         try
         {
             Directory.CreateDirectory(directory);
-            path = Path.Combine(directory, "download-" + Guid.NewGuid().ToString("N") + ".tmp");
+            path = Path.Combine(directory, TempFilePrefix + Guid.NewGuid().ToString("N") + ".tmp");
             await AllowListedDownloader.DownloadAsync(
                 url, path, uri => string.Equals(uri.Host, host, StringComparison.OrdinalIgnoreCase), handler,
                 AllowListedDownloader.StallTimeout, AllowListedDownloader.OverallTimeout, maxBytes, null, ct);

@@ -1469,6 +1469,27 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void CleanUpLeftoverTempFiles_in_the_cache_folder_removes_an_old_interrupted_download()
+    {
+        var directory = TempDirectory();
+        var oldDownload = Path.Combine(directory, "download-" + Guid.NewGuid().ToString("N") + ".tmp");
+        var freshDownload = Path.Combine(directory, "download-" + Guid.NewGuid().ToString("N") + ".tmp");
+        var foreign = Path.Combine(directory, "report.tmp");
+        var notTmp = Path.Combine(directory, "download-" + Guid.NewGuid().ToString("N") + ".json");
+        foreach (var path in new[] { oldDownload, freshDownload, foreign, notTmp })
+            File.WriteAllText(path, "x");
+        foreach (var path in new[] { oldDownload, foreign, notTmp })
+            File.SetLastWriteTimeUtc(path, DateTime.UtcNow - TimeSpan.FromHours(2));
+
+        AppPaths.CleanUpLeftoverTempFiles(directory, AppPaths.IsOwnCacheTempFileName);
+
+        Assert.False(File.Exists(oldDownload));
+        Assert.True(File.Exists(freshDownload));
+        Assert.True(File.Exists(foreign));
+        Assert.True(File.Exists(notTmp));
+    }
+
+    [Fact]
     public void RequestSave_with_a_non_finite_number_does_not_throw_and_leaves_valid_json_on_disk()
     {
         var directory = TempDirectory();
