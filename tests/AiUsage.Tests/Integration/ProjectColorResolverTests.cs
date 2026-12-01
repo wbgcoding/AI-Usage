@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using AiUsage.Stats;
@@ -654,6 +655,9 @@ public class ProjectColorResolverTests
         Assert.Equal(first[bravo.Path].Color, second[bravo.Path].Color);
     }
 
+    // The path as the cache file spells it: the serializer escapes backslashes and non-ASCII characters.
+    private static string Escaped(string path) => JsonSerializer.Serialize(path)[1..^1];
+
     [Fact]
     public void AProjectKeepsItsColorAcrossCallsWithDifferentFolderSets()
     {
@@ -668,7 +672,7 @@ public class ProjectColorResolverTests
 
         var stored = File.ReadAllText(cachePath);
         foreach (var folder in new[] { a.Path, b.Path, c.Path, d.Path })
-            Assert.Contains(folder.Replace("\\", "\\\\"), stored);
+            Assert.Contains(Escaped(folder), stored);
 
         var again = ProjectColorResolver.ResolveAll([c.Path, b.Path, a.Path], cachePath);
         foreach (var folder in new[] { a.Path, b.Path, c.Path })
@@ -682,7 +686,7 @@ public class ProjectColorResolverTests
         using var b = TestPaths.CreateDisposableDirectory("cap-b-project");
         var cachePath = TestPaths.GetPath("project-colors-cap", ".json");
         ProjectColorResolver.ResolveAll([a.Path], cachePath);
-        var stored = a.Path.Replace("\\", "\\\\");
+        var stored = Escaped(a.Path);
         Assert.Contains(stored, File.ReadAllText(cachePath));
 
         // Still valid JSON that holds a's entry, only too big.
@@ -788,7 +792,7 @@ public class ProjectColorResolverTests
         var originalColor = first[project.Path].Color;
 
         Assert.True(File.Exists(cachePath));
-        Assert.Contains(project.Path.Replace("\\", "\\\\"), File.ReadAllText(cachePath));
+        Assert.Contains(Escaped(project.Path), File.ReadAllText(cachePath));
 
         // A cache file from a version this build does not recognise must never be trusted -
         // overwrite it with a bogus entry under an unrecognised version number.
