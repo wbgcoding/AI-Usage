@@ -1,3 +1,4 @@
+using System.Globalization;
 using AiUsage.Models;
 using AiUsage.Providers;
 using AiUsage.Providers.LocalLogin;
@@ -14,10 +15,13 @@ public class CopilotProviderTests
 {
     private static readonly DateTimeOffset Now = DateTimeOffset.Parse("2026-09-13T12:00:00Z");
 
-    private const string UserJson = """
+    // Relative to the machine clock: the parser drops a reset more than a year away from it.
+    private static readonly DateTimeOffset Reset = new(DateTime.UtcNow.Date.AddDays(10), TimeSpan.Zero);
+
+    private static readonly string UserJson = $$"""
         {
           "login": "octocat",
-          "quota_reset_date_utc": "2026-10-01T00:00:00.000Z",
+          "quota_reset_date_utc": "{{Reset.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture)}}",
           "quota_snapshots": {
             "chat": { "percent_remaining": 80.0, "unlimited": false, "has_quota": true },
             "completions": { "percent_remaining": 100.0, "unlimited": false, "has_quota": true },
@@ -60,7 +64,7 @@ public class CopilotProviderTests
         Assert.Equal(2, snapshot.Windows.Count);
         var chat = snapshot.Windows.Single(w => w.Label == "Window_CopilotChat");
         Assert.Equal(20, chat.UsedPercent, precision: 3);
-        Assert.Equal(DateTimeOffset.Parse("2026-10-01T00:00:00Z"), chat.ResetsAt);
+        Assert.Equal(Reset, chat.ResetsAt);
     }
 
     [Fact]
