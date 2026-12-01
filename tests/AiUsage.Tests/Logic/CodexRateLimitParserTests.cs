@@ -1,3 +1,4 @@
+using System.Globalization;
 using AiUsage.Providers.Parsing;
 
 namespace AiUsage.Tests;
@@ -121,14 +122,17 @@ public class CodexRateLimitParserTests
     [Fact]
     public void TryParse_keeps_a_plausible_reset_time_unchanged()
     {
-        const string line =
-            """{"timestamp":"2026-09-01T10:00:00Z","type":"event_msg","payload":{"type":"token_count","rate_limits":{"primary":{"used_percent":2.0,"window_minutes":300,"resets_at":1788642834}}}}""";
+        // Relative to the machine clock: the parser drops a reset more than a year away from it.
+        var reset = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.AddHours(3).ToUnixTimeSeconds());
+        var line =
+            """{"timestamp":"2026-09-01T10:00:00Z","type":"event_msg","payload":{"type":"token_count","rate_limits":{"primary":{"used_percent":2.0,"window_minutes":300,"resets_at":RESET}}}}"""
+                .Replace("RESET", reset.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
         var ok = CodexRateLimitParser.TryParse(line, out var result);
 
         Assert.True(ok);
         Assert.NotNull(result);
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1788642834), result!.PrimaryResetsAt);
+        Assert.Equal(reset, result!.PrimaryResetsAt);
     }
 
     [Fact]
