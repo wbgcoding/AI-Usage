@@ -353,11 +353,15 @@ public class ShipCleanTests
             WorkingDirectory = repoRoot,
             RedirectStandardOutput = true,
             UseShellExecute = false,
+            CreateNoWindow = true,
         };
         using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("git ls-files failed to start.");
         var output = process.StandardOutput.ReadToEnd();
         process.WaitForExit();
-        return output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        var files = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        if (process.ExitCode != 0 || files.Count == 0)
+            throw new InvalidOperationException($"git ls-files failed (exit {process.ExitCode}).");
+        return files;
     }
 
     // Type scale, spacing and radii live in Themes/Tokens.xaml as named resources, not as bare
