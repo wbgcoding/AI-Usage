@@ -514,6 +514,14 @@ public class TokenSafetyTests
         Assert.Contains(ClaudeDiscoveryScript.CandidatePaths, p => p.EndsWith("/rate_limits", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void Gemini_CandidatePaths_is_exactly_the_one_batchexecute_usage_endpoint()
+    {
+        // Written out literally, not derived: the script POSTs to whatever this list holds, and a second
+        // entry (for example a chat route) must fail here rather than slip through the comment-based POST guard.
+        Assert.Equal(["/_/BardChatUi/data/batchexecute?rpcids=jSf9Qc"], GeminiDiscoveryScript.CandidatePaths);
+    }
+
     private static IEnumerable<string> SourceFiles()
     {
         var srcRoot = Path.Combine(FindRepoRoot(), "src");
