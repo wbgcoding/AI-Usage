@@ -471,9 +471,8 @@ public class WebSessionScriptRunnerTests
         // The sign-in has created the folder: the next read starts the session.
         profileExists = true;
         var call = runner.ExecuteScriptAsync("script", CancellationToken.None);
-        while (current is null || current.ExecuteCalls == 0)
-            await Task.Delay(5);
-        current.CompleteScript("{}");
+        await WaitUntilAsync(() => current is not null && current.ExecuteCalls == 1);
+        current!.CompleteScript("{}");
         Assert.Equal("{}", await call);
         Assert.Equal(1, starts);
     }
@@ -1519,8 +1518,7 @@ public class WebSessionScriptRunnerTests
         fake.CompleteNavigate(true);
 
         var call = runner.ExecuteScriptAsync("script", CancellationToken.None);
-        while (fake.ExecuteCalls == 0)
-            await Task.Delay(5);
+        await WaitUntilAsync(() => fake.ExecuteCalls == 1);
         fake.CompleteScript("{}");
         await call;
 
@@ -1538,8 +1536,7 @@ public class WebSessionScriptRunnerTests
         fake.CompleteNavigate(true);
 
         var call = runner.ExecuteScriptAsync("script", CancellationToken.None);
-        while (fake.ExecuteCalls == 0)
-            await Task.Delay(5);
+        await WaitUntilAsync(() => fake.ExecuteCalls == 1);
         fake.CompleteScript("{}");
         await call;
 
@@ -1630,8 +1627,7 @@ public class WebSessionScriptRunnerTests
         fake.CompleteNavigate(true);
 
         var call = runner.ExecuteScriptAsync("script", CancellationToken.None);
-        while (fake.ExecuteCalls == 0)
-            await Task.Delay(5);
+        await WaitUntilAsync(() => fake.ExecuteCalls == 1);
         fake.CompleteScript("{}");
         await call;
 
