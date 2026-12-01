@@ -55,6 +55,7 @@ public class StatsIndexerProbeTests
         var cwdLine = """{"type":"user","cwd":"C:\\Projects\\Sample"}""";
         var records = Index(new string('a', 30000) + "\n" + cwdLine + "\n" + UsageLine + "\n");
 
+        Assert.NotEmpty(records);
         Assert.All(records, r => Assert.Equal(@"C:\Projects\Sample", r.Project));
     }
 
