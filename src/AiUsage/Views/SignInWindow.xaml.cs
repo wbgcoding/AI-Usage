@@ -421,7 +421,6 @@ public partial class SignInWindow : Window
         SignInNavigationPolicy.IsUsageOrigin(landing.GetLeftPart(UriPartial.Path), providerHost)
         && !IsOnLoginOrOAuthPage(landing, providerHost);
 
-    /// <summary>The popup closed itself (its answer went to the page) or is given up: the page shows again.</summary>
     /// <summary>The page's core, or null when there is none: not created yet, or the control is in an
     /// invalid state because the browser process crashed (the getter throws then). Callers on the
     /// close path and the poll treat that like "nothing to do" instead of taking the app down.</summary>
@@ -437,6 +436,7 @@ public partial class SignInWindow : Window
         }
     }
 
+    /// <summary>The popup closed itself (its answer went to the page) or is given up: the page shows again.</summary>
     private void ClosePopup()
     {
         if (_popup is not { } popup)
