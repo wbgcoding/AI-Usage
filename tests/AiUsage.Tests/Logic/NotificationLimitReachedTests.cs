@@ -263,7 +263,7 @@ public class NotificationLimitReachedTests : IDisposable
         {
             s.QuietHoursEnabled = true;
             s.QuietHoursStart = "00:00";
-            s.QuietHoursEnd = "23:59";
+            s.QuietHoursEnd = "00:00";
         }));
     }
 }
