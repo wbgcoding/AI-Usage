@@ -4,6 +4,7 @@ using AiUsage.Storage;
 
 namespace AiUsage.Tests;
 
+[Collection(SharedStateTestsCollection.Name)]
 [Trait("Layer", "Logic")]
 public class AppPathsTests : IDisposable
 {
