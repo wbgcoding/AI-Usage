@@ -287,7 +287,10 @@ public sealed class BackupServiceTests : IDisposable
 
         Assert.Equal(RestoreOutcome.NoPending, BackupService.ApplyPendingRestore(data, LocalNow, _ => { }));
 
-        Assert.Equal(before.Keys.OrderBy(k => k), Snapshot(data).Keys.OrderBy(k => k));
+        var after = Snapshot(data);
+        Assert.Equal(before.Keys.OrderBy(k => k), after.Keys.OrderBy(k => k));
+        foreach (var (name, bytes) in before)
+            Assert.Equal(bytes, after[name]);
     }
 
     [Fact]
