@@ -82,8 +82,8 @@ public class InstallerSafetyTests
         var guard = entries.IndexOf("HasDataMarker(Folder)", StringComparison.Ordinal);
         Assert.True(guard > 0 && guard < entries.IndexOf("RemoveOwnEntries(Folder, False);", StringComparison.Ordinal));
         // The marker goes after the contents, the folder itself last and only when empty.
-        Assert.True(entries.IndexOf("DeleteOwnFile(Folder, DataMarkerFile);", StringComparison.Ordinal)
-            < entries.IndexOf("RemoveDir(Folder);", StringComparison.Ordinal));
+        var marker = entries.IndexOf("DeleteOwnFile(Folder, DataMarkerFile);", StringComparison.Ordinal);
+        Assert.True(marker >= 0 && marker < entries.IndexOf("RemoveDir(Folder);", StringComparison.Ordinal));
 
         var files = Body(iss, "procedure DeleteOwnDataFiles");
         foreach (var name in new[] { "settings.json", "settings.json.bak", "stats.db", "stats.db-wal", "stats.db-shm", "stats.db-journal", "notifications.json", "status.json", "project-colors.json", "location" + ".txt", "toast-icon.png", "restore-source.zip" })
