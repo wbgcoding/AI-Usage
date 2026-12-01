@@ -2604,7 +2604,7 @@ public partial class MainViewModelTests : IDisposable
         {
             settings.QuietHoursEnabled = true;
             settings.QuietHoursStart = "00:00";
-            settings.QuietHoursEnd = "23:59"; // covers the whole day regardless of when the test runs
+            settings.QuietHoursEnd = "00:00"; // the same time twice means all day, whenever the test runs
         });
 
         vm.OnSnapshotReady(SignInStatus(ProviderStatus.Ok));
