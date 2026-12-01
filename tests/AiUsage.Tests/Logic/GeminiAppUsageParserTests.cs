@@ -1,3 +1,4 @@
+using System.Globalization;
 using AiUsage.Models;
 using AiUsage.Providers.Parsing;
 
@@ -16,7 +17,14 @@ public class GeminiAppUsageParserTests
     [Fact]
     public void The_real_payload_becomes_both_windows()
     {
-        var windows = GeminiAppUsageParser.Parse(RealPayload);
+        // Relative to the machine clock: the parser drops a reset more than 400 days away from it.
+        var fiveHourReset = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.AddHours(3).ToUnixTimeSeconds());
+        var weeklyReset = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.AddDays(3).ToUnixTimeSeconds());
+        var payload = RealPayload
+            .Replace("1792246090", fiveHourReset.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("1792652890", weeklyReset.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+
+        var windows = GeminiAppUsageParser.Parse(payload);
 
         Assert.Equal(2, windows.Count);
         var fiveHour = windows.Single(w => w.Kind == WindowKind.FiveHour);
@@ -25,10 +33,10 @@ public class GeminiAppUsageParserTests
         Assert.Equal("Window_Weekly", weekly.Label);
         Assert.Equal(9, fiveHour.UsedPercent, precision: 6);
         Assert.Equal(5.737659, weekly.UsedPercent, precision: 6);
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1792246090), fiveHour.ResetsAt);
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1792652890), weekly.ResetsAt);
+        Assert.Equal(fiveHourReset, fiveHour.ResetsAt);
+        Assert.Equal(weeklyReset, weekly.ResetsAt);
         Assert.Null(fiveHour.WindowMinutes);
-        Assert.Empty(GeminiAppUsageParser.ChangeNotes(RealPayload));
+        Assert.Empty(GeminiAppUsageParser.ChangeNotes(payload));
     }
 
     [Fact]
