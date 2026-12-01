@@ -1177,7 +1177,7 @@ public sealed class BackupServiceTests : IDisposable
         BackupService.Create(source, zip, "1", IdA, "PC-A", Now, Temp());
 
         BackupService.SchedulePendingRestore(data, zip);
-        File.SetLastWriteTimeUtc(Path.Combine(data, "restore-pending.txt"), DateTime.UtcNow.AddHours(-20));
+        File.SetLastWriteTimeUtc(Path.Combine(data, "restore-pending.txt"), LocalNow.ToUniversalTime().AddHours(-20));
 
         Assert.Equal(RestoreOutcome.Restored, BackupService.ApplyPendingRestore(data, LocalNow, _ => { }));
     }
