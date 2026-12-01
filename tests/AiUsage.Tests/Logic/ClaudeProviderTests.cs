@@ -270,14 +270,25 @@ public class ClaudeProviderTests : IDisposable
     [Fact]
     public async Task A_web_read_that_throws_does_not_discard_the_local_reading()
     {
-        var directory = SeedDirectory("claude-no-limits.jsonl");
-        var webSource = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult(WebOkEnvelope));
+        var directory = SeedDirectory("claude-429.jsonl");
+        // A real organisation id, so the discovered path passes the allow-list and the read goes on to
+        // store it - that save is where the web read throws.
+        var envelope = WebOkEnvelope.Replace("/organizations/abc/", "/organizations/00000000-0000-0000-0000-000000000000/", StringComparison.Ordinal);
+        var saves = 0;
+        var webSource = new WebUsageSource(Descriptor, ClaudeEndpoint, (_, _) => Task.FromResult(envelope));
         var provider = new ClaudeProvider(directory, () => Now, webSource, new AppSettings(),
-            _ => throw new IOException("settings file is locked"));
+            _ =>
+            {
+                saves++;
+                throw new IOException("settings file is locked");
+            });
 
         var snapshot = await provider.FetchAsync(CancellationToken.None);
 
-        Assert.NotNull(snapshot);
+        Assert.True(saves > 0, "the web read never reached the failing save");
+        Assert.Equal(ProviderStatus.Ok, snapshot.Status);
+        Assert.Equal(SourceKind.LocalFile, snapshot.SourceKind);
+        Assert.Equal(100, snapshot.Windows.Single(w => w.Kind == WindowKind.FiveHour).UsedPercent);
     }
 
     [Fact]
