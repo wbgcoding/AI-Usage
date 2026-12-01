@@ -157,6 +157,17 @@ public class CodexWebUsageParserTests
         Assert.Null(Assert.Single(CodexWebUsageParser.Parse(body, Now)).ResetsAt);
     }
 
+    // The plausibility bound follows the clock the caller passes, not the machine clock: a reset about two
+    // hours after a (far future) caller clock is as plausible as one after today.
+    [Fact]
+    public void An_absolute_reset_instant_is_judged_against_the_passed_clock()
+    {
+        var resetsAt = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.AddDays(800).ToUnixTimeSeconds());
+        var now = resetsAt.AddHours(-2);
+
+        Assert.Equal(resetsAt, Assert.Single(CodexWebUsageParser.Parse(BodyWithReset(resetsAt), now)).ResetsAt);
+    }
+
     private static string BodyWithReset(DateTimeOffset resetsAt) =>
         """{"rate_limits":{"primary":{"used_percent":5,"resets_at":RESET}}}"""
             .Replace("RESET", resetsAt.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);

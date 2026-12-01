@@ -136,7 +136,10 @@ public static class CodexWebUsageParser
         {
             // An out-of-range number reads as no reset, never a throw.
             var instant = UnixTimeConversion.FromUnixSecondsOrMillisecondsOrNull(unixTime);
-            return instant is { } value && value > now ? UnixTimeConversion.PlausibleOrNull(value) : null;
+            // Bounded against the same clock as the "still ahead" check, so a caller's clock decides both.
+            return instant is { } value && value > now && (value - now).TotalDays <= UnixTimeConversion.MaxPlausibleDays
+                ? value
+                : null;
         }
 
         // Bounded before the addition: an absurd countdown would otherwise overflow DateTimeOffset.
