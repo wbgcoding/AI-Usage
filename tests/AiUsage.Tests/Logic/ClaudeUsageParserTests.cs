@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq;
 using AiUsage.Models;
 using AiUsage.Providers.Parsing;
@@ -131,13 +132,16 @@ public class ClaudeUsageParserTests
         Assert.Null(window.ResetsAt);
     }
 
-    private static readonly DateTimeOffset ExpectedReset = DateTimeOffset.FromUnixTimeSeconds(1790812800);
+    // Relative to the machine clock: the parser drops a reset more than a year away from it, so a fixed
+    // date would turn these tests red once the calendar passes it.
+    private static readonly DateTimeOffset ExpectedReset =
+        DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 86400 * 86400 + 86400);
 
     [Fact]
     public void An_iso8601_reset_time_with_a_z_suffix_is_read_as_utc()
     {
         var result = ClaudeUsageParser.Parse(
-            """{"five_hour":{"utilization":42,"resets_at":"2026-10-01T00:00:00Z"}}""");
+            $$$"""{"five_hour":{"utilization":42,"resets_at":"{{{ExpectedReset.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)}}}"}}""");
 
         var window = Assert.Single(result.Windows);
         Assert.Equal(ExpectedReset, window.ResetsAt);
@@ -147,7 +151,7 @@ public class ClaudeUsageParserTests
     public void An_iso8601_reset_time_with_an_offset_is_converted_to_utc()
     {
         var result = ClaudeUsageParser.Parse(
-            """{"five_hour":{"utilization":42,"resets_at":"2026-10-01T02:00:00+02:00"}}""");
+            $$$"""{"five_hour":{"utilization":42,"resets_at":"{{{ExpectedReset.ToOffset(TimeSpan.FromHours(2)).ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture)}}}"}}""");
 
         var window = Assert.Single(result.Windows);
         Assert.Equal(ExpectedReset, window.ResetsAt);
@@ -157,7 +161,7 @@ public class ClaudeUsageParserTests
     public void A_unix_seconds_reset_time_is_read_as_before()
     {
         var result = ClaudeUsageParser.Parse(
-            """{"five_hour":{"utilization":42,"resets_at":1790812800}}""");
+            $$$"""{"five_hour":{"utilization":42,"resets_at":{{{ExpectedReset.ToUnixTimeSeconds()}}}}}""");
 
         var window = Assert.Single(result.Windows);
         Assert.Equal(ExpectedReset, window.ResetsAt);
@@ -167,7 +171,7 @@ public class ClaudeUsageParserTests
     public void A_unix_milliseconds_reset_time_is_recognised_by_its_magnitude()
     {
         var result = ClaudeUsageParser.Parse(
-            """{"five_hour":{"utilization":42,"resets_at":1790812800000}}""");
+            $$$"""{"five_hour":{"utilization":42,"resets_at":{{{ExpectedReset.ToUnixTimeMilliseconds()}}}}}""");
 
         var window = Assert.Single(result.Windows);
         Assert.Equal(ExpectedReset, window.ResetsAt);
@@ -307,12 +311,13 @@ public class ClaudeUsageParserTests
     public void The_all_models_weekly_limit_stands_in_for_a_missing_seven_day_window()
     {
         var result = ClaudeUsageParser.Parse(
-            """{"five_hour":{"utilization":10},"limits":[{"kind":"weekly_all","percent":37,"resets_at":1790812800},{"kind":"weekly_scoped","percent":50,"scope":{"model":{"display_name":"Sonnet"}}}]}""");
+            """{"five_hour":{"utilization":10},"limits":[{"kind":"weekly_all","percent":37,"resets_at":RESET},{"kind":"weekly_scoped","percent":50,"scope":{"model":{"display_name":"Sonnet"}}}]}"""
+                .Replace("RESET", ExpectedReset.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal));
 
         var weekly = Assert.Single(result.Windows, w => w.Kind == WindowKind.Weekly);
         Assert.Equal("Window_Weekly", weekly.Label);
         Assert.Equal(37, weekly.UsedPercent);
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1790812800), weekly.ResetsAt);
+        Assert.Equal(ExpectedReset, weekly.ResetsAt);
         Assert.Equal(3, result.Windows.Count);
     }
 
