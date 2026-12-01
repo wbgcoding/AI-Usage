@@ -1,3 +1,4 @@
+using System.Globalization;
 using AiUsage.Models;
 using AiUsage.Providers.Parsing;
 using Xunit;
@@ -12,23 +13,30 @@ namespace AiUsage.Tests;
 [Trait("Layer", "Logic")]
 public class CursorUsageParserTests
 {
+    // Instants are built from the machine clock: the parser drops a date more than a year away from it,
+    // so a fixed date would turn these tests red once the calendar passes it.
+    private static DateTimeOffset InDays(int days) => new(DateTime.UtcNow.Date.AddDays(days), TimeSpan.Zero);
+
+    private static string Iso(DateTimeOffset value) => value.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
+
     [Fact]
     public void A_usage_summary_without_a_model_split_reads_the_plans_own_percent_and_resets_at_the_cycle_end()
     {
-        const string json = """
-            {"billingCycleStart": "2026-09-05T10:00:00.000Z", "billingCycleEnd": "2026-10-05T10:00:00.000Z",
+        var end = InDays(10);
+        var json = """
+            {"billingCycleStart": "START", "billingCycleEnd": "END",
              "membershipType": "pro", "isUnlimited": false,
              "individualUsage": {"plan": {"enabled": true, "used": 1250, "limit": 2000, "remaining": 750,
                                           "totalPercentUsed": 62.5},
                                  "onDemand": {"enabled": false, "used": 0, "limit": null, "remaining": null}}}
-            """;
+            """.Replace("START", Iso(InDays(-20)), StringComparison.Ordinal).Replace("END", Iso(end), StringComparison.Ordinal);
 
         var window = Assert.Single(CursorUsageParser.Parse(json));
 
         Assert.Equal("Window_Month", window.Label);
         Assert.Equal(WindowKind.Other, window.Kind);
         Assert.Equal(62.5, window.UsedPercent, precision: 3);
-        Assert.Equal(DateTimeOffset.Parse("2026-10-05T10:00:00Z"), window.ResetsAt);
+        Assert.Equal(end, window.ResetsAt);
     }
 
     [Fact]
@@ -36,8 +44,9 @@ public class CursorUsageParserTests
     {
         // Sanitised shape of the live 2026-09-26 probe: /api/usage-summary with both
         // autoPercentUsed and apiPercentUsed present, no grokBot merged in.
-        const string json = """
-            {"billingCycleStart": "2026-09-18T20:25:48.000Z", "billingCycleEnd": "2026-10-18T20:25:48.000Z",
+        var end = InDays(10);
+        var json = """
+            {"billingCycleStart": "START", "billingCycleEnd": "END",
              "membershipType": "pro", "limitType": "user", "isUnlimited": false,
              "individualUsage": {"plan": {"enabled": true, "used": 2000, "limit": 2000,
                                           "remaining": 0,
@@ -46,7 +55,7 @@ public class CursorUsageParserTests
                                           "totalPercentUsed": 35.1030303030303},
                                  "onDemand": {"enabled": false, "used": 0, "limit": null, "remaining": null}},
              "teamUsage": {}}
-            """;
+            """.Replace("START", Iso(InDays(-20)), StringComparison.Ordinal).Replace("END", Iso(end), StringComparison.Ordinal);
 
         var windows = CursorUsageParser.Parse(json);
 
@@ -54,11 +63,11 @@ public class CursorUsageParserTests
         Assert.Equal("Window_CursorModels", windows[0].Label);
         Assert.Equal(WindowKind.Other, windows[0].Kind);
         Assert.Equal(29.491111111111113, windows[0].UsedPercent, precision: 6);
-        Assert.Equal(DateTimeOffset.Parse("2026-10-18T20:25:48Z"), windows[0].ResetsAt);
+        Assert.Equal(end, windows[0].ResetsAt);
         Assert.Equal("Window_OtherModels", windows[1].Label);
         Assert.Equal(WindowKind.Other, windows[1].Kind);
         Assert.Equal(91.22222222222223, windows[1].UsedPercent, precision: 6);
-        Assert.Equal(DateTimeOffset.Parse("2026-10-18T20:25:48Z"), windows[1].ResetsAt);
+        Assert.Equal(end, windows[1].ResetsAt);
     }
 
     [Fact]
@@ -78,11 +87,12 @@ public class CursorUsageParserTests
     [Fact]
     public void A_merged_in_grok_bot_object_becomes_a_third_weekly_window_after_the_split()
     {
-        const string json = """
-            {"billingCycleEnd": "2026-10-18T20:25:48.000Z",
+        var grokReset = InDays(3);
+        var json = """
+            {"billingCycleEnd": "END",
              "individualUsage": {"plan": {"autoPercentUsed": 29.5, "apiPercentUsed": 91.2}},
-             "grokBot": {"usagePercent": 0, "nextResetTimestampUtc": "2026-10-02T20:35:33.260Z"}}
-            """;
+             "grokBot": {"usagePercent": 0, "nextResetTimestampUtc": "GROK"}}
+            """.Replace("END", Iso(InDays(10)), StringComparison.Ordinal).Replace("GROK", Iso(grokReset), StringComparison.Ordinal);
 
         var windows = CursorUsageParser.Parse(json);
 
@@ -93,7 +103,7 @@ public class CursorUsageParserTests
         Assert.Equal(WindowKind.Other, windows[2].Kind);
         Assert.Equal(0, windows[2].UsedPercent);
         Assert.Equal(10080, windows[2].WindowMinutes);
-        Assert.Equal(DateTimeOffset.Parse("2026-10-02T20:35:33.260Z"), windows[2].ResetsAt);
+        Assert.Equal(grokReset, windows[2].ResetsAt);
     }
 
     [Fact]
@@ -174,9 +184,10 @@ public class CursorUsageParserTests
     [Fact]
     public void A_root_level_request_pair_with_an_iso_reset_becomes_one_month_window()
     {
-        const string json = """
-            {"numRequests": 420, "maxRequestUsage": 500, "startOfMonth": "2026-09-01T00:00:00Z", "totalTokens": 12345}
-            """;
+        var start = InDays(-10);
+        var json = """
+            {"numRequests": 420, "maxRequestUsage": 500, "startOfMonth": "START", "totalTokens": 12345}
+            """.Replace("START", Iso(start), StringComparison.Ordinal);
 
         var windows = CursorUsageParser.Parse(json);
 
@@ -184,7 +195,7 @@ public class CursorUsageParserTests
         Assert.Equal("Window_Month", window.Label);
         Assert.Equal(WindowKind.Other, window.Kind);
         Assert.Equal(84, window.UsedPercent, precision: 3);
-        Assert.Equal(DateTimeOffset.Parse("2026-10-01T00:00:00Z"), window.ResetsAt);
+        Assert.Equal(start.AddMonths(1), window.ResetsAt);
         Assert.Equal(12345, window.Tokens?.TotalTokens);
     }
 
