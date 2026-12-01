@@ -487,8 +487,8 @@ public partial class MainViewModelTests : IDisposable
     {
         var settings = SettingsWithVisibility(("codex", true), ("claude", true), ("gemini", true), ("copilot", true));
         var historyStore = new HistoryStore(TempDirectory(), () => Now.AddHours(-1));
-        historyStore.Append("claude", WindowKind.FiveHour, 74, Now.AddYears(5), label: "Window_FiveHour");
-        historyStore.Append("codex", WindowKind.FiveHour, 74, Now.AddYears(5), label: "Window_FiveHour");
+        historyStore.Append("claude", WindowKind.FiveHour, 74, DateTimeOffset.Now.AddYears(5), label: "Window_FiveHour");
+        historyStore.Append("codex", WindowKind.FiveHour, 74, DateTimeOffset.Now.AddYears(5), label: "Window_FiveHour");
         var providers = new List<IUsageProvider> { new FakeProvider("codex"), new FakeProvider("claude"), new FakeProvider("gemini"), new FakeProvider("copilot") };
         return new MainViewModel(new SettingsStore(TempDirectory()), settings, providers, historyStore,
             deferLastReadings: deferLastReadings, lastReadingStart: gate);
