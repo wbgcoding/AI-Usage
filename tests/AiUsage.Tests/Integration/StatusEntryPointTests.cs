@@ -111,8 +111,12 @@ public sealed class StatusEntryPointTests : IDisposable
         var program = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Program.cs"));
         var app = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "App.xaml.cs"));
 
-        Assert.True(program.IndexOf("StatusCommand.IsRequested", StringComparison.Ordinal)
-            < program.IndexOf("new App()", StringComparison.Ordinal));
+        var statusAt = program.IndexOf("StatusCommand.IsRequested", StringComparison.Ordinal);
+        var appAt = program.IndexOf("new App()", StringComparison.Ordinal);
+
+        Assert.True(statusAt >= 0, "Program.cs no longer asks StatusCommand.IsRequested");
+        Assert.True(appAt >= 0, "Program.cs no longer creates the application");
+        Assert.True(statusAt < appAt);
         Assert.DoesNotContain("StatusCommand", app);
     }
 }
