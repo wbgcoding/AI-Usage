@@ -20,7 +20,7 @@ public partial class MainViewModelTests
         {
             settings.QuietHoursEnabled = true;
             settings.QuietHoursStart = "00:00";
-            settings.QuietHoursEnd = "23:59";
+            settings.QuietHoursEnd = "00:00";
         }
 
         // The hidden accounts sit at the same level on purpose: only a shown tile may be announced.
