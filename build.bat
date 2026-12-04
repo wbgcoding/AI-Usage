@@ -4,13 +4,14 @@ rem that name neither run (a test that cannot build its tool, a locked file). So
 rem build\build.lock open for its whole length by running itself a second time with the file
 rem redirected; a second build cannot open the file, so its inner run never starts and it stops with
 rem a clear message instead.
-if "%AIUSAGE_BUILD_LOCKED%"=="1" goto :locked_run
+rem The inner run is marked by its first argument, never by an environment variable: a variable set
+rem for the inner run stays behind in the console when Ctrl+C ends the outer batch, and the next run
+rem in that console would skip the lock.
+if /i "%~1"=="--inside-build-lock" goto :locked_run
 if not exist "%~dp0build" mkdir "%~dp0build"
 set "AIUSAGE_BUILD_RAN="
-set "AIUSAGE_BUILD_LOCKED=1"
-(call "%~f0" %*) 9>"%~dp0build\build.lock"
+(call "%~f0" --inside-build-lock %*) 9>"%~dp0build\build.lock"
 set "AIUSAGE_BUILD_RC=%errorlevel%"
-set "AIUSAGE_BUILD_LOCKED="
 if defined AIUSAGE_BUILD_RAN (
     set "AIUSAGE_BUILD_RAN="
     exit /b %AIUSAGE_BUILD_RC%
@@ -26,14 +27,15 @@ title AI-Usage
 setlocal enabledelayedexpansion
 
 rem A double-click in Explorer runs this as cmd /c "...", and only then the window is the build's
-rem own: it starts small, stays open on a failure and closes itself ten seconds after a success. An
-rem automated caller sets AIUSAGE_NOPAUSE=1, and a run from an existing console never carries /c,
-rem so neither is resized or kept waiting.
+rem own: it gets a fixed width, stays open on a failure and closes itself ten seconds after a
+rem success. An automated caller sets AIUSAGE_NOPAUSE=1, and a run from an existing console never
+rem carries /c, so neither is resized or kept waiting. Only the width is set: a line count would
+rem shrink the scrollback buffer of a classic console to that many lines.
 set DOUBLECLICK=0
 if not "%AIUSAGE_NOPAUSE%"=="1" (
     echo %CMDCMDLINE% | findstr /i /c:"/c" >nul && set DOUBLECLICK=1
 )
-if "%DOUBLECLICK%"=="1" mode con cols=100 lines=25
+if "%DOUBLECLICK%"=="1" mode con cols=100
 
 rem Single authoritative build. Builds, tests, publishes
 rem both architectures, builds the installer and refreshes dist\ - every run fills dist\ fresh.
@@ -56,13 +58,14 @@ set "BS=%~dp0tools\build-stamp.ps1"
 set "BSKEY=exe"
 set "BSEXTRA="
 set "BSART=dist\AI-Usage.exe"
+rem -Check prints every recorded artifact, one per line, the exe first; the first line names the build.
 set "BSFRESH="
 set "BSFORCE="
 if "%FORCE%"=="1" set "BSFORCE=1"
 for %%A in (%*) do if /i "%%~A"=="--force" set "BSFORCE=1"
 if defined BSFORCE goto :bs_start
 if not exist "%BS%" goto :bs_start
-for /f "usebackq delims=" %%A in (`powershell -NoProfile -ExecutionPolicy RemoteSigned -File "%BS%" -Check -Project "%~dp0." -Key "%BSKEY%" -Extra "%BSEXTRA%"`) do set "BSFRESH=%%A"
+for /f "usebackq delims=" %%A in (`powershell -NoProfile -ExecutionPolicy RemoteSigned -File "%BS%" -Check -Project "%~dp0." -Key "%BSKEY%" -Extra "%BSEXTRA%"`) do if not defined BSFRESH set "BSFRESH=%%A"
 if defined BSFRESH goto :bs_uptodate
 :bs_start
 rem The sources as they are now; a change made while the build runs keeps the stamp from being saved.
@@ -75,7 +78,10 @@ rem while copying its own assemblies, with an error that names a process nobody 
 rem testhost.exe belongs to the test runner and to nothing else, so ending a leftover is safe, but
 rem only one that was started from this checkout: a test run of another project is left alone.
 rem When there is none, nothing happens and the build carries on.
-powershell -NoProfile -Command "Get-Process testhost -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith('%ROOT%', [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force" >nul 2>nul
+rem The folder travels in an environment variable, not inside the command text: an apostrophe or a
+rem bracket in the path would end the quoted string or turn into a wildcard.
+set "AIUSAGE_PS_ROOT=%ROOT%"
+powershell -NoProfile -Command "Get-Process testhost -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($env:AIUSAGE_PS_ROOT, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force" >nul 2>nul
 
 rem The signing key must never be committable: refuse to build when the default key path is not
 rem ignored by git (skipped when git is not installed or this is not a checkout).
@@ -226,8 +232,10 @@ if not defined ISCC if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" set
 if not defined ISCC if exist "%PF86%\Inno Setup 6\ISCC.exe" set "ISCC=%PF86%\Inno Setup 6\ISCC.exe"
 if not defined ISCC if exist "%ProgramFiles%\Inno Setup 6\ISCC.exe" set "ISCC=%ProgramFiles%\Inno Setup 6\ISCC.exe"
 
+set "NOSTAMP="
 if not defined ISCC (
     echo WARNING: Inno Setup ^(ISCC.exe^) not found - skipping the installer.
+    set "NOSTAMP=no installer was built"
 ) else (
     rem Quoted: the default "Program Files (x86)" path ends this block early at its ")" otherwise.
     echo Using "%ISCC%"
@@ -252,6 +260,7 @@ set "SIGNKEY=%AIUSAGE_SIGNING_KEY%"
 if not defined SIGNKEY set "SIGNKEY=%ROOT%.signing\ai-usage-update.pem"
 if not exist "%SIGNKEY%" (
     echo WARNING: Unsigned build: in-app update will refuse this release.
+    set "NOSTAMP=the build is unsigned"
 ) else (
     rem Built once here, then run per file; "dotnet run" would build it again for every exe.
     dotnet build "%ROOT%tools\UpdateSigner\UpdateSigner.csproj" -c %CONFIG%
@@ -276,8 +285,11 @@ echo.
 echo === checksums ===
 rem One SHA256SUMS.txt over every shipped artifact. Get-FileHash is used rather than certutil,
 rem whose output is localized and would break parsing.
+rem The folder travels in an environment variable and is used as a literal path: an apostrophe or a
+rem bracket in it would break the command text or act as a wildcard.
+set "AIUSAGE_PS_DIST=%DIST%"
 powershell -NoProfile -Command ^
-    "Get-ChildItem -Path '%DIST%\*.exe' | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content -Path '%DIST%\SHA256SUMS.txt' -Encoding ascii"
+    "Get-ChildItem -LiteralPath $env:AIUSAGE_PS_DIST -Filter '*.exe' | ForEach-Object { '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content -LiteralPath (Join-Path $env:AIUSAGE_PS_DIST 'SHA256SUMS.txt') -Encoding ascii"
 if !errorlevel! neq 0 goto :error
 if not exist "%DIST%\SHA256SUMS.txt" (
     echo ERROR: no checksum file was produced.
@@ -296,7 +308,11 @@ echo.
 rem === build freshness: save (every final file in dist: exes, signatures, checksums) ===
 set "BSART=dist\AI-Usage.exe"
 for %%f in ("%DIST%\*.exe" "%DIST%\*.sig" "%DIST%\SHA256SUMS.txt") do if /i not "%%~nxf"=="AI-Usage.exe" set "BSART=!BSART!,dist\%%~nxf"
-if exist "%BS%" powershell -NoProfile -ExecutionPolicy RemoteSigned -File "%BS%" -Save -Project "%~dp0." -Key "%BSKEY%" -Extra "%BSEXTRA%" -Artifact "!BSART!" -Expect "%BSFP%" >nul 2>&1
+rem A build without the installer or without a signature is not a finished release: installing Inno
+rem Setup or adding a signing key later must rebuild, so such a run records no stamp.
+if defined NOSTAMP (
+    echo Note: build freshness not recorded ^(!NOSTAMP!^), the next run builds again.
+) else if exist "%BS%" powershell -NoProfile -ExecutionPolicy RemoteSigned -File "%BS%" -Save -Project "%~dp0." -Key "%BSKEY%" -Extra "%BSEXTRA%" -Artifact "!BSART!" -Expect "%BSFP%" >nul 2>&1
 echo BUILD OK - artifacts are in dist\.
 :finish
 if "%DOUBLECLICK%"=="1" timeout /t 10
