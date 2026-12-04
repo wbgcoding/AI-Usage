@@ -1947,18 +1947,32 @@ public class StatsCacheShareBarGeometryTests
         // Rendered on its own STA thread: the bar's drawing is read back from the visual, and every
         // glyph run it holds must have its baseline in the legend below the 24 px bar, never on a segment.
         var glyphBaselines = new List<double>();
+        Exception? failure = null;
         var worker = new Thread(() =>
         {
             using var wpf = WpfGate.Shared();
-            var bar = new StatsCacheShareBar { Values = [800L, 150L, 50L], SegmentLabels = ["Input", "Cache", "Output"] };
-            bar.Measure(new Size(400, 200));
-            bar.Arrange(new Rect(0, 0, 400, bar.DesiredSize.Height));
-            bar.UpdateLayout();
-            CollectGlyphBaselines(VisualTreeHelper.GetDrawing(bar), glyphBaselines);
-        });
+            try
+            {
+                var bar = new StatsCacheShareBar { Values = [800L, 150L, 50L], SegmentLabels = ["Input", "Cache", "Output"] };
+                bar.Measure(new Size(400, 200));
+                bar.Arrange(new Rect(0, 0, 400, bar.DesiredSize.Height));
+                bar.UpdateLayout();
+                CollectGlyphBaselines(VisualTreeHelper.GetDrawing(bar), glyphBaselines);
+            }
+            catch (Exception ex)
+            {
+                // An escaping exception on a foreground thread would end the whole test host.
+                failure = ex;
+            }
+        })
+        {
+            IsBackground = true,
+        };
         worker.SetApartmentState(ApartmentState.STA);
         worker.Start();
         Assert.True(worker.Join(TimeSpan.FromSeconds(10)));
+        if (failure is not null)
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
 
         Assert.NotEmpty(glyphBaselines);
         Assert.All(glyphBaselines, y => Assert.True(y >= 24, $"text drawn inside the bar at y={y}"));
