@@ -357,7 +357,7 @@ public sealed partial class CodexProvider : IUsageProvider
                             continue;
 
                         if (sawUsageLimitRejectionSinceNewestPercent)
-                            snapshot = ReportBlockedWindowAsFull(snapshot);
+                            snapshot = ReportBlockedWindowAsFull(snapshot, limits);
 
                         if (newestSnapshot is null || snapshot.DataTimestamp > newestSnapshot.DataTimestamp)
                         {
@@ -518,14 +518,31 @@ public sealed partial class CodexProvider : IUsageProvider
     /// <summary>Overrides the window a rejection fills to a full, critical 100 % once a later event in
     /// the same file shows the account was actually rejected - the reset time already on the window
     /// stands, only the percentage was stale. That is the five-hour window; on a weekly-only plan
-    /// (no five-hour block reported) it is the weekly window, the only limit that can have been hit.
-    /// With both reported the weekly window is untouched: a five-hour block says nothing about the
-    /// weekly figure.</summary>
-    private static ProviderSnapshot ReportBlockedWindowAsFull(ProviderSnapshot snapshot)
+    /// (the line carries one block only, and its length is a week's) it is the weekly window, the only
+    /// limit that can have been hit. With both reported the weekly window is untouched: a five-hour
+    /// block says nothing about the weekly figure. A line that holds two blocks of which one has no
+    /// percentage is not a weekly-only plan: the snapshot stays as it is.</summary>
+    private static ProviderSnapshot ReportBlockedWindowAsFull(ProviderSnapshot snapshot, CodexRateLimits limits)
     {
-        var target = snapshot.Windows.Any(window => window.Kind == WindowKind.FiveHour)
-            ? WindowKind.FiveHour
-            : WindowKind.Weekly;
+        WindowKind target;
+        if (snapshot.Windows.Any(window => window.Kind == WindowKind.FiveHour))
+        {
+            target = WindowKind.FiveHour;
+        }
+        else
+        {
+            var singleBlock = limits.SecondaryUsedPercent is null
+                && limits.SecondaryWindowMinutes is null
+                && limits.SecondaryResetsAt is null;
+            var weeklyOnly = singleBlock
+                && limits.PrimaryUsedPercent is not null
+                && CodexWindowKinds.KindFor(limits.PrimaryWindowMinutes, WindowKind.FiveHour) == WindowKind.Weekly;
+            if (!weeklyOnly)
+                return snapshot;
+
+            target = WindowKind.Weekly;
+        }
+
         return snapshot with
         {
             Windows = snapshot.Windows

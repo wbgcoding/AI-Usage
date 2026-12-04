@@ -769,6 +769,37 @@ public class CodexProviderTests : IDisposable
     }
 
     [Fact]
+    public async Task FetchAsync_leaves_the_weekly_window_alone_after_a_rejection_when_the_line_has_two_blocks_and_the_first_has_no_percentage()
+    {
+        var directory = NewSessionsDirectory();
+        var written = DateTimeOffset.Parse("2026-09-01T09:00:00Z");
+        File.WriteAllLines(Path.Combine(directory, "rollout-test.jsonl"),
+        [
+            JsonSerializer.Serialize(new
+            {
+                timestamp = written.ToString("O"),
+                type = "event_msg",
+                payload = new
+                {
+                    type = "token_count",
+                    rate_limits = new
+                    {
+                        primary = new { window_minutes = 300, resets_at = UnixSeconds(DateTimeOffset.Parse("2026-09-01T12:00:00Z")) },
+                        secondary = new { used_percent = 40.0, window_minutes = 10080, resets_at = UnixSeconds(DateTimeOffset.Parse("2026-09-05T00:00:00Z")) },
+                    },
+                },
+            }),
+            ErrorLine(written.AddMinutes(1), "You have reached your usage limit."),
+        ]);
+
+        var snapshot = await new CodexProvider(directory, () => DateTimeOffset.Parse("2026-09-01T09:10:00Z")).FetchAsync(CancellationToken.None);
+
+        var weekly = Assert.Single(snapshot.Windows);
+        Assert.Equal(WindowKind.Weekly, weekly.Kind);
+        Assert.Equal(40, weekly.UsedPercent);
+    }
+
+    [Fact]
     public async Task FetchAsync_keeps_a_weekly_only_plans_percentage_without_a_rejection_line()
     {
         var directory = NewSessionsDirectory();
