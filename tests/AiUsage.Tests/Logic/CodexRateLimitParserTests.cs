@@ -18,6 +18,19 @@ public class CodexRateLimitParserTests
         """{"timestamp":"2026-09-01T09:45:00Z","ordinal":3,"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"total_tokens":1290},"last_token_usage":{},"model_context_window":258400},"rate_limits":{"limit_id":"premium","limit_name":null,"primary":null,"secondary":{"used_percent":41.0,"window_minutes":10080,"resets_at":1788860573},"credits":null,"individual_limit":null,"spend_control_reached":null,"plan_type":"plus","rate_limit_reached_type":null}}}""";
 
     [Fact]
+    public void TryParse_judges_a_reset_by_the_callers_clock_not_the_machine_clock()
+    {
+        // The fixture's resets sit in 2026: plausible on a clock beside them, implausible on one years later.
+        Assert.True(CodexRateLimitParser.TryParse(ValidLine, out var beside, now: DateTimeOffset.Parse("2026-09-01T10:00:00Z")));
+        Assert.NotNull(beside!.PrimaryResetsAt);
+        Assert.NotNull(beside.SecondaryResetsAt);
+
+        Assert.True(CodexRateLimitParser.TryParse(ValidLine, out var later, now: DateTimeOffset.Parse("2031-09-01T10:00:00Z")));
+        Assert.Null(later!.PrimaryResetsAt);
+        Assert.Null(later.SecondaryResetsAt);
+    }
+
+    [Fact]
     public void TryParse_reads_both_windows_and_the_plan()
     {
         var ok = CodexRateLimitParser.TryParse(ValidLine, out var result);
