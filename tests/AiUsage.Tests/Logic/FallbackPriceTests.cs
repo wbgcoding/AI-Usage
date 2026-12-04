@@ -96,6 +96,51 @@ public class FallbackPriceTests
         Assert.Equal(0.23e-6, price.Input, 12);
     }
 
+    [Theory]
+    [InlineData("claude-x", "anthropic")]
+    [InlineData("gemini-x", "google")]
+    [InlineData("kimi-x", "moonshotai")]
+    [InlineData("glm-x", "z-ai")]
+    [InlineData("glm-x", "zai")]
+    [InlineData("glm-x", "zhipuai")]
+    public void A_family_filed_under_a_differently_named_maker_still_takes_the_makers_own_price(string model, string maker)
+    {
+        var list = new FallbackPriceList(TempDirectory);
+        list.Replace(
+            [
+                new FallbackPriceList.Entry("reseller-a", model, new ModelPrice(1e-6, 1e-6, null, null)),
+                new FallbackPriceList.Entry(maker, model, new ModelPrice(4e-6, 1e-6, null, null)),
+                new FallbackPriceList.Entry("reseller-b", model, new ModelPrice(2e-6, 1e-6, null, null)),
+            ],
+            DateTimeOffset.UtcNow, persist: false);
+
+        // The median of all three would be 2e-6; the maker's own entry wins.
+        Assert.Equal(4e-6, list.Find(model)!.Input, 12);
+    }
+
+    [Fact]
+    public void A_maker_path_inside_a_reseller_id_counts_as_the_makers_own_entry()
+    {
+        var list = new FallbackPriceList(TempDirectory);
+        list.Replace(
+            [
+                new FallbackPriceList.Entry("reseller-a", "claude-x", new ModelPrice(1e-6, 1e-6, null, null)),
+                new FallbackPriceList.Entry("openrouter", "anthropic/claude-x", new ModelPrice(5e-6, 1e-6, null, null)),
+                new FallbackPriceList.Entry("reseller-b", "claude-x", new ModelPrice(2e-6, 1e-6, null, null)),
+            ],
+            DateTimeOffset.UtcNow, persist: false);
+
+        Assert.Equal(5e-6, list.Find("claude-x")!.Input, 12);
+    }
+
+    [Theory]
+    [InlineData("claude", "google")]
+    [InlineData("gemini", "anthropic")]
+    [InlineData("glm", "moonshotai")]
+    [InlineData("gpt", "anthropic")]
+    public void The_alias_map_does_not_cross_between_makers(string family, string maker) =>
+        Assert.False(PriceListKeys.IsMakerOf(maker, family));
+
     [Fact]
     public void Without_an_own_maker_the_median_of_the_paid_matches_is_taken()
     {

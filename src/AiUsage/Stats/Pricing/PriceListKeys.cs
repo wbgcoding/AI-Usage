@@ -35,6 +35,25 @@ internal static class PriceListKeys
         Io.AtomicFile.WriteAllBytes(Path.Combine(directory, fileName), bytes);
     }
 
+    /// <summary>True when <paramref name="maker"/> (a provider id or the path part of a list key) is where
+    /// the models of <paramref name="family"/> (the first word of the model name) are filed. Most
+    /// families carry their maker's name; the four that do not are mapped: claude is filed under
+    /// anthropic, gemini under google, kimi under moonshotai, glm under z-ai (also written zai or
+    /// zhipuai).</summary>
+    internal static bool IsMakerOf(string maker, string family)
+    {
+        if (string.Equals(maker, family, StringComparison.Ordinal))
+            return true;
+        return family switch
+        {
+            "claude" => maker == "anthropic",
+            "gemini" => maker == "google",
+            "kimi" => maker == "moonshotai",
+            "glm" => maker is "z-ai" or "zai" or "zhipuai",
+            _ => false,
+        };
+    }
+
     /// <summary>The path part just before the model name in a list key ("minimax" in
     /// "minimax/minimax-m3"); empty when the key has no path.</summary>
     internal static string MakerOf(string key)
