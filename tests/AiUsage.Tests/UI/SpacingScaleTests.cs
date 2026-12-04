@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -95,11 +96,33 @@ public class SpacingScaleTests
 
         foreach (var part in value.Split(','))
         {
-            if (!double.TryParse(part, out var number) || !SpacingRaster.Contains((int)number) || number != (int)number)
+            // XAML numbers are always invariant; the current culture would read "1.2" as 12 under a German region.
+            if (!double.TryParse(part, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) || !SpacingRaster.Contains((int)number) || number != (int)number)
             {
                 offenders.Add(new Offender(file, attribute, value));
                 return;
             }
+        }
+    }
+
+    [Theory]
+    [InlineData("1.2")]
+    [InlineData("2.4")]
+    [InlineData("0,1.2")]
+    public void AnOffRasterDecimalIsReportedWhateverTheCurrentCulture(string value)
+    {
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            // A German region reads "." as the group separator, so "1.2" would parse as 12 and pass.
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+            var offenders = new List<Offender>();
+            CheckValue("Test.xaml", "Margin", value, offenders);
+            Assert.Single(offenders);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
         }
     }
 

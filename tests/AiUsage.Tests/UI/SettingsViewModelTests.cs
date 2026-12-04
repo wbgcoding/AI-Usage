@@ -118,6 +118,7 @@ public partial class SettingsViewModelTests : IDisposable
     {
         vm.HistorySizeLoadTask.GetAwaiter().GetResult();
         vm.ImportedPcsLoadTask.GetAwaiter().GetResult();
+        vm.StatsIndexInfoLoadTask.GetAwaiter().GetResult();
         var changed = new List<string?>();
         vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
         return changed;
@@ -183,8 +184,7 @@ public partial class SettingsViewModelTests : IDisposable
     public void PickingATheme_updates_the_Mica_option_visibility_live()
     {
         var (vm, _) = Build();
-        var changed = new List<string?>();
-        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        var changed = RecordChanges(vm);
 
         vm.SetThemeCommand.Execute(AppTheme.Dark);
 
@@ -939,6 +939,7 @@ public partial class SettingsViewModelTests : IDisposable
     {
         var (vm, _) = Build();
         var exportPath = Path.Combine(TempDirectory(), "never-written.csv");
+        string? shown = null;
 
         // The public seam only exposes a Func<string,string?>; simulate "cancel" the same way the
         // real SaveFileDialog does - a null path back.
@@ -948,11 +949,13 @@ public partial class SettingsViewModelTests : IDisposable
             disableAutostart: () => true,
             applyLanguage: _ => { },
             loadThemeDictionary: LoadThemeFixture,
-            askForSavePath: _ => null);
+            askForSavePath: _ => null,
+            showMessage: message => shown = message);
 
         await cancelledVm.ExportHistoryCommand.ExecuteAsync(null);
 
         Assert.False(File.Exists(exportPath));
+        Assert.Null(shown);
     }
 
     [Fact]
@@ -1547,7 +1550,8 @@ public partial class SettingsViewModelTests : IDisposable
             loadThemeDictionary: LoadThemeFixture,
             historyStore: historyStore,
             showMessage: _ => { },
-            askForDataFolder: () => destinationDirectory);
+            askForDataFolder: () => destinationDirectory,
+            confirmRiskyFolder: _ => true);
 
         AppPaths.SetPointerRootOverride(TempDirectory());
         try
@@ -1847,6 +1851,7 @@ public partial class SettingsViewModelTests : IDisposable
             historyStore: historyStore,
             showMessage: _ => { },
             askForDataFolder: () => destinationDirectory,
+            confirmRiskyFolder: _ => true,
             copyIndex: (_, _) =>
             {
                 copyStarted.Set();
@@ -1911,7 +1916,8 @@ public partial class SettingsViewModelTests : IDisposable
             loadThemeDictionary: LoadThemeFixture,
             historyStore: historyStore,
             showMessage: _ => { },
-            askForDataFolder: () => destinationDirectory);
+            askForDataFolder: () => destinationDirectory,
+            confirmRiskyFolder: _ => true);
 
         AppPaths.SetOverride(sourceDirectory);
         AppPaths.SetPointerRootOverride(TempDirectory());
@@ -1987,7 +1993,8 @@ public partial class SettingsViewModelTests : IDisposable
             loadThemeDictionary: LoadThemeFixture,
             historyStore: historyStore,
             showMessage: _ => { },
-            askForDataFolder: () => destinationDirectory);
+            askForDataFolder: () => destinationDirectory,
+            confirmRiskyFolder: _ => true);
 
         AppPaths.SetPointerRootOverride(TempDirectory());
         try
@@ -2031,7 +2038,8 @@ public partial class SettingsViewModelTests : IDisposable
             loadThemeDictionary: LoadThemeFixture,
             historyStore: historyStore,
             showMessage: _ => { },
-            askForDataFolder: () => destinationDirectory);
+            askForDataFolder: () => destinationDirectory,
+            confirmRiskyFolder: _ => true);
 
         AppPaths.SetPointerRootOverride(fakePointerRoot);
         try

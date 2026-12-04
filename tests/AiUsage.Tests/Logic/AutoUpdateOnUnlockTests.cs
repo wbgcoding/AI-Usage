@@ -14,6 +14,7 @@ namespace AiUsage.Tests;
 /// off, a backup runs or the setup would need an administrator prompt. The lock events themselves
 /// only arm and cancel it (<see cref="UnlockInstallTrigger"/>).
 /// </summary>
+[Collection(SharedStateTestsCollection.Name)]
 [Trait("Layer", "Logic")]
 public class AutoUpdateOnUnlockTests
 {

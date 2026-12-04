@@ -152,8 +152,11 @@ public class ThemeContrastTests
         var xaml = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ThemeFixtures", "Controls.xaml"));
         var styleStart = xaml.IndexOf(styleMarker, StringComparison.Ordinal);
         Assert.True(styleStart >= 0, $"style {styleMarker} not found");
+        // The trigger has to sit inside this style: a later style with the same trigger must not satisfy the search.
+        var styleEnd = xaml.IndexOf("</Style>", styleStart, StringComparison.Ordinal);
+        Assert.True(styleEnd >= 0, $"{styleMarker}: style is not closed");
         var triggerStart = xaml.IndexOf($"<Trigger Property=\"{property}\" Value=\"True\">", styleStart, StringComparison.Ordinal);
-        Assert.True(triggerStart >= 0, $"{styleMarker}: no {property} trigger");
+        Assert.True(triggerStart >= 0 && triggerStart < styleEnd, $"{styleMarker}: no {property} trigger");
         var trigger = xaml[triggerStart..xaml.IndexOf("</Trigger>", triggerStart, StringComparison.Ordinal)];
 
         Assert.Contains("Value=\"{DynamicResource Accent}\"", trigger, StringComparison.Ordinal);
