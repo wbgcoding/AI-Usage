@@ -793,6 +793,7 @@
   <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>Citește fișierele de sesiune o singură dată…</value></data>
   <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>Fișiere de sesiune citite: {0}, noi: {1}</value></data>
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>Folderul nu a putut fi citit. Verifică dacă mai există și dacă îl poți deschide.</value></data>
+  <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>Statisticile sunt încă în curs de corectare și așteaptă un fișier de sesiune aflat în uz. Nu s-a citit nimic. Încearcă importul din nou mai târziu.</value></data>
   <data name="Settings.Section.Stats" xml:space="preserve"><value>Consum de tokeni</value></data>
   <data name="Settings.Stats.OpenRange" xml:space="preserve"><value>Perioada la deschidere</value></data>
   <data name="Settings.Stats.OpenRange.Last" xml:space="preserve"><value>Ultima folosită</value></data>

@@ -772,6 +772,7 @@
   <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>Leggi i file di sessione una volta…</value></data>
   <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>File di sessione letti: {0}, nuovi: {1}</value></data>
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>Impossibile leggere la cartella. Verifica che esista ancora e che tu possa aprirla.</value></data>
+  <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>Le statistiche sono ancora in correzione e attendono un file di sessione in uso. Non è stato letto nulla. Riprova l'importazione più tardi.</value></data>
   <data name="Settings.Section.Stats" xml:space="preserve"><value>Consumo di token</value></data>
   <data name="Settings.Stats.OpenRange" xml:space="preserve"><value>Periodo all'apertura</value></data>
   <data name="Settings.Stats.OpenRange.Last" xml:space="preserve"><value>Ultimo usato</value></data>

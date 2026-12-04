@@ -158,6 +158,10 @@ public sealed partial class SettingsViewModel
             var (read, added) = await Task.Run(() => _importFolderOnce(picked, CancellationToken.None));
             StatsFolderImportResult = LocalizationService.Instance.Format("Settings.Stats.ImportFolderDone", read, added);
         }
+        catch (FolderImportDeferredException)
+        {
+            StatsFolderImportResult = LocalizationService.Instance["Settings.Stats.ImportFolderDeferred"];
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
         {
             StatsFolderImportResult = LocalizationService.Instance["Settings.Stats.ImportFolderFailed"];

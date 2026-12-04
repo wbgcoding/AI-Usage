@@ -772,6 +772,7 @@
   <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>Read session files once…</value></data>
   <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>Session files read: {0}, new: {1}</value></data>
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>The folder could not be read. Check that it still exists and that you have permission to open it.</value></data>
+  <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>The statistics are still being corrected and are waiting for a session file that is in use. Nothing was read. Try the import again later.</value></data>
   <data name="Settings.Section.Stats" xml:space="preserve"><value>Token usage</value></data>
   <data name="Settings.Stats.OpenRange" xml:space="preserve"><value>Period on open</value></data>
   <data name="Settings.Stats.OpenRange.Last" xml:space="preserve"><value>Last used</value></data>
