@@ -110,6 +110,25 @@ public class SettingsStoreIniTests : IDisposable
     }
 
     [Fact]
+    public void A_json_with_a_null_ini_hash_loads_and_counts_like_one_without_a_hash()
+    {
+        var directory = TempDirectory();
+        using (var store = new SettingsStore(directory))
+            store.SaveNow(new AppSettings());
+        WriteEdit(directory, text => text.Replace("theme = System", "theme = Dark"));
+        var json = JsonPath(directory);
+        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(json))!.AsObject();
+        node["iniHash"] = null;
+        File.WriteAllText(json, node.ToJsonString());
+        File.SetLastWriteTimeUtc(IniPath(directory), DateTime.UtcNow.AddMinutes(5));
+
+        using var reloadStore = new SettingsStore(directory);
+        var loaded = reloadStore.Load();
+
+        Assert.Equal("Dark", loaded.Theme);
+    }
+
+    [Fact]
     public void A_json_from_a_version_without_the_ini_wins_when_it_is_newer()
     {
         var directory = TempDirectory();
