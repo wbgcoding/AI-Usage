@@ -1550,7 +1550,8 @@ public partial class SettingsViewModelTests : IDisposable
             loadThemeDictionary: LoadThemeFixture,
             historyStore: historyStore,
             showMessage: _ => { },
-            askForDataFolder: () => destinationDirectory);
+            askForDataFolder: () => destinationDirectory,
+            confirmRiskyFolder: _ => true);
 
         AppPaths.SetPointerRootOverride(TempDirectory());
         try
@@ -1847,6 +1848,7 @@ public partial class SettingsViewModelTests : IDisposable
             historyStore: historyStore,
             showMessage: _ => { },
             askForDataFolder: () => destinationDirectory,
+            confirmRiskyFolder: _ => true,
             copyIndex: (_, _) =>
             {
                 copyStarted.Set();
@@ -1911,7 +1913,8 @@ public partial class SettingsViewModelTests : IDisposable
             loadThemeDictionary: LoadThemeFixture,
             historyStore: historyStore,
             showMessage: _ => { },
-            askForDataFolder: () => destinationDirectory);
+            askForDataFolder: () => destinationDirectory,
+            confirmRiskyFolder: _ => true);
 
         AppPaths.SetOverride(sourceDirectory);
         AppPaths.SetPointerRootOverride(TempDirectory());
@@ -1987,7 +1990,8 @@ public partial class SettingsViewModelTests : IDisposable
             loadThemeDictionary: LoadThemeFixture,
             historyStore: historyStore,
             showMessage: _ => { },
-            askForDataFolder: () => destinationDirectory);
+            askForDataFolder: () => destinationDirectory,
+            confirmRiskyFolder: _ => true);
 
         AppPaths.SetPointerRootOverride(TempDirectory());
         try
@@ -2031,7 +2035,8 @@ public partial class SettingsViewModelTests : IDisposable
             loadThemeDictionary: LoadThemeFixture,
             historyStore: historyStore,
             showMessage: _ => { },
-            askForDataFolder: () => destinationDirectory);
+            askForDataFolder: () => destinationDirectory,
+            confirmRiskyFolder: _ => true);
 
         AppPaths.SetPointerRootOverride(fakePointerRoot);
         try
