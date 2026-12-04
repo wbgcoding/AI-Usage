@@ -357,7 +357,7 @@ public sealed partial class CodexProvider : IUsageProvider
                             continue;
 
                         if (sawUsageLimitRejectionSinceNewestPercent)
-                            snapshot = ReportFiveHourWindowAsFull(snapshot);
+                            snapshot = ReportBlockedWindowAsFull(snapshot);
 
                         if (newestSnapshot is null || snapshot.DataTimestamp > newestSnapshot.DataTimestamp)
                         {
@@ -515,18 +515,26 @@ public sealed partial class CodexProvider : IUsageProvider
         }
     }
 
-    /// <summary>Overrides the five-hour window to a full, critical 100 % once a later event in the
-    /// same file shows the account was actually rejected - the reset time already on the window
-    /// stands, only the percentage was stale. The weekly window is untouched: a five-hour block says
-    /// nothing about the weekly figure.</summary>
-    private static ProviderSnapshot ReportFiveHourWindowAsFull(ProviderSnapshot snapshot) => snapshot with
+    /// <summary>Overrides the window a rejection fills to a full, critical 100 % once a later event in
+    /// the same file shows the account was actually rejected - the reset time already on the window
+    /// stands, only the percentage was stale. That is the five-hour window; on a weekly-only plan
+    /// (no five-hour block reported) it is the weekly window, the only limit that can have been hit.
+    /// With both reported the weekly window is untouched: a five-hour block says nothing about the
+    /// weekly figure.</summary>
+    private static ProviderSnapshot ReportBlockedWindowAsFull(ProviderSnapshot snapshot)
     {
-        Windows = snapshot.Windows
-            .Select(window => window.Kind == WindowKind.FiveHour
-                ? new UsageWindow(window.Label, window.Kind, 100, window.ResetsAt, window.WindowMinutes, window.Tokens, window.Allowance)
-                : window)
-            .ToList(),
-    };
+        var target = snapshot.Windows.Any(window => window.Kind == WindowKind.FiveHour)
+            ? WindowKind.FiveHour
+            : WindowKind.Weekly;
+        return snapshot with
+        {
+            Windows = snapshot.Windows
+                .Select(window => window.Kind == target
+                    ? new UsageWindow(window.Label, window.Kind, 100, window.ResetsAt, window.WindowMinutes, window.Tokens, window.Allowance)
+                    : window)
+                .ToList(),
+        };
+    }
 
     /// <summary>
     /// Guards a local session-file snapshot against a single implausible reading within the same
