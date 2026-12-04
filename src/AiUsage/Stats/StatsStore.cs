@@ -2307,6 +2307,27 @@ public sealed partial class StatsStore
         }
     }
 
+    /// <summary>How many runs in a row the one-time pass <paramref name="pass"/> has waited for an
+    /// unreadable file so far, without counting a run; 0 when none, null when the count cannot be read.</summary>
+    public int? PeekBlockedRuns(string pass)
+    {
+        try
+        {
+            using var connection = Open();
+            if (!IsUsable)
+                return null;
+
+            using var read = connection.CreateCommand();
+            read.CommandText = "SELECT value FROM meta WHERE key = $key";
+            read.Parameters.AddWithValue("$key", BlockedRunsPrefix + pass);
+            return int.TryParse(read.ExecuteScalar() as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out var runs) ? runs : 0;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
+        {
+            return null;
+        }
+    }
+
     // One meta row per one-time pass that waited for an unreadable file: the number of runs so far.
     private const string BlockedRunsPrefix = "pass_blocked_runs|";
 

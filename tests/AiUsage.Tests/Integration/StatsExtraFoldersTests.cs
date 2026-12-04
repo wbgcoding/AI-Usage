@@ -252,6 +252,35 @@ public class StatsExtraFoldersTests
     }
 
     [Fact]
+    public async Task Deferred_folder_imports_do_not_count_as_blocked_index_runs()
+    {
+        using var claudeRoot = TestPaths.CreateDisposableDirectory("stats-extra-count-claude");
+        using var codexRoot = TestPaths.CreateDisposableDirectory("stats-extra-count-codex");
+        using var importRoot = TestPaths.CreateDisposableDirectory("stats-extra-count-import");
+        using var dataDir = TestPaths.CreateDisposableDirectory("stats-extra-count-data");
+        var own = Write(claudeRoot, "sess-1.jsonl", Line("2026-01-01T10:00:00Z", "m1", 100, 5));
+        Write(importRoot, "sess-2.jsonl", Line("2026-01-02T10:00:00Z", "m2", 200, 70, "sess-2"));
+        var store = new StatsStore(dataDir);
+        using var service = new StatsIndexerService(store, () => new StatsIndexer(store, claudeRoot, codexRoot));
+        RunWalk(service);
+        OfferSessionPass(Path.Combine(dataDir, "stats.db"));
+
+        using (new FileStream(own, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            RunWalk(service);
+            Assert.False(store.IsSessionBackfillDone());
+            var afterWalk = store.PeekBlockedRuns("sessions");
+            Assert.Equal(1, afterWalk);
+
+            for (var retry = 0; retry < StatsIndexer.MaxBlockedRuns + 2; retry++)
+                await Assert.ThrowsAsync<FolderImportDeferredException>(() => service.IndexFolderOnceAsync(importRoot));
+
+            Assert.Equal(afterWalk, store.PeekBlockedRuns("sessions"));
+            Assert.False(store.IsSessionBackfillDone());
+        }
+    }
+
+    [Fact]
     public async Task A_folder_import_waits_while_a_one_time_pass_waits_for_a_locked_file()
     {
         using var claudeRoot = TestPaths.CreateDisposableDirectory("stats-extra-defer-claude");

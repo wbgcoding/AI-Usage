@@ -153,6 +153,8 @@ public sealed class StatsIndexer
     // Per pass, this run: whether it still waits (decided once, so a pass that is called twice in
     // one run counts as one blocked run).
     private readonly Dictionary<string, bool> _passHeld = [];
+    // False while a folder import runs the one-time passes: only an index run counts as a blocked run.
+    private bool _countBlockedRuns = true;
 
     // Whether this walk's snapshot of remembered files was read, and the Codex file names it holds.
     private bool _knownComplete;
@@ -422,7 +424,18 @@ public sealed class StatsIndexer
 
         // A file read while a pass waits for an unreadable file would count the later copies of its
         // responses, and the finished pass would count them again: the import waits for the pass.
-        if (RunOneTimePasses(known, cancellationToken))
+        bool passOpen;
+        _countBlockedRuns = false;
+        try
+        {
+            passOpen = RunOneTimePasses(known, cancellationToken);
+        }
+        finally
+        {
+            _countBlockedRuns = true;
+        }
+
+        if (passOpen)
         {
             Log?.LogInfo("Statistics: the folder import waits for a session file that cannot be read yet.");
             throw new FolderImportDeferredException();
@@ -1297,7 +1310,8 @@ public sealed class StatsIndexer
         if (_passHeld.TryGetValue(pass, out var held))
             return held;
 
-        var runs = _store.NoteBlockedRun(pass);
+        // A folder import retries on its own schedule and is no index run: it only reads the count.
+        var runs = _countBlockedRuns ? _store.NoteBlockedRun(pass) : _store.PeekBlockedRuns(pass);
         held = runs is not { } count || count < MaxBlockedRuns;
         if (!held)
             Log?.LogInfo($"Statistics: a session file stayed unreadable for {MaxBlockedRuns} runs; the one-time correction goes on without it.");
