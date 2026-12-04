@@ -939,6 +939,7 @@ public partial class SettingsViewModelTests : IDisposable
     {
         var (vm, _) = Build();
         var exportPath = Path.Combine(TempDirectory(), "never-written.csv");
+        string? shown = null;
 
         // The public seam only exposes a Func<string,string?>; simulate "cancel" the same way the
         // real SaveFileDialog does - a null path back.
@@ -948,11 +949,13 @@ public partial class SettingsViewModelTests : IDisposable
             disableAutostart: () => true,
             applyLanguage: _ => { },
             loadThemeDictionary: LoadThemeFixture,
-            askForSavePath: _ => null);
+            askForSavePath: _ => null,
+            showMessage: message => shown = message);
 
         await cancelledVm.ExportHistoryCommand.ExecuteAsync(null);
 
         Assert.False(File.Exists(exportPath));
+        Assert.Null(shown);
     }
 
     [Fact]
