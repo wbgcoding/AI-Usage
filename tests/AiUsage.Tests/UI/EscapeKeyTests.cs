@@ -37,15 +37,48 @@ public class EscapeKeyTests
         return result!;
     }
 
+    // A popup is a window of its own that WPF keeps on the screen, so an off-screen host does not hide
+    // it: these are fully transparent and one pixel large, and nothing shows on the desktop.
+    private static System.Windows.Controls.Primitives.Popup InvisiblePopup(System.Windows.UIElement content)
+    {
+        content.Opacity = 0;
+        return new System.Windows.Controls.Primitives.Popup
+        {
+            AllowsTransparency = true,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Absolute,
+            Child = new System.Windows.Controls.Border { Width = 1, Height = 1, Opacity = 0, Child = content },
+        };
+    }
+
+    // The default template's drop-down would be an opaque list; this one keeps a real popup bound to
+    // IsDropDownOpen, but invisible.
+    private static ControlTemplate InvisibleDropDownTemplate()
+    {
+        var popup = new System.Windows.FrameworkElementFactory(typeof(System.Windows.Controls.Primitives.Popup), "PART_Popup");
+        popup.SetValue(System.Windows.Controls.Primitives.Popup.AllowsTransparencyProperty, true);
+        popup.SetValue(System.Windows.Controls.Primitives.Popup.PlacementProperty, System.Windows.Controls.Primitives.PlacementMode.Absolute);
+        popup.SetBinding(System.Windows.Controls.Primitives.Popup.IsOpenProperty, new System.Windows.Data.Binding(nameof(ComboBox.IsDropDownOpen))
+        {
+            RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent,
+            Mode = System.Windows.Data.BindingMode.TwoWay,
+        });
+        var box = new System.Windows.FrameworkElementFactory(typeof(System.Windows.Controls.Border));
+        box.SetValue(System.Windows.FrameworkElement.WidthProperty, 1.0);
+        box.SetValue(System.Windows.FrameworkElement.HeightProperty, 1.0);
+        box.SetValue(System.Windows.UIElement.OpacityProperty, 0.0);
+        popup.AppendChild(box);
+        return new ControlTemplate(typeof(ComboBox)) { VisualTree = popup };
+    }
+
     [Fact]
     public void An_open_combo_box_and_anything_inside_it_keeps_Escape_for_the_list() =>
         Assert.Equal((true, true, false), OnSta(() =>
         {
             // The drop-down only opens once the combo box is loaded, so it sits in a real window off screen.
             var inner = new TextBlock();
-            var combo = new ComboBox { IsDropDownOpen = true };
+            var combo = new ComboBox { IsDropDownOpen = true, Template = InvisibleDropDownTemplate() };
             combo.Items.Add(inner);
-            var closed = new ComboBox();
+            var closed = new ComboBox { Template = InvisibleDropDownTemplate() };
             var innerClosed = new TextBlock();
             closed.Items.Add(innerClosed);
             var window = new System.Windows.Window
@@ -80,9 +113,9 @@ public class EscapeKeyTests
         Assert.Equal((true, false, false), OnSta(() =>
         {
             var inner = new TextBox();
-            var popup = new System.Windows.Controls.Primitives.Popup { Child = new StackPanel { Children = { inner } } };
+            var popup = InvisiblePopup(new StackPanel { Children = { inner } });
             var closedInner = new TextBox();
-            var closed = new System.Windows.Controls.Primitives.Popup { Child = new StackPanel { Children = { closedInner } } };
+            var closed = InvisiblePopup(new StackPanel { Children = { closedInner } });
             popup.IsOpen = true;
             try
             {

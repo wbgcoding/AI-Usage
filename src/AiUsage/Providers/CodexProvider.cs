@@ -348,7 +348,7 @@ public sealed partial class CodexProvider : IUsageProvider
                         if (!line.Contains("rate_limits", StringComparison.Ordinal))
                             continue;
                         var lineNotes = new List<string>();
-                        var parsed = CodexRateLimitParser.TryParse(line, out var limits, lineNotes);
+                        var parsed = CodexRateLimitParser.TryParse(line, out var limits, lineNotes, fetchedAt);
                         foreach (var note in lineNotes)
                             ReadChangeLog.Report(DisplayName, note);
                         if (!parsed || limits is null)

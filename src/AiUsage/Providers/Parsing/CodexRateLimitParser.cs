@@ -23,20 +23,20 @@ public sealed record CodexRateLimits(
     long? TotalTokens = null);
 
 /// <summary>
-/// Pure line parser, no file or clock access, so it is testable against inline fixtures alone.
+/// Pure line parser, no file access; the clock is the caller's (optional "now"), so it is testable against inline fixtures alone.
 /// Never throws: any shape it does not recognise is simply not a match.
 /// </summary>
 public static class CodexRateLimitParser
 {
-    public static bool TryParse(string line, out CodexRateLimits? result) => TryParse(line, out result, notes: null);
+    public static bool TryParse(string line, out CodexRateLimits? result, DateTimeOffset? now = null) => TryParse(line, out result, notes: null, now);
 
     /// <summary>The change notes of one line alone (see the <c>TryParse</c> overload
     /// that collects them): empty for a line that looks as expected and for every line that is no
     /// rate-limit event at all.</summary>
-    public static IReadOnlyList<string> ChangeNotes(string line)
+    public static IReadOnlyList<string> ChangeNotes(string line, DateTimeOffset? now = null)
     {
         var notes = new List<string>();
-        _ = TryParse(line, out _, notes);
+        _ = TryParse(line, out _, notes, now);
         return notes;
     }
 
@@ -44,7 +44,7 @@ public static class CodexRateLimitParser
     /// no longer matches what this parser was written for (an unknown window, a window without
     /// <c>used_percent</c>, an unusual window length - see <see cref="CodexWindowKinds.CollectNotes"/>),
     /// so the caller can report it. Names and lengths only.</summary>
-    public static bool TryParse(string line, out CodexRateLimits? result, List<string>? notes)
+    public static bool TryParse(string line, out CodexRateLimits? result, List<string>? notes, DateTimeOffset? now = null)
     {
         result = null;
         if (string.IsNullOrWhiteSpace(line))
@@ -87,10 +87,10 @@ public static class CodexRateLimitParser
             result = new CodexRateLimits(
                 PrimaryUsedPercent: primaryUsedPercent,
                 PrimaryWindowMinutes: CodexWindowKinds.PlausibleMinutesOrNull(TryGetInt32(primary, "window_minutes")),
-                PrimaryResetsAt: TryGetUnixTime(primary, "resets_at"),
+                PrimaryResetsAt: TryGetUnixTime(primary, "resets_at", now),
                 SecondaryUsedPercent: secondaryUsedPercent,
                 SecondaryWindowMinutes: CodexWindowKinds.PlausibleMinutesOrNull(TryGetInt32(secondary, "window_minutes")),
-                SecondaryResetsAt: TryGetUnixTime(secondary, "resets_at"),
+                SecondaryResetsAt: TryGetUnixTime(secondary, "resets_at", now),
                 PlanType: TryGetString(rateLimits, "plan_type"),
                 Timestamp: timestamp,
                 TotalTokens: TryGetTotalTokens(payload));
@@ -116,14 +116,14 @@ public static class CodexRateLimitParser
             ? tokens
             : null;
 
-    private static DateTimeOffset? TryGetUnixTime(JsonElement? element, string propertyName)
+    private static DateTimeOffset? TryGetUnixTime(JsonElement? element, string propertyName, DateTimeOffset? now)
     {
         if (element is not { } parent || !parent.TryGetProperty(propertyName, out var value)
             || value.ValueKind != JsonValueKind.Number || !value.TryGetInt64(out var seconds))
             return null;
 
         return UnixTimeConversion.FromUnixSecondsOrMillisecondsOrNull(seconds) is { } instant
-            ? UnixTimeConversion.PlausibleOrNull(instant)
+            ? UnixTimeConversion.PlausibleOrNull(instant, now)
             : null;
     }
 }

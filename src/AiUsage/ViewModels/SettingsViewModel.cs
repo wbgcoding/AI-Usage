@@ -44,6 +44,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly Func<string, string, bool> _confirmRestore;
     private readonly Func<bool> _restartApp;
     private readonly Func<string, bool> _confirmRiskyFolder;
+    // The probe for "does this file exist" in the folder checks of a data folder move: a folder on a
+    // share must not make a test (or a slow link) wait on the network, so it can be replaced.
+    private readonly Func<string, bool> _fileExists;
     private readonly Func<string, bool> _confirmReplaceOldCopy;
     private readonly Stats.StatsStore _statsStore;
     private readonly Func<string?> _askForExtraFolder;
@@ -706,7 +709,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Func<string, bool>? removeMachine = null, Func<string, bool>? confirmRiskyFolder = null,
         Func<string, bool>? confirmReplaceOldCopy = null, Func<string?>? askForExtraFolder = null,
         Func<string, CancellationToken, Task<(int FilesRead, int FilesAdded)>>? importFolderOnce = null,
-        bool forIniApply = false)
+        bool forIniApply = false, Func<string, bool>? fileExists = null)
     {
         Main = main;
         _forIniApply = forIniApply;
@@ -731,6 +734,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _confirmRestore = confirmRestore ?? ShowRealRestoreConfirm;
         _restartApp = restartApp ?? RestartForRestore;
         _confirmRiskyFolder = confirmRiskyFolder ?? ShowRealRiskyFolderConfirm;
+        _fileExists = fileExists ?? File.Exists;
         _confirmReplaceOldCopy = confirmReplaceOldCopy ?? ShowRealReplaceConfirm;
         _statsStore = statsStore ?? new Stats.StatsStore();
         _removeMachine = removeMachine ?? _statsStore.RemoveMachine;
@@ -1934,7 +1938,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             return;
         }
 
-        if (File.Exists(Path.Combine(destination, Stats.StatsStore.DatabaseFileName)) || File.Exists(Path.Combine(destination, AppPaths.SettingsFileName)))
+        if (_fileExists(Path.Combine(destination, Stats.StatsStore.DatabaseFileName)) || _fileExists(Path.Combine(destination, AppPaths.SettingsFileName)))
         {
             if (!AppPaths.SameDirectory(destination, OwnDefaultDataDirectory()))
             {

@@ -2931,6 +2931,16 @@ public sealed partial class StatsStore
         FROM source_file WHERE path = $path COLLATE NOCASE ORDER BY offset DESC LIMIT 1
         """;
 
+    /// <summary>The same lookup by the snapshot's rule (ordinal, ignoring case for every letter);
+    /// a scan, so only asked after <see cref="SourceFileLookupSql"/> found nothing for a path with
+    /// non-ASCII characters. Needs the <c>path_equals_ignore_case</c> function on the connection.</summary>
+    internal const string SourceFileFoldedLookupSql = """
+        SELECT path, provider, offset, size, write_time_utc, current_model,
+               cumulative_input_tokens, cumulative_output_tokens, cumulative_cache_creation_tokens, cumulative_cache_read_tokens,
+               current_effort, last_message_key, counted_input, counted_output, counted_cache_creation, counted_cache_read
+        FROM source_file WHERE path_equals_ignore_case(path, $path) ORDER BY offset DESC LIMIT 1
+        """;
+
     public StatsSourceFileState? GetSourceFile(string path) =>
         TryGetSourceFile(path, out var state) ? state : null;
 
@@ -2949,9 +2959,31 @@ public sealed partial class StatsStore
             using var command = connection.CreateCommand();
             command.CommandText = SourceFileLookupSql;
             command.Parameters.AddWithValue("$path", path);
-            using var reader = command.ExecuteReader();
-            if (reader.Read())
-                state = ReadSourceFileState(reader, reader.GetString(0), firstColumn: 1);
+            using (var reader = command.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    state = ReadSourceFileState(reader, reader.GetString(0), firstColumn: 1);
+                    return true;
+                }
+            }
+
+            // NOCASE folds ASCII letters only, while the in-memory snapshot of the same rows matches
+            // with OrdinalIgnoreCase: a path that differs in the case of a non-ASCII letter (an umlaut
+            // in the user's folder) is found here by the same rule, so the file is not read again.
+            // A pure ASCII path has nothing more to find, so it never pays for the scan.
+            if (path.Any(character => character > 127))
+            {
+                connection.CreateFunction<string?, string?, long>(
+                    "path_equals_ignore_case",
+                    (left, right) => string.Equals(left, right, StringComparison.OrdinalIgnoreCase) ? 1 : 0);
+                using var folded = connection.CreateCommand();
+                folded.CommandText = SourceFileFoldedLookupSql;
+                folded.Parameters.AddWithValue("$path", path);
+                using var foldedReader = folded.ExecuteReader();
+                if (foldedReader.Read())
+                    state = ReadSourceFileState(foldedReader, foldedReader.GetString(0), firstColumn: 1);
+            }
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException or FormatException)

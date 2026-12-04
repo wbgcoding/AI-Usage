@@ -28,7 +28,8 @@ internal static class UnixTimeConversion
 
     /// <summary>Null instead of the value itself when it falls more than <see cref="MaxPlausibleDays"/> days from now - far
     /// enough that a seconds/milliseconds unit mix-up can never slip through as a valid-looking but
-    /// wildly wrong countdown.</summary>
-    internal static DateTimeOffset? PlausibleOrNull(DateTimeOffset value) =>
-        Math.Abs((value - DateTimeOffset.UtcNow).TotalDays) <= MaxPlausibleDays ? value : null;
+    /// wildly wrong countdown. <paramref name="now"/> is the caller's clock (the machine clock when null), so a read
+    /// on a fixed clock judges its data by that same clock.</summary>
+    internal static DateTimeOffset? PlausibleOrNull(DateTimeOffset value, DateTimeOffset? now = null) =>
+        Math.Abs((value - (now ?? DateTimeOffset.UtcNow)).TotalDays) <= MaxPlausibleDays ? value : null;
 }

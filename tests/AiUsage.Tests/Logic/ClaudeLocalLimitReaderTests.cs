@@ -172,6 +172,22 @@ public class ClaudeLocalLimitReaderTests : IDisposable
         $"{{\"quotaLimits\":{{\"status\":\"rejected\",\"resetsAt\":{resetsAt.ToUnixTimeSeconds()},\"rateLimitType\":\"{type}\"}}}}";
 
     [Fact]
+    public void FindActiveLimit_judges_a_reset_by_the_callers_clock_not_the_machine_clock()
+    {
+        // Years away from the machine clock: only the clock handed in can make this reset plausible.
+        var farNow = new DateTimeOffset(2041, 6, 1, 10, 0, 0, TimeSpan.Zero);
+        var directory = TempDirectory();
+        var path = Path.Combine(directory, "session.jsonl");
+        File.WriteAllLines(path, [RejectionLine("five_hour", farNow.AddHours(3))]);
+        File.SetLastWriteTimeUtc(path, farNow.UtcDateTime);
+
+        var limit = ClaudeLocalLimitReader.FindActiveLimit(directory, farNow);
+
+        Assert.NotNull(limit);
+        Assert.Equal(farNow.AddHours(3), limit!.ResetsAt);
+    }
+
+    [Fact]
     public void FindActiveLimit_takes_the_newest_logged_rejection_not_the_one_resetting_last()
     {
         var directory = TempDirectory();

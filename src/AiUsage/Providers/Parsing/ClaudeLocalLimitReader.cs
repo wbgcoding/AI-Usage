@@ -67,7 +67,9 @@ public static class ClaudeLocalLimitReader
 
     // Transcripts only ever grow by appending, so a file seen before is read again from where the
     // last complete line ended instead of from the start. Entries are immutable and replaced whole,
-    // so concurrent lookups at worst repeat work.
+    // so concurrent lookups at worst repeat work. What a line contributed was judged plausible
+    // against the caller's clock of the read that parsed it; a cached entry is not judged again, which
+    // holds because a file is only read again when it changed and the age bound drops old lines.
     private static readonly ConcurrentDictionary<string, FileState> Cache = new(StringComparer.OrdinalIgnoreCase);
 
     // A line longer than this is none of the shapes this reader recognises.
@@ -109,7 +111,7 @@ public static class ClaudeLocalLimitReader
                 if (file.LastWriteTimeUtc < cutoff.UtcDateTime)
                     break;
 
-                var state = LoadState(file, stats, ct);
+                var state = LoadState(file, now, stats, ct);
                 if (state is null)
                     continue;
 
@@ -155,7 +157,7 @@ public static class ClaudeLocalLimitReader
                 Cache.TryRemove(path, out _);
     }
 
-    private static FileState? LoadState(FileInfo file, ReadStats? stats, CancellationToken ct)
+    private static FileState? LoadState(FileInfo file, DateTimeOffset now, ReadStats? stats, CancellationToken ct)
     {
         var path = file.FullName;
         var length = file.Length;
@@ -184,7 +186,7 @@ public static class ClaudeLocalLimitReader
 
             var consumed = CompleteLineReader.Read(
                 stream, startOffset, acceptTrailingLineWithoutNewline: false, MaxLineBytes, onOversized: () => { },
-                line => Absorb(line, known), ct);
+                line => Absorb(line, known, now), ct);
             var bytesRead = Math.Max(0, consumed - startOffset);
 
             var state = new FileState(length, writeUtc, consumed, ReadTail(stream, consumed),
@@ -201,7 +203,7 @@ public static class ClaudeLocalLimitReader
                 stream.Seek(consumed, SeekOrigin.Begin);
                 var got = stream.ReadAtLeast(tail, tail.Length, throwOnEndOfStream: false);
                 bytesRead += got;
-                Absorb(Encoding.UTF8.GetString(tail, 0, got).TrimEnd('\r'), known);
+                Absorb(Encoding.UTF8.GetString(tail, 0, got).TrimEnd('\r'), known, now);
                 result = state with
                 {
                     Newest = new Dictionary<string, (ClaudeQuotaLimit Limit, DateTimeOffset? LineTime)>(known),
@@ -245,7 +247,7 @@ public static class ClaudeLocalLimitReader
         return got == buffer.Length && buffer.AsSpan().SequenceEqual(expected);
     }
 
-    private static void Absorb(string line, Dictionary<string, (ClaudeQuotaLimit, DateTimeOffset?)> newest)
+    private static void Absorb(string line, Dictionary<string, (ClaudeQuotaLimit, DateTimeOffset?)> newest, DateTimeOffset now)
     {
         if (!line.Contains("quotaLimits", StringComparison.Ordinal))
             return;
@@ -262,9 +264,9 @@ public static class ClaudeLocalLimitReader
 
         using (document)
         {
-            foreach (var note in ChangeNotes(document.RootElement))
+            foreach (var note in ChangeNotes(document.RootElement, now))
                 ReadChangeLog.Report("Claude", note);
-            if (TryParseQuotaLimit(document.RootElement, out var limit, out var lineTime) && limit is not null)
+            if (TryParseQuotaLimit(document.RootElement, now, out var limit, out var lineTime) && limit is not null)
                 newest[limit.RateLimitType] = (limit, lineTime); // later in the file = newer
         }
     }
@@ -278,12 +280,12 @@ public static class ClaudeLocalLimitReader
     /// (it falls back to a generic window). Empty for any line that is no top-level quotaLimits
     /// object, for the routine statuses other than a rejection, and for a rejection as expected.
     /// </summary>
-    public static IReadOnlyList<string> ChangeNotes(string line)
+    public static IReadOnlyList<string> ChangeNotes(string line, DateTimeOffset? now = null)
     {
         try
         {
             using var document = JsonDocument.Parse(line);
-            return ChangeNotes(document.RootElement);
+            return ChangeNotes(document.RootElement, now);
         }
         catch (JsonException)
         {
@@ -291,7 +293,7 @@ public static class ClaudeLocalLimitReader
         }
     }
 
-    private static List<string> ChangeNotes(JsonElement root)
+    private static List<string> ChangeNotes(JsonElement root, DateTimeOffset? now)
     {
         var notes = new List<string>();
         try
@@ -304,7 +306,7 @@ public static class ClaudeLocalLimitReader
 
             var hasReset = quotaLimits.TryGetProperty("resetsAt", out var resetsAt) && resetsAt.ValueKind == JsonValueKind.Number
                 && resetsAt.TryGetInt64(out var unix)
-                && UnixTimeConversion.FromUnixSecondsOrNull(unix) is { } instant && UnixTimeConversion.PlausibleOrNull(instant) is not null;
+                && UnixTimeConversion.FromUnixSecondsOrNull(unix) is { } instant && UnixTimeConversion.PlausibleOrNull(instant, now) is not null;
             if (!hasReset)
                 notes.Add("a rejected quota limit carries no usable resetsAt, so it is not shown.");
 
@@ -320,7 +322,7 @@ public static class ClaudeLocalLimitReader
         return notes;
     }
 
-    private static bool TryParseQuotaLimit(JsonElement root, out ClaudeQuotaLimit? limit, out DateTimeOffset? lineTime)
+    private static bool TryParseQuotaLimit(JsonElement root, DateTimeOffset? now, out ClaudeQuotaLimit? limit, out DateTimeOffset? lineTime)
     {
         limit = null;
         lineTime = null;
@@ -337,7 +339,7 @@ public static class ClaudeLocalLimitReader
                 return false;
 
             var resetsAt = UnixTimeConversion.FromUnixSecondsOrNull(resetsAtUnix) is { } instant
-                ? UnixTimeConversion.PlausibleOrNull(instant)
+                ? UnixTimeConversion.PlausibleOrNull(instant, now)
                 : null;
             if (resetsAt is null)
                 return false; // out of range, or implausibly far off - treat like any other unrecognised line

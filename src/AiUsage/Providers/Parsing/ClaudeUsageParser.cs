@@ -31,7 +31,7 @@ public static class ClaudeUsageParser
     // A future API returning many scoped limits must never grow a tile without bound.
     private const int MaxScopedWindows = 4;
 
-    public static ClaudeUsageResult Parse(string responseText)
+    public static ClaudeUsageResult Parse(string responseText, DateTimeOffset? now = null)
     {
         if (string.IsNullOrWhiteSpace(responseText))
             return ClaudeUsageResult.Failed;
@@ -59,12 +59,12 @@ public static class ClaudeUsageParser
 
             var windows = new List<UsageWindow>();
 
-            if (TryReadWindow(root, "five_hour", "Window_FiveHour", WindowKind.FiveHour, out var fiveHour))
+            if (TryReadWindow(root, "five_hour", "Window_FiveHour", WindowKind.FiveHour, now, out var fiveHour))
                 windows.Add(fiveHour);
-            if (TryReadWindow(root, "seven_day", "Window_Weekly", WindowKind.Weekly, out var weekly)
-                || TryReadAllModelsWeeklyLimit(root, out weekly))
+            if (TryReadWindow(root, "seven_day", "Window_Weekly", WindowKind.Weekly, now, out var weekly)
+                || TryReadAllModelsWeeklyLimit(root, now, out weekly))
                 windows.Add(weekly);
-            windows.AddRange(ReadScopedWindows(root));
+            windows.AddRange(ReadScopedWindows(root, now));
 
             return windows.Count > 0
                 ? new ClaudeUsageResult(ClaudeUsageOutcome.Ok, windows, ReadExtraUsage(root))
@@ -208,7 +208,7 @@ public static class ClaudeUsageParser
             || sample.Contains("Attention Required! | Cloudflare", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static bool TryReadWindow(JsonElement root, string key, string label, WindowKind kind, out UsageWindow window)
+    private static bool TryReadWindow(JsonElement root, string key, string label, WindowKind kind, DateTimeOffset? now, out UsageWindow window)
     {
         window = null!;
         if (!root.TryGetProperty(key, out var node) || node.ValueKind != JsonValueKind.Object)
@@ -219,7 +219,7 @@ public static class ClaudeUsageParser
             return false;
 
         window = new UsageWindow(
-            label, kind, percent.Value, ReadResetsAt(node), windowMinutes: null,
+            label, kind, percent.Value, ReadResetsAt(node, now), windowMinutes: null,
             tokens: ReadTokens(node), allowance: ReadAllowance(node));
         return true;
     }
@@ -264,7 +264,7 @@ public static class ClaudeUsageParser
         return null;
     }
 
-    private static DateTimeOffset? ReadResetsAt(JsonElement node)
+    private static DateTimeOffset? ReadResetsAt(JsonElement node, DateTimeOffset? now)
     {
         foreach (var resetKey in ResetKeys)
         {
@@ -279,14 +279,14 @@ public static class ClaudeUsageParser
                         DateTimeStyles.RoundtripKind | DateTimeStyles.AssumeUniversal, out var parsed))
                     continue;
 
-                return UnixTimeConversion.PlausibleOrNull(parsed.ToUniversalTime());
+                return UnixTimeConversion.PlausibleOrNull(parsed.ToUniversalTime(), now);
             }
 
             if (value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var rawNumber))
             {
                 // A mixed API-version fleet may hand back milliseconds instead of seconds.
                 var converted = UnixTimeConversion.FromUnixSecondsOrMillisecondsOrNull(rawNumber);
-                return converted is { } instant ? UnixTimeConversion.PlausibleOrNull(instant) : null;
+                return converted is { } instant ? UnixTimeConversion.PlausibleOrNull(instant, now) : null;
             }
         }
         return null;
@@ -295,7 +295,7 @@ public static class ClaudeUsageParser
     /// <summary>The all-models weekly limit from the "limits" array, as the weekly window, for an
     /// answer that carries it there instead of under "seven_day". False when there is none or it has
     /// no numeric percent.</summary>
-    private static bool TryReadAllModelsWeeklyLimit(JsonElement root, out UsageWindow window)
+    private static bool TryReadAllModelsWeeklyLimit(JsonElement root, DateTimeOffset? now, out UsageWindow window)
     {
         window = null!;
         if (!root.TryGetProperty("limits", out var limits) || limits.ValueKind != JsonValueKind.Array)
@@ -310,7 +310,7 @@ public static class ClaudeUsageParser
                 || !percentEl.TryGetDouble(out var percent))
                 continue;
 
-            window = new UsageWindow("Window_Weekly", WindowKind.Weekly, percent, ReadResetsAt(entry), windowMinutes: null);
+            window = new UsageWindow("Window_Weekly", WindowKind.Weekly, percent, ReadResetsAt(entry, now), windowMinutes: null);
             return true;
         }
         return false;
@@ -320,7 +320,7 @@ public static class ClaudeUsageParser
     /// cref="WindowKind.Other"/> window per model-scoped entry, capped and sorted so a future API
     /// returning many models cannot grow a tile unbounded. An entry that is not weekly-scoped, or
     /// carries no percent or display name, is skipped rather than shown with an invented label.</summary>
-    private static IEnumerable<UsageWindow> ReadScopedWindows(JsonElement root)
+    private static IEnumerable<UsageWindow> ReadScopedWindows(JsonElement root, DateTimeOffset? now)
     {
         if (!root.TryGetProperty("limits", out var limits) || limits.ValueKind != JsonValueKind.Array)
             yield break;
@@ -347,7 +347,7 @@ public static class ClaudeUsageParser
             if (string.IsNullOrEmpty(displayName))
                 continue;
 
-            scoped.Add((percent, new UsageWindow(displayName, WindowKind.Other, percent, ReadResetsAt(entry), windowMinutes: null)));
+            scoped.Add((percent, new UsageWindow(displayName, WindowKind.Other, percent, ReadResetsAt(entry, now), windowMinutes: null)));
         }
 
         foreach (var (_, window) in scoped.OrderByDescending(s => s.Percent).Take(MaxScopedWindows))

@@ -125,7 +125,7 @@
         </Style>
         <!-- The day-detail hint line: shown only until a day is actually picked, then the four
              columns of real numbers replace it. -->
-        <Style x:Key="DayDetailHint" TargetType="TextBlock">
+        <Style x:Key="DayDetailHint" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding HasSelectedDay}" Value="True">
                     <Setter Property="Visibility" Value="Collapsed"/>

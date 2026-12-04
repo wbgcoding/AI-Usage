@@ -300,6 +300,24 @@ public class LocalFileScanTests : IDisposable
     }
 
     [Fact]
+    public void A_full_scan_memory_drops_only_its_oldest_key()
+    {
+        var memory = new LocalFileScan.ScanMemory(3);
+        memory.Set("a", ["a1"]);
+        memory.Set("b", ["b1"]);
+        memory.Set("c", ["c1"]);
+        memory.Set("a", ["a2"]); // written again: no longer the oldest
+
+        memory.Set("d", ["d1"]);
+
+        Assert.False(memory.TryGet("b", out _));
+        Assert.True(memory.TryGet("a", out var a));
+        Assert.Equal(["a2"], a);
+        Assert.True(memory.TryGet("c", out _));
+        Assert.True(memory.TryGet("d", out _));
+    }
+
+    [Fact]
     public void A_file_found_by_the_last_scan_is_returned_even_when_the_walk_no_longer_reaches_it()
     {
         var root = TempDirectory();
