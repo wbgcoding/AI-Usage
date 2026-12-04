@@ -112,33 +112,60 @@ internal static class LocalFileScan
             kept.RemoveAt(0);
     }
 
-    private static readonly object MemoryLock = new();
-    private static readonly Dictionary<string, string[]> Memory = [];
-
     /// <summary>Roots are few (one per provider and account); the cap only guards against a caller
     /// that scans an endless series of distinct folders.</summary>
     private const int MaxRememberedKeys = 64;
+
+    private static readonly ScanMemory Memory = new(MaxRememberedKeys);
+
+    /// <summary>The paths each scan returned, per key, bounded: once full, the key remembered longest
+    /// ago makes room for a new one, so a few distinct scans never wipe what the live ones hold.</summary>
+    internal sealed class ScanMemory(int capacity)
+    {
+        private readonly object _lock = new();
+        private readonly Dictionary<string, string[]> _paths = [];
+        private readonly List<string> _order = []; // oldest first
+
+        public bool TryGet(string key, out string[] paths)
+        {
+            lock (_lock)
+            {
+                if (_paths.TryGetValue(key, out var found))
+                {
+                    paths = found;
+                    return true;
+                }
+            }
+            paths = [];
+            return false;
+        }
+
+        public void Set(string key, string[] paths)
+        {
+            lock (_lock)
+            {
+                if (_paths.ContainsKey(key))
+                    _order.Remove(key); // written again: now the newest
+                else if (_paths.Count >= capacity && _order.Count > 0)
+                {
+                    _paths.Remove(_order[0]);
+                    _order.RemoveAt(0);
+                }
+                _paths[key] = paths;
+                _order.Add(key);
+            }
+        }
+    }
 
     private static string MemoryKey(string root, string searchPattern) =>
         Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).ToUpperInvariant()
         + "|" + searchPattern.ToUpperInvariant();
 
-    private static string[] Recall(string root, string searchPattern)
-    {
-        lock (MemoryLock)
-            return Memory.TryGetValue(MemoryKey(root, searchPattern), out var paths) ? paths : [];
-    }
+    private static string[] Recall(string root, string searchPattern) =>
+        Memory.TryGet(MemoryKey(root, searchPattern), out var paths) ? paths : [];
 
-    private static void Remember(string root, string searchPattern, List<FileInfo> result)
-    {
-        var paths = result.Select(f => f.FullName).ToArray();
-        lock (MemoryLock)
-        {
-            if (Memory.Count >= MaxRememberedKeys)
-                Memory.Clear();
-            Memory[MemoryKey(root, searchPattern)] = paths;
-        }
-    }
+    private static void Remember(string root, string searchPattern, List<FileInfo> result) =>
+        Memory.Set(MemoryKey(root, searchPattern), result.Select(f => f.FullName).ToArray());
 
     /// <summary>The files the last scan returned, as candidates ahead of the walk. A file that has
     /// since vanished is skipped; the selection re-reads the rest from disk.</summary>
