@@ -1776,6 +1776,7 @@ public partial class SettingsViewModelTests : IDisposable
         var asked = new List<string>();
         var copyCalls = 0;
         var risky = @"\\nas.invalid\share\AI-Usage";
+        var probed = new List<string>();
         var vm = new SettingsViewModel(main, settings, settingsStore,
             isAutostartEnabled: () => false,
             enableAutostart: _ => true,
@@ -1787,7 +1788,8 @@ public partial class SettingsViewModelTests : IDisposable
             askForDataFolder: () => risky,
             copyIndex: (_, _) => copyCalls++,
             copySmallFiles: (_, _) => copyCalls++,
-            confirmRiskyFolder: folder => { asked.Add(folder); return false; });
+            confirmRiskyFolder: folder => { asked.Add(folder); return false; },
+            fileExists: path => { probed.Add(path); return false; });
         var before = vm.DataFolderPath;
 
         AppPaths.SetPointerRootOverride(fakePointerRoot);
@@ -1796,6 +1798,7 @@ public partial class SettingsViewModelTests : IDisposable
             await vm.ChooseDataFolderCommand.ExecuteAsync(null);
 
             Assert.Equal([risky], asked);
+            Assert.NotEmpty(probed); // the folder checks went through the probe, never to the share
             Assert.Empty(messages);
             Assert.Equal(0, copyCalls);
             Assert.Equal(before, vm.DataFolderPath);
