@@ -16,7 +16,7 @@ public class ClaudeUsageParserTests
     [Fact]
     public void A_usage_response_yields_the_five_hour_and_weekly_windows()
     {
-        var result = ClaudeUsageParser.Parse(ReadFixture("claude-usage.json"));
+        var result = ClaudeUsageParser.Parse(ReadFixture("claude-usage.json"), now: DateTimeOffset.Parse("2026-09-05T00:00:00Z"));
 
         Assert.Equal(ClaudeUsageOutcome.Ok, result.Outcome);
         Assert.Equal(2, result.Windows.Count);
@@ -25,6 +25,18 @@ public class ClaudeUsageParserTests
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1788624000), fiveHour.ResetsAt);
         var weekly = Assert.Single(result.Windows, w => w.Kind == WindowKind.Weekly);
         Assert.Equal(68, weekly.UsedPercent);
+    }
+
+    [Fact]
+    public void A_reset_is_judged_by_the_callers_clock_not_the_machine_clock()
+    {
+        var text = ReadFixture("claude-usage.json");
+
+        var beside = ClaudeUsageParser.Parse(text, now: DateTimeOffset.Parse("2026-09-05T00:00:00Z"));
+        var later = ClaudeUsageParser.Parse(text, now: DateTimeOffset.Parse("2031-09-05T00:00:00Z"));
+
+        Assert.NotNull(Assert.Single(beside.Windows, w => w.Kind == WindowKind.FiveHour).ResetsAt);
+        Assert.Null(Assert.Single(later.Windows, w => w.Kind == WindowKind.FiveHour).ResetsAt);
     }
 
     [Theory]
