@@ -100,6 +100,22 @@ public class UpdateSignerToolTests
     }
 
     [Fact]
+    public void KeygenWithAnUnusablePublicKeyPathLeavesNoPrivateKeyBehind()
+    {
+        var folder = TestPaths.CreateDirectory("signer-orphan");
+        var keyPath = Path.Combine(folder, "k.pem");
+        var csPath = Path.Combine(folder, "missing", "UpdatePublicKey.cs");
+
+        var failed = Run($"keygen --key \"{keyPath}\" --out-cs \"{csPath}\"");
+        Assert.NotEqual(0, failed.ExitCode);
+        Assert.False(File.Exists(keyPath));
+
+        // The same key path is still free for a correct run.
+        AssertSucceeded(Run($"keygen --key \"{keyPath}\" --out-cs \"{Path.Combine(folder, "UpdatePublicKey.cs")}\""));
+        Assert.True(File.Exists(keyPath));
+    }
+
+    [Fact]
     public void KeygenGivesOnlyTheCurrentUserAndSystemAccessToTheKey()
     {
         var keyPath = Path.Combine(TestPaths.CreateDirectory("signer-acl"), "k.pem");

@@ -86,7 +86,24 @@ internal static class Program
             return 1;
         }
 
+        // The public key file is checked and written first and the private key last: a bad --out-cs
+        // path must not leave a private key behind whose public half was never saved (the next run
+        // refuses to overwrite it).
+        if (publicKeyCsPath is not null)
+        {
+            var csDirectory = Path.GetDirectoryName(Path.GetFullPath(publicKeyCsPath));
+            if (!string.IsNullOrEmpty(csDirectory) && !Directory.Exists(csDirectory))
+            {
+                Console.Error.WriteLine("UpdateSigner: the folder of the --out-cs file does not exist; no key was made.");
+                return 1;
+            }
+        }
+
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var publicKey = Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
+        if (publicKeyCsPath is not null)
+            File.WriteAllText(publicKeyCsPath, PublicKeySource(publicKey));
+
         var directory = Path.GetDirectoryName(Path.GetFullPath(keyPath));
         if (!string.IsNullOrEmpty(directory))
             Directory.CreateDirectory(directory);
@@ -95,10 +112,6 @@ internal static class Program
         using (var stream = CreatePrivateFile(keyPath))
         using (var writer = new StreamWriter(stream))
             writer.Write(key.ExportPkcs8PrivateKeyPem());
-
-        var publicKey = Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
-        if (publicKeyCsPath is not null)
-            File.WriteAllText(publicKeyCsPath, PublicKeySource(publicKey));
 
         Console.WriteLine(publicKey);
         return 0;
