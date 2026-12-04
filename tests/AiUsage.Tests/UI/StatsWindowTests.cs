@@ -404,6 +404,17 @@ public class StatsWindowTests
         Assert.Contains("UseLayoutRounding=\"True\"", xaml[..tagEnd], StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void The_day_detail_hint_style_keeps_the_window_text_style_so_it_wraps()
+    {
+        var xaml = File.ReadAllText(Path.Combine(FindRepoRoot(), "src", "AiUsage", "Views", "StatsWindow.xaml"));
+        var start = xaml.IndexOf("x:Key=\"DayDetailHint\"", StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        var tag = xaml[start..xaml.IndexOf('>', start)];
+
+        Assert.Contains("BasedOn=\"{StaticResource {x:Type TextBlock}}\"", tag, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(1.0)]
     [InlineData(1.25)]
