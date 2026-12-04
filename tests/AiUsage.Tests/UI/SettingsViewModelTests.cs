@@ -1700,7 +1700,8 @@ public partial class SettingsViewModelTests : IDisposable
             askForDataFolder: () => destination,
             copyIndex: (_, _) => copyCalls++,
             copySmallFiles: (_, _) => copyCalls++,
-            confirmReplaceOldCopy: folder => { confirms.Add(folder); return answer; });
+            confirmReplaceOldCopy: folder => { confirms.Add(folder); return answer; },
+            confirmRiskyFolder: _ => true);
 
         AppPaths.SetPointerRootOverride(pointerRoot);
         if (secondInstance)
