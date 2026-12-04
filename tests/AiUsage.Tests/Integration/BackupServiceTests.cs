@@ -1021,6 +1021,53 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
+    public void A_finished_restore_whose_journal_could_not_be_deleted_is_not_undone_at_the_next_start()
+    {
+        var source = Temp();
+        var target = Temp();
+        Seed(source, IdA, 100);
+        Seed(target, IdB, 5);
+        var zip = Path.Combine(Temp(), "b.zip");
+        BackupService.Create(source, zip, "1", IdA, "PC-A", Now, Temp());
+        BackupService.SchedulePendingRestore(target, zip, BackupService.PlanSetAside(target, LocalNow));
+        var journalPath = Path.Combine(target, BackupService.JournalFileName);
+        RestoreOutcome outcome;
+        // The hook is one process-wide static: nothing else may run a restore while it is set.
+        Monitor.Enter(BackupSwapGate.Lock);
+        try
+        {
+            FileStream? holder = null;
+            BackupService.BeforeJournalRemoval = path => holder = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            try
+            {
+                outcome = BackupService.ApplyPendingRestore(target, LocalNow, _ => { });
+            }
+            finally
+            {
+                BackupService.BeforeJournalRemoval = null;
+                holder?.Dispose();
+            }
+        }
+        finally
+        {
+            Monitor.Exit(BackupSwapGate.Lock);
+        }
+
+        Assert.Equal(RestoreOutcome.Restored, outcome);
+        Assert.True(File.Exists(journalPath), "the journal was meant to survive its delete");
+        var restored = Rows(target);
+        Assert.Equal(Rows(source), restored);
+
+        var log = new List<string>();
+        var next = BackupService.ApplyPendingRestore(target, LocalNow.AddDays(1), log.Add);
+
+        Assert.Equal(RestoreOutcome.NoPending, next);
+        Assert.Equal(restored, Rows(target));
+        Assert.False(File.Exists(journalPath));
+        Assert.DoesNotContain(log, line => line.Contains("putting the previous files back", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void A_journal_that_cannot_be_trusted_is_set_aside_and_moves_nothing()
     {
         var data = Temp();
