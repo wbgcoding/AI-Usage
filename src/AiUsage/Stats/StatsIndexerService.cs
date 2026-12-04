@@ -175,8 +175,9 @@ public sealed class StatsIndexerService : IDisposable
     /// counted adds nothing) and refreshes the prepared data when something was added. Returns how many
     /// session files were read and how many of them added at least one new message. The files are only
     /// read, never moved or deleted. Throws <see cref="OperationCanceledException"/> when cancelled or
-    /// when the service shuts down during the read; a service shut down while this still waited for the
-    /// slot returns (0, 0) without reading.</summary>
+    /// when the service shuts down during the read, and <see cref="FolderImportDeferredException"/> when a
+    /// one-time pass still waits for an unreadable file (nothing was read); a service shut down while
+    /// this still waited for the slot returns (0, 0) without reading.</summary>
     public async Task<(int FilesRead, int FilesAdded)> IndexFolderOnceAsync(string folder, CancellationToken cancellationToken = default)
     {
         if (_indexFolderOnce is null)
@@ -211,7 +212,7 @@ public sealed class StatsIndexerService : IDisposable
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 failure = ex;
-                if (ex is not OperationCanceledException)
+                if (ex is not (OperationCanceledException or FolderImportDeferredException))
                     _logService?.LogError($"Statistics folder import failed ({ex.GetType().Name}).");
             }
             finally
@@ -223,6 +224,8 @@ public sealed class StatsIndexerService : IDisposable
 
             if (failure is OperationCanceledException)
                 finished.SetCanceled();
+            else if (failure is FolderImportDeferredException)
+                finished.SetException(failure);
             else
                 finished.SetResult(outcome);
         })

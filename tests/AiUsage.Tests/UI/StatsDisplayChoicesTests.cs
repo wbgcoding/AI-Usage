@@ -319,6 +319,21 @@ public class StatsDisplayChoicesTests : IDisposable
     }
 
     [Fact]
+    public async Task A_deferred_import_says_it_read_nothing_and_to_try_again_later()
+    {
+        var vm = BuildViewModelWithDialogs(new AppSettings(), askFolder: () => @"D:\Old PC",
+            importFolder: (_, _) => Task.FromException<(int, int)>(new FolderImportDeferredException()));
+
+        await vm.ImportStatsFolderCommand.ExecuteAsync(null);
+
+        var message = LocalizationService.Instance["Settings.Stats.ImportFolderDeferred"];
+        Assert.Equal(message, vm.StatsFolderImportResult);
+        Assert.NotEqual(LocalizationService.Instance["Settings.Stats.ImportFolderFailed"], message);
+        Assert.False(vm.IsStatsFolderImportRunning);
+        Assert.True(vm.ImportStatsFolderCommand.CanExecute(null));
+    }
+
+    [Fact]
     public async Task Cancelling_the_folder_picker_reads_nothing()
     {
         var called = false;

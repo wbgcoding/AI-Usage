@@ -250,4 +250,40 @@ public class StatsExtraFoldersTests
             Thread.Sleep(10);
         Assert.False(service.IsRunning);
     }
+
+    [Fact]
+    public async Task A_folder_import_waits_while_a_one_time_pass_waits_for_a_locked_file()
+    {
+        using var claudeRoot = TestPaths.CreateDisposableDirectory("stats-extra-defer-claude");
+        using var codexRoot = TestPaths.CreateDisposableDirectory("stats-extra-defer-codex");
+        using var importRoot = TestPaths.CreateDisposableDirectory("stats-extra-defer-import");
+        using var dataDir = TestPaths.CreateDisposableDirectory("stats-extra-defer-data");
+        var own = Write(claudeRoot, "sess-1.jsonl", Line("2026-01-01T10:00:00Z", "m1", 100, 5));
+        Write(importRoot, "sess-2.jsonl", Line("2026-01-02T10:00:00Z", "m2", 200, 70, "sess-2"));
+        var store = new StatsStore(dataDir);
+        using var service = new StatsIndexerService(store, () => new StatsIndexer(store, claudeRoot, codexRoot));
+        RunWalk(service);
+        var before = Total(store);
+        OfferSessionPass(Path.Combine(dataDir, "stats.db"));
+
+        // The pass has to read the own file again and cannot: it stays open.
+        using (new FileStream(own, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            RunWalk(service);
+            Assert.False(store.IsSessionBackfillDone());
+
+            await Assert.ThrowsAsync<FolderImportDeferredException>(() => service.IndexFolderOnceAsync(importRoot));
+        }
+
+        // Nothing was read, so nothing is counted that the finished pass could count again.
+        Assert.Equal(before, Total(store));
+        Assert.False(service.IsRunning);
+
+        var (read, added) = await service.IndexFolderOnceAsync(importRoot);
+
+        Assert.True(store.IsSessionBackfillDone());
+        Assert.Equal(1, read);
+        Assert.Equal(1, added);
+        Assert.Equal(before + 270L, Total(store));
+    }
 }

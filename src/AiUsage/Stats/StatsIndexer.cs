@@ -186,29 +186,7 @@ public sealed class StatsIndexer
                 .Select(state => Path.GetFileName(state.Path)).ToHashSet(StringComparer.OrdinalIgnoreCase)
             : null;
 
-        // Before the walk: the walk counts a response's fullest copy from the first line it reads, so
-        // a pass that ran after it would add the same tokens to files the walk just read for the
-        // first time. The passes it depends on come first so none of them undoes another.
-        var passOpen = BackfillSessionsOnce(known, cancellationToken);
-        passOpen |= BackfillSubagentUsageOnce(known, cancellationToken);
-        // The sessions pass rebuilds every session from the first copy of each response, so the copies
-        // pass (which adds the later copies to the sessions) must come after it has finished. A
-        // sessions pass that is still held, for one locked Codex file say, keeps it waiting.
-        // The walk is held back only by a pass that waits for an unreadable file, never by this wait.
-        var sessionsDone = _store.IsSessionBackfillDone();
-        var copiesOpen = sessionsDone ? BackfillClaudeCopiesOnce(known, cancellationToken) : !_store.IsClaudeCopyBackfillDone();
-        if (sessionsDone)
-            passOpen |= copiesOpen;
-        else if (copiesOpen)
-            HoldPass("copies"); // counts as its own blocked run, so it gives up together with the sessions pass
-
-        // The passes above count every copy of a response; this one subtracts the copies a second
-        // transcript counted, so it waits while the copies pass does (and counts that as its own
-        // blocked run, so both give up together).
-        if (!copiesOpen)
-            passOpen |= BackfillClaudeOwnersOnce(known, cancellationToken);
-        else if (!_store.IsClaudeOwnerPassDone())
-            HoldPass("owners");
+        var passOpen = RunOneTimePasses(known, cancellationToken);
 
         // A pass that waits for an unreadable file reads the content up to the offsets stored now; a
         // walk in between would move them past content it counted differently and the pass would
@@ -393,20 +371,63 @@ public sealed class StatsIndexer
         return false;
     }
 
+    /// <summary>Runs the one-time passes in their order and reports whether any of them still waits for
+    /// a file it could not read. Both the walk and the one-time folder import run them first: a read
+    /// of session content in between would move the stored offsets past content a pass still has to
+    /// count its own way.</summary>
+    private bool RunOneTimePasses(Dictionary<string, StatsSourceFileState> known, CancellationToken cancellationToken)
+    {
+        // Before the walk: the walk counts a response's fullest copy from the first line it reads, so
+        // a pass that ran after it would add the same tokens to files the walk just read for the
+        // first time. The passes it depends on come first so none of them undoes another.
+        var passOpen = BackfillSessionsOnce(known, cancellationToken);
+        passOpen |= BackfillSubagentUsageOnce(known, cancellationToken);
+        // The sessions pass rebuilds every session from the first copy of each response, so the copies
+        // pass (which adds the later copies to the sessions) must come after it has finished. A
+        // sessions pass that is still held, for one locked Codex file say, keeps it waiting.
+        // The walk is held back only by a pass that waits for an unreadable file, never by this wait.
+        var sessionsDone = _store.IsSessionBackfillDone();
+        var copiesOpen = sessionsDone ? BackfillClaudeCopiesOnce(known, cancellationToken) : !_store.IsClaudeCopyBackfillDone();
+        if (sessionsDone)
+            passOpen |= copiesOpen;
+        else if (copiesOpen)
+            HoldPass("copies"); // counts as its own blocked run, so it gives up together with the sessions pass
+
+        // The passes above count every copy of a response; this one subtracts the copies a second
+        // transcript counted, so it waits while the copies pass does (and counts that as its own
+        // blocked run, so both give up together).
+        if (!copiesOpen)
+            passOpen |= BackfillClaudeOwnersOnce(known, cancellationToken);
+        else if (!_store.IsClaudeOwnerPassDone())
+            HoldPass("owners");
+
+        return passOpen;
+    }
+
     /// <summary>Whether a file a one-time pass could not read holds that pass back: not when it is gone,
     /// and not when it lies in an extra folder, which may be offline for good.</summary>
     private bool HoldsPassBack(Exception ex, string path) => !IsGone(ex) && !IsUnderExtraRoot(path);
 
     /// <summary>Reads every Claude session file under one folder once, through the same per-file path as
-    /// a walk, and nothing else: no one-time pass, no other root. A file whose responses another file
+    /// a walk, and nothing else: no other root. A file whose responses another file
     /// already counted adds nothing. Returns how many files were read and how many of them added at
-    /// least one message. The files are only read, never changed.</summary>
+    /// least one message; throws <see cref="FolderImportDeferredException"/> without reading while a
+    /// one-time pass waits for an unreadable file. The files are only read, never changed.</summary>
     internal (int FilesRead, int FilesAdded) IndexFolderOnce(string folder, CancellationToken cancellationToken = default)
     {
         _failedWrites = 0;
         _passHeld.Clear();
         _knownComplete = _store.TryLoadSourceFiles(out var known);
         _knownCodexFileNames = null;
+
+        // A file read while a pass waits for an unreadable file would count the later copies of its
+        // responses, and the finished pass would count them again: the import waits for the pass.
+        if (RunOneTimePasses(known, cancellationToken))
+        {
+            Log?.LogInfo("Statistics: the folder import waits for a session file that cannot be read yet.");
+            throw new FolderImportDeferredException();
+        }
+
         _claimsActive = _store.IsClaudeOwnerPassConfirmedDone();
 
         var files = EnumerateNewestFirstWithInfo(folder, "*.jsonl", out _, cancellationToken);

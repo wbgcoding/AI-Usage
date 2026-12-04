@@ -370,33 +370,13 @@ public sealed partial class StatsStore
     }
 
     /// <summary>Moves the prepared copy to the (now free) index path. False when the move failed: the
-    /// copy itself is fine and stays for a later start.</summary>
+    /// copy itself is fine and stays beside the index path, the next open moves it into place (see
+    /// <see cref="AdoptKeptRestore"/>).</summary>
     private bool FinishWeeklyRestore(string fullPath, PreparedRestore prepared)
     {
-        // The copy is good; only the move can fail now (a scanner holding the target for a moment).
-        // A few tries, then stop: an older copy would give up a week of rows for a lock that passes.
-        var moved = false;
-        for (var attempt = 1; attempt <= RestoreMoveAttempts && !moved; attempt++)
+        if (!MoveRestoreIntoPlace(fullPath, prepared.TemporaryPath))
         {
-            try
-            {
-                BeforeRestoreMove?.Invoke();
-                // The copy may hold an older schema: the next open has to bring it up to date.
-                ForgetDatabase(fullPath);
-                File.Move(prepared.TemporaryPath, fullPath, overwrite: false);
-                moved = true;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                if (attempt < RestoreMoveAttempts)
-                    Thread.Sleep(RestoreMoveRetryMilliseconds);
-            }
-        }
-
-        if (!moved)
-        {
-            DeleteRestoreLeftovers(prepared.TemporaryPath);
-            _logError?.Invoke("Statistics: the weekly copy of the index could not be moved into place.");
+            _logError?.Invoke("Statistics: the weekly copy of the index could not be moved into place; it is tried again at the next open.");
             return false;
         }
 
@@ -405,6 +385,95 @@ public sealed partial class StatsStore
         RecentlyRestored.Add(fullPath);
         _logError?.Invoke($"Statistics: the index was restored from the weekly copy of {prepared.Date.ToString(WeeklyCopyDateFormat, CultureInfo.InvariantCulture)}.");
         return true;
+    }
+
+    // The copy is good; only the move can fail now (a scanner holding the target for a moment). A few
+    // tries, then stop: an older copy would give up a week of rows for a lock that passes.
+    private bool MoveRestoreIntoPlace(string fullPath, string temporaryPath)
+    {
+        for (var attempt = 1; attempt <= RestoreMoveAttempts; attempt++)
+        {
+            try
+            {
+                BeforeRestoreMove?.Invoke();
+                // The copy may hold an older schema: the next open has to bring it up to date.
+                ForgetDatabase(fullPath);
+                File.Move(temporaryPath, fullPath, overwrite: false);
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (attempt < RestoreMoveAttempts)
+                    Thread.Sleep(RestoreMoveRetryMilliseconds);
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>A restore whose move failed leaves the prepared copy next to the missing index. The next
+    /// open of the index moves it into place, so the rows of the weekly copy are not swapped for an
+    /// empty index. True when nothing waits or the copy is in place now; false when a copy waits that
+    /// could not be moved yet (the open then fails and tries again later).</summary>
+    private bool AdoptKeptRestore(string fullPath)
+    {
+        string? kept;
+        try
+        {
+            kept = Directory.EnumerateFiles(Path.GetDirectoryName(fullPath)!, Path.GetFileName(fullPath) + ".restore-*.tmp")
+                .OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return true;
+        }
+
+        if (kept is null)
+            return true;
+
+        var prepareLock = PrepareLocks.GetOrAdd(fullPath, _ => new object());
+        if (!Monitor.TryEnter(prepareLock, PrepareWaitMilliseconds))
+            return false;
+        try
+        {
+            StoreGate.EnterWriteLock();
+            try
+            {
+                // Another open moved it already, or the index came back some other way.
+                if (File.Exists(fullPath))
+                    return true;
+
+                var verdict = JudgeWeeklyCopy(kept);
+                if (verdict == CopyVerdict.Transient)
+                    return false;
+                if (verdict != CopyVerdict.Usable)
+                {
+                    // Half written or unusable for this build: nothing is lost by dropping it, the damaged
+                    // index it came from is kept beside the folder.
+                    DeleteRestoreLeftovers(kept);
+                    return true;
+                }
+
+                if (!MoveRestoreIntoPlace(fullPath, kept))
+                {
+                    _logError?.Invoke("Statistics: the weekly copy of the index could not be moved into place; it is tried again at the next open.");
+                    return false;
+                }
+
+                FileGenerations[fullPath] = FileGenerations.GetValueOrDefault(fullPath) + 1;
+                RecentlyRestored.Add(fullPath);
+                _logError?.Invoke("Statistics: the index was restored from the weekly copy kept by an earlier attempt.");
+                return true;
+            }
+            finally
+            {
+                StoreGate.ExitWriteLock();
+            }
+        }
+        finally
+        {
+            Monitor.Exit(prepareLock);
+        }
     }
 
     // A copy that cannot be deleted (held by a scanner) is logged apart from a failed write and stays for
@@ -920,6 +989,12 @@ public sealed partial class StatsStore
         var fullPath = Path.GetFullPath(DatabasePath);
         if (CleanedRestoreLeftovers.TryAdd(fullPath, true))
             RemoveStaleRestoreLeftovers(fullPath);
+        if (!File.Exists(fullPath) && !AdoptKeptRestore(fullPath))
+        {
+            connection.Dispose();
+            throw new IOException("The weekly copy of the index is waiting to be moved into place.");
+        }
+
         SqliteException? damaged = null;
         FileIdentity? identity = null;
         long generation;
@@ -1035,8 +1110,9 @@ public sealed partial class StatsStore
         }
         finally
         {
-            // Whatever ended the attempt, the index-sized temporary copy never stays (absent after a move).
-            if (plan == RestorePlan.Ready)
+            // Whatever ended the attempt, the index-sized temporary copy never stays (absent after a move),
+            // except beside a missing index: it is the restore the next open completes.
+            if (plan == RestorePlan.Ready && File.Exists(fullPath))
                 DeleteRestoreLeftovers(prepared.TemporaryPath);
             Monitor.Exit(prepareLock);
         }
@@ -1068,6 +1144,10 @@ public sealed partial class StatsStore
     {
         try
         {
+            // A missing index means such a copy waits to be moved into place (see AdoptKeptRestore).
+            if (!File.Exists(fullPath))
+                return;
+
             var directory = Path.GetDirectoryName(fullPath)!;
             var limit = DateTime.UtcNow.AddHours(-1);
             foreach (var path in Directory.EnumerateFiles(directory, Path.GetFileName(fullPath) + ".restore-*"))
@@ -1168,8 +1248,14 @@ public sealed partial class StatsStore
                 return false;
             }
             FileGenerations[fullPath] = FileGenerations.GetValueOrDefault(fullPath) + 1;
-            if (plan != RestorePlan.Ready || !FinishWeeklyRestore(fullPath, prepared))
-                _logError?.Invoke($"Statistics: the index was damaged (SQLite error {errorCode}) and is rebuilt from the session logs.");
+            if (plan == RestorePlan.Ready)
+            {
+                // A move that failed leaves the copy waiting; the index stays unusable until the next
+                // open moves it into place, instead of starting an empty one that would never be restored.
+                return FinishWeeklyRestore(fullPath, prepared);
+            }
+
+            _logError?.Invoke($"Statistics: the index was damaged (SQLite error {errorCode}) and is rebuilt from the session logs.");
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

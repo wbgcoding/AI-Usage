@@ -178,7 +178,8 @@ public class SingleInstanceServiceTests
 
         Assert.Contains($"AppExitEventName = '{SingleInstanceService.ExitEventName}';", iss, StringComparison.Ordinal);
         Assert.Contains("if (Result = '') and not FreeProgramFile(ExpandConstant('{app}\\{#AppExeName}')) then", iss, StringComparison.Ordinal);
-        Assert.Contains("FreeProgramFile(ExpandConstant('{app}\\{#AppExeName}'));", iss, StringComparison.Ordinal);
+        // The uninstall closes the app after its confirmation question, in the uninstall step.
+        Assert.Contains("if not FreeProgramFile(ExpandConstant('{app}\\{#AppExeName}')) then", iss, StringComparison.Ordinal);
     }
 
     [Fact]

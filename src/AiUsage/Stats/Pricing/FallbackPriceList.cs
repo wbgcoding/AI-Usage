@@ -271,7 +271,8 @@ internal sealed class FallbackPriceList
             return PriceListKeys.FreePrice;
 
         var family = ModelPriceList.Family(last);
-        var own = paid.Where(entry => entry.Provider == family || PriceListKeys.MakerOf(entry.Model.ToLowerInvariant()) == family).ToList();
+        var own = paid.Where(entry => PriceListKeys.IsMakerOf(entry.Provider, family)
+            || PriceListKeys.IsMakerOf(PriceListKeys.MakerOf(entry.Model.ToLowerInvariant()), family)).ToList();
         var ordered = (own.Count > 0 ? own : paid)
             .OrderBy(entry => entry.Price.Input)
             .ThenBy(entry => entry.Provider, StringComparer.Ordinal)

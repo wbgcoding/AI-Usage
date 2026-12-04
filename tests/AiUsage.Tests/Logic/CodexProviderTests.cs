@@ -739,6 +739,60 @@ public class CodexProviderTests : IDisposable
     }
 
     [Fact]
+    public async Task FetchAsync_reports_the_weekly_window_as_full_on_a_weekly_only_plan_after_a_rejection()
+    {
+        var directory = NewSessionsDirectory();
+        var written = DateTimeOffset.Parse("2026-09-01T09:00:00Z");
+        var resetsAt = UnixSeconds(DateTimeOffset.Parse("2026-09-05T00:00:00Z"));
+        File.WriteAllLines(Path.Combine(directory, "rollout-test.jsonl"),
+        [
+            // A weekly-only plan reports its week as the only block.
+            JsonSerializer.Serialize(new
+            {
+                timestamp = written.ToString("O"),
+                type = "event_msg",
+                payload = new
+                {
+                    type = "token_count",
+                    rate_limits = new { primary = new { used_percent = 40.0, window_minutes = 10080, resets_at = resetsAt } },
+                },
+            }),
+            ErrorLine(written.AddMinutes(1), "You have reached your usage limit."),
+        ]);
+
+        var snapshot = await new CodexProvider(directory, () => DateTimeOffset.Parse("2026-09-01T09:10:00Z")).FetchAsync(CancellationToken.None);
+
+        var weekly = Assert.Single(snapshot.Windows);
+        Assert.Equal(WindowKind.Weekly, weekly.Kind);
+        Assert.Equal(100, weekly.UsedPercent);
+        Assert.NotNull(weekly.ResetsAt);
+    }
+
+    [Fact]
+    public async Task FetchAsync_keeps_a_weekly_only_plans_percentage_without_a_rejection_line()
+    {
+        var directory = NewSessionsDirectory();
+        var written = DateTimeOffset.Parse("2026-09-01T09:00:00Z");
+        File.WriteAllLines(Path.Combine(directory, "rollout-test.jsonl"),
+        [
+            JsonSerializer.Serialize(new
+            {
+                timestamp = written.ToString("O"),
+                type = "event_msg",
+                payload = new
+                {
+                    type = "token_count",
+                    rate_limits = new { primary = new { used_percent = 40.0, window_minutes = 10080, resets_at = UnixSeconds(DateTimeOffset.Parse("2026-09-05T00:00:00Z")) } },
+                },
+            }),
+        ]);
+
+        var snapshot = await new CodexProvider(directory, () => DateTimeOffset.Parse("2026-09-01T09:10:00Z")).FetchAsync(CancellationToken.None);
+
+        Assert.Equal(40, Assert.Single(snapshot.Windows).UsedPercent);
+    }
+
+    [Fact]
     public async Task FetchAsync_still_reports_the_last_written_percentage_without_a_rejection_line()
     {
         var provider = ProviderOverFile("codex-96-percent-no-rejection.jsonl", now: DateTimeOffset.Parse("2026-09-01T09:10:00Z"));

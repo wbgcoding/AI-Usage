@@ -747,9 +747,17 @@ public static class BackupService
     /// exception makes that move fail; any other exception stands for a crash.</summary>
     internal static Action<int>? BeforeSwapMove;
 
+    /// <summary>Test seam: called with the journal path of a finished swap, after it was marked finished
+    /// and right before it is deleted.</summary>
+    internal static Action<string>? BeforeJournalRemoval;
+
     private sealed class SwapJournal
     {
         public string SetAside { get; set; } = "";
+
+        /// <summary>Set once every move of the swap was made: a journal that is still there afterwards
+        /// (a failed delete) is a leftover, not an interrupted swap, and is never rolled back.</summary>
+        public bool Completed { get; set; }
 
         /// <summary>Data folder files to move into the set-aside folder, one group per step, in order.</summary>
         public List<List<string>> Aside { get; set; } = [];
@@ -1070,10 +1078,30 @@ public static class BackupService
             return RestoreOutcome.Unchanged;
         }
 
-        QuietDelete.Delete(Path.Combine(dataDirectory, JournalFileName));
+        RemoveFinishedJournal(dataDirectory, journal, log);
         setAsidePath = setAside;
         log($"Restore: done; the previous files are in {Path.GetFileName(setAside)}.");
         return RestoreOutcome.Restored;
+    }
+
+    // The restore is done and must stay done. A delete that fails (a scanner or sync client holding the
+    // file for a moment) would leave a journal the next start takes for an interrupted swap and undoes,
+    // so the journal says it is finished before it is deleted.
+    private static void RemoveFinishedJournal(string dataDirectory, SwapJournal journal, Action<string> log)
+    {
+        var path = Path.Combine(dataDirectory, JournalFileName);
+        try
+        {
+            journal.Completed = true;
+            WriteJournal(dataDirectory, journal);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log($"Restore: the journal could not be marked finished ({ex.GetType().Name}).");
+        }
+
+        BeforeJournalRemoval?.Invoke(path);
+        QuietDelete.Delete(path);
     }
 
     private static void MoveWithRetry(string from, string to)
@@ -1184,7 +1212,8 @@ public static class BackupService
         return complete;
     }
 
-    /// <summary>Start-up recovery: a journal in the data folder means a swap never finished. True when one was found.</summary>
+    /// <summary>Start-up recovery: a journal in the data folder means a swap never finished and is undone.
+    /// True when an unfinished swap was found; a journal marked finished is only removed (false).</summary>
     private static bool RecoverInterruptedSwap(string dataDirectory, Action<string> log)
     {
         var path = Path.Combine(dataDirectory, JournalFileName);
@@ -1205,6 +1234,14 @@ public static class BackupService
             }
 
             return true;
+        }
+
+        if (journal.Completed)
+        {
+            // The swap ended and only the delete of its journal failed: the restored files stay.
+            log("Restore: a finished restore left its journal behind; the journal was removed and nothing was changed.");
+            QuietDelete.Delete(path);
+            return false;
         }
 
         log("Restore: an interrupted restore was found; putting the previous files back.");

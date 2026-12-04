@@ -751,6 +751,7 @@
   <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>Oturum dosyalarını bir kez oku…</value></data>
   <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>{0} oturum dosyası okundu, {1} yeni</value></data>
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>Klasör okunamadı. Klasörün hâlâ var olup olmadığını ve klasörü açma iznin olup olmadığını kontrol et.</value></data>
+  <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>İstatistikler hâlâ düzeltiliyor ve kullanımda olan bir oturum dosyasını bekliyor. Hiçbir şey okunmadı. İçe aktarmayı daha sonra yeniden dene.</value></data>
   <data name="Settings.Section.Stats" xml:space="preserve"><value>Token kullanımı</value></data>
   <data name="Settings.Stats.OpenRange" xml:space="preserve"><value>Açılışta dönem</value></data>
   <data name="Settings.Stats.OpenRange.Last" xml:space="preserve"><value>Son kullanılan</value></data>

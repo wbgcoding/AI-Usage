@@ -266,4 +266,112 @@ public sealed class SharedFolderSyncTests : IDisposable
 
         Assert.True(SharedFolderSync.WriteOwnCopyIfDue(shared, data, IdA, "PC-A", "1", DateTimeOffset.Now, SharedFolderSync.CopyInterval));
     }
+
+    // Runs the body on a thread with its own dispatcher, the way the sync lives on the UI thread, and
+    // hands it that dispatcher so the test can call in and read state from outside.
+    private static void OnDispatcherThread(Action<System.Windows.Threading.Dispatcher> body)
+    {
+        Exception? failure = null;
+        var ready = new ManualResetEventSlim();
+        System.Windows.Threading.Dispatcher? dispatcher = null;
+        var thread = new Thread(() =>
+        {
+            dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+            ready.Set();
+            System.Windows.Threading.Dispatcher.Run();
+        })
+        { IsBackground = true };
+        thread.Start();
+        Assert.True(ready.Wait(TimeSpan.FromSeconds(10)));
+        try
+        {
+            body(dispatcher!);
+        }
+        catch (Exception ex)
+        {
+            failure = ex;
+        }
+        finally
+        {
+            dispatcher!.InvokeShutdown();
+            thread.Join(TimeSpan.FromSeconds(10));
+        }
+        if (failure is not null)
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
+    private SharedFolderSync NewSync(System.Windows.Threading.Dispatcher dispatcher, AppSettings settings) =>
+        (SharedFolderSync)dispatcher.Invoke(() =>
+            new SharedFolderSync(settings, () => { }, Pc(out var data, Row(Day1, 1)), data));
+
+    [Fact]
+    public void Choosing_a_folder_does_not_wait_for_the_folder_to_answer()
+    {
+        var folder = Temp();
+        using var release = new ManualResetEventSlim();
+        using var attached = new FileSystemWatcher(folder);
+        OnDispatcherThread(dispatcher =>
+        {
+            var settings = new AppSettings { SharedFolder = folder, MachineId = IdA };
+            var sync = NewSync(dispatcher, settings);
+            // An offline share: the folder check blocks until it times out.
+            sync.WatcherSource = _ =>
+            {
+                release.Wait(TimeSpan.FromSeconds(30));
+                return attached;
+            };
+
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            dispatcher.Invoke(sync.FolderChanged);
+            watch.Stop();
+
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), "FolderChanged waited for the folder");
+            Assert.False((bool)dispatcher.Invoke(() => sync.IsWatching));
+
+            release.Set();
+            var until = DateTime.UtcNow.AddSeconds(10);
+            while (!(bool)dispatcher.Invoke(() => sync.IsWatching) && DateTime.UtcNow < until)
+                Thread.Sleep(10);
+            Assert.True((bool)dispatcher.Invoke(() => sync.IsWatching));
+
+            dispatcher.Invoke(sync.Dispose);
+        });
+    }
+
+    [Fact]
+    public void A_late_answer_for_an_earlier_folder_is_discarded()
+    {
+        var folderA = Temp();
+        var folderB = Temp();
+        using var release = new ManualResetEventSlim();
+        var late = new FileSystemWatcher(folderA);
+        var lateDisposed = new ManualResetEventSlim();
+        late.Disposed += (_, _) => lateDisposed.Set();
+        using var current = new FileSystemWatcher(folderB);
+        OnDispatcherThread(dispatcher =>
+        {
+            var settings = new AppSettings { SharedFolder = folderA, MachineId = IdA };
+            var sync = NewSync(dispatcher, settings);
+            sync.WatcherSource = folder =>
+            {
+                if (folder != folderA)
+                    return current;
+                release.Wait(TimeSpan.FromSeconds(30));
+                return late;
+            };
+
+            dispatcher.Invoke(sync.FolderChanged);
+            settings.SharedFolder = folderB;
+            dispatcher.Invoke(sync.FolderChanged);
+            var until = DateTime.UtcNow.AddSeconds(10);
+            while (!(bool)dispatcher.Invoke(() => sync.IsWatching) && DateTime.UtcNow < until)
+                Thread.Sleep(10);
+            Assert.True((bool)dispatcher.Invoke(() => sync.IsWatching));
+
+            release.Set();
+
+            Assert.True(lateDisposed.Wait(TimeSpan.FromSeconds(10)), "the answer for the old folder was kept");
+            dispatcher.Invoke(sync.Dispose);
+        });
+    }
 }
