@@ -444,10 +444,13 @@ public sealed class StatsMonthGrid : FrameworkElement
     /// cref="GridCell.IsFuture"/> so it draws faded and ignores its own record data, if any -
     /// nothing in the grid's own span should ever have usage ahead of today anyway. A real day
     /// before <paramref name="highlightStart"/> or after <paramref name="highlightEnd"/> (each
-    /// ignored while null) is flagged <see cref="GridCell.IsOutsideHighlight"/>.</summary>
+    /// ignored while null) is flagged <see cref="GridCell.IsOutsideHighlight"/>. A day before
+    /// <paramref name="rangeStart"/> (the grid starts on a week start, the loaded days may begin
+    /// mid-week) is left null like a slot past the end: it has no data, so it must not read as a
+    /// day without usage.</summary>
     internal static IReadOnlyList<GridCell?[]> BuildColumns(
         DateOnly gridStart, DateOnly rangeEnd, DateOnly today, IReadOnlyList<DayValue> days, int totalColumns,
-        DateOnly? highlightStart = null, DateOnly? highlightEnd = null)
+        DateOnly? highlightStart = null, DateOnly? highlightEnd = null, DateOnly? rangeStart = null)
     {
         var byDay = new Dictionary<DateOnly, DayValue>();
         foreach (var day in days)
@@ -461,7 +464,7 @@ public sealed class StatsMonthGrid : FrameworkElement
             for (var row = 0; row < 7; row++)
             {
                 var day = weekStart.AddDays(row);
-                if (day > rangeEnd)
+                if (day > rangeEnd || (rangeStart is { } first && day < first))
                     continue;
 
                 if (day > today)
@@ -702,7 +705,7 @@ public sealed class StatsMonthGrid : FrameworkElement
         else
         {
             var gridStart = StatsAggregator.WeekStart(rangeStart, FirstDay);
-            columns = BuildColumns(gridStart, rangeEnd, Today, days, TotalColumns(gridStart, rangeEnd), HighlightStart, HighlightEnd);
+            columns = BuildColumns(gridStart, rangeEnd, Today, days, TotalColumns(gridStart, rangeEnd), HighlightStart, HighlightEnd, rangeStart);
         }
         var totalColumns = columns.Count;
         var fit = FitToWidth(totalColumns, Math.Max(0, availableWidth - EffectiveLeftLabelWidth - EdgeMargin));

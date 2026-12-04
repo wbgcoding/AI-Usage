@@ -90,6 +90,20 @@ public class StatsMonthGridTests
     }
 
     [Fact]
+    public void BuildColumns_leaves_a_day_before_the_range_start_undrawn_instead_of_as_zero_usage()
+    {
+        var gridStart = new DateOnly(2026, 9, 21); // a Monday, the week start
+        var rangeStart = new DateOnly(2026, 9, 23); // the loaded days begin mid-week
+        var rangeEnd = new DateOnly(2026, 9, 27);
+        var columns = StatsMonthGrid.BuildColumns(gridStart, rangeEnd, rangeEnd, [], 1, rangeStart: rangeStart);
+
+        Assert.Null(columns[0][0]); // Monday: before the range, no data
+        Assert.Null(columns[0][1]);
+        Assert.Equal(rangeStart, columns[0][2]!.Value.Day);
+        Assert.NotNull(columns[0][6]);
+    }
+
+    [Fact]
     public void CellsOutsideTheSelectedPeriodAreDimmed()
     {
         var gridStart = new DateOnly(2026, 9, 21);
