@@ -63,12 +63,18 @@ public class SettingsStoreIniTests : IDisposable
     }
 
     [Fact]
-    public void Load_preserves_the_folder_path_in_a_Windows_1252_ini()
+    public void Load_preserves_the_folder_path_in_an_ini_in_the_system_code_page()
     {
         var directory = TempDirectory();
         const string folder = @"D:\Größe";
-        var windows1252 = CodePagesEncodingProvider.Instance.GetEncoding(1252)!;
-        File.WriteAllBytes(IniPath(directory), windows1252.GetBytes($"[stats]\r\nshared_folder = {folder}\r\n"));
+        // The loader reads a non-UTF-8 ini with the OS ANSI code page, so the file is written with it too.
+        var ansi = CodePagesEncodingProvider.Instance.GetEncoding(0)
+            ?? CodePagesEncodingProvider.Instance.GetEncoding(1252)!;
+        // A system code page that cannot hold the folder name (for example Japanese) has nothing to preserve here.
+        if (ansi.GetString(ansi.GetBytes(folder)) != folder)
+            return;
+
+        File.WriteAllBytes(IniPath(directory), ansi.GetBytes($"[stats]\r\nshared_folder = {folder}\r\n"));
 
         using var store = new SettingsStore(directory);
         Assert.Equal(folder, store.Load().SharedFolder);
