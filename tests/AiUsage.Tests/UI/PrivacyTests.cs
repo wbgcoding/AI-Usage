@@ -10,6 +10,7 @@ namespace AiUsage.Tests;
 /// on the tile itself and in the Settings window's provider row (<see
 /// cref="ProviderTileViewModel.SettingsRowText"/>), but must never reach anything else that could
 /// carry it off screen (diagnostics, the clipboard, a log).</summary>
+[Collection(SharedStateTestsCollection.Name)]
 [Trait("Layer", "UI")]
 public class PrivacyTests
 {
