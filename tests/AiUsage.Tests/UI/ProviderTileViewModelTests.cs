@@ -1484,11 +1484,11 @@ public class ProviderTileViewModelTests
     {
         var tile = new ProviderTileViewModel("codex", "Codex");
         var now = DateTimeOffset.Now;
-        var snapshot = Snapshot(ProviderStatus.Ok) with { FetchedAt = now, DataTimestamp = now - TimeSpan.FromMinutes(5) };
+        var snapshot = Snapshot(ProviderStatus.Ok) with { FetchedAt = now - TimeSpan.FromMinutes(2), DataTimestamp = now - TimeSpan.FromMinutes(5) };
 
         tile.Apply(snapshot, Now, refreshInterval: TimeSpan.FromMinutes(1));
 
-        var ordinary = LocalizationService.Instance.Format("State.Stale.Reason", CountdownFormatter.FormatElapsed(TimeSpan.Zero));
+        var ordinary = LocalizationService.Instance.Format("State.Stale.Reason", CountdownFormatter.FormatElapsed(TimeSpan.FromMinutes(2)));
         Assert.Equal(ordinary, tile.LastUpdatedText);
         var expected = LocalizationService.Instance.Format("Tile.SnapshotAge", CountdownFormatter.FormatElapsed(TimeSpan.FromMinutes(5)));
         Assert.Equal(expected, tile.LastUpdatedToolTip);
@@ -1499,11 +1499,11 @@ public class ProviderTileViewModelTests
     {
         var tile = new ProviderTileViewModel("codex", "Codex");
         var now = DateTimeOffset.Now;
-        var snapshot = Snapshot(ProviderStatus.Ok) with { FetchedAt = now - TimeSpan.FromSeconds(1), DataTimestamp = now - TimeSpan.FromMinutes(5) };
+        var snapshot = Snapshot(ProviderStatus.Ok) with { FetchedAt = now - TimeSpan.FromMinutes(1), DataTimestamp = now - TimeSpan.FromMinutes(5) };
 
         tile.Apply(snapshot, Now, refreshInterval: TimeSpan.FromMinutes(1));
 
-        Assert.Equal(LocalizationService.Instance.Format("State.Stale.Reason", CountdownFormatter.FormatElapsed(TimeSpan.FromSeconds(1))), tile.LastUpdatedText);
+        Assert.Equal(LocalizationService.Instance.Format("State.Stale.Reason", CountdownFormatter.FormatElapsed(TimeSpan.FromMinutes(1))), tile.LastUpdatedText);
         Assert.Equal(LocalizationService.Instance.Format("Tile.SnapshotAge", CountdownFormatter.FormatElapsed(TimeSpan.FromMinutes(5))), tile.LastUpdatedToolTip);
     }
 

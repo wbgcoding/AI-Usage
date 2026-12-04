@@ -53,6 +53,12 @@ public static class TestPaths
         {
             return false;
         }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // A live process this user cannot open (system service reusing the pid): not a test run
+            // of ours, so keep its folder for a later sweep.
+            return true;
+        }
     }
 
     /// <summary>An unused path under <see cref="Root"/>, named but not created - for a test naming a

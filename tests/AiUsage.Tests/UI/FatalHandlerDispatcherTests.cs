@@ -35,24 +35,34 @@ public class FatalHandlerDispatcherTests
         {
             running = Dispatcher.CurrentDispatcher;
             Dispatcher.Run();
-        });
-        thread.Start();
-        SpinWait.SpinUntil(() => running is not null, TimeSpan.FromSeconds(5));
-        // Wait until the loop is actually pumping, so the 100 ms start timeout cannot expire on a slow start.
-        using var ready = new ManualResetEventSlim();
-        running!.BeginInvoke(ready.Set);
-        Assert.True(ready.Wait(TimeSpan.FromSeconds(5)));
-        var finished = false;
-
-        var result = FatalHandler.InvokeWhenResponsive(running!, () =>
+        })
         {
-            Thread.Sleep(300);
-            finished = true;
-        }, TimeSpan.FromMilliseconds(100));
+            // A failed assert below must never leave a pumping foreground thread holding the test host open.
+            IsBackground = true,
+        };
+        thread.Start();
+        try
+        {
+            SpinWait.SpinUntil(() => running is not null, TimeSpan.FromSeconds(5));
+            // Wait until the loop is actually pumping, so the 100 ms start timeout cannot expire on a slow start.
+            using var ready = new ManualResetEventSlim();
+            running!.BeginInvoke(ready.Set);
+            Assert.True(ready.Wait(TimeSpan.FromSeconds(5)));
+            var finished = false;
 
-        Assert.True(result);
-        Assert.True(finished);
-        running!.InvokeShutdown();
-        thread.Join();
+            var result = FatalHandler.InvokeWhenResponsive(running!, () =>
+            {
+                Thread.Sleep(300);
+                finished = true;
+            }, TimeSpan.FromMilliseconds(100));
+
+            Assert.True(result);
+            Assert.True(finished);
+        }
+        finally
+        {
+            running?.InvokeShutdown();
+            thread.Join(TimeSpan.FromSeconds(5));
+        }
     }
 }
