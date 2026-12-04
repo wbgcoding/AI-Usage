@@ -142,6 +142,80 @@ public class InstallerSafetyTests
     }
 
     [Fact]
+    public void Setups_temp_log_is_removed_after_it_was_copied_out_and_in_portable_mode()
+    {
+        var iss = Read("installer", "AiUsage.iss").Replace("\r\n", "\n");
+
+        var step = Body(iss, "procedure CurStepChanged");
+        Assert.Contains("LogCopiedOut := True;", step);
+        var deinit = Body(iss, "procedure DeinitializeSetup");
+        Assert.Contains("if not (LogCopiedOut or IsPortableMode) then", deinit);
+        Assert.Contains("Remove-Item -LiteralPath $p", deinit);
+        // The log is still open while Setup runs: removal is retried from a detached hidden process.
+        Assert.Contains("ewNoWait", deinit);
+        Assert.Contains("SW_HIDE", deinit);
+        Assert.DoesNotContain("gone once the process exits", iss);
+    }
+
+    [Fact]
+    public void The_uninstall_closes_the_app_only_after_the_confirmation_question()
+    {
+        var iss = Read("installer", "AiUsage.iss").Replace("\r\n", "\n");
+
+        // InitializeUninstall runs before the question: closing the app there ended it even when the answer was No.
+        Assert.DoesNotContain("function InitializeUninstall", iss);
+        var step = Body(iss, "procedure CurUninstallStepChanged");
+        var close = step.IndexOf("if CurUninstallStep = usUninstall then", StringComparison.Ordinal);
+        Assert.True(close >= 0);
+        Assert.Contains("if not FreeProgramFile(ExpandConstant('{app}\\{#AppExeName}')) then", step[close..]);
+        // A failed close is not ignored.
+        Assert.Contains("Log('The running copy could not be closed before the uninstall.');", step);
+    }
+
+    [Fact]
+    public void The_exit_event_is_signalled_only_when_a_process_runs_from_the_exe_being_replaced()
+    {
+        var iss = Read("installer", "AiUsage.iss").Replace("\r\n", "\n");
+
+        var free = Body(iss, "function FreeProgramFile");
+        var running = free.IndexOf("if IsCopyRunningFrom(Exe) then", StringComparison.Ordinal);
+        var signal = free.IndexOf("AskAppToQuit", StringComparison.Ordinal);
+        Assert.True(running >= 0 && running < signal, "the event is guarded by the path check");
+        var check = Body(iss, "function IsCopyRunningFrom");
+        Assert.Contains("$_.Path -eq $p", check);
+    }
+
+    [Theory]
+    [InlineData("before-restore-20261010-120000", true)]
+    [InlineData("before-restore-20261010-120000-7", true)]
+    [InlineData("before-restore-20261010-120000-123", true)]
+    [InlineData("before-restore-20261010-120000-1234", false)]
+    [InlineData("before-restore-20261010-120000-12x", false)]
+    [InlineData("before-restore-20261010-120000-12 and more", false)]
+    [InlineData("before-restore-20261010-1200", false)]
+    public void The_set_aside_name_check_mirrors_the_names_the_restore_writes(string name, bool expected)
+    {
+        var iss = Read("installer", "AiUsage.iss").Replace("\r\n", "\n");
+        var body = Body(iss, "function IsSetAsideName");
+
+        // The Pascal check is ported 1:1 here so a regression in its shape shows up; the length cap is pinned in the source.
+        Assert.Contains("(Length(Rest) <= 19) and (Rest[16] = '-')", body);
+        Assert.Equal(expected, SetAsideName(name));
+
+        static bool SetAsideName(string name)
+        {
+            const string prefix = "before-restore-";
+            if (!name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return false;
+            var rest = name[prefix.Length..];
+            if (rest.Length < 15 || rest[8] != '-') return false;
+            if (!rest[..8].All(char.IsAsciiDigit) || !rest.Substring(9, 6).All(char.IsAsciiDigit)) return false;
+            if (rest.Length == 15) return true;
+            var tail = rest.Length > 16 ? rest.Substring(16, Math.Min(3, rest.Length - 16)) : "";
+            return rest.Length <= 19 && rest[15] == '-' && tail.Length is >= 1 and <= 3 && tail.All(char.IsAsciiDigit);
+        }
+    }
+
+    [Fact]
     public void The_app_counts_as_running_only_for_a_window_of_its_own_wpf_host()
     {
         var iss = Read("installer", "AiUsage.iss");

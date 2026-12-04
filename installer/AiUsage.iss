@@ -111,8 +111,9 @@ LZMAUseSeparateProcess=yes
 SolidCompression=yes
 WizardStyle=modern
 
-; The generated log is copied out to a known, bounded location in CurStepChanged below - Setup's
-; own temp copy is gone once the process exits.
+; The generated log is copied out to a known, bounded location in CurStepChanged below. Setup leaves
+; its own copy in the temp folder when it exits, so DeinitializeSetup removes that one once the
+; process is gone (portable mode keeps no log at all).
 SetupLogging=yes
 
 MinVersion=10.0.22621
@@ -815,6 +816,10 @@ begin
   Result := not ProgramFileInUse(Path);
 end;
 
+var
+  { Set once the Setup log was copied into the data folder, see CurStepChanged. }
+  LogCopiedOut: Boolean;
+
 { The running copy listens on this event (SingleInstanceService.ExitEventName) and quits the
   ordinary way, saving its settings and index. False when no copy listens, e.g. an older version. }
 function AskAppToQuit: Boolean;
@@ -828,6 +833,26 @@ begin
     Result := SetEvent(Handle);
     CloseHandle(Handle);
   end;
+end;
+
+{ True when a process runs from exactly this exe. A scanner or sync client that merely holds the
+  file open is not one, and the exit event is session-wide: signalling it then would quit an
+  unrelated copy running from another folder. A PowerShell that cannot be run or answers oddly
+  counts as running, which is the old behaviour. }
+function IsCopyRunningFrom(const Exe: String): Boolean;
+var
+  ResultCode: Integer;
+  Script: String;
+begin
+  Script :=
+    '$p = ''' + PsQuote(Exe) + '''; ' +
+    'if (Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $p }) { exit 1 } else { exit 0 }';
+  if Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+          '-NoProfile -NonInteractive -Command "' + Script + '"', '',
+          SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    Result := ResultCode <> 0
+  else
+    Result := True;
 end;
 
 { Matched by full path rather than image name: by name alone this would also end an unrelated
@@ -855,9 +880,14 @@ begin
   if not ProgramFileInUse(Exe) then
     Exit;
 
-  Log('Program file in use; asking the running copy to quit.');
-  if AskAppToQuit and WaitUntilProgramFileFree(Exe, 15000) then
-    Exit;
+  if IsCopyRunningFrom(Exe) then
+  begin
+    Log('Program file in use; asking the running copy to quit.');
+    if AskAppToQuit and WaitUntilProgramFileFree(Exe, 15000) then
+      Exit;
+  end
+  else
+    Log('Program file in use, but no copy runs from it; not signalling the exit event.');
 
   Log('Program file still in use; ending copies running from it.');
   EndCopiesRunningFrom(Exe);
@@ -979,10 +1009,11 @@ begin
   end;
 end;
 
-{ Setup's own SetupLogging copy lives in a temp folder that is gone once the process exits, so it
-  is copied out here to a known, bounded location. The log constant is only meaningful from this
-  step onward, once the log is complete. A brace constant must never appear inside a brace comment:
-  its closing brace ends the comment early and the rest of the line is parsed as code. }
+{ Setup's own SetupLogging copy stays in the temp folder after the process exits, so it is copied
+  out here to a known, bounded location (and removed in DeinitializeSetup). The log constant is only
+  meaningful from this step onward, once the log is complete. A brace constant must never appear
+  inside a brace comment: its closing brace ends the comment early and the rest of the line is
+  parsed as code. }
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   LogFolder, DestFile: String;
@@ -996,17 +1027,36 @@ begin
       DestFile := AddBackslash(LogFolder) + 'setup-' +
         GetDateTimeString('yyyymmdd-hhnnss', #0, #0) + '.log';
       if CopyFile(ExpandConstant('{log}'), DestFile, False) then
+      begin
+        LogCopiedOut := True;
         PruneOldLogs(LogFolder, 5);
+      end;
     end;
   end;
 end;
 
-{ Uninstalling while the app runs blocks on files that cannot be deleted, and a silent uninstall
-  has nobody to ask - so it is closed first, always (see FreeProgramFile). }
-function InitializeUninstall: Boolean;
+{ Setup keeps its log file open until the process ends, so a hidden PowerShell removes it afterwards:
+  it retries until the file lets go (or gives up after a minute). Only a log that was copied out
+  goes, and the log of a portable run (which keeps none); a failed setup leaves its log in place for
+  diagnosis. }
+procedure DeinitializeSetup;
+var
+  ResultCode: Integer;
+  LogFile, Script: String;
 begin
-  Result := True;
-  FreeProgramFile(ExpandConstant('{app}\{#AppExeName}'));
+  if not (LogCopiedOut or IsPortableMode) then
+    Exit;
+  LogFile := ExpandConstant('{log}');
+  if (LogFile = '') or not FileExists(LogFile) then
+    Exit;
+  Script :=
+    '$p = ''' + PsQuote(LogFile) + '''; ' +
+    'for ($i = 0; $i -lt 120; $i++) { ' +
+    'if (-not (Test-Path -LiteralPath $p)) { break }; ' +
+    'try { Remove-Item -LiteralPath $p -Force -ErrorAction Stop; break } catch { Start-Sleep -Milliseconds 500 } }';
+  Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+       '-NoProfile -NonInteractive -Command "' + Script + '"', '',
+       SW_HIDE, ewNoWait, ResultCode);
 end;
 
 const
@@ -1224,7 +1274,7 @@ begin
   if Length(Rest) = 15 then
     Result := True
   else
-    Result := (Rest[16] = '-') and ConsistsOf(Copy(Rest, 17, 3), '0123456789', 1, 3);
+    Result := (Length(Rest) <= 19) and (Rest[16] = '-') and ConsistsOf(Copy(Rest, 17, 3), '0123456789', 1, 3);
 end;
 
 { Empties a sub-folder of what the app wrote there, then removes it if nothing else is left in it. }
@@ -1332,6 +1382,13 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   DataDir, LocalDir, MovedDir, SecondDir: String;
 begin
+  { Uninstalling while the app runs blocks on files that cannot be deleted, and a silent uninstall
+    has nobody to ask - so the app is closed first, always (see FreeProgramFile). This step comes
+    after the confirmation question: answering No must leave the running app alone. A copy that
+    cannot be closed is logged; the uninstaller then handles the locked file itself. }
+  if CurUninstallStep = usUninstall then
+    if not FreeProgramFile(ExpandConstant('{app}\{#AppExeName}')) then
+      Log('The running copy could not be closed before the uninstall.');
   if (CurUninstallStep = usPostUninstall) and not UninstallSilent then
   begin
     DataDir := ExpandConstant('{userappdata}\{#AppName}');
