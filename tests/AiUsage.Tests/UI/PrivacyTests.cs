@@ -159,12 +159,7 @@ public class PrivacyTests
         {
             foreach (var line in File.ReadAllLines(file))
             {
-                if (!line.Contains("Log(", StringComparison.Ordinal)
-                    && !line.Contains("LogInfo(", StringComparison.Ordinal)
-                    && !line.Contains("LogError(", StringComparison.Ordinal))
-                    continue;
-
-                if (line.Contains("AccountLabel", StringComparison.Ordinal) || line.Contains("AccountText", StringComparison.Ordinal))
+                if (IsAccountLabelLogLine(line))
                     offenders.Add($"{Path.GetFileName(file)}: {line.Trim()}");
             }
         }
@@ -172,13 +167,22 @@ public class PrivacyTests
         Assert.True(offenders.Count == 0, "Log call(s) referencing the account label:\n" + string.Join('\n', offenders));
     }
 
+    private static bool IsAccountLabelLogLine(string line) =>
+        (line.Contains("Log(", StringComparison.Ordinal)
+            || line.Contains("LogInfo(", StringComparison.Ordinal)
+            || line.Contains("LogError(", StringComparison.Ordinal))
+        && (line.Contains("AccountLabel", StringComparison.Ordinal) || line.Contains("AccountText", StringComparison.Ordinal));
+
     [Fact]
     public void AccountLabelLogGuard_fires_on_a_planted_log_call_naming_the_account_label()
     {
         const string planted = "_logService.LogInfo($\"signed in as {snapshot.AccountLabel}\");";
+        const string plain = "_logService.LogInfo(\"signed in\");";
 
-        Assert.Contains("AccountLabel", planted, StringComparison.Ordinal);
-        Assert.Contains("LogInfo(", planted, StringComparison.Ordinal);
+        Assert.True(IsAccountLabelLogLine(planted));
+        Assert.True(IsAccountLabelLogLine("_log.LogError($\"{tile.AccountText}\");"));
+        Assert.False(IsAccountLabelLogLine(plain));
+        Assert.False(IsAccountLabelLogLine("var label = snapshot.AccountLabel;"));
     }
 
     private static string FindAppSourceRoot()
