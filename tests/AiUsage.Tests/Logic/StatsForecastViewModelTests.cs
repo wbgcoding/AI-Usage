@@ -360,7 +360,7 @@ public class StatsForecastViewModelTests
             Assert.Equal("Claude Max", provider.ButtonName);
             // The day and month names follow the UI language; their order follows the regional format (here the machine's).
             Assert.StartsWith("Until ", provider.OldUntilText);
-            Assert.Contains("Saturday", provider.OldUntilText);
+            Assert.Contains(new DateTime(year, 11, 7).ToString("dddd", Loc.DisplayCulture), provider.OldUntilText);
             Assert.Contains("November", provider.OldUntilText);
             Assert.DoesNotContain(year.ToString(CultureInfo.InvariantCulture), provider.OldUntilText);
             Assert.Equal(
