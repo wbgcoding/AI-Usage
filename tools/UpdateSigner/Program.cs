@@ -101,20 +101,69 @@ internal static class Program
 
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var publicKey = Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
+
+        // The source keeps its old content until the private key is on disk: when that fails, the old
+        // file (or its absence) is put back, so the source never holds a public key without its private half.
+        byte[]? previousSource = null;
         if (publicKeyCsPath is not null)
+        {
+            if (File.Exists(publicKeyCsPath))
+                previousSource = File.ReadAllBytes(publicKeyCsPath);
             File.WriteAllText(publicKeyCsPath, PublicKeySource(publicKey));
+        }
 
-        var directory = Path.GetDirectoryName(Path.GetFullPath(keyPath));
-        if (!string.IsNullOrEmpty(directory))
-            Directory.CreateDirectory(directory);
+        var privateFileCreated = false;
+        try
+        {
+            var directory = Path.GetDirectoryName(Path.GetFullPath(keyPath));
+            if (!string.IsNullOrEmpty(directory))
+                Directory.CreateDirectory(directory);
 
-        // CreateNew: fails if another process made the file in the meantime, instead of replacing it.
-        using (var stream = CreatePrivateFile(keyPath))
-        using (var writer = new StreamWriter(stream))
+            // CreateNew: fails if another process made the file in the meantime, instead of replacing it.
+            using var stream = CreatePrivateFile(keyPath);
+            privateFileCreated = true;
+            using var writer = new StreamWriter(stream);
             writer.Write(key.ExportPkcs8PrivateKeyPem());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or ArgumentException or NotSupportedException)
+        {
+            Console.Error.WriteLine($"UpdateSigner: the private key could not be written ({ex.Message}); no key was made.");
+            if (privateFileCreated)
+                TryDelete(keyPath);
+            if (publicKeyCsPath is not null)
+                RestoreSource(publicKeyCsPath, previousSource);
+            return 1;
+        }
 
         Console.WriteLine(publicKey);
         return 0;
+    }
+
+    private static void RestoreSource(string path, byte[]? previous)
+    {
+        try
+        {
+            if (previous is null)
+                File.Delete(path);
+            else
+                File.WriteAllBytes(path, previous);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"UpdateSigner: {path} could not be restored ({ex.Message}); check it by hand.");
+        }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"UpdateSigner: {path} could not be removed ({ex.Message}).");
+        }
     }
 
     /// <summary>Creates the key file so that only the current user and SYSTEM can open it. On Windows

@@ -115,6 +115,30 @@ public class UpdateSignerToolTests
         Assert.True(File.Exists(keyPath));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void KeygenThatCannotWriteThePrivateKeyPutsTheOldPublicKeyFileBack(bool sourceExisted)
+    {
+        var folder = TestPaths.CreateDirectory("signer-restore");
+        // The key folder would have to sit below a plain file, so it can never be created.
+        var blocker = Path.Combine(folder, "blocker");
+        File.WriteAllText(blocker, "not a folder");
+        var keyPath = Path.Combine(blocker, "keys", "k.pem");
+        var csPath = Path.Combine(folder, "UpdatePublicKey.cs");
+        const string old = "// old public key source\r\n";
+        if (sourceExisted)
+            File.WriteAllText(csPath, old);
+
+        var failed = Run($"keygen --key \"{keyPath}\" --out-cs \"{csPath}\"");
+
+        Assert.Equal(1, failed.ExitCode);
+        Assert.False(File.Exists(keyPath));
+        Assert.Equal(sourceExisted, File.Exists(csPath));
+        if (sourceExisted)
+            Assert.Equal(old, File.ReadAllText(csPath));
+    }
+
     [Fact]
     public void KeygenGivesOnlyTheCurrentUserAndSystemAccessToTheKey()
     {
