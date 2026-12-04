@@ -237,6 +237,7 @@ public class StatsLimitsAggregatorTests
     }
 }
 
+[Collection(SharedStateTestsCollection.Name)]
 [Trait("Layer", "Logic")]
 public class StatsViewModelLimitsTests
 {
