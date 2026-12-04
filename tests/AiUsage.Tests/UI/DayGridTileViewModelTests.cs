@@ -89,14 +89,15 @@ public class DayGridTileViewModelTests
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("daygrid-tile-total-span");
         var store = new StatsStore(dataDir);
-        var today = DateOnly.FromDateTime(DateTime.Now);
+        // Fixed clock: on the real clock the year-start record lies inside the 7-day strip on January 1-7.
+        var today = new DateOnly(2026, 10, 2);
         var yearStart = new DateOnly(today.Year, 1, 1);
         store.AddDelta([
             new StatsRecord("codex", yearStart, "modelA", "projA", 5000, 0, 0, 0),
             new StatsRecord("codex", today, "modelA", "projA", 100, 0, 0, 0),
         ]);
 
-        var tile = new DayGridTileViewModel(store) { Density = TileDensity.Mini };
+        var tile = new DayGridTileViewModel(store, () => today) { Density = TileDensity.Mini };
         await tile.RefreshAsync();
 
         // Mini shows only the most recent days - the year-start record from months earlier must
