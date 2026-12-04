@@ -1179,7 +1179,8 @@ public class StatsAggregatorTests
     [Fact]
     public void SessionsInRange_filters_by_the_start_day_and_lists_the_largest_first()
     {
-        var noon = new DateTimeOffset(2026, 3, 10, 12, 0, 0, TimeSpan.Zero);
+        // Local noon: the filter works on the local start day, and +2 h must stay on that day in every zone.
+        var noon = new DateTimeOffset(new DateTime(2026, 3, 10, 12, 0, 0, DateTimeKind.Local));
         var startDay = DateOnly.FromDateTime(noon.ToLocalTime().DateTime);
         var sessions = new[]
         {

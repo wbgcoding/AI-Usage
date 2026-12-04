@@ -63,12 +63,18 @@ public class SettingsStoreIniTests : IDisposable
     }
 
     [Fact]
-    public void Load_preserves_the_folder_path_in_a_Windows_1252_ini()
+    public void Load_preserves_the_folder_path_in_an_ini_in_the_system_code_page()
     {
         var directory = TempDirectory();
         const string folder = @"D:\Größe";
-        var windows1252 = CodePagesEncodingProvider.Instance.GetEncoding(1252)!;
-        File.WriteAllBytes(IniPath(directory), windows1252.GetBytes($"[stats]\r\nshared_folder = {folder}\r\n"));
+        // The loader reads a non-UTF-8 ini with the OS ANSI code page, so the file is written with it too.
+        var ansi = CodePagesEncodingProvider.Instance.GetEncoding(0)
+            ?? CodePagesEncodingProvider.Instance.GetEncoding(1252)!;
+        // A system code page that cannot hold the folder name (for example Japanese) has nothing to preserve here.
+        if (ansi.GetString(ansi.GetBytes(folder)) != folder)
+            return;
+
+        File.WriteAllBytes(IniPath(directory), ansi.GetBytes($"[stats]\r\nshared_folder = {folder}\r\n"));
 
         using var store = new SettingsStore(directory);
         Assert.Equal(folder, store.Load().SharedFolder);
@@ -107,6 +113,25 @@ public class SettingsStoreIniTests : IDisposable
 
         Assert.Equal("Light", loaded.Theme);
         Assert.Contains("theme = System", File.ReadAllText(IniPath(directory)));
+    }
+
+    [Fact]
+    public void A_json_with_a_null_ini_hash_loads_and_counts_like_one_without_a_hash()
+    {
+        var directory = TempDirectory();
+        using (var store = new SettingsStore(directory))
+            store.SaveNow(new AppSettings());
+        WriteEdit(directory, text => text.Replace("theme = System", "theme = Dark"));
+        var json = JsonPath(directory);
+        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(json))!.AsObject();
+        node["iniHash"] = null;
+        File.WriteAllText(json, node.ToJsonString());
+        File.SetLastWriteTimeUtc(IniPath(directory), DateTime.UtcNow.AddMinutes(5));
+
+        using var reloadStore = new SettingsStore(directory);
+        var loaded = reloadStore.Load();
+
+        Assert.Equal("Dark", loaded.Theme);
     }
 
     [Fact]

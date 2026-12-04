@@ -204,7 +204,7 @@ public sealed partial class SettingsStore
             return;
         }
 
-        if (settings.IniHash.Length == 0 && !iniIsCurrent)
+        if (string.IsNullOrEmpty(settings.IniHash) && !iniIsCurrent)
             return;
 
         LastIniErrors = SettingsIni.Parse(Decode(bytes), settings);

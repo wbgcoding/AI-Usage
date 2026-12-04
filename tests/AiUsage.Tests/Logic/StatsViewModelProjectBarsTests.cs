@@ -14,7 +14,7 @@ public class StatsViewModelProjectBarsTests
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-project-bars");
         var store = new StatsStore(dataDir);
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = DateOnly.FromDateTime(DateTime.Now);
         store.AddDelta([.. projects.Select((project, index) =>
             new StatsRecord("claude", today, "claude-sonnet-4-5", project, 1000 - index, 0, 0, 0))]);
         var viewModel = new StatsViewModel(store);

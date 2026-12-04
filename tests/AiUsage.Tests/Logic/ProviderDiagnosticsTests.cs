@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AiUsage.Providers;
 using AiUsage.Services;
 
@@ -52,8 +53,16 @@ public class ProviderDiagnosticsTests
         foreach (var line in lines)
         {
             Assert.DoesNotContain(profile, line, StringComparison.OrdinalIgnoreCase);
+            // The sanitizer replaces the account name as a whole word only and leaves "<user>" behind,
+            // so check it the same way: an account named "user" or "test" sits inside the placeholder
+            // or an ordinary word of the line without being a leak.
             if (userName.Length > 2)
-                Assert.DoesNotContain(userName, line, StringComparison.OrdinalIgnoreCase);
+                Assert.False(
+                    Regex.IsMatch(
+                        line.Replace("<user>", "", StringComparison.Ordinal),
+                        $@"(?<![\p{{L}}\p{{N}}_]){Regex.Escape(userName)}(?![\p{{L}}\p{{N}}_])",
+                        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+                    $"The user name leaks into: {line}");
         }
     }
 
