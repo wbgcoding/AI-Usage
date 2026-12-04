@@ -40,6 +40,7 @@ public class CjkFontFallbackTests
 }
 
 [Trait("Layer", "UI")]
+[Collection(SharedStateTestsCollection.Name)]
 public class ThemeFontWiringTests
 {
     [Fact]
