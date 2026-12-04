@@ -200,8 +200,24 @@ public class LocalizationParityTests
         @"(?<![A-Za-z])(Content|Text|Header|ToolTip|Title|AutomationProperties\.Name|AutomationProperties\.HelpText)\s*=\s*""([^""]*)""",
         RegexOptions.Compiled);
 
-    // Text between two tags: <TextBlock>Hello</TextBlock>.
-    private static readonly Regex XamlElementContent = new(@">([^<>]*)<", RegexOptions.Compiled);
+    // Text between the tags of a text-bearing element: <TextBlock>Hello</TextBlock>. Only elements that
+    // show their content count: theme font families and icon geometry are element text too.
+    private static readonly Regex XamlElementContent = new(
+        @"<(?:\w+:)?(?:TextBlock|Run|Label|Button|CheckBox|RadioButton|MenuItem|Hyperlink|ToolTip|Span|Bold|Italic)\b[^>]*(?<!/)>([^<>]*)<",
+        RegexOptions.Compiled);
+
+    // The visible element texts of a XAML document that are neither markup extensions, nor letter-free,
+    // nor a disclosed literal.
+    private static IEnumerable<string> UnlocalizedElementTexts(string xaml)
+    {
+        foreach (Match match in XamlElementContent.Matches(xaml))
+        {
+            var value = match.Groups[1].Value.Trim();
+            if (value.StartsWith('{') || !ContainsLetters(value) || AllowedXamlLiterals.Contains(value))
+                continue;
+            yield return value;
+        }
+    }
 
     private static readonly Regex XamlComment = new(@"<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
 
@@ -221,6 +237,9 @@ public class LocalizationParityTests
                     continue;
                 offenders.Add($"{Path.GetFileName(file)}: {match.Groups[1].Value}=\"{value}\"");
             }
+
+            foreach (var value in UnlocalizedElementTexts(text))
+                offenders.Add($"{Path.GetFileName(file)}: element text \"{value}\"");
         }
 
         Assert.True(offenders.Count == 0, "Unlocalized XAML text found:\n" + string.Join("\n", offenders));
@@ -262,7 +281,7 @@ public class LocalizationParityTests
     [InlineData("<TextBlock>Hello there</TextBlock>")]
     public void TheXamlScanSeesAccessibleNamesAndElementText(string xaml)
     {
-        Assert.True(XamlAttribute.IsMatch(xaml) || XamlElementContent.Matches(xaml).Any(m => ContainsLetters(m.Groups[1].Value)));
+        Assert.True(XamlAttribute.IsMatch(xaml) || UnlocalizedElementTexts(xaml).Any());
     }
 
     [Theory]
