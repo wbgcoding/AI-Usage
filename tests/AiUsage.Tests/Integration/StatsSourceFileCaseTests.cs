@@ -80,6 +80,22 @@ public class StatsSourceFileCaseTests
     }
 
     [Fact]
+    public void A_lookup_ignores_the_case_of_a_non_ascii_letter_like_the_snapshot_does()
+    {
+        using var dataDir = TestPaths.CreateDisposableDirectory("stats-case-umlaut");
+        var store = new StatsStore(dataDir);
+        store.SetSourceFile(new StatsSourceFileState(@"C:\Sessions\Jürgen\Ä\a.jsonl", "codex", 100, 100, DateTime.UtcNow));
+
+        Assert.True(store.TryGetSourceFile(@"c:\sessions\jÜrgen\ä\A.JSONL", out var found));
+        Assert.NotNull(found);
+        Assert.Equal(100, found!.Offset);
+        Assert.Equal(@"C:\Sessions\Jürgen\Ä\a.jsonl", found.Path);
+        Assert.True(store.TryLoadSourceFiles(out var all));
+        Assert.True(all.ContainsKey(@"c:\sessions\jÜrgen\ä\A.JSONL"));
+        Assert.Null(store.GetSourceFile(@"C:\Sessions\Jürgen\Ö\a.jsonl"));
+    }
+
+    [Fact]
     public void Two_rows_that_differ_only_by_case_load_as_the_one_with_the_larger_offset()
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-case-twins");
