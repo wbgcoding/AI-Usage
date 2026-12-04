@@ -33,8 +33,10 @@ public class WindowSourceTests
             }
         });
         worker.SetApartmentState(ApartmentState.STA);
+        worker.IsBackground = true;
         worker.Start();
-        worker.Join();
+        if (!worker.Join(TimeSpan.FromSeconds(30)))
+            throw new TimeoutException("window source worker did not finish");
 
         Assert.Null(failure);
         Assert.NotEqual(IntPtr.Zero, handle);
@@ -51,8 +53,10 @@ public class WindowSourceTests
             seen = WindowChromeNative.SourceOf(new Window());
         });
         worker.SetApartmentState(ApartmentState.STA);
+        worker.IsBackground = true;
         worker.Start();
-        worker.Join();
+        if (!worker.Join(TimeSpan.FromSeconds(30)))
+            throw new TimeoutException("window source worker did not finish");
 
         Assert.Null(seen);
     }
