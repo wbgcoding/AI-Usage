@@ -70,6 +70,7 @@ public sealed class SharedFolderSync : IDisposable
     private bool _writeAgain;
     private DateTimeOffset _lastImport = DateTimeOffset.MinValue;
     private string? _lastFailure;
+    private int _watchVersion;
     private bool _disposed;
 
     public SharedFolderSync(AppSettings settings, Action save, StatsStore store, string dataDirectory, LogService? log = null)
@@ -80,6 +81,7 @@ public sealed class SharedFolderSync : IDisposable
         _dataDirectory = dataDirectory;
         _log = log;
         _dispatcher = Dispatcher.CurrentDispatcher;
+        WatcherSource = OpenWatcher;
         _checkTimer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = CheckInterval };
         _checkTimer.Tick += (_, _) =>
         {
@@ -128,16 +130,51 @@ public sealed class SharedFolderSync : IDisposable
         _changeTimer.Start();
     }
 
+    /// <summary>Opens the change watcher of a folder; null when there is none (the folder is not there,
+    /// or it refuses change notices). Runs on a pool thread, see <see cref="Watch"/>; a test replaces it.</summary>
+    internal Func<string, FileSystemWatcher?> WatcherSource { get; set; }
+
+    /// <summary>True while a change watcher is attached.</summary>
+    internal bool IsWatching => _watcher is not null;
+
+    // Both the existence check and the watcher setup go to the folder, and an offline network share
+    // answers only after the SMB timeout: neither may run on the UI thread, which this is called on at
+    // start and whenever the settings change the folder. The watcher is attached when the work returns;
+    // until then the periodic check covers the folder, and a newer call or Dispose discards a late one.
     private void Watch(string folder)
     {
         _watcher?.Dispose();
         _watcher = null;
-        if (folder.Length == 0 || !Directory.Exists(folder))
+        var version = ++_watchVersion;
+        if (folder.Length == 0)
             return;
 
+        var source = WatcherSource;
+        Task.Run(() => source(folder)).ContinueWith(
+            task => _dispatcher.BeginInvoke(() => AttachWatcher(version, task.Result)),
+            CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+    }
+
+    private void AttachWatcher(int version, FileSystemWatcher? watcher)
+    {
+        if (_disposed || version != _watchVersion)
+        {
+            watcher?.Dispose();
+            return;
+        }
+
+        _watcher = watcher;
+    }
+
+    private FileSystemWatcher? OpenWatcher(string folder)
+    {
+        if (!Directory.Exists(folder))
+            return null;
+
+        FileSystemWatcher? watcher = null;
         try
         {
-            var watcher = new FileSystemWatcher(folder, FilePrefix + "*" + FileExtension)
+            watcher = new FileSystemWatcher(folder, FilePrefix + "*" + FileExtension)
             {
                 NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size,
                 IncludeSubdirectories = false,
@@ -146,11 +183,13 @@ public sealed class SharedFolderSync : IDisposable
             watcher.Changed += OnFolderChanged;
             watcher.Renamed += OnFolderChanged;
             watcher.EnableRaisingEvents = true;
-            _watcher = watcher;
+            return watcher;
         }
         catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException or PlatformNotSupportedException)
         {
             // No change notices (a network drive may refuse them): the six-hour check still reads the folder.
+            watcher?.Dispose();
+            return null;
         }
     }
 
