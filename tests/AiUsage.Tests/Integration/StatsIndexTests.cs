@@ -2344,7 +2344,11 @@ public class StatsIndexTests
     [Fact]
     public void Stale_restore_leftovers_are_removed_and_a_fresh_one_stays()
     {
+        using var seedDir = TestPaths.CreateDisposableDirectory("stats-restore-stale-seed");
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-restore-stale");
+        // An index is in place: a missing one would leave a waiting copy for the next open to adopt.
+        SeedIndex(seedDir, "file-a");
+        File.Copy(Path.Combine(seedDir, "stats.db"), Path.Combine(dataDir, "stats.db"));
         var stale = Path.Combine(dataDir, "stats.db.restore-old.tmp");
         var staleJournal = stale + "-journal";
         var fresh = Path.Combine(dataDir, "stats.db.restore-live.tmp");
@@ -2384,6 +2388,39 @@ public class StatsIndexTests
 
         Assert.Equal(3, calls);
         Assert.DoesNotContain(logged, line => line.Contains("restored from", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_restore_whose_move_failed_is_completed_by_the_next_open_instead_of_starting_an_empty_index()
+    {
+        using var seedDir = TestPaths.CreateDisposableDirectory("stats-restore-kept-seed");
+        using var dataDir = TestPaths.CreateDisposableDirectory("stats-restore-kept");
+        SeedTwoWeeklyCopies(seedDir, dataDir);
+        var dbPath = Path.Combine(dataDir, "stats.db");
+        WriteGarbage(dbPath);
+        var calls = 0;
+        var logged = new List<string>();
+        var store = new StatsStore(dataDir, logError: logged.Add)
+        {
+            BeforeRestoreMove = () =>
+            {
+                calls++;
+                throw new IOException("busy");
+            },
+        };
+
+        // Every attempt of this start fails: the damaged index is set aside and the copy is kept.
+        Assert.False(store.TryLoadSourceFiles(out _));
+
+        Assert.Equal(3, calls);
+        Assert.False(File.Exists(dbPath));
+        Assert.Single(Directory.GetFiles(dataDir, "stats.db.restore-*.tmp"));
+        Assert.Contains(logged, line => line.Contains("tried again at the next open", StringComparison.Ordinal));
+
+        // The next open finds the move free and puts the copy's rows in place.
+        Assert.True(new StatsStore(dataDir).TryLoadSourceFiles(out var states));
+        Assert.Equal(["file-a", "file-b"], states.Keys.Order());
+        Assert.Empty(Directory.GetFiles(dataDir, "stats.db.restore-*.tmp"));
     }
 
     [Fact]
