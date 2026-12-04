@@ -118,6 +118,7 @@ public partial class SettingsViewModelTests : IDisposable
     {
         vm.HistorySizeLoadTask.GetAwaiter().GetResult();
         vm.ImportedPcsLoadTask.GetAwaiter().GetResult();
+        vm.StatsIndexInfoLoadTask.GetAwaiter().GetResult();
         var changed = new List<string?>();
         vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
         return changed;
@@ -183,8 +184,7 @@ public partial class SettingsViewModelTests : IDisposable
     public void PickingATheme_updates_the_Mica_option_visibility_live()
     {
         var (vm, _) = Build();
-        var changed = new List<string?>();
-        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        var changed = RecordChanges(vm);
 
         vm.SetThemeCommand.Execute(AppTheme.Dark);
 
