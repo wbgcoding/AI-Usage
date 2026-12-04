@@ -8,9 +8,9 @@ namespace AiUsage.Tests;
 public class PlanPriceListTests
 {
     [Theory]
-    [InlineData("claude", "Pro", 20, "USD")]
-    [InlineData("claude", "Max", 100, "USD")]
-    [InlineData("claude", "Ultra", 200, "USD")]
+    [InlineData("claude", "Pro", 21.42, "EUR")]
+    [InlineData("claude", "Max", 107.10, "EUR")]
+    [InlineData("claude", "Ultra", 214.20, "EUR")]
     [InlineData("codex", "Plus", 20, "USD")]
     [InlineData("codex", "Business", 25, "USD")]
     [InlineData("codex", "Team", 25, "USD")]
@@ -37,7 +37,7 @@ public class PlanPriceListTests
     [Fact]
     public void The_lookup_ignores_case_and_the_account_suffix_of_the_provider()
     {
-        Assert.Equal(100, PlanPriceList.Find("claude#2", "MAX")!.Amount);
+        Assert.Equal(107.10, PlanPriceList.Find("claude#2", "MAX")!.Amount);
         Assert.Equal(20, PlanPriceList.Find("CODEX", "PLUS")!.Amount);
     }
 
@@ -63,7 +63,7 @@ public class PlanPriceListTests
         Assert.Equal(21.99 / 1.19, pro.Net, 9);
         Assert.Equal(21.99 / 1.19 * 1.2, pro.NetUsd(1.2)!.Value, 9);
         Assert.Null(pro.NetUsd(null));
-        Assert.Equal(100, PlanPriceList.Find("claude", "max")!.NetUsd(null));
+        Assert.Equal(20, PlanPriceList.Find("codex", "plus")!.NetUsd(null));
     }
 }
 
@@ -255,7 +255,7 @@ public class StatsPlanForecastTests
 
         // $0.6 per full week x 30.44 / 7 days.
         Assert.Equal(0.6 * 30.44 / 7, forecast.MonthlyApiUsd!.Value, 9);
-        Assert.Equal(20, forecast.PlanPrices!.Sum(price => price.Net));
+        Assert.Equal(18, forecast.PlanPrices!.Sum(price => price.Net), 9);
     }
 
     [Fact]
@@ -268,7 +268,7 @@ public class StatsPlanForecastTests
 
         Assert.Equal(2, forecast.AccountCount);
         Assert.Equal(["Max", "Pro"], forecast.Plans);
-        Assert.Equal(120, forecast.PlanPrices!.Sum(price => price.Net));
+        Assert.Equal(108, forecast.PlanPrices!.Sum(price => price.Net), 9);
         // 30 000 tokens over 15 % of summed delta = 2000 per percent of one account.
         Assert.Equal(2000, forecast.Weekly!.Result.TotalPerPercent);
         Assert.Equal(2 * 0.6 * 30.44 / 7, forecast.MonthlyApiUsd!.Value, 9);
@@ -283,7 +283,7 @@ public class StatsPlanForecastTests
         var forecast = StatsPlanForecast.Build("claude", [one, two], Records(30), Price, DateTimeOffset.Now, TimeZoneInfo.Local)!;
 
         Assert.Equal(["Pro"], forecast.Plans);
-        Assert.Equal(40, forecast.PlanPrices!.Sum(price => price.Net));
+        Assert.Equal(36, forecast.PlanPrices!.Sum(price => price.Net), 9);
     }
 
     [Fact]
@@ -326,8 +326,8 @@ public class StatsPlanForecastTests
         Assert.Equal(["Max"], max.Plans);
         Assert.Equal("claude|Max", max.Key);
         Assert.Equal("claude|Ultra", ultra.Key);
-        Assert.Equal(100, max.PlanPrices!.Sum(price => price.Net));
-        Assert.Equal(200, ultra.PlanPrices!.Sum(price => price.Net));
+        Assert.Equal(90, max.PlanPrices!.Sum(price => price.Net), 9);
+        Assert.Equal(180, ultra.PlanPrices!.Sum(price => price.Net), 9);
         Assert.Equal(new DateTimeOffset(Start).AddHours(30), max.LastReading);
         Assert.Equal(new DateTimeOffset(Start).AddHours(60), ultra.LastReading);
     }

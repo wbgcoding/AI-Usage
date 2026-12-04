@@ -29,14 +29,14 @@ public static class PlanPriceList
     internal const string ChatGptPlusSource = "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus";
     internal const string ChatGptBusinessSource = "https://help.openai.com/en/articles/8792828-what-is-chatgpt-business";
     internal const string GeminiSource = "https://gemini.google/subscriptions/";
-    private static readonly DateOnly Checked = new(2026, 11, 21);
+    private static readonly DateOnly Checked = new(2026, 12, 4);
 
     private static readonly Dictionary<(string Provider, string Plan), PlanPrice> Prices = new()
     {
-        // Anthropic shows dollar prices without tax.
-        [("claude", "pro")] = new("Pro", 20, "USD", false, ClaudeSource, Checked),
-        [("claude", "max")] = new("Max", 100, "USD", false, ClaudeSource, Checked),
-        [("claude", "ultra")] = new("Ultra", 200, "USD", false, ClaudeSource, Checked),
+        // Anthropic shows German visitors euro prices with VAT, billed monthly.
+        [("claude", "pro")] = new("Pro", 21.42, "EUR", true, ClaudeSource, Checked),
+        [("claude", "max")] = new("Max", 107.10, "EUR", true, ClaudeSource, Checked),
+        [("claude", "ultra")] = new("Ultra", 214.20, "EUR", true, ClaudeSource, Checked),
         [("codex", "plus")] = new("Plus", 20, "USD", false, ChatGptPlusSource, Checked),
         // Per seat with monthly billing.
         [("codex", "business")] = new("Business", 25, "USD", false, ChatGptBusinessSource, Checked),
