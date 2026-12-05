@@ -162,8 +162,9 @@ public sealed partial class SettingsViewModel
         {
             StatsFolderImportResult = LocalizationService.Instance["Settings.Stats.ImportFolderDeferred"];
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
+            // The indexer already logged the cause; a failed read must not end the app.
             StatsFolderImportResult = LocalizationService.Instance["Settings.Stats.ImportFolderFailed"];
         }
         finally

@@ -104,7 +104,7 @@ public class StatsExtraFoldersTests
         };
 
         for (var run = 0; run < 3; run++)
-            RunWalk(service);
+            service.RunWalk();
 
         Assert.Equal(150L, Total(store));
         Assert.Equal(1, MissingFolderLines(log));
@@ -145,7 +145,7 @@ public class StatsExtraFoldersTests
         Write(importRoot, "sess-2.jsonl", Line("2026-01-02T10:00:00Z", "m2", 200, 70, "sess-2"));
         var store = new StatsStore(dataDir);
         using var service = new StatsIndexerService(store, () => new StatsIndexer(store, claudeRoot, codexRoot));
-        RunWalk(service);
+        service.RunWalk();
         Assert.Equal(150L, Total(store));
 
         var (read, added) = await service.IndexFolderOnceAsync(importRoot);
@@ -231,6 +231,19 @@ public class StatsExtraFoldersTests
         Assert.Equal(0, folderReads);
     }
 
+    [Fact]
+    public async Task A_folder_import_that_cannot_read_the_folder_fails_instead_of_reporting_nothing_added()
+    {
+        using var service = StatsIndexerService.ForTest(
+            _ => { },
+            (_, _) => throw new IOException("the folder went away"));
+
+        var failure = await Assert.ThrowsAsync<IOException>(() => service.IndexFolderOnceAsync(@"C:\any"));
+
+        Assert.Equal("the folder went away", failure.Message);
+        Assert.False(service.IsRunning);
+    }
+
     private static void OfferSessionPass(string dbPath)
     {
         using var connection = new Microsoft.Data.Sqlite.SqliteConnection(
@@ -239,16 +252,6 @@ public class StatsExtraFoldersTests
         using var command = connection.CreateCommand();
         command.CommandText = "DELETE FROM session; DELETE FROM session_model; DELETE FROM meta WHERE key = 'sessions_backfilled';";
         command.ExecuteNonQuery();
-    }
-
-    private static void RunWalk(StatsIndexerService service)
-    {
-        // The run slot is taken before StartInBackground returns, so it is free again exactly when the walk is over.
-        service.StartInBackground();
-        var deadline = DateTime.UtcNow.AddSeconds(15);
-        while (service.IsRunning && DateTime.UtcNow < deadline)
-            Thread.Sleep(10);
-        Assert.False(service.IsRunning);
     }
 
     [Fact]
@@ -262,12 +265,12 @@ public class StatsExtraFoldersTests
         Write(importRoot, "sess-2.jsonl", Line("2026-01-02T10:00:00Z", "m2", 200, 70, "sess-2"));
         var store = new StatsStore(dataDir);
         using var service = new StatsIndexerService(store, () => new StatsIndexer(store, claudeRoot, codexRoot));
-        RunWalk(service);
+        service.RunWalk();
         OfferSessionPass(Path.Combine(dataDir, "stats.db"));
 
         using (new FileStream(own, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            RunWalk(service);
+            service.RunWalk();
             Assert.False(store.IsSessionBackfillDone());
             var afterWalk = store.PeekBlockedRuns("sessions");
             Assert.Equal(1, afterWalk);
@@ -291,14 +294,14 @@ public class StatsExtraFoldersTests
         Write(importRoot, "sess-2.jsonl", Line("2026-01-02T10:00:00Z", "m2", 200, 70, "sess-2"));
         var store = new StatsStore(dataDir);
         using var service = new StatsIndexerService(store, () => new StatsIndexer(store, claudeRoot, codexRoot));
-        RunWalk(service);
+        service.RunWalk();
         var before = Total(store);
         OfferSessionPass(Path.Combine(dataDir, "stats.db"));
 
         // The pass has to read the own file again and cannot: it stays open.
         using (new FileStream(own, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            RunWalk(service);
+            service.RunWalk();
             Assert.False(store.IsSessionBackfillDone());
 
             await Assert.ThrowsAsync<FolderImportDeferredException>(() => service.IndexFolderOnceAsync(importRoot));
