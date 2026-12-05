@@ -36,7 +36,7 @@
                                ShowSettings="False" ShowMinimize="False" AllowCollapse="False"
                                CloseRequested="TitleBarControl_CloseRequested"/>
             <StackPanel Margin="{StaticResource Space.Xl}">
-                <!-- Step 1: what to delete. -->
+                <!-- The form: what to delete. -->
                 <StackPanel x:Name="FormPanel" Visibility="{Binding IsForm, Converter={StaticResource BoolToVis}}">
                     <TextBlock x:Name="IntroText" TextWrapping="Wrap" Foreground="{DynamicResource Text.Secondary}"
                                FontSize="{StaticResource Font.Size.Small}"
@@ -149,7 +149,7 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Step 2: the question, in the same window. -->
+                <!-- The confirmation, in the same window. -->
                 <StackPanel x:Name="ConfirmPanel" Visibility="{Binding IsConfirming, Converter={StaticResource BoolToVis}}">
                     <TextBlock x:Name="ConfirmHeading" Style="{StaticResource GroupHeading.First}"
                                Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Title]}"/>
