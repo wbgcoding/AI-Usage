@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.5.4] - unreleased
 
 ### Added
-- The statistics window exports through one "Export…" button: a small dialog picks CSV or JSON (the same rows; JSON has the numbers as numbers and no columns to guess) and what goes into the file: totals and breakdowns, time series, sessions, single records. The file follows the filters set in the window, and the dialog keeps its choices until the app closes.
+- The statistics window exports through one "Export…" button: a small dialog picks CSV or JSON (the same rows; JSON has the numbers as numbers and no columns to guess) and what goes into the file: totals and breakdowns, time series, sessions, single records. The dialog starts with the range and providers set in the window and can change both for the file (a preset or its own from and to day; all providers or any of them); the model and project filters of the window apply too. Format and content stay as chosen until the app closes.
 - Every setting is also in `settings.ini` in the data folder, one line each with a short note above it ("Open settings.ini" in Settings). A change saved in any text editor applies within two seconds; a line the app cannot use is named in a notification and the old value stays.
 - The tray popup lists the providers in the same order as the tiles, also when they are sorted by usage. Settings > Display > Notification area has "Tray popup shows", a list to tick the accounts it lists (all by default); one left out still counts for the tray icon.
 - The tile menu has "Token usage of ..." for Claude, Codex and Gemini, which opens the statistics window for that provider only (the saved provider filter stays as it is), and "Open status page" for every provider that has one, not only after a failed read.
@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In Settings > Providers, "Don't read this provider" and "Use local sources only" sit side by side in one row; in a narrow window or a long translation they stack.
 - Own thresholds name each account with its sign-in, for example "Claude · user@example", so two accounts of one provider read apart. Each account and window can have only one own threshold: the lists offer only what is still free, "+ Add own threshold" picks the next free one and turns off once every account has one for each window.
 - In Settings > Notifications, the switches for a reached limit, a freed limit and a coming reset stand in two columns; quiet hours stays below them.
+- The line under a tile that names a plan change ("Plan changed: Free → Plus") stays for one day instead of a week, or until you hide it.
+- The plan forecast in the statistics window no longer shows a plan you have left when it has too little data for an estimate; a past plan with enough data stays for comparison.
+- The gap between the title bar and the first tile is smaller.
 
 ### Removed
 - The window opacity setting is gone: the widget is always fully opaque. The click-through overlay keeps its own fixed transparency.
@@ -44,6 +47,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Use local sources only" is gone for Claude: its session files on this PC hold no live percentages, so Claude always reads through its signed-in browser session. Codex keeps the switch. A Claude account that had it on is now set to "Don't read this provider", so it starts no web read on its own.
 
 ### Fixed
+- The window shrinks again when a tile gets shorter (a hidden notice, a cleared error): before, the automatic height kept the old, taller window.
+- The warning mark beside a percentage sits at the height of the digits instead of slightly above them.
+- Codex Free's 30-day limit is named "Month" instead of "7 days".
+- After a click on install found an even newer release that could not be installed, the update notice still named the older one.
 - A portable copy whose program file cannot be replaced now says so, instead of reporting a failed download.
 - The welcome window and the About page say where the numbers come from: live limits through the sign-in in the built-in browser (Codex also from its session files, Copilot through the GitHub CLI), token statistics from the files the tools keep on this PC.
 - The number icon in the notification area stays sharp after a change of the display scale: it is drawn again in the size the new scale needs, instead of a blurry enlarged copy of the old one.
