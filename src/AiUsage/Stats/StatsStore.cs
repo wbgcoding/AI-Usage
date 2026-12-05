@@ -653,8 +653,8 @@ public sealed partial class StatsStore
             if (!IsUsable)
                 return null;
 
-            // The attached file is a foreign schema: nothing it declares (views, triggers, functions) may run.
-            Execute(connection, "PRAGMA trusted_schema = OFF");
+            // Open already turned trusted_schema off, so nothing the attached foreign schema declares
+            // (views, triggers, functions) may run.
             using (var attach = connection.CreateCommand())
             {
                 attach.CommandText = "ATTACH DATABASE $path AS imported_source";
@@ -709,7 +709,7 @@ public sealed partial class StatsStore
             }
             finally
             {
-                TryExecute(connection, "DETACH DATABASE imported_source");
+                DetachOrDiscard(connection, "imported_source");
             }
         }
         catch (SqliteException ex) when (ex.SqliteErrorCode is SQLitePCL.raw.SQLITE_BUSY or SQLitePCL.raw.SQLITE_LOCKED)
@@ -935,6 +935,22 @@ public sealed partial class StatsStore
         if (own is not null)
             command.Parameters.AddWithValue("$own", own);
         command.ExecuteNonQuery();
+    }
+
+    /// <summary>Detaches an attached database before the connection goes back to the pool. A detach
+    /// that fails (a transaction a failed rollback left open) would hand the next user of the pooled
+    /// connection a database that is still attached, so then the pool is cleared and this connection
+    /// is closed for good when it is disposed.</summary>
+    internal static void DetachOrDiscard(SqliteConnection connection, string schemaName)
+    {
+        try
+        {
+            Execute(connection, $"DETACH DATABASE {schemaName}");
+        }
+        catch (SqliteException)
+        {
+            SqliteConnection.ClearPool(connection);
+        }
     }
 
     private static void TryExecute(SqliteConnection connection, string sql)
@@ -1734,8 +1750,8 @@ public sealed partial class StatsStore
 
     /// <summary>Test fixture helper: seeds usage rows the way a finished index walk would. Adds every
     /// record's token counts to whatever is already stored under its key - never replaces a row, so
-    /// calling this twice with the same records doubles the totals. The indexer itself writes through
-    /// <see cref="ApplyIndexResult"/>.</summary>
+    /// calling this twice with the same records doubles the totals. Records a trim rule removes are
+    /// dropped as in <see cref="ApplyIndexResult"/>, which is what the indexer writes through.</summary>
     internal void AddDelta(IReadOnlyList<StatsRecord> records)
     {
         if (records.Count == 0)
@@ -1748,7 +1764,7 @@ public sealed partial class StatsStore
                 return;
 
             using var transaction = connection.BeginTransaction();
-            AddDeltaWithinTransaction(connection, transaction, records);
+            AddDeltaWithinTransaction(connection, transaction, WithoutTrimmedRecords(records, LoadOwnTrimRules(connection, transaction)));
             transaction.Commit();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
@@ -2951,27 +2967,27 @@ public sealed partial class StatsStore
         }
     }
 
+    /// <summary>The <c>source_file</c> columns in the order <see cref="ReadSourceFileState"/> reads them.</summary>
+    private const string SourceFileColumns = """
+        path, provider, offset, size, write_time_utc, current_model,
+        cumulative_input_tokens, cumulative_output_tokens, cumulative_cache_creation_tokens, cumulative_cache_read_tokens,
+        current_effort, last_message_key, counted_input, counted_output, counted_cache_creation, counted_cache_read
+        """;
+
     /// <summary>The per-file lookup; matches the <c>source_file_path_nocase</c> index, so a lookup is
     /// a seek and not a scan of every remembered file.</summary>
-    internal const string SourceFileLookupSql = """
-        SELECT path, provider, offset, size, write_time_utc, current_model,
-               cumulative_input_tokens, cumulative_output_tokens, cumulative_cache_creation_tokens, cumulative_cache_read_tokens,
-               current_effort, last_message_key, counted_input, counted_output, counted_cache_creation, counted_cache_read
+    internal const string SourceFileLookupSql = $"""
+        SELECT {SourceFileColumns}
         FROM source_file WHERE path = $path COLLATE NOCASE ORDER BY offset DESC LIMIT 1
         """;
 
     /// <summary>The same lookup by the snapshot's rule (ordinal, ignoring case for every letter);
     /// a scan, so only asked after <see cref="SourceFileLookupSql"/> found nothing for a path with
     /// non-ASCII characters. Needs the <c>path_equals_ignore_case</c> function on the connection.</summary>
-    internal const string SourceFileFoldedLookupSql = """
-        SELECT path, provider, offset, size, write_time_utc, current_model,
-               cumulative_input_tokens, cumulative_output_tokens, cumulative_cache_creation_tokens, cumulative_cache_read_tokens,
-               current_effort, last_message_key, counted_input, counted_output, counted_cache_creation, counted_cache_read
+    internal const string SourceFileFoldedLookupSql = $"""
+        SELECT {SourceFileColumns}
         FROM source_file WHERE path_equals_ignore_case(path, $path) ORDER BY offset DESC LIMIT 1
         """;
-
-    public StatsSourceFileState? GetSourceFile(string path) =>
-        TryGetSourceFile(path, out var state) ? state : null;
 
     /// <summary>False when the index could not be read at all, which is not the same as "no row":
     /// the indexer must then leave the file alone for this walk, because reading it as a new file
@@ -3022,19 +3038,10 @@ public sealed partial class StatsStore
     }
 
     /// <summary>Every remembered source file in one query, keyed by path without regard to case (the
-    /// state itself keeps the path as stored). The indexer
-    /// reads this once per walk instead of opening the database once for each of several thousand
-    /// unchanged session files. Empty when the index cannot be read, so the caller falls back to
-    /// asking per file.</summary>
-    public Dictionary<string, StatsSourceFileState> LoadSourceFiles()
-    {
-        TryLoadSourceFiles(out var states);
-        return states;
-    }
-
-    /// <summary>The same snapshot, saying whether it could be read: false when the index is locked,
-    /// unreadable or from a newer build - an empty result is then a failed read, not an index without
-    /// files, which a one-time pass must never mistake for "nothing to do".</summary>
+    /// state itself keeps the path as stored). The indexer reads this once per walk instead of opening
+    /// the database once for each of several thousand unchanged session files. False when the index
+    /// is locked, unreadable or from a newer build - an empty result is then a failed read, not an
+    /// index without files, which a one-time pass must never mistake for "nothing to do".</summary>
     public bool TryLoadSourceFiles(out Dictionary<string, StatsSourceFileState> states)
     {
         states = new Dictionary<string, StatsSourceFileState>(StringComparer.OrdinalIgnoreCase);
@@ -3045,12 +3052,7 @@ public sealed partial class StatsStore
                 return false;
 
             using var command = connection.CreateCommand();
-            command.CommandText = """
-                SELECT path, provider, offset, size, write_time_utc, current_model,
-                       cumulative_input_tokens, cumulative_output_tokens, cumulative_cache_creation_tokens, cumulative_cache_read_tokens,
-                       current_effort, last_message_key, counted_input, counted_output, counted_cache_creation, counted_cache_read
-                FROM source_file
-                """;
+            command.CommandText = $"SELECT {SourceFileColumns} FROM source_file";
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
