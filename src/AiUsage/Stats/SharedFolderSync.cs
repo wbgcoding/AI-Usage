@@ -66,6 +66,10 @@ public sealed class SharedFolderSync : IDisposable
     private readonly Dictionary<string, DateTimeOffset> _heldLogged = new(StringComparer.Ordinal);
     private FileSystemWatcher? _watcher;
     private Task? _running;
+
+    // UI thread only. Set when a run starts and cleared in Finish, not when the task completes: a tick
+    // between the two would start a cycle on the settings the finished run has not applied yet.
+    private bool _cycleOpen;
     private bool _importAgain;
     private bool _writeAgain;
     private DateTimeOffset _lastImport = DateTimeOffset.MinValue;
@@ -218,7 +222,7 @@ public sealed class SharedFolderSync : IDisposable
         if (_disposed || Folder.Length == 0)
             return;
 
-        if (_running is { IsCompleted: false })
+        if (_cycleOpen)
         {
             _importAgain |= import;
             _writeAgain = true;
@@ -231,6 +235,7 @@ public sealed class SharedFolderSync : IDisposable
 
         if (import)
             _lastImport = input.Now;
+        _cycleOpen = true;
         var run = Task.Run(() => RunCycle(input, _store));
         _running = run;
         run.ContinueWith(task => Finish(task.IsCompletedSuccessfully
@@ -261,6 +266,7 @@ public sealed class SharedFolderSync : IDisposable
     // Back from the pool thread: the settings are only touched on the UI thread.
     private void Finish(CycleResult result) => _dispatcher.BeginInvoke(() =>
     {
+        _cycleOpen = false;
         if (_disposed)
             return;
 
