@@ -642,10 +642,12 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         lock (_gate)
         {
             var creditGoes = _credit is not null && _creditRoute == ClaudeCreditRoute.Console;
-            changed = creditGoes || _consoleSignInExpired;
+            // A stored balance older than KeepFor is only in _lastKnown, but status readings still show it.
+            var lastKnownGoes = _lastKnown is { Route: ClaudeCreditRoute.Console };
+            changed = creditGoes || lastKnownGoes || _consoleSignInExpired;
             storedGoes = creditGoes || _preferredRoute == ClaudeCreditRoute.Console;
             _consoleSignInExpired = false;
-            if (_lastKnown is { Route: ClaudeCreditRoute.Console })
+            if (lastKnownGoes)
                 _lastKnown = null;
             if (creditGoes)
             {

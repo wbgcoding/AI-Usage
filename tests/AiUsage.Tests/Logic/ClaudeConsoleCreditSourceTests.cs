@@ -693,6 +693,21 @@ public class ClaudeConsoleCreditSourceTests
     }
 
     [Fact]
+    public async Task Console_sign_out_announces_a_stored_console_balance_that_was_not_served()
+    {
+        var time = new ManualTime();
+        var saved = new List<StoredApiCredit?> { Stored(time, TimeSpan.FromHours(3), ClaudeCreditRoute.Console) };
+        var source = new ClaudeConsoleCreditSource(new FakeRunner().Run, new FakeRunner().AsConsole, time,
+            loadStored: () => saved[0], saveStored: saved.Add);
+        var changes = 0;
+        source.Changed += () => changes++;
+
+        await source.DisconnectConsoleAsync();
+
+        Assert.Equal(1, changes);
+    }
+
+    [Fact]
     public async Task Console_sign_out_keeps_the_stored_balance_of_the_claude_route()
     {
         var time = new ManualTime();
