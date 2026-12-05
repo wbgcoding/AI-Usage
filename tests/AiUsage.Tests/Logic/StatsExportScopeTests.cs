@@ -1,3 +1,4 @@
+using AiUsage.Models;
 using AiUsage.Stats;
 
 namespace AiUsage.Tests;
@@ -18,7 +19,8 @@ public class StatsExportScopeTests
     }
 
     /// <summary>Claude 100 tokens today and 50 ten days ago, Codex 7 today and 3 forty days ago.</summary>
-    private static StatsViewModel Create(Probe probe, StatsExportChoice? choice)
+    private static StatsViewModel Create(
+        Probe probe, StatsExportChoice? choice, Func<string, DateTimeOffset, DateTimeOffset, IReadOnlyList<HistoryPoint>>? history = null)
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-export-scope-store");
         var store = new StatsStore(dataDir);
@@ -29,9 +31,24 @@ public class StatsExportScopeTests
             new StatsRecord("codex", Today.AddDays(-40), "gpt-5", "projB", 3, 0, 0, 0),
         ]);
         var viewModel = new StatsViewModel(store, probe.Save, _ => { }) { AskForExportChoice = _ => choice };
+        if (history is not null)
+            viewModel.LoadHistory = history;
         viewModel.Recompute();
         return viewModel;
     }
+
+    /// <summary>A weekly quota reading 20 days ago for Claude and one 2 days ago for Codex: the first lies
+    /// outside the week range, inside the month range.</summary>
+    private static IReadOnlyList<HistoryPoint> QuotaReadings(string provider, DateTimeOffset from, DateTimeOffset to)
+    {
+        var at = DateTimeOffset.Now.AddDays(provider == "claude" ? -20 : -2);
+        return provider is "claude" or "codex" && at >= from && at < to
+            ? [new HistoryPoint(1, at, WindowKind.Weekly, 50, at.AddDays(2))]
+            : [];
+    }
+
+    private static List<string> LimitProviders(Probe probe) =>
+        Written(probe).Where(cells => cells[0] == "limits").Select(cells => cells[4]).Distinct().ToList();
 
     private static List<List<string>> Written(Probe probe) =>
         StatsExportTests.Parse(File.ReadAllText(Directory.GetFiles(probe.Directory).Single())).Skip(1).ToList();
@@ -83,6 +100,27 @@ public class StatsExportScopeTests
         var rows = Written(probe);
         Assert.Equal("10", TotalOf(rows));
         Assert.Equal(["codex"], rows.Where(cells => cells[0] is "rows" or "by_provider").Select(cells => cells[4]).Distinct());
+    }
+
+    [Fact]
+    public void A_wider_range_of_the_dialog_widens_the_limit_rows()
+    {
+        var week = new Probe();
+        Create(week, Choice(new StatsExportScope("Week", Today, Today, [])), QuotaReadings).ExportCommand.Execute(null);
+        var month = new Probe();
+        Create(month, Choice(new StatsExportScope("Month", Today, Today, [])), QuotaReadings).ExportCommand.Execute(null);
+
+        Assert.Equal(["codex"], LimitProviders(week));
+        Assert.Equal(["claude", "codex"], LimitProviders(month).Order());
+    }
+
+    [Fact]
+    public void The_limit_rows_follow_the_providers_of_the_dialog()
+    {
+        var probe = new Probe();
+        Create(probe, Choice(new StatsExportScope("Month", Today, Today, ["claude"])), QuotaReadings).ExportCommand.Execute(null);
+
+        Assert.Equal(["claude"], LimitProviders(probe));
     }
 
     [Fact]

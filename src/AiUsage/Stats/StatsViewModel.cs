@@ -2271,9 +2271,12 @@ public sealed partial class StatsViewModel : ObservableObject
     /// <summary>The limits section: the quota history of the shown providers (the filtered one, else
     /// every provider) between the first and last day of the range, summed per window, grouped by
     /// provider.</summary>
-    private List<StatsLimitGroupViewModel> BuildLimitGroups(LimitInputs held, LocalizationService loc)
+    private List<StatsLimitGroupViewModel> BuildLimitGroups(LimitInputs held, LocalizationService loc) =>
+        BuildLimitGroups(held, loc, HasProviderFilter ? _selectedProviders : ProviderCoverage.AllProviderIds);
+
+    /// <summary>The limits section for the given providers (the export dialog's own choice, not the window's).</summary>
+    private static List<StatsLimitGroupViewModel> BuildLimitGroups(LimitInputs held, LocalizationService loc, IEnumerable<string> providerIds)
     {
-        IEnumerable<string> providerIds = HasProviderFilter ? _selectedProviders : ProviderCoverage.AllProviderIds;
         var series = providerIds
             .Select(id => (id, held.Series.TryGetValue(id, out var points) ? points : []))
             .ToList();

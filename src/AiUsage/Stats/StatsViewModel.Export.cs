@@ -58,6 +58,15 @@ public sealed partial class StatsViewModel
         }
     }
 
+    /// <summary>The limits section of an export: the same quota history and aggregation the window's limits
+    /// section uses, for the export's own days and providers (the window's held inputs when they cover the
+    /// same days, else read from the history files).</summary>
+    private List<StatsLimitGroupViewModel> ExportLimitGroups(DateOnly from, DateOnly to, IReadOnlyList<string> providers)
+    {
+        var inputs = HeldFor(from, to) ?? LoadLimitInputs(from, to);
+        return BuildLimitGroups(inputs, LocalizationService.Instance, providers.Count == 0 ? ProviderCoverage.AllProviderIds : providers);
+    }
+
     /// <summary>The export lines for <paramref name="scope"/> (null: the window's own range and providers),
     /// computed from the records in memory the way a rebuild computes the window: the window's model and
     /// project filters still apply, the window itself is left as it is.</summary>
@@ -81,8 +90,7 @@ public sealed partial class StatsViewModel
                 && (!HasModelFilter || ModelDisplayNames.Resolve(record.Model) == SelectedModelFilter)
                 && (!HasProjectFilter || MatchesProject(Aliases.Resolve(record.Project))))
             .ToList();
-        // The limits section is read for the window's own range; it is narrowed to the chosen providers.
-        var limits = LimitGroups.Where(group => providers.Count == 0 || providers.Contains(group.ProviderId)).ToList();
+        List<StatsLimitGroupViewModel> limits = parts.HasFlag(StatsExportParts.Totals) ? ExportLimitGroups(from, to, providers) : [];
         return StatsExportBuilder.Build(new StatsExportData(
             inRange,
             previous,
