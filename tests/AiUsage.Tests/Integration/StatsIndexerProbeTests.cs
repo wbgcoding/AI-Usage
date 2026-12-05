@@ -89,7 +89,6 @@ public class StatsIndexerProbeTests
 
         Append(UsageLine);
         indexer.IndexOnce();
-        Thread.Sleep(1500);
         Append(UsageLine.Replace("\"input_tokens\":4", "\"input_tokens\":6"));
         indexer.IndexOnce();
 

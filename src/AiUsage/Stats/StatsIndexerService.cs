@@ -224,7 +224,7 @@ public sealed class StatsIndexerService : IDisposable
 
             if (failure is OperationCanceledException)
                 finished.SetCanceled();
-            else if (failure is FolderImportDeferredException)
+            else if (failure is not null)
                 finished.SetException(failure);
             else
                 finished.SetResult(outcome);
@@ -410,15 +410,12 @@ public sealed class StatsIndexerService : IDisposable
         if (_snapshotPath is null)
             return;
 
-        StatsDataSnapshot? snapshot;
-        lock (_gate)
-            snapshot = _latest;
-        if (snapshot is null)
-            return;
-
         lock (_persistGate)
         {
-            if (ReferenceEquals(_persisted, snapshot))
+            // Read inside the save gate: two saves that cross (window close, exit) must not write an
+            // older snapshot last. Not under _gate, which is taken first when the load publishes.
+            var snapshot = Volatile.Read(ref _latest);
+            if (snapshot is null || ReferenceEquals(_persisted, snapshot))
                 return;
             if (StatsSnapshotFile.Save(_snapshotPath(), snapshot))
                 _persisted = snapshot;

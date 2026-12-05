@@ -50,7 +50,7 @@ public class StatsIndexerServiceTests
         service.StartInBackground();
         Assert.True(completed.Wait(TimeSpan.FromSeconds(30)));
         completed.Reset();
-        WaitIdle(service);
+        service.WaitIdle();
         service.StartInBackground();
 
         Assert.True(completed.Wait(TimeSpan.FromSeconds(30)));
@@ -84,7 +84,7 @@ public class StatsIndexerServiceTests
         service.StartInBackground();
         Assert.True(completed.Wait(TimeSpan.FromSeconds(30)));
         completed.Reset();
-        WaitIdle(service);
+        service.WaitIdle();
 
         // The first walk already finished by now, so this call is a fresh walk, not a no op -
         // usage made while the app keeps running must still reach the statistics.
@@ -110,7 +110,7 @@ public class StatsIndexerServiceTests
         service.StartInBackground();
         Assert.True(finished.Wait(TimeSpan.FromSeconds(30)));
         finished.Reset();
-        WaitIdle(service);
+        service.WaitIdle();
 
         service.StartInBackground();
         Assert.True(finished.Wait(TimeSpan.FromSeconds(30)));
@@ -122,11 +122,6 @@ public class StatsIndexerServiceTests
         new(new StatsIndexCounters(10, claudeRead, 0, 0, 0), new StatsIndexCounters(10, codexRead, 0, 0, 0));
 
     private static StatsDataSnapshot EmptySnapshot() => new([], []);
-
-    // A ceiling, not a wait: it returns as soon as the walk is done. The walk thread runs below normal
-    // priority, so on a loaded machine it can take several seconds to get its turn.
-    private static void WaitIdle(StatsIndexerService service) =>
-        Assert.True(SpinWait.SpinUntil(() => !service.IsRunning, TimeSpan.FromSeconds(30)));
 
     [Fact]
     public void A_start_while_the_snapshot_loads_is_ignored()
@@ -149,12 +144,13 @@ public class StatsIndexerServiceTests
         Assert.True(loading.Wait(TimeSpan.FromSeconds(30)));
         service.StartInBackground(); // the first thread is still busy with its snapshot
         release.Set();
-        WaitIdle(service);
+        service.WaitIdle();
 
         Assert.Equal(1, walks);
     }
 
-    private static void RunWalk(StatsIndexerService service)
+    /// <summary>Starts a walk and returns once its IndexCompleted handlers have run.</summary>
+    private static void RunWalkAndWaitForRaise(StatsIndexerService service)
     {
         using var raised = new ManualResetEventSlim();
         void OnRaised(object? sender, EventArgs e) => raised.Set();
@@ -162,7 +158,7 @@ public class StatsIndexerServiceTests
         service.StartInBackground();
         Assert.True(raised.Wait(TimeSpan.FromSeconds(30)));
         service.IndexCompleted -= OnRaised;
-        WaitIdle(service);
+        service.WaitIdle();
     }
 
     [Fact]
@@ -177,17 +173,17 @@ public class StatsIndexerServiceTests
         });
         Assert.Null(service.Latest);
 
-        RunWalk(service);
+        RunWalkAndWaitForRaise(service);
         var first = service.Latest;
         Assert.NotNull(first);
 
         service.StartInBackground();
-        WaitIdle(service);
+        service.WaitIdle();
         Thread.Sleep(150); // a quiet walk has nothing to load; give a wrongly started load time to show
         Assert.Same(first, service.Latest);
         Assert.Equal(1, loads);
 
-        RunWalk(service);
+        RunWalkAndWaitForRaise(service);
         Assert.NotSame(first, service.Latest);
         Assert.Equal(2, loads);
     }
@@ -223,7 +219,7 @@ public class StatsIndexerServiceTests
             release.Wait(TimeSpan.FromSeconds(5));
             return fresh;
         });
-        RunWalk(service);
+        RunWalkAndWaitForRaise(service);
         Assert.NotNull(service.Latest);
 
         service.RefreshSnapshotInBackground();
@@ -241,7 +237,7 @@ public class StatsIndexerServiceTests
         var fresh = EmptySnapshot();
         using var service = StatsIndexerService.ForTest(_ => Walk(1, 0), loadSnapshot: () =>
             Interlocked.Increment(ref loads) == 1 ? EmptySnapshot() : fresh);
-        RunWalk(service);
+        RunWalkAndWaitForRaise(service);
 
         var raised = 0;
         StatsDataSnapshot? seenByHandler = null;
@@ -267,7 +263,7 @@ public class StatsIndexerServiceTests
         var loads = 0;
         using var service = StatsIndexerService.ForTest(_ => Walk(1, 0), loadSnapshot: () =>
             Interlocked.Increment(ref loads) == 1 ? EmptySnapshot() : throw new InvalidOperationException("broken index"));
-        RunWalk(service);
+        RunWalkAndWaitForRaise(service);
 
         var raised = 0;
         using var signal = new ManualResetEventSlim();
@@ -297,11 +293,11 @@ public class StatsIndexerServiceTests
                 return EmptySnapshot();
             throw new InvalidOperationException("broken index");
         }, logService: log);
-        RunWalk(service);
+        RunWalkAndWaitForRaise(service);
         var first = service.Latest;
         Assert.NotNull(first);
 
-        RunWalk(service);
+        RunWalkAndWaitForRaise(service);
 
         Assert.Same(first, service.Latest);
         var logged = File.ReadAllLines(log.CurrentFile).Count(line => line.Contains("Statistics snapshot failed"));
@@ -322,7 +318,7 @@ public class StatsIndexerServiceTests
     }
 
     [Fact]
-    public void A_walk_that_read_nothing_is_not_announced_after_the_first_one()
+    public async Task A_walk_that_read_nothing_is_not_announced_after_the_first_one()
     {
         var results = new Queue<StatsIndexResult>([Walk(0, 0), Walk(0, 0), Walk(0, 0), Walk(2, 0)]);
         var raised = 0;
@@ -330,22 +326,21 @@ public class StatsIndexerServiceTests
         using var service = StatsIndexerService.ForTest(_ => results.Dequeue(), () => day);
         service.IndexCompleted += (_, _) => Interlocked.Increment(ref raised);
 
-        void RunWalk()
+        // The handler runs just after the walk is marked finished, so a walk that must raise is waited for.
+        async Task WalkRaising(int total)
         {
-            service.StartInBackground();
-            WaitIdle(service);
-            Thread.Sleep(150); // the handler runs just after the walk is marked finished
+            service.RunWalk();
+            await TestWait.UntilAsync(() => Volatile.Read(ref raised) == total);
         }
 
-        RunWalk();
-        Assert.Equal(1, raised); // the first completed walk always signals
-        RunWalk();
-        Assert.Equal(1, raised); // nothing read, nothing to reload
+        await WalkRaising(1); // the first completed walk always signals
+        service.RunWalk();
+        // Negative proof: nothing may happen, so a fixed window is all there is to wait on.
+        await Task.Delay(150);
+        Assert.Equal(1, Volatile.Read(ref raised)); // nothing read, nothing to reload
         day = day.AddDays(1);
-        RunWalk();
-        Assert.Equal(2, raised); // nothing read, but midnight passed
-        RunWalk();
-        Assert.Equal(3, raised); // a file was read
+        await WalkRaising(2); // nothing read, but midnight passed
+        await WalkRaising(3); // a file was read
     }
 
     [Fact]
@@ -440,7 +435,7 @@ public class StatsIndexerServiceTests
             _ => Walk(1, 0), loadSnapshot: EmptySnapshot, weeklyCopy: _ => Interlocked.Increment(ref copies));
 
         service.StartInBackground();
-        WaitIdle(service);
+        service.WaitIdle();
 
         Assert.Equal(1, copies);
     }
@@ -454,7 +449,7 @@ public class StatsIndexerServiceTests
         service.WeeklyCopyEnabled = false;
 
         service.StartInBackground();
-        WaitIdle(service);
+        service.WaitIdle();
 
         Assert.Equal(0, copies);
     }
@@ -472,7 +467,7 @@ public class StatsIndexerServiceTests
         holder = service;
 
         service.StartInBackground();
-        WaitIdle(service);
+        service.WaitIdle();
 
         Assert.Equal(0, copies);
     }
@@ -488,9 +483,9 @@ public class StatsIndexerServiceTests
         }, loadSnapshot: EmptySnapshot, weeklyCopy: _ => throw new InvalidOperationException("disk"));
 
         service.StartInBackground();
-        WaitIdle(service);
+        service.WaitIdle();
         service.StartInBackground();
-        WaitIdle(service);
+        service.WaitIdle();
 
         Assert.Equal(2, walks);
     }
@@ -512,7 +507,7 @@ public class StatsIndexerServiceTests
         service.ProgressChanged += (_, _) => events.Add(holder.Progress);
 
         service.StartInBackground();
-        WaitIdle(service);
+        service.WaitIdle();
 
         // 25, 50, 75, 100 while the walk ran, then one more when the value was cleared.
         Assert.Equal((100, 100), during);
@@ -529,7 +524,7 @@ public class StatsIndexerServiceTests
         using var service = StatsIndexerService.ForTest(_ => Walk(1, 0), loadSnapshot: EmptySnapshot);
         service.ProgressChanged += (_, _) => raised++;
         service.StartInBackground();
-        WaitIdle(service);
+        service.WaitIdle();
         Assert.Equal(0, raised);
         Assert.Null(service.Progress);
 
@@ -540,7 +535,7 @@ public class StatsIndexerServiceTests
         }, loadSnapshot: EmptySnapshot);
         failing.ProgressChanged += (_, _) => throw new InvalidOperationException("handler");
         failing.StartInBackground();
-        WaitIdle(failing);
+        failing.WaitIdle();
         Assert.Null(failing.Progress);
     }
 }

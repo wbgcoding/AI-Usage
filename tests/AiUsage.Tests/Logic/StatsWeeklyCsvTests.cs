@@ -24,16 +24,6 @@ public class StatsWeeklyCsvTests
         File.WriteAllText(Path.Combine(dir, "sess-1.jsonl"), string.Concat(lines.Select(line => line + "\n")));
     }
 
-    private static void RunWalk(StatsIndexerService service)
-    {
-        // The run slot is taken before StartInBackground returns, so it is free again exactly when the walk is over.
-        service.StartInBackground();
-        var deadline = DateTime.UtcNow.AddSeconds(15);
-        while (service.IsRunning && DateTime.UtcNow < deadline)
-            Thread.Sleep(10);
-        Assert.False(service.IsRunning);
-    }
-
     [Theory]
     [InlineData("2026-11-18", "2026-11-09", "2026-11-15", "AI-Usage-2026-W46.csv")]
     [InlineData("2026-11-16", "2026-11-09", "2026-11-15", "AI-Usage-2026-W46.csv")]
@@ -66,7 +56,7 @@ public class StatsWeeklyCsvTests
             Clock = () => Now,
         };
 
-        RunWalk(service);
+        service.RunWalk();
 
         var file = Assert.Single(Directory.GetFiles(target));
         Assert.Equal("AI-Usage-2026-W46.csv", Path.GetFileName(file));
@@ -77,7 +67,7 @@ public class StatsWeeklyCsvTests
         Assert.Contains("total,,,,,,,,,100,50,0,0,150,", text, StringComparison.Ordinal);
 
         File.WriteAllText(file, "kept");
-        RunWalk(service);
+        service.RunWalk();
 
         Assert.Equal(file, Assert.Single(Directory.GetFiles(target)));
         Assert.Equal("kept", File.ReadAllText(file));
@@ -94,10 +84,10 @@ public class StatsWeeklyCsvTests
         var store = new StatsStore(dataDir);
         using var service = new StatsIndexerService(store, () => new StatsIndexer(store, claudeRoot, codexRoot)) { Clock = () => Now };
 
-        RunWalk(service);
+        service.RunWalk();
         service.WeeklyCsvFolder = target;
         service.WeeklyCsvFolder = null;
-        RunWalk(service);
+        service.RunWalk();
 
         Assert.Empty(Directory.GetFiles(target));
     }
@@ -120,11 +110,11 @@ public class StatsWeeklyCsvTests
         };
 
         for (var run = 0; run < 3; run++)
-            RunWalk(service);
+            service.RunWalk();
         Assert.Equal(1, ReportedLines(log));
 
         clock = Now.AddDays(7);
-        RunWalk(service);
+        service.RunWalk();
         Assert.Equal(2, ReportedLines(log));
         Assert.False(Directory.Exists(Path.Combine(dataDir, "no-such-folder")));
     }
@@ -225,18 +215,18 @@ public class StatsWeeklyCsvTests
         };
 
         // The empty folder first gets the week whose moment passed last (W45, due Wed 11.11 10:00).
-        RunWalk(service);
+        service.RunWalk();
         Assert.Equal(["AI-Usage-2026-W45.csv"], Directory.GetFiles(target).Select(Path.GetFileName));
 
         clock = Local(2026, 11, 18, 10, 5);
-        RunWalk(service);
+        service.RunWalk();
         var file = Path.Combine(target, "AI-Usage-2026-W46.csv");
         Assert.True(File.Exists(file));
         Assert.Equal(2, Directory.GetFiles(target).Length);
 
         File.WriteAllText(file, "kept");
         clock = Local(2026, 11, 19, 8, 0);
-        RunWalk(service);
+        service.RunWalk();
         Assert.Equal("kept", File.ReadAllText(file));
     }
 
@@ -257,7 +247,7 @@ public class StatsWeeklyCsvTests
             Clock = () => Local(2026, 11, 21, 17, 0),
         };
 
-        RunWalk(service);
+        service.RunWalk();
 
         Assert.Equal(["AI-Usage-2026-W46.csv"], Directory.GetFiles(target).Select(Path.GetFileName));
     }
@@ -281,11 +271,11 @@ public class StatsWeeklyCsvTests
         };
 
         // Saturday: W46 is not due before Sunday; the empty folder gets W45 (due Sun 15.11) first.
-        RunWalk(service);
+        service.RunWalk();
         Assert.Equal(["AI-Usage-2026-W45.csv"], Directory.GetFiles(target).Select(Path.GetFileName));
 
         clock = Local(2026, 11, 22, 0, 30);
-        RunWalk(service);
+        service.RunWalk();
         Assert.Equal(["AI-Usage-2026-W45.csv", "AI-Usage-2026-W46.csv"], Directory.GetFiles(target).Select(Path.GetFileName).Order());
     }
 
@@ -368,7 +358,7 @@ public class StatsWeeklyCsvTests
             Clock = () => Local(2026, 11, 18, 9, 0),
         };
 
-        RunWalk(service);
+        service.RunWalk();
 
         Assert.Equal(
             ["AI-Usage-2026-W43.csv", "AI-Usage-2026-W44.csv", "AI-Usage-2026-W45.csv", "AI-Usage-2026-W46.csv"],
@@ -393,8 +383,8 @@ public class StatsWeeklyCsvTests
             Clock = () => throw new IOException("listing failed"),
         };
 
-        RunWalk(service);
-        RunWalk(service);
+        service.RunWalk();
+        service.RunWalk();
 
         Assert.Equal(1, ReportedLines(log));
     }
