@@ -21,12 +21,19 @@ public sealed class EurRate
 
     public EurRate(Func<string> cacheDirectory) => _cacheDirectory = cacheDirectory;
 
+    // One immutable pair behind one field: Set runs on a pool thread, readers on the UI thread, and
+    // two separate nullable properties would not change together.
+    private sealed record Reading(double UsdPerEur, DateTimeOffset FetchedAt);
+
+    private volatile Reading? _reading;
+
     /// <summary>US dollars per euro, or null before the first successful download.</summary>
-    public double? UsdPerEur { get; private set; }
+    public double? UsdPerEur => _reading?.UsdPerEur;
 
-    public DateTimeOffset? FetchedAt { get; private set; }
+    public DateTimeOffset? FetchedAt => _reading?.FetchedAt;
 
-    public bool IsStale(DateTimeOffset now) => UsdPerEur is null || FetchedAt is not { } at || now - at >= MaxAge || at > now;
+    public bool IsStale(DateTimeOffset now) =>
+        _reading is not { } reading || now - reading.FetchedAt >= MaxAge || reading.FetchedAt > now;
 
     /// <summary>The USD rate in the ECB daily file, or null when the text is not that file.</summary>
     public static double? ParseEcb(string xml)
@@ -61,8 +68,7 @@ public sealed class EurRate
 
     public void Set(double usdPerEur, DateTimeOffset fetchedAt, bool persist = true)
     {
-        UsdPerEur = usdPerEur;
-        FetchedAt = fetchedAt;
+        _reading = new Reading(usdPerEur, fetchedAt);
         if (!persist)
             return;
 
