@@ -314,10 +314,11 @@ public sealed class StatsIndexer
             }
         }
 
-        // After the walk, so the usage that is not stored yet is never held up by a display-only pass,
-        // and the pass sees the offsets the walk just reached. It runs from a snapshot read now; a
-        // snapshot that could not be read skips the pass instead of finishing it with nothing.
-        if (_store.TryLoadSourceFiles(out var afterWalk))
+        // The display-only passes ran before the walk; only one that is still open (a file it could not
+        // read yet) is offered again here, so it never holds up usage that is not stored yet, and it
+        // sees the offsets the walk just reached. A snapshot that could not be read skips the pass
+        // instead of finishing it with nothing.
+        if ((!_store.IsSessionBackfillDone() || !_store.IsSubagentUsageBackfillDone()) && _store.TryLoadSourceFiles(out var afterWalk))
         {
             BackfillSessionsOnce(afterWalk, cancellationToken);
             BackfillSubagentUsageOnce(afterWalk, cancellationToken);
@@ -1149,8 +1150,12 @@ public sealed class StatsIndexer
         if (unreadable && HoldPass("copies"))
             return true;
 
-        if (_store.ApplyClaudeCopyBackfill([.. totals.Values], sessions.ToDeltas(), lastMessages) is { } added)
-            Log?.LogInfo($"Statistics: {added} output tokens of earlier Claude responses were added.");
+        // A write that failed holds the walk like an unreadable file: the walk would move the offsets
+        // on, and the next try would add the later copies the walk already counted.
+        if (_store.ApplyClaudeCopyBackfill([.. totals.Values], sessions.ToDeltas(), lastMessages) is not { } added)
+            return true;
+
+        Log?.LogInfo($"Statistics: {added} output tokens of earlier Claude responses were added.");
         return false;
     }
 
