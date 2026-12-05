@@ -196,7 +196,10 @@ internal static partial class GitHubCliUsage
             var stdoutTask = ReadBoundedAsync(process.StandardOutput, process, timeout.Token);
             var stderrTask = ReadBoundedAsync(process.StandardError, process, timeout.Token);
             await process.WaitForExitAsync(timeout.Token);
-            if (await stdoutTask is not { } stdout || await stderrTask is not { } stderr)
+            // Both reads are awaited before either result is looked at: the capped stream makes one of
+            // them null, and the other must not be left running when the process is disposed below.
+            await Task.WhenAll(stdoutTask, stderrTask);
+            if (stdoutTask.Result is not { } stdout || stderrTask.Result is not { } stderr)
                 return (GitHubCliOutcome.Failed, "");
 
             // gh auth status writes its whole report to stderr, not stdout - the caller asks for both
