@@ -1319,7 +1319,7 @@ internal sealed class WebView2HiddenBrowserHost : IHiddenBrowserHost
             else
                 DisposeNow();
         }
-        catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException)
+        catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException or OperationCanceledException)
         {
             LogService.Shared.LogError("Disposing the hidden browser failed.");
         }
