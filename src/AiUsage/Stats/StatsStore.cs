@@ -21,7 +21,7 @@ namespace AiUsage.Stats;
 public sealed partial class StatsStore
 {
     // Bumped with every schema change; EnsureSchema migrates v4 and newer in place and rebuilds anything older.
-    internal const int SchemaVersion = 9;
+    internal const int SchemaVersion = 10;
 
     // Null for the production store, which follows AppPaths.DataDirectory on every open, so a moved
     // data folder takes the index along without rebuilding any store that already exists.
@@ -688,6 +688,7 @@ public sealed partial class StatsStore
                         INSERT OR IGNORE INTO usage ({usage}) SELECT {usage} FROM imported_source.usage WHERE {third} AND {ValidUsageRow};
                         DROP TABLE temp.known_machines;
                         """, id, own);
+                    ReapplyTrimRulesWithinImport(connection);
 
                     int days;
                     using (var count = connection.CreateCommand())
@@ -875,7 +876,7 @@ public sealed partial class StatsStore
         TryExecute(connection, "PRAGMA journal_mode = DELETE");
     }
 
-    private static readonly string[] OwnTables = ["schema_version", "usage", "source_file", "session", "session_model", "meta", "claude_message", "claude_file"];
+    private static readonly string[] OwnTables = ["schema_version", "usage", "source_file", "session", "session_model", "meta", "claude_message", "claude_file", "trim_rule"];
 
     /// <summary>Drops everything in the file's schema that this app did not create: triggers and views,
     /// tables other than its own, and every explicit index (including the app's own lookup index, which
@@ -1560,6 +1561,9 @@ public sealed partial class StatsStore
             );
             """);
 
+        // Version 10 added the deletion rules; a file from v4 on keeps every row and only gains the table.
+        Execute(connection, TrimRuleSchema);
+
         if (rebuildClaims)
             Execute(connection, $"DELETE FROM meta WHERE key = '{ClaudeOwnerPassKey}'");
 
@@ -1769,9 +1773,13 @@ public sealed partial class StatsStore
                 return false;
 
             using var transaction = connection.BeginTransaction();
-            AddDeltaWithinTransaction(connection, transaction, records);
+            var trimRules = LoadOwnTrimRules(connection, transaction);
+            AddDeltaWithinTransaction(connection, transaction, WithoutTrimmedRecords(records, trimRules));
             if (sessions is { Count: > 0 })
+            {
                 AddSessionDeltasWithinTransaction(connection, transaction, sessions, replace: false);
+                TrimOwnSessions(connection, transaction, trimRules, sessions);
+            }
             // In the same transaction as the counts, so a response is never counted without being
             // claimed (a second file would then count it again) or claimed without being counted.
             if (claimedClaudeKeys is { Count: > 0 })
