@@ -240,13 +240,17 @@ public sealed class CostService
         }
     }
 
+    /// <summary>A failed download is retried after an hour; a clock set back puts the attempt in the
+    /// future, which must not hold the retry off until the clock catches up.</summary>
+    private static bool RetryDue(DateTimeOffset now, DateTimeOffset attempt) => now < attempt || now - attempt >= RetryAfterFailure;
+
     private async Task RefreshCoreAsync(CancellationToken ct)
     {
         // A download replaced by the older cache arriving late would lose its prices.
         await PricesLoaded;
         var changed = false;
         var now = _now();
-        if (Prices.IsStale(now) && now - _priceAttempt >= RetryAfterFailure)
+        if (Prices.IsStale(now) && RetryDue(now, _priceAttempt))
         {
             _priceAttempt = now;
             var text = await PriceDownloader.FetchTextAsync(
@@ -264,7 +268,7 @@ public sealed class CostService
             }
         }
 
-        if (EffectiveCurrency == CostCurrency.Eur && Rate.IsStale(now) && now - _rateAttempt >= RetryAfterFailure)
+        if (EffectiveCurrency == CostCurrency.Eur && Rate.IsStale(now) && RetryDue(now, _rateAttempt))
         {
             _rateAttempt = now;
             var xml = await PriceDownloader.FetchTextAsync(
@@ -297,7 +301,7 @@ public sealed class CostService
             return;
 
         var now = _now();
-        if (!fallback.IsStale(now) || now - _fallbackAttempt < RetryAfterFailure
+        if (!fallback.IsStale(now) || !RetryDue(now, _fallbackAttempt)
             || Interlocked.Exchange(ref _fallbackRefreshing, 1) == 1)
             return;
 

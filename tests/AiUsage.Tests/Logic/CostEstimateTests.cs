@@ -41,18 +41,18 @@ public class CostEstimateTests
     // ---- math ----
 
     [Fact]
-    public void Cost_prices_the_four_counts_separately()
+    public void Sum_prices_the_four_counts_separately()
     {
-        var price = new ModelPrice(0.000003, 0.000015, 0.0000003, 0.00000375);
-        var cost = CostCalculator.Cost(price, Row("claude-sonnet-4-5", 1_000_000, 100_000, 200_000, 500_000));
-        Assert.Equal(3.0 + 1.5 + 0.75 + 0.15, cost, 6);
+        var summary = CostCalculator.Sum([Row("claude-sonnet-4-5", 1_000_000, 100_000, 200_000, 500_000)], Prices());
+        Assert.Equal(3.0 + 1.5 + 0.75 + 0.15, summary.Usd, 6);
     }
 
     [Fact]
-    public void A_missing_cache_price_falls_back_to_the_input_price()
+    public void A_missing_cache_creation_price_falls_back_to_the_input_price()
     {
-        var price = new ModelPrice(0.000002, 0.00001, null, null);
-        Assert.Equal(2.0 + 2.0 + 1.0, CostCalculator.Cost(price, Row("m", 1_000_000, 0, 1_000_000, 500_000)), 6);
+        // gpt-5 has no cache creation price: its 1M creation tokens cost the 1M input price (1.25).
+        var summary = CostCalculator.Sum([Row("gpt-5", 1_000_000, 0, 1_000_000, 500_000)], Prices());
+        Assert.Equal(1.25 + 1.25 + 0.0625, summary.Usd, 6);
     }
 
     [Fact]
@@ -113,9 +113,8 @@ public class CostEstimateTests
     {
         // The parsers store input as the uncached share, so a Codex row of 100 uncached, 400 cache read
         // costs 100 * input + 400 * cache read, never 0 * input.
-        var price = Prices().Find("gpt-5")!;
         var row = new StatsRecord("codex", Day, "gpt-5", "p", 100, 10, 0, 400);
-        Assert.Equal(100 * 0.00000125 + 10 * 0.00001 + 400 * 0.000000125, CostCalculator.Cost(price, row), 9);
+        Assert.Equal(100 * 0.00000125 + 10 * 0.00001 + 400 * 0.000000125, CostCalculator.Sum([row], Prices()).Usd, 9);
     }
 
     [Fact]
@@ -403,6 +402,25 @@ public class CostEstimateTests
         Assert.Single(failing.Requests);
 
         later = later.AddMinutes(61);
+        await service.RefreshAsync();
+        Assert.Equal(2, failing.Requests.Count);
+    }
+
+    [Fact]
+    public async Task A_failed_download_is_retried_after_the_clock_is_set_back()
+    {
+        var directory = TempDirectory();
+        var clock = DateTimeOffset.UtcNow;
+        await Service(new FakeHandler(ForUrl), directory, now: () => clock).RefreshAsync();
+
+        var failing = new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
+        var later = clock.AddDays(2);
+        var service = Service(failing, directory, now: () => later);
+        await service.RefreshAsync();
+        Assert.Single(failing.Requests);
+
+        // The failed attempt now lies in the future; that must not hold the retry off.
+        later = later.AddHours(-12);
         await service.RefreshAsync();
         Assert.Equal(2, failing.Requests.Count);
     }

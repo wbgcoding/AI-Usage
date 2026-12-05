@@ -38,14 +38,6 @@ public sealed record CostSplit(
 /// priced as is.</summary>
 public static class CostCalculator
 {
-    /// <summary>US dollars for one usage row. A cache price the list does not have falls back to the
-    /// input price.</summary>
-    public static double Cost(ModelPrice price, StatsRecord record) =>
-        Math.Max(0, record.InputTokens) * price.Input
-        + Math.Max(0, record.OutputTokens) * price.Output
-        + Math.Max(0, record.CacheReadTokens) * (price.CacheRead ?? price.Input)
-        + Math.Max(0, record.CacheCreationTokens) * (price.CacheCreation ?? price.Input);
-
     /// <summary>The token counts of the rows with tokens, summed per model (a negative count is zero).</summary>
     private static Dictionary<string, (long Input, long Output, long Read, long Creation)> TokensByModel(IEnumerable<StatsRecord> records)
     {
@@ -90,29 +82,11 @@ public static class CostCalculator
         return new CostSplit(input, creation, read, output, anyPriced, unpriced ?? []);
     }
 
-    /// <summary>Sums the rows. Rows are grouped by model first so each model is looked up once.</summary>
+    /// <summary>Sums the rows: the total of <see cref="Split"/>, so both figures come from one price formula.</summary>
     public static CostSummary Sum(IEnumerable<StatsRecord> records, ModelPriceList prices)
     {
-        var byModel = TokensByModel(records);
-
-        var usd = 0.0;
-        var anyPriced = false;
-        List<string>? unpriced = null;
-        foreach (var (model, sum) in byModel)
-        {
-            if (prices.Find(model) is not { } price)
-            {
-                (unpriced ??= []).Add(ReadChangeLog.SafeName(model));
-                continue;
-            }
-
-            anyPriced = true;
-            usd += sum.Input * price.Input + sum.Output * price.Output
-                + sum.Read * (price.CacheRead ?? price.Input) + sum.Creation * (price.CacheCreation ?? price.Input);
-        }
-
-        unpriced?.Sort(StringComparer.Ordinal);
-        return new CostSummary(usd, anyPriced, unpriced ?? []);
+        var split = Split(records, prices);
+        return new CostSummary(split.Total, split.AnyPriced, split.UnpricedModels);
     }
 }
 
