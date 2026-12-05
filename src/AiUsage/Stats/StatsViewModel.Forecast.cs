@@ -220,7 +220,7 @@ public sealed partial class StatsViewModel
             {
                 var forecast = StatsPlanForecast.BuildForPlan(
                     providerId, forecastAccounts, plan, providerRecords, pricer, DateTimeOffset.Now, TimeZoneInfo.Local);
-                if (forecast is not null)
+                if (forecast is not null && !StatsPlanForecast.IsUselessPastPlan(forecast, currentPlans.Contains(plan)))
                     forecasts[forecast.Key] = forecast with { IsCurrent = currentPlans.Contains(plan) };
             }
         }

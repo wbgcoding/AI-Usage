@@ -291,6 +291,35 @@ public class StatsForecastViewModelTests
         }
     }
 
+    [Fact]
+    public void A_past_plan_is_useless_only_when_every_window_has_too_few_data()
+    {
+        var few = Window(PerPercentResult.TooFew(2));
+        var enough = Window(Total(172_000));
+
+        Assert.True(StatsPlanForecast.IsUselessPastPlan(Forecast(few, few, plans: "Free"), false));
+        Assert.True(StatsPlanForecast.IsUselessPastPlan(Forecast(null, few, plans: "Free"), false));
+        Assert.False(StatsPlanForecast.IsUselessPastPlan(Forecast(few, enough, plans: "Free"), false));
+        Assert.False(StatsPlanForecast.IsUselessPastPlan(Forecast(enough, few, plans: "Free"), false));
+        Assert.False(StatsPlanForecast.IsUselessPastPlan(Forecast(few, few, plans: "Plus"), true));
+    }
+
+    [Fact]
+    public async Task A_past_plan_with_too_few_data_gets_no_button_but_the_current_plan_stays()
+    {
+        // 100 readings on Plus, a handful on the Free plan left behind.
+        var points = History(100, "claude").Points
+            .Select((point, index) => point with { Plan = index < 4 ? "Free" : "Plus" }).ToList();
+        var (viewModel, directory) = await CreateAsync(
+            100, plan: key => key.StartsWith("claude", StringComparison.Ordinal) ? "Plus" : null,
+            history: (key, _, _) => key.StartsWith("claude", StringComparison.Ordinal) ? points : []);
+        using (directory)
+        {
+            Assert.Equal("claude|Plus", Assert.Single(viewModel.ForecastButtons).Key);
+            Assert.True(Assert.Single(viewModel.ForecastProviders).IsCurrent);
+        }
+    }
+
     private static ProviderForecast OldMax(long weeklyPerPercent = 500, DateTimeOffset? lastReading = null) =>
         Forecast(Window(Total(172_000)), Window(Total(weeklyPerPercent)), plan: 100, plans: "Max")
             with { Plan = "Max", IsCurrent = false, LastReading = lastReading ?? new DateTimeOffset(2026, 11, 7, 12, 0, 0, TimeSpan.Zero) };

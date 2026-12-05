@@ -51,6 +51,13 @@ public static class StatsPlanForecast
     public static string? CurrentPlanOf(ForecastAccount account) =>
         account.Points.Where(point => !string.IsNullOrWhiteSpace(point.Plan)).MaxBy(point => point.Timestamp)?.Plan ?? account.Plan;
 
+    /// <summary>True for a plan the account left whose every window has too few data: it never gets more, so no card is
+    /// worth showing. A past plan with an estimate and the current plan always stay.</summary>
+    internal static bool IsUselessPastPlan(ProviderForecast forecast, bool isCurrent) =>
+        !isCurrent
+        && (forecast.FiveHour is null || forecast.FiveHour.Result.Status == PerPercentStatus.TooFew)
+        && (forecast.Weekly is null || forecast.Weekly.Result.Status == PerPercentStatus.TooFew);
+
     /// <summary>The plans an account has readings for in its history, its current one included. A reading without a
     /// plan counts for the account's current plan.</summary>
     public static IReadOnlyList<string?> PlansOf(ForecastAccount account)
