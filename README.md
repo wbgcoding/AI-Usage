@@ -179,6 +179,11 @@ sources in energy saver, with no price list or update downloads either. Switch i
 Only session logs that still exist can be read. Claude Code deletes them after 30 days by default;
 raise `cleanupPeriodDays` in its settings. Whatever AI-Usage has read once stays in its index.
 
+**Windows warns before the first start.**
+The downloads carry no paid code-signing certificate, so SmartScreen may show "Windows protected your
+PC". Compare the file with `SHA256SUMS.txt`, then pick **More info > Run anyway**. Updates inside the
+app install only with a valid signature.
+
 **Coming from 1.1.0?**
 Downloads no longer carry their own .NET. The installed copy fetches the runtime during the update;
 a portable copy without it shows a download link
