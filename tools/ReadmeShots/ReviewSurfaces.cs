@@ -170,6 +170,9 @@ internal static class ReviewSurfaces
         list.Add(new Surface("settings.system-moving", GroupSettings,
             context => ReviewSettings.RenderMoving(context, "settings.system-moving"), HasMinSize: true));
 
+        list.Add(new Surface("settings.stats-trim", GroupSettings,
+            context => ReviewSettings.RenderTrimList(context, "settings.stats-trim"), HasMinSize: true));
+
         list.Add(new Surface("tile.failed", GroupTiles, context => ReviewDialogs.RenderFailedTile(context, "tile.failed"), HasMinSize: true));
         list.Add(new Surface("tile.notsignedin-claude", GroupTiles, context => ReviewDialogs.RenderNotSignedInTile(context, "tile.notsignedin-claude", "claude", "Claude"), HasMinSize: true));
         list.Add(new Surface("tile.notsignedin-gemini", GroupTiles, context => ReviewDialogs.RenderNotSignedInTile(context, "tile.notsignedin-gemini", "gemini", "Gemini"), HasMinSize: true));
@@ -187,6 +190,13 @@ internal static class ReviewSurfaces
         list.Add(new Surface("dialog.stats-export-none", GroupDialogs,
             context => ReviewDialogs.RenderStatsExport(
                 new StatsExportChoice(StatsExportFormat.Json, StatsExportParts.None), context.OutputPath("dialog.stats-export-none"))));
+
+        list.Add(new Surface("dialog.trim-data", GroupDialogs,
+            context => ReviewDialogs.RenderTrimDialog(noData: false, confirm: false, context.OutputPath("dialog.trim-data"))));
+        list.Add(new Surface("dialog.trim-data-none", GroupDialogs,
+            context => ReviewDialogs.RenderTrimDialog(noData: true, confirm: false, context.OutputPath("dialog.trim-data-none"))));
+        list.Add(new Surface("dialog.trim-confirm", GroupDialogs,
+            context => ReviewDialogs.RenderTrimDialog(noData: false, confirm: true, context.OutputPath("dialog.trim-confirm"))));
 
         list.Add(new Surface("menu.titlebar", GroupMenus, context => ReviewMenus.RenderTitleBarMenu(context, "menu.titlebar")));
         list.Add(new Surface("popup.layout", GroupMenus, context => ReviewMenus.RenderLayoutPopup(context, "popup.layout")));

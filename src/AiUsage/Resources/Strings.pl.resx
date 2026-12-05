@@ -856,4 +856,55 @@
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Kombinacja klawiszy, która pokazuje lub ukrywa okno z dowolnej aplikacji. Kliknij pole poniżej i naciśnij klawisze.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Język aplikacji. System podąża za językiem wyświetlania Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Jak długo przechowywana jest historia użycia. Starsze wpisy są usuwane.</value></data>
+  <data name="Settings.Trim.Button" xml:space="preserve"><value>Usuń dane…</value></data>
+  <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Usuwa zapisane zużycie tokenów dla okresu, dostawcy, projektu, modelu lub komputera. Najpierw kopiowany jest indeks, a ostatnie usunięcie można tutaj cofnąć.</value></data>
+  <data name="Settings.Trim.Remove" xml:space="preserve"><value>Cofnij regułę</value></data>
+  <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Usuwa tylko tę regułę. Dane, które już usunęła, nie wracają; nowe dane, które pomijała, są znowu zapisywane.</value></data>
+  <data name="Settings.Trim.Undo" xml:space="preserve"><value>Cofnij ostatnie usunięcie ({0})</value></data>
+  <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>Przywraca dane z ostatniego usunięcia z jego kopii zapasowej i usuwa jego regułę. Starszych usunięć nie można cofnąć.</value></data>
+  <data name="Settings.Trim.Deleted" xml:space="preserve"><value>Usunięto {0}</value></data>
+  <data name="Settings.Trim.Future" xml:space="preserve"><value>wykluczone na przyszłość</value></data>
+  <data name="Settings.Trim.Failed" xml:space="preserve"><value>Nie udało się zapisać zmiany. Spróbuj za chwilę.</value></data>
+  <data name="Settings.Trim.UndoFailed" xml:space="preserve"><value>Nie udało się cofnąć usunięcia: brakuje jego kopii zapasowej lub indeks jest zajęty. Spróbuj za chwilę.</value></data>
+  <data name="Settings.Trim.BackupFailed" xml:space="preserve"><value>Nie udało się zapisać kopii zapasowej, więc nic nie usunięto. Wybierz inny folder.</value></data>
+  <data name="Trim.Dialog.Title" xml:space="preserve"><value>Usuń dane</value></data>
+  <data name="Trim.Dialog.Intro" xml:space="preserve"><value>Usuwa zapisane zużycie tokenów z indeksu. Pliki sesji twoich narzędzi nigdy nie są zmieniane.</value></data>
+  <data name="Trim.Dialog.Selection" xml:space="preserve"><value>Wybór</value></data>
+  <data name="Trim.Dialog.Provider" xml:space="preserve"><value>Dostawca</value></data>
+  <data name="Trim.Dialog.Project" xml:space="preserve"><value>Projekt</value></data>
+  <data name="Trim.Dialog.Model" xml:space="preserve"><value>Model</value></data>
+  <data name="Trim.Dialog.Pc" xml:space="preserve"><value>Komputer</value></data>
+  <data name="Trim.Dialog.All" xml:space="preserve"><value>Wszystkie</value></data>
+  <data name="Trim.Dialog.ThisPc" xml:space="preserve"><value>Ten komputer</value></data>
+  <data name="Trim.Dialog.Options" xml:space="preserve"><value>Opcje</value></data>
+  <data name="Trim.Dialog.Future" xml:space="preserve"><value>Nie zapisuj tego także w przyszłości</value></data>
+  <data name="Trim.Dialog.Backup" xml:space="preserve"><value>Najpierw zapisz kopię zapasową</value></data>
+  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>Usuń…</value></data>
+  <data name="Tip.Trim.Range" xml:space="preserve"><value>Ogranicza usunięcie do tego okresu.</value></data>
+  <data name="Tip.Trim.Provider" xml:space="preserve"><value>Ogranicza usunięcie do jednego dostawcy.</value></data>
+  <data name="Tip.Trim.Project" xml:space="preserve"><value>Ogranicza usunięcie do jednego projektu.</value></data>
+  <data name="Tip.Trim.Model" xml:space="preserve"><value>Ogranicza usunięcie do jednego modelu.</value></data>
+  <data name="Tip.Trim.Pc" xml:space="preserve"><value>Ogranicza usunięcie do danych jednego komputera: tego komputera lub komputera zaimportowanego z kopii zapasowej albo folderu współdzielonego.</value></data>
+  <data name="Tip.Trim.Future" xml:space="preserve"><value>Nowe dane wybranego dostawcy, projektu i modelu są również odrzucane, dopóki ta reguła istnieje. Cofnij ją w ustawieniach, aby znów zapisywać.</value></data>
+  <data name="Tip.Trim.Backup" xml:space="preserve"><value>Pyta, gdzie zapisać pełną kopię zapasową twoich danych, zanim cokolwiek zostanie usunięte. Jeśli nie da się jej zapisać, nic nie zostanie usunięte.</value></data>
+  <data name="Tip.Trim.Delete" xml:space="preserve"><value>Pokazuje, co zostanie usunięte, i pyta jeszcze raz. Na razie nic nie jest usuwane.</value></data>
+  <data name="Trim.Preview.None" xml:space="preserve"><value>Brak danych w tym wyborze</value></data>
+  <data name="Trim.Preview.Days" xml:space="preserve"><value>z {0} dni</value></data>
+  <data name="Trim.Preview.Days.One" xml:space="preserve"><value>z {0} dnia</value></data>
+  <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} sesji</value></data>
+  <data name="Trim.Preview.Sessions.One" xml:space="preserve"><value>{0} sesja</value></data>
+  <data name="Trim.Confirm.Title" xml:space="preserve"><value>Usunąć te dane?</value></data>
+  <data name="Trim.Confirm.Body" xml:space="preserve"><value>To usuwa z indeksu: {0}.</value></data>
+  <data name="Trim.Confirm.BodyNone" xml:space="preserve"><value>Żadne zapisane dane nie pasują do tego wyboru.</value></data>
+  <data name="Trim.Confirm.Future" xml:space="preserve"><value>Nowe pasujące dane nie będą już zapisywane.</value></data>
+  <data name="Trim.Confirm.Backup" xml:space="preserve"><value>Następnie wybierzesz, gdzie zapisać kopię zapasową.</value></data>
+  <data name="Trim.Confirm.Undo" xml:space="preserve"><value>Kopia zapasowa zostaje zachowana, a ostatnie usunięcie możesz cofnąć w ustawieniach.</value></data>
+  <data name="Trim.Confirm.Delete" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Trim.Confirm.Back" xml:space="preserve"><value>Wstecz</value></data>
+  <data name="Trim.Summary.Range" xml:space="preserve"><value>od {0} do {1}</value></data>
+  <data name="Trim.Summary.From" xml:space="preserve"><value>od {0}</value></data>
+  <data name="Trim.Summary.To" xml:space="preserve"><value>do {0}</value></data>
+  <data name="Trim.Summary.Everything" xml:space="preserve"><value>Wszystkie dane</value></data>
+  <data name="Trim.Preview.Days.Few" xml:space="preserve"><value>z {0} dni</value></data>
+  <data name="Trim.Preview.Sessions.Few" xml:space="preserve"><value>{0} sesje</value></data>
 </root>

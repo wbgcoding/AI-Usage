@@ -206,7 +206,10 @@ public sealed partial class SettingsViewModel
         Choice.Select(StatsWeekStartChoices, StatsDisplayChoices.NormalizeWeekStart(_settings.StatsWeekStart));
         RebuildStatsWeeklyCsvChoices();
         if (!_forIniApply)
+        {
             StatsIndexInfoLoadTask = LoadStatsIndexInfoAsync();
+            StartTrimList();
+        }
     }
 
     private void RebuildStatsSections()

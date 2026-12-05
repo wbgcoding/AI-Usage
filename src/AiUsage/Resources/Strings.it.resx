@@ -834,4 +834,53 @@
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Una combinazione di tasti che mostra o nasconde la finestra da qualsiasi app. Clicca nella casella qui sotto e premi i tasti.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Lingua dell'app. Sistema segue la lingua di visualizzazione di Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Per quanto tempo viene conservata la cronologia di utilizzo. Le voci più vecchie vengono eliminate.</value></data>
+  <data name="Settings.Trim.Button" xml:space="preserve"><value>Elimina dati…</value></data>
+  <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Elimina l'utilizzo di token memorizzato per un periodo, provider, progetto, modello o PC. Prima l'indice viene copiato, e l'ultima eliminazione si può annullare qui.</value></data>
+  <data name="Settings.Trim.Remove" xml:space="preserve"><value>Revoca</value></data>
+  <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Rimuove solo questa regola. I dati già eliminati non tornano; i nuovi dati che escludeva vengono registrati di nuovo.</value></data>
+  <data name="Settings.Trim.Undo" xml:space="preserve"><value>Annulla l'ultima eliminazione ({0})</value></data>
+  <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>Ripristina i dati dell'ultima eliminazione dalla sua copia di sicurezza e rimuove la sua regola. Le eliminazioni precedenti non si possono annullare.</value></data>
+  <data name="Settings.Trim.Deleted" xml:space="preserve"><value>Eliminato il {0}</value></data>
+  <data name="Settings.Trim.Future" xml:space="preserve"><value>escluso d'ora in poi</value></data>
+  <data name="Settings.Trim.Failed" xml:space="preserve"><value>Non è stato possibile salvare la modifica. Riprova tra un momento.</value></data>
+  <data name="Settings.Trim.UndoFailed" xml:space="preserve"><value>Non è stato possibile annullare l'eliminazione: la sua copia di sicurezza manca o l'indice è occupato. Riprova tra un momento.</value></data>
+  <data name="Settings.Trim.BackupFailed" xml:space="preserve"><value>Non è stato possibile salvare il backup, quindi non è stato eliminato nulla. Scegli un'altra cartella.</value></data>
+  <data name="Trim.Dialog.Title" xml:space="preserve"><value>Elimina dati</value></data>
+  <data name="Trim.Dialog.Intro" xml:space="preserve"><value>Elimina dall'indice l'utilizzo di token memorizzato. I file di sessione dei tuoi strumenti non vengono mai toccati.</value></data>
+  <data name="Trim.Dialog.Selection" xml:space="preserve"><value>Selezione</value></data>
+  <data name="Trim.Dialog.Provider" xml:space="preserve"><value>Provider</value></data>
+  <data name="Trim.Dialog.Project" xml:space="preserve"><value>Progetto</value></data>
+  <data name="Trim.Dialog.Model" xml:space="preserve"><value>Modello</value></data>
+  <data name="Trim.Dialog.Pc" xml:space="preserve"><value>PC</value></data>
+  <data name="Trim.Dialog.All" xml:space="preserve"><value>Tutti</value></data>
+  <data name="Trim.Dialog.ThisPc" xml:space="preserve"><value>Questo PC</value></data>
+  <data name="Trim.Dialog.Options" xml:space="preserve"><value>Opzioni</value></data>
+  <data name="Trim.Dialog.Future" xml:space="preserve"><value>Non registrare più nemmeno in futuro</value></data>
+  <data name="Trim.Dialog.Backup" xml:space="preserve"><value>Salva prima un backup</value></data>
+  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>Elimina…</value></data>
+  <data name="Tip.Trim.Range" xml:space="preserve"><value>Limita l'eliminazione a questo periodo.</value></data>
+  <data name="Tip.Trim.Provider" xml:space="preserve"><value>Limita l'eliminazione a un provider.</value></data>
+  <data name="Tip.Trim.Project" xml:space="preserve"><value>Limita l'eliminazione a un progetto.</value></data>
+  <data name="Tip.Trim.Model" xml:space="preserve"><value>Limita l'eliminazione a un modello.</value></data>
+  <data name="Tip.Trim.Pc" xml:space="preserve"><value>Limita l'eliminazione ai dati di un PC: questo PC o un PC importato da un backup o da una cartella condivisa.</value></data>
+  <data name="Tip.Trim.Future" xml:space="preserve"><value>Anche i nuovi dati del provider, progetto e modello scelti vengono scartati finché questa regola esiste. Revocala nelle impostazioni per registrarli di nuovo.</value></data>
+  <data name="Tip.Trim.Backup" xml:space="preserve"><value>Chiede dove salvare un backup completo dei tuoi dati prima di eliminare qualsiasi cosa. Se non si può salvare, non viene eliminato nulla.</value></data>
+  <data name="Tip.Trim.Delete" xml:space="preserve"><value>Mostra cosa verrà eliminato e chiede ancora una conferma. Non viene ancora eliminato nulla.</value></data>
+  <data name="Trim.Preview.None" xml:space="preserve"><value>Nessun dato in questa selezione</value></data>
+  <data name="Trim.Preview.Days" xml:space="preserve"><value>in {0} giorni</value></data>
+  <data name="Trim.Preview.Days.One" xml:space="preserve"><value>in {0} giorno</value></data>
+  <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} sessioni</value></data>
+  <data name="Trim.Preview.Sessions.One" xml:space="preserve"><value>{0} sessione</value></data>
+  <data name="Trim.Confirm.Title" xml:space="preserve"><value>Eliminare questi dati?</value></data>
+  <data name="Trim.Confirm.Body" xml:space="preserve"><value>Verrà eliminato dall'indice: {0}.</value></data>
+  <data name="Trim.Confirm.BodyNone" xml:space="preserve"><value>Nessun dato memorizzato corrisponde a questa selezione.</value></data>
+  <data name="Trim.Confirm.Future" xml:space="preserve"><value>I nuovi dati corrispondenti non vengono più registrati d'ora in poi.</value></data>
+  <data name="Trim.Confirm.Backup" xml:space="preserve"><value>Poi scegli dove salvare il backup.</value></data>
+  <data name="Trim.Confirm.Undo" xml:space="preserve"><value>Viene conservata una copia di sicurezza e puoi annullare l'ultima eliminazione nelle impostazioni.</value></data>
+  <data name="Trim.Confirm.Delete" xml:space="preserve"><value>Elimina</value></data>
+  <data name="Trim.Confirm.Back" xml:space="preserve"><value>Indietro</value></data>
+  <data name="Trim.Summary.Range" xml:space="preserve"><value>Dal {0} al {1}</value></data>
+  <data name="Trim.Summary.From" xml:space="preserve"><value>Dal {0}</value></data>
+  <data name="Trim.Summary.To" xml:space="preserve"><value>Fino al {0}</value></data>
+  <data name="Trim.Summary.Everything" xml:space="preserve"><value>Tutti i dati</value></data>
 </root>

@@ -813,4 +813,51 @@
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Pencereyi herhangi bir uygulamadan gösteren veya gizleyen bir tuş birleşimi. Aşağıdaki kutuya tıkla ve tuşlara bas.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Uygulamanın dili. Sistem, Windows görüntüleme dilini izler.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Kullanım geçmişinin ne kadar süre tutulduğu. Daha eski kayıtlar silinir.</value></data>
+  <data name="Settings.Trim.Button" xml:space="preserve"><value>Verileri sil…</value></data>
+  <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Bir dönem, sağlayıcı, proje, model veya bilgisayar için kayıtlı token kullanımını siler. Önce dizin kopyalanır, en son silme burada geri alınabilir.</value></data>
+  <data name="Settings.Trim.Remove" xml:space="preserve"><value>Kuralı kaldır</value></data>
+  <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Yalnızca bu kuralı kaldırır. Zaten silinen veriler geri gelmez; kuralın dışarıda tuttuğu yeni veriler yeniden kaydedilir.</value></data>
+  <data name="Settings.Trim.Undo" xml:space="preserve"><value>Son silmeyi geri al ({0})</value></data>
+  <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>En son silmenin verilerini güvenlik kopyasından geri getirir ve kuralını kaldırır. Daha eski silmeler geri alınamaz.</value></data>
+  <data name="Settings.Trim.Deleted" xml:space="preserve"><value>{0} tarihinde silindi</value></data>
+  <data name="Settings.Trim.Future" xml:space="preserve"><value>bundan sonra hariç</value></data>
+  <data name="Settings.Trim.Failed" xml:space="preserve"><value>Değişiklik kaydedilemedi. Biraz sonra tekrar dene.</value></data>
+  <data name="Settings.Trim.UndoFailed" xml:space="preserve"><value>Silme geri alınamadı: güvenlik kopyası yok ya da dizin meşgul. Biraz sonra tekrar dene.</value></data>
+  <data name="Settings.Trim.BackupFailed" xml:space="preserve"><value>Yedek kaydedilemedi, bu yüzden hiçbir şey silinmedi. Başka bir klasör seç.</value></data>
+  <data name="Trim.Dialog.Title" xml:space="preserve"><value>Verileri sil</value></data>
+  <data name="Trim.Dialog.Intro" xml:space="preserve"><value>Kayıtlı token kullanımını dizinden siler. Araçlarının oturum dosyalarına hiçbir zaman dokunulmaz.</value></data>
+  <data name="Trim.Dialog.Selection" xml:space="preserve"><value>Seçim</value></data>
+  <data name="Trim.Dialog.Provider" xml:space="preserve"><value>Sağlayıcı</value></data>
+  <data name="Trim.Dialog.Project" xml:space="preserve"><value>Proje</value></data>
+  <data name="Trim.Dialog.Model" xml:space="preserve"><value>Model</value></data>
+  <data name="Trim.Dialog.Pc" xml:space="preserve"><value>Bilgisayar</value></data>
+  <data name="Trim.Dialog.All" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Trim.Dialog.ThisPc" xml:space="preserve"><value>Bu bilgisayar</value></data>
+  <data name="Trim.Dialog.Options" xml:space="preserve"><value>Seçenekler</value></data>
+  <data name="Trim.Dialog.Future" xml:space="preserve"><value>Bundan sonra da kaydetme</value></data>
+  <data name="Trim.Dialog.Backup" xml:space="preserve"><value>Önce yedek kaydet</value></data>
+  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>Sil…</value></data>
+  <data name="Tip.Trim.Range" xml:space="preserve"><value>Silmeyi bu dönemle sınırlar.</value></data>
+  <data name="Tip.Trim.Provider" xml:space="preserve"><value>Silmeyi tek bir sağlayıcıyla sınırlar.</value></data>
+  <data name="Tip.Trim.Project" xml:space="preserve"><value>Silmeyi tek bir projeyle sınırlar.</value></data>
+  <data name="Tip.Trim.Model" xml:space="preserve"><value>Silmeyi tek bir modelle sınırlar.</value></data>
+  <data name="Tip.Trim.Pc" xml:space="preserve"><value>Silmeyi tek bir bilgisayarın verileriyle sınırlar: bu bilgisayar ya da bir yedekten veya paylaşılan klasörden içe aktarılmış bir bilgisayar.</value></data>
+  <data name="Tip.Trim.Future" xml:space="preserve"><value>Bu kural var olduğu sürece seçilen sağlayıcı, proje ve modelin yeni verileri de atılır. Yeniden kaydetmek için ayarlarda kuralı kaldır.</value></data>
+  <data name="Tip.Trim.Backup" xml:space="preserve"><value>Bir şey silinmeden önce verilerinin tam yedeğinin nereye kaydedileceğini sorar. Kaydedilemezse hiçbir şey silinmez.</value></data>
+  <data name="Tip.Trim.Delete" xml:space="preserve"><value>Neyin silineceğini gösterir ve bir kez daha sorar. Henüz hiçbir şey silinmez.</value></data>
+  <data name="Trim.Preview.None" xml:space="preserve"><value>Bu seçimde veri yok</value></data>
+  <data name="Trim.Preview.Days" xml:space="preserve"><value>{0} günde</value></data>
+  <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} oturum</value></data>
+  <data name="Trim.Confirm.Title" xml:space="preserve"><value>Bu veriler silinsin mi?</value></data>
+  <data name="Trim.Confirm.Body" xml:space="preserve"><value>Dizinden silinecek: {0}.</value></data>
+  <data name="Trim.Confirm.BodyNone" xml:space="preserve"><value>Bu seçimle eşleşen kayıtlı veri yok.</value></data>
+  <data name="Trim.Confirm.Future" xml:space="preserve"><value>Eşleşen yeni veriler bundan sonra kaydedilmez.</value></data>
+  <data name="Trim.Confirm.Backup" xml:space="preserve"><value>Ardından yedeğin nereye kaydedileceğini seçersin.</value></data>
+  <data name="Trim.Confirm.Undo" xml:space="preserve"><value>Bir güvenlik kopyası saklanır ve en son silmeyi ayarlardan geri alabilirsin.</value></data>
+  <data name="Trim.Confirm.Delete" xml:space="preserve"><value>Sil</value></data>
+  <data name="Trim.Confirm.Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="Trim.Summary.Range" xml:space="preserve"><value>{0} ile {1} arası</value></data>
+  <data name="Trim.Summary.From" xml:space="preserve"><value>{0} tarihinden</value></data>
+  <data name="Trim.Summary.To" xml:space="preserve"><value>{0} tarihine kadar</value></data>
+  <data name="Trim.Summary.Everything" xml:space="preserve"><value>Tüm veriler</value></data>
 </root>

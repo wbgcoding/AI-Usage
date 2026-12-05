@@ -367,6 +367,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(ImportPcCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportHistoryCommand))]
     [NotifyCanExecuteChangedFor(nameof(RemoveImportedPcCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenTrimDialogCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveTrimRuleCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UndoLastTrimCommand))]
     private bool isMovingData;
 
     /// <summary><see cref="DataFolderPath"/> trimmed for the settings row, the full path always kept
@@ -1756,6 +1759,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ExportHistoryCommand))]
     [NotifyCanExecuteChangedFor(nameof(RemoveImportedPcCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenTrimDialogCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveTrimRuleCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UndoLastTrimCommand))]
     [NotifyCanExecuteChangedFor(nameof(ChooseDataFolderCommand))]
     private bool isDataWorkBusy;
 
@@ -2062,6 +2068,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(RestoreBackupCommand))]
     [NotifyCanExecuteChangedFor(nameof(ImportPcCommand))]
     [NotifyCanExecuteChangedFor(nameof(ChooseDataFolderCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenTrimDialogCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveTrimRuleCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UndoLastTrimCommand))]
     private bool isBackupBusy;
 
     // Held while a backup, restore or import runs, so an automatic update waits until it is over.
@@ -2144,9 +2153,20 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanRunBackupAction))]
     private async Task CreateBackupAsync()
     {
+        if (await SaveBackupFileAsync("Settings.ExportFailed") == BackupOutcome.Saved)
+            _showMessage(LocalizationService.Instance["Settings.Backup.Saved"]);
+    }
+
+    private enum BackupOutcome { Cancelled, Failed, Saved }
+
+    /// <summary>Asks where to save a backup and writes it (the dialog and the zip are what
+    /// <see cref="CreateBackupAsync"/> and the backup before a deletion share). A cancelled dialog does
+    /// nothing; a failed write shows <paramref name="failedMessageKey"/> and reports it as failed.</summary>
+    private async Task<BackupOutcome> SaveBackupFileAsync(string failedMessageKey)
+    {
         var path = _askForBackupSavePath($"ai-usage-backup-{DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.zip");
         if (path is null)
-            return;
+            return BackupOutcome.Cancelled;
 
         var machineId = EnsureMachineId();
         _store.SaveNow(_settings); // the file on disk holds what is on screen
@@ -2155,11 +2175,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         try
         {
             await Task.Run(() => BackupService.Create(dataDirectory, path, AppInfo.Version, machineId, Environment.MachineName, DateTimeOffset.Now));
-            _showMessage(LocalizationService.Instance["Settings.Backup.Saved"]);
+            return BackupOutcome.Saved;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
         {
-            _showMessage(LocalizationService.Instance["Settings.ExportFailed"]);
+            _showMessage(LocalizationService.Instance[failedMessageKey]);
+            return BackupOutcome.Failed;
         }
         finally
         {

@@ -1,0 +1,172 @@
+<Window x:Class="AiUsage.Views.TrimDataDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AiUsage.Views.Controls"
+        xmlns:services="clr-namespace:AiUsage.Services"
+        Icon="pack://application:,,,/AI-Usage;component/Assets/app.ico"
+        RenderOptions.BitmapScalingMode="HighQuality"
+        WindowStyle="None"
+        Background="{DynamicResource Bg.Window}"
+        FontFamily="{DynamicResource Font.Ui}"
+        Width="380" MinWidth="380" SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Foreground="{DynamicResource Text.Primary}">
+    <Window.Resources>
+        <Style x:Key="GroupHeading" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+            <Setter Property="FontSize" Value="{StaticResource Font.Size.Body}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,16,0,0"/>
+        </Style>
+        <Style x:Key="GroupHeading.First" TargetType="TextBlock" BasedOn="{StaticResource GroupHeading}">
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+        <Style x:Key="PickerLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
+            <Setter Property="FontSize" Value="{StaticResource Font.Size.Small}"/>
+            <Setter Property="Margin" Value="0,12,0,4"/>
+        </Style>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+    <Border x:Name="ChromeBorder" Style="{StaticResource WindowChrome}">
+        <DockPanel LastChildFill="True">
+            <controls:TitleBar x:Name="TitleBarControl" DockPanel.Dock="Top" ShowEyeMenu="False" ShowRefresh="False"
+                               ShowSettings="False" ShowMinimize="False" AllowCollapse="False"
+                               CloseRequested="TitleBarControl_CloseRequested"/>
+            <StackPanel Margin="{StaticResource Space.Xl}">
+                <!-- Step 1: what to delete. -->
+                <StackPanel x:Name="FormPanel" Visibility="{Binding IsForm, Converter={StaticResource BoolToVis}}">
+                    <TextBlock x:Name="IntroText" TextWrapping="Wrap" Foreground="{DynamicResource Text.Secondary}"
+                               FontSize="{StaticResource Font.Size.Small}"
+                               Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Intro]}"/>
+
+                    <TextBlock x:Name="RangeHeading" Style="{StaticResource GroupHeading}"
+                               Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Range]}"/>
+                    <ComboBox x:Name="RangeChoice" ItemsSource="{Binding RangeChoices}" SelectedItem="{Binding SelectedRangeChoice, Mode=TwoWay}"
+                              HorizontalAlignment="Left" MinWidth="160" Margin="0,8,0,0"
+                              AutomationProperties.AutomationId="TrimRange"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Range]}"
+                              ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Trim.Range]}"/>
+                    <Grid x:Name="CustomDays" Margin="0,8,0,0" Visibility="{Binding IsCustomRange, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.Range.From]}"
+                                       Foreground="{DynamicResource Text.Secondary}" FontSize="{StaticResource Font.Size.Small}" Margin="0,0,0,4"/>
+                            <DatePicker x:Name="CustomFromPicker" DisplayDateStart="2000-01-01" SelectedDate="{Binding CustomFromDate, Mode=TwoWay}"
+                                        AutomationProperties.AutomationId="TrimFrom"
+                                        AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.Range.From]}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.Range.To]}"
+                                       Foreground="{DynamicResource Text.Secondary}" FontSize="{StaticResource Font.Size.Small}" Margin="0,0,0,4"/>
+                            <DatePicker x:Name="CustomToPicker" DisplayDateStart="2000-01-01" SelectedDate="{Binding CustomToDate, Mode=TwoWay}"
+                                        AutomationProperties.AutomationId="TrimTo"
+                                        AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.Range.To]}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock x:Name="SelectionHeading" Style="{StaticResource GroupHeading}"
+                               Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Selection]}"/>
+                    <TextBlock Style="{StaticResource PickerLabel}" Margin="0,8,0,4"
+                               Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Provider]}"/>
+                    <ComboBox x:Name="ProviderChoice" ItemsSource="{Binding ProviderPicks}" SelectedItem="{Binding SelectedProvider, Mode=TwoWay}"
+                              DisplayMemberPath="Label" HorizontalAlignment="Stretch"
+                              AutomationProperties.AutomationId="TrimProvider"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Provider]}"
+                              ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Trim.Provider]}"/>
+                    <TextBlock Style="{StaticResource PickerLabel}"
+                               Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Project]}"/>
+                    <ComboBox x:Name="ProjectChoice" ItemsSource="{Binding ProjectPicks}" SelectedItem="{Binding SelectedProject, Mode=TwoWay}"
+                              DisplayMemberPath="Label" HorizontalAlignment="Stretch"
+                              AutomationProperties.AutomationId="TrimProject"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Project]}"
+                              ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Trim.Project]}"/>
+                    <TextBlock Style="{StaticResource PickerLabel}"
+                               Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Model]}"/>
+                    <ComboBox x:Name="ModelChoice" ItemsSource="{Binding ModelPicks}" SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
+                              DisplayMemberPath="Label" HorizontalAlignment="Stretch"
+                              AutomationProperties.AutomationId="TrimModel"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Model]}"
+                              ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Trim.Model]}"/>
+                    <TextBlock Style="{StaticResource PickerLabel}"
+                               Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Pc]}"/>
+                    <ComboBox x:Name="MachineChoice" ItemsSource="{Binding MachinePicks}" SelectedItem="{Binding SelectedMachine, Mode=TwoWay}"
+                              DisplayMemberPath="Label" HorizontalAlignment="Stretch"
+                              AutomationProperties.AutomationId="TrimPc"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Pc]}"
+                              ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Trim.Pc]}"/>
+
+                    <TextBlock x:Name="OptionsHeading" Style="{StaticResource GroupHeading}"
+                               Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Options]}"/>
+                    <CheckBox x:Name="FutureChoice" IsChecked="{Binding Future, Mode=TwoWay}" Margin="0,8,0,0"
+                              Foreground="{DynamicResource Text.Primary}"
+                              AutomationProperties.AutomationId="TrimFuture"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Future]}"
+                              ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Trim.Future]}">
+                        <TextBlock TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Future]}"/>
+                    </CheckBox>
+                    <CheckBox x:Name="BackupChoice" IsChecked="{Binding SaveBackup, Mode=TwoWay}" Margin="0,8,0,0"
+                              Foreground="{DynamicResource Text.Primary}"
+                              AutomationProperties.AutomationId="TrimBackup"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Backup]}"
+                              ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Trim.Backup]}">
+                        <TextBlock TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Backup]}"/>
+                    </CheckBox>
+
+                    <!-- What the selection holds right now; the delete button waits for it. -->
+                    <TextBlock x:Name="PreviewLine" TextWrapping="Wrap" Margin="0,16,0,0" MinHeight="20"
+                               FontWeight="SemiBold" AutomationProperties.AutomationId="TrimPreview"
+                               Text="{Binding PreviewText, Mode=OneWay}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasMatch}" Value="False">
+                                        <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <StackPanel x:Name="ButtonRow" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                        <Button x:Name="DeleteButton" Style="{StaticResource AiUsageButton}" Padding="16,4" Margin="0,0,8,0" IsDefault="True"
+                                IsEnabled="{Binding CanDelete}" Click="DeleteButton_Click"
+                                AutomationProperties.AutomationId="TrimDelete"
+                                Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Delete]}"
+                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Delete]}"
+                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Trim.Delete]}"/>
+                        <Button x:Name="CancelButton" Style="{StaticResource AiUsageButton}" Padding="16,4" IsCancel="True" Click="CancelButton_Click"
+                                AutomationProperties.AutomationId="TrimCancel"
+                                Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Action.Cancel]}"
+                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Action.Cancel]}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Step 2: the question, in the same window. -->
+                <StackPanel x:Name="ConfirmPanel" Visibility="{Binding IsConfirming, Converter={StaticResource BoolToVis}}">
+                    <TextBlock x:Name="ConfirmHeading" Style="{StaticResource GroupHeading.First}"
+                               Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Title]}"/>
+                    <TextBlock x:Name="ConfirmBody" TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.AutomationId="TrimConfirmText"
+                               Text="{Binding ConfirmText, Mode=OneWay}"/>
+                    <StackPanel x:Name="ConfirmButtonRow" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                        <Button x:Name="ConfirmButton" Style="{StaticResource AiUsageButton}" Padding="16,4" Margin="0,0,8,0" Click="ConfirmButton_Click"
+                                AutomationProperties.AutomationId="TrimConfirm"
+                                Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Delete]}"
+                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Delete]}"/>
+                        <Button x:Name="BackButton" Style="{StaticResource AiUsageButton}" Padding="16,4" Click="BackButton_Click"
+                                AutomationProperties.AutomationId="TrimBack"
+                                Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Back]}"
+                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Back]}"/>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</Window>

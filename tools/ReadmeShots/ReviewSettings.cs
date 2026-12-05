@@ -5,6 +5,7 @@ using System.IO;
 using System.Windows;
 using AiUsage.Models;
 using AiUsage.Services;
+using AiUsage.Stats;
 using AiUsage.Storage;
 using AiUsage.ViewModels;
 using AiUsage.Views;
@@ -59,6 +60,20 @@ internal static class ReviewSettings
         {
             viewModel.SelectedCategory = "System";
             viewModel.IsMovingData = true;
+        }, context.OutputPath(id));
+
+    /// <summary>The token usage page with stored deletions listed (one of them also blocking new data)
+    /// and the undo button shown.</summary>
+    internal static void RenderTrimList(SurfaceContext context, string id) =>
+        Render(context, viewModel =>
+        {
+            viewModel.SelectedCategory = "Stats";
+            var created = new DateTimeOffset(2026, 9, 14, 9, 30, 0, TimeSpan.Zero);
+            viewModel.ShowTrimRules(
+            [
+                new StoredTrimRule(2, created, new TrimRule("codex", new DateOnly(2026, 3, 1), new DateOnly(2026, 3, 31), "D:/Work/Atlas", Future: true), 12_400_000, "b.zip", true),
+                new StoredTrimRule(1, created.AddDays(-30), new TrimRule("gemini"), 830_000, "a.zip", false),
+            ], canUndo: true);
         }, context.OutputPath(id));
 
     private static void Render(SurfaceContext context, Action<SettingsViewModel> prepare, string outputPath)

@@ -171,6 +171,23 @@ internal static class ReviewDialogs
         RenderWindowContent(window, window.Width, double.NaN, outputPath);
     }
 
+    /// <summary>The trim dialog on its form (with sample pickers and a count), on a selection that holds
+    /// nothing (delete disabled), or on the confirm step.</summary>
+    internal static void RenderTrimDialog(bool noData, bool confirm, string outputPath)
+    {
+        var choices = new TrimChoices(
+            ["claude", "codex", "gemini"], ["D:/Work/Atlas", "D:/Work/Beacon"], ["claude-opus-4-1", "gpt-5"], ["", "pc-laptop"],
+            new DateOnly(2026, 1, 12), new DateOnly(2026, 10, 9));
+        var model = new TrimDataModel(
+            choices, _ => noData ? default : new TrimPreview(12_400_000, 5_100, 37, 214),
+            id => id.Length == 0 ? LocalizationService.Instance["Trim.Dialog.ThisPc"] : "Laptop");
+        model.PreviewTask.GetAwaiter().GetResult();
+        if (confirm)
+            model.IsConfirming = true;
+        var window = new TrimDataDialog(model);
+        RenderWindowContent(window, window.Width, double.NaN, outputPath);
+    }
+
     private const string SampleSetAsideFolder = @"D:/Data/AI-Usage/before-restore-20261010-084524";
 
     /// <summary>Draws a never-shown window's content at its own width; a NaN height means the content

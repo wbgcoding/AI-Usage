@@ -833,4 +833,53 @@
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Eine Tastenkombination, die das Fenster aus jeder App heraus ein- oder ausblendet. Klicke in das Feld darunter und drücke die Tasten.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Sprache der App. System folgt der Anzeigesprache von Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Wie lange der Verlauf aufbewahrt wird. Ältere Einträge werden gelöscht.</value></data>
+  <data name="Settings.Trim.Button" xml:space="preserve"><value>Daten kürzen…</value></data>
+  <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Löscht gespeicherten Token-Verbrauch für einen Zeitraum, Anbieter, ein Projekt, Modell oder einen PC. Vorher wird der Index kopiert, und die neueste Löschung lässt sich hier rückgängig machen.</value></data>
+  <data name="Settings.Trim.Remove" xml:space="preserve"><value>Aufheben</value></data>
+  <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Entfernt nur diese Regel. Daten, die sie schon gelöscht hat, kommen nicht zurück; neue Daten, die sie ferngehalten hat, werden wieder erfasst.</value></data>
+  <data name="Settings.Trim.Undo" xml:space="preserve"><value>Letzte Löschung rückgängig ({0})</value></data>
+  <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>Holt die Daten der neuesten Löschung aus ihrer Sicherheitskopie zurück und entfernt ihre Regel. Ältere Löschungen lassen sich nicht rückgängig machen.</value></data>
+  <data name="Settings.Trim.Deleted" xml:space="preserve"><value>Gelöscht am {0}</value></data>
+  <data name="Settings.Trim.Future" xml:space="preserve"><value>künftig ausgeschlossen</value></data>
+  <data name="Settings.Trim.Failed" xml:space="preserve"><value>Die Änderung konnte nicht gespeichert werden. Versuche es gleich noch einmal.</value></data>
+  <data name="Settings.Trim.UndoFailed" xml:space="preserve"><value>Die Löschung konnte nicht rückgängig gemacht werden: die Sicherheitskopie fehlt oder der Index ist gerade belegt. Versuche es gleich noch einmal.</value></data>
+  <data name="Settings.Trim.BackupFailed" xml:space="preserve"><value>Die Sicherung konnte nicht gespeichert werden, deshalb wurde nichts gelöscht. Wähle einen anderen Ordner.</value></data>
+  <data name="Trim.Dialog.Title" xml:space="preserve"><value>Daten kürzen</value></data>
+  <data name="Trim.Dialog.Intro" xml:space="preserve"><value>Löscht gespeicherten Token-Verbrauch aus dem Index. Die Sitzungsdateien deiner Tools bleiben unberührt.</value></data>
+  <data name="Trim.Dialog.Selection" xml:space="preserve"><value>Auswahl</value></data>
+  <data name="Trim.Dialog.Provider" xml:space="preserve"><value>Anbieter</value></data>
+  <data name="Trim.Dialog.Project" xml:space="preserve"><value>Projekt</value></data>
+  <data name="Trim.Dialog.Model" xml:space="preserve"><value>Modell</value></data>
+  <data name="Trim.Dialog.Pc" xml:space="preserve"><value>PC</value></data>
+  <data name="Trim.Dialog.All" xml:space="preserve"><value>Alle</value></data>
+  <data name="Trim.Dialog.ThisPc" xml:space="preserve"><value>Dieser PC</value></data>
+  <data name="Trim.Dialog.Options" xml:space="preserve"><value>Optionen</value></data>
+  <data name="Trim.Dialog.Future" xml:space="preserve"><value>Auch künftig nicht mehr erfassen</value></data>
+  <data name="Trim.Dialog.Backup" xml:space="preserve"><value>Vorher Sicherung speichern</value></data>
+  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>Löschen…</value></data>
+  <data name="Tip.Trim.Range" xml:space="preserve"><value>Beschränkt die Löschung auf diesen Zeitraum.</value></data>
+  <data name="Tip.Trim.Provider" xml:space="preserve"><value>Beschränkt die Löschung auf einen Anbieter.</value></data>
+  <data name="Tip.Trim.Project" xml:space="preserve"><value>Beschränkt die Löschung auf ein Projekt.</value></data>
+  <data name="Tip.Trim.Model" xml:space="preserve"><value>Beschränkt die Löschung auf ein Modell.</value></data>
+  <data name="Tip.Trim.Pc" xml:space="preserve"><value>Beschränkt die Löschung auf die Daten eines PCs: dieser PC oder ein PC, der aus einer Sicherung oder einem gemeinsamen Ordner importiert wurde.</value></data>
+  <data name="Tip.Trim.Future" xml:space="preserve"><value>Neue Daten des gewählten Anbieters, Projekts und Modells werden ebenfalls verworfen, solange diese Regel besteht. Hebe sie in den Einstellungen auf, um wieder zu erfassen.</value></data>
+  <data name="Tip.Trim.Backup" xml:space="preserve"><value>Fragt vor dem Löschen, wo eine vollständige Sicherung deiner Daten gespeichert werden soll. Lässt sie sich nicht speichern, wird nichts gelöscht.</value></data>
+  <data name="Tip.Trim.Delete" xml:space="preserve"><value>Zeigt, was gelöscht wird, und fragt noch einmal nach. Noch wird nichts gelöscht.</value></data>
+  <data name="Trim.Preview.None" xml:space="preserve"><value>Keine Daten in dieser Auswahl</value></data>
+  <data name="Trim.Preview.Days" xml:space="preserve"><value>an {0} Tagen</value></data>
+  <data name="Trim.Preview.Days.One" xml:space="preserve"><value>an {0} Tag</value></data>
+  <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} Sitzungen</value></data>
+  <data name="Trim.Preview.Sessions.One" xml:space="preserve"><value>{0} Sitzung</value></data>
+  <data name="Trim.Confirm.Title" xml:space="preserve"><value>Diese Daten löschen?</value></data>
+  <data name="Trim.Confirm.Body" xml:space="preserve"><value>Damit wird aus dem Index gelöscht: {0}.</value></data>
+  <data name="Trim.Confirm.BodyNone" xml:space="preserve"><value>Zu dieser Auswahl ist nichts gespeichert.</value></data>
+  <data name="Trim.Confirm.Future" xml:space="preserve"><value>Neue passende Daten werden künftig nicht mehr erfasst.</value></data>
+  <data name="Trim.Confirm.Backup" xml:space="preserve"><value>Als Nächstes wählst du, wo die Sicherung gespeichert wird.</value></data>
+  <data name="Trim.Confirm.Undo" xml:space="preserve"><value>Eine Sicherheitskopie bleibt erhalten, und die neueste Löschung kannst du in den Einstellungen rückgängig machen.</value></data>
+  <data name="Trim.Confirm.Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Trim.Confirm.Back" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Trim.Summary.Range" xml:space="preserve"><value>{0} bis {1}</value></data>
+  <data name="Trim.Summary.From" xml:space="preserve"><value>ab {0}</value></data>
+  <data name="Trim.Summary.To" xml:space="preserve"><value>bis {0}</value></data>
+  <data name="Trim.Summary.Everything" xml:space="preserve"><value>Alle Daten</value></data>
 </root>

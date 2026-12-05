@@ -813,4 +813,51 @@
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>どのアプリからでもウィンドウを表示または非表示にするキーの組み合わせです。下のボックスをクリックしてキーを押してください。</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>アプリの言語です。システムはWindowsの表示言語に従います。</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>使用量の履歴を保持する期間です。それより古い項目は削除されます。</value></data>
+  <data name="Settings.Trim.Button" xml:space="preserve"><value>データを削除…</value></data>
+  <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>期間、プロバイダー、プロジェクト、モデル、PCを指定して、保存済みのトークン使用量を削除します。先にインデックスをコピーし、直近の削除はここで元に戻せます。</value></data>
+  <data name="Settings.Trim.Remove" xml:space="preserve"><value>解除</value></data>
+  <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>このルールだけを削除します。すでに削除したデータは戻りません。ルールが除外していた新しいデータは再び記録されます。</value></data>
+  <data name="Settings.Trim.Undo" xml:space="preserve"><value>直近の削除を元に戻す ({0})</value></data>
+  <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>直近の削除で消えたデータを安全コピーから戻し、そのルールを削除します。それより前の削除は元に戻せません。</value></data>
+  <data name="Settings.Trim.Deleted" xml:space="preserve"><value>{0} に削除</value></data>
+  <data name="Settings.Trim.Future" xml:space="preserve"><value>今後も除外</value></data>
+  <data name="Settings.Trim.Failed" xml:space="preserve"><value>変更を保存できませんでした。しばらくしてからもう一度お試しください。</value></data>
+  <data name="Settings.Trim.UndoFailed" xml:space="preserve"><value>削除を元に戻せませんでした。安全コピーがないか、インデックスが使用中です。しばらくしてからもう一度お試しください。</value></data>
+  <data name="Settings.Trim.BackupFailed" xml:space="preserve"><value>バックアップを保存できなかったため、何も削除されていません。別のフォルダーを選んでください。</value></data>
+  <data name="Trim.Dialog.Title" xml:space="preserve"><value>データを削除</value></data>
+  <data name="Trim.Dialog.Intro" xml:space="preserve"><value>保存済みのトークン使用量をインデックスから削除します。ツールのセッションファイルには一切触れません。</value></data>
+  <data name="Trim.Dialog.Selection" xml:space="preserve"><value>対象</value></data>
+  <data name="Trim.Dialog.Provider" xml:space="preserve"><value>プロバイダー</value></data>
+  <data name="Trim.Dialog.Project" xml:space="preserve"><value>プロジェクト</value></data>
+  <data name="Trim.Dialog.Model" xml:space="preserve"><value>モデル</value></data>
+  <data name="Trim.Dialog.Pc" xml:space="preserve"><value>PC</value></data>
+  <data name="Trim.Dialog.All" xml:space="preserve"><value>すべて</value></data>
+  <data name="Trim.Dialog.ThisPc" xml:space="preserve"><value>このPC</value></data>
+  <data name="Trim.Dialog.Options" xml:space="preserve"><value>オプション</value></data>
+  <data name="Trim.Dialog.Future" xml:space="preserve"><value>今後も記録しない</value></data>
+  <data name="Trim.Dialog.Backup" xml:space="preserve"><value>先にバックアップを保存</value></data>
+  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>削除…</value></data>
+  <data name="Tip.Trim.Range" xml:space="preserve"><value>削除をこの期間に限定します。</value></data>
+  <data name="Tip.Trim.Provider" xml:space="preserve"><value>削除を1つのプロバイダーに限定します。</value></data>
+  <data name="Tip.Trim.Project" xml:space="preserve"><value>削除を1つのプロジェクトに限定します。</value></data>
+  <data name="Tip.Trim.Model" xml:space="preserve"><value>削除を1つのモデルに限定します。</value></data>
+  <data name="Tip.Trim.Pc" xml:space="preserve"><value>削除を1台のPCのデータに限定します。このPC、またはバックアップや共有フォルダーからインポートしたPCです。</value></data>
+  <data name="Tip.Trim.Future" xml:space="preserve"><value>このルールがある間は、選んだプロバイダー、プロジェクト、モデルの新しいデータも破棄されます。再び記録するには、設定でルールを解除してください。</value></data>
+  <data name="Tip.Trim.Backup" xml:space="preserve"><value>何かを削除する前に、データ全体のバックアップの保存先を尋ねます。保存できない場合は何も削除されません。</value></data>
+  <data name="Tip.Trim.Delete" xml:space="preserve"><value>削除される内容を表示し、もう一度確認します。まだ何も削除されません。</value></data>
+  <data name="Trim.Preview.None" xml:space="preserve"><value>この選択にデータはありません</value></data>
+  <data name="Trim.Preview.Days" xml:space="preserve"><value>{0} 日分</value></data>
+  <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} セッション</value></data>
+  <data name="Trim.Confirm.Title" xml:space="preserve"><value>このデータを削除しますか？</value></data>
+  <data name="Trim.Confirm.Body" xml:space="preserve"><value>インデックスから削除されます: {0}。</value></data>
+  <data name="Trim.Confirm.BodyNone" xml:space="preserve"><value>この選択に一致する保存済みデータはありません。</value></data>
+  <data name="Trim.Confirm.Future" xml:space="preserve"><value>一致する新しいデータは、今後記録されません。</value></data>
+  <data name="Trim.Confirm.Backup" xml:space="preserve"><value>続いて、バックアップの保存先を選びます。</value></data>
+  <data name="Trim.Confirm.Undo" xml:space="preserve"><value>安全コピーが残るので、直近の削除は設定で元に戻せます。</value></data>
+  <data name="Trim.Confirm.Delete" xml:space="preserve"><value>削除</value></data>
+  <data name="Trim.Confirm.Back" xml:space="preserve"><value>戻る</value></data>
+  <data name="Trim.Summary.Range" xml:space="preserve"><value>{0} から {1}</value></data>
+  <data name="Trim.Summary.From" xml:space="preserve"><value>{0} 以降</value></data>
+  <data name="Trim.Summary.To" xml:space="preserve"><value>{0} まで</value></data>
+  <data name="Trim.Summary.Everything" xml:space="preserve"><value>すべてのデータ</value></data>
 </root>

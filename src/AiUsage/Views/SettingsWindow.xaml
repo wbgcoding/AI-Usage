@@ -1061,6 +1061,42 @@
                     <TextBlock Text="{Binding StatsIndexSizeText, Mode=OneWay}" TextWrapping="Wrap"
                                FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
                                Visibility="{Binding HasStatsIndexSize, Converter={StaticResource BoolToVis}}"/>
+                    <!-- Targeted deletion of stored token usage; every deletion stays listed below, newest first. -->
+                    <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Button]}" Style="{StaticResource SystemAction}"
+                            HorizontalAlignment="Left" Margin="0,8,0,8"
+                            AutomationProperties.AutomationId="TrimDataButton"
+                            AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Button]}"
+                            ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Trim.Button]}"
+                            Command="{Binding OpenTrimDialogCommand}"/>
+                    <ItemsControl ItemsSource="{Binding TrimRules}" AutomationProperties.AutomationId="TrimRuleList"
+                                  Visibility="{Binding HasTrimRules, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,8" LastChildFill="True">
+                                    <Button DockPanel.Dock="Right" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Remove]}"
+                                            Style="{StaticResource AiUsageQuietButton}" Padding="8,4" Margin="8,0,0,0" VerticalAlignment="Center"
+                                            AutomationProperties.AutomationId="TrimRuleRemove"
+                                            AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Remove]}"
+                                            ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Trim.Remove]}"
+                                            Command="{Binding DataContext.RemoveTrimRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding Id}"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Small}"
+                                                   Foreground="{DynamicResource Text.Primary}"/>
+                                        <TextBlock Text="{Binding Meta}" TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Small}"
+                                                   Foreground="{DynamicResource Text.Secondary}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="{Binding UndoTrimText, Mode=OneWay}" Style="{StaticResource SystemAction}"
+                            HorizontalAlignment="Left" Margin="0,0,0,8"
+                            AutomationProperties.AutomationId="TrimUndoButton"
+                            AutomationProperties.Name="{Binding UndoTrimText, Mode=OneWay}"
+                            ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Trim.Undo]}"
+                            Command="{Binding UndoLastTrimCommand}"
+                            Visibility="{Binding CanUndoTrim, Converter={StaticResource BoolToVis}}"/>
                     <CheckBox IsChecked="{Binding StatsWeeklyCopy}" Style="{StaticResource CheckBox.GapS}"
                               AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.WeeklyCopy]}"
                               ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.WeeklyCopy]}">

@@ -813,4 +813,51 @@
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>可在任何应用中显示或隐藏窗口的组合键。点击下方的框,然后按下按键。</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>应用的语言。系统会跟随 Windows 的显示语言。</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>用量历史保留多久。更早的记录会被删除。</value></data>
+  <data name="Settings.Trim.Button" xml:space="preserve"><value>删除数据…</value></data>
+  <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>按时间段、服务商、项目、模型或电脑删除已保存的令牌用量。删除前会先复制索引，最近一次删除可在此撤销。</value></data>
+  <data name="Settings.Trim.Remove" xml:space="preserve"><value>解除</value></data>
+  <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>仅移除这条规则。它已删除的数据不会恢复；它之前排除的新数据将重新记录。</value></data>
+  <data name="Settings.Trim.Undo" xml:space="preserve"><value>撤销上次删除 ({0})</value></data>
+  <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>从安全副本恢复最近一次删除的数据，并移除其规则。更早的删除无法撤销。</value></data>
+  <data name="Settings.Trim.Deleted" xml:space="preserve"><value>删除于 {0}</value></data>
+  <data name="Settings.Trim.Future" xml:space="preserve"><value>今后也排除</value></data>
+  <data name="Settings.Trim.Failed" xml:space="preserve"><value>无法保存更改。请稍后重试。</value></data>
+  <data name="Settings.Trim.UndoFailed" xml:space="preserve"><value>无法撤销删除：其安全副本缺失或索引正忙。请稍后重试。</value></data>
+  <data name="Settings.Trim.BackupFailed" xml:space="preserve"><value>无法保存备份，因此未删除任何内容。请选择其他文件夹。</value></data>
+  <data name="Trim.Dialog.Title" xml:space="preserve"><value>删除数据</value></data>
+  <data name="Trim.Dialog.Intro" xml:space="preserve"><value>从索引中删除已保存的令牌用量。你的工具的会话文件不会被触碰。</value></data>
+  <data name="Trim.Dialog.Selection" xml:space="preserve"><value>选择</value></data>
+  <data name="Trim.Dialog.Provider" xml:space="preserve"><value>服务商</value></data>
+  <data name="Trim.Dialog.Project" xml:space="preserve"><value>项目</value></data>
+  <data name="Trim.Dialog.Model" xml:space="preserve"><value>模型</value></data>
+  <data name="Trim.Dialog.Pc" xml:space="preserve"><value>电脑</value></data>
+  <data name="Trim.Dialog.All" xml:space="preserve"><value>全部</value></data>
+  <data name="Trim.Dialog.ThisPc" xml:space="preserve"><value>这台电脑</value></data>
+  <data name="Trim.Dialog.Options" xml:space="preserve"><value>选项</value></data>
+  <data name="Trim.Dialog.Future" xml:space="preserve"><value>今后也不再记录</value></data>
+  <data name="Trim.Dialog.Backup" xml:space="preserve"><value>先保存备份</value></data>
+  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>删除…</value></data>
+  <data name="Tip.Trim.Range" xml:space="preserve"><value>将删除限定在此时间段。</value></data>
+  <data name="Tip.Trim.Provider" xml:space="preserve"><value>将删除限定为一个服务商。</value></data>
+  <data name="Tip.Trim.Project" xml:space="preserve"><value>将删除限定为一个项目。</value></data>
+  <data name="Tip.Trim.Model" xml:space="preserve"><value>将删除限定为一个模型。</value></data>
+  <data name="Tip.Trim.Pc" xml:space="preserve"><value>将删除限定为一台电脑的数据：这台电脑，或从备份或共享文件夹导入的电脑。</value></data>
+  <data name="Tip.Trim.Future" xml:space="preserve"><value>只要这条规则存在，所选服务商、项目和模型的新数据也会被丢弃。要重新记录，请在设置中解除它。</value></data>
+  <data name="Tip.Trim.Backup" xml:space="preserve"><value>在删除任何内容之前，询问把数据的完整备份保存到哪里。如果无法保存，则不会删除任何内容。</value></data>
+  <data name="Tip.Trim.Delete" xml:space="preserve"><value>显示将删除的内容并再次确认。此时还不会删除任何内容。</value></data>
+  <data name="Trim.Preview.None" xml:space="preserve"><value>此选择中没有数据</value></data>
+  <data name="Trim.Preview.Days" xml:space="preserve"><value>涉及 {0} 天</value></data>
+  <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} 个会话</value></data>
+  <data name="Trim.Confirm.Title" xml:space="preserve"><value>删除这些数据？</value></data>
+  <data name="Trim.Confirm.Body" xml:space="preserve"><value>将从索引中删除：{0}。</value></data>
+  <data name="Trim.Confirm.BodyNone" xml:space="preserve"><value>没有已保存的数据符合此选择。</value></data>
+  <data name="Trim.Confirm.Future" xml:space="preserve"><value>符合条件的新数据今后不再记录。</value></data>
+  <data name="Trim.Confirm.Backup" xml:space="preserve"><value>接下来你选择备份的保存位置。</value></data>
+  <data name="Trim.Confirm.Undo" xml:space="preserve"><value>会保留一份安全副本，最近一次删除可在设置中撤销。</value></data>
+  <data name="Trim.Confirm.Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="Trim.Confirm.Back" xml:space="preserve"><value>返回</value></data>
+  <data name="Trim.Summary.Range" xml:space="preserve"><value>{0} 至 {1}</value></data>
+  <data name="Trim.Summary.From" xml:space="preserve"><value>自 {0} 起</value></data>
+  <data name="Trim.Summary.To" xml:space="preserve"><value>至 {0}</value></data>
+  <data name="Trim.Summary.Everything" xml:space="preserve"><value>所有数据</value></data>
 </root>

@@ -94,6 +94,9 @@ history.
   within two seconds
 - One backup file for settings, history and token index; a **shared folder** keeps the token history
   of all your PCs in sync
+- **Trim data** in Settings > Token usage deletes stored token history by range, provider, project, model
+  or PC, with a backup first, an optional rule that keeps new data of that selection out, and an undo
+  for the last deletion
 - Light on your PC: slows down while the screen is locked and on battery; hidden browsers start lean
   and close after 15 idle minutes
 - 12 languages: English, German, Spanish, French, Italian, Dutch, Polish, Portuguese (Brazil),

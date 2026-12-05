@@ -834,4 +834,53 @@
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>A key combination that shows or hides the window from any app. Click the box below and press the keys.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Language of the app. System follows the Windows display language.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>How long the usage history is kept. Older entries are deleted.</value></data>
+  <data name="Settings.Trim.Button" xml:space="preserve"><value>Trim data…</value></data>
+  <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Deletes stored token usage for a period, provider, project, model or PC. The index is copied first, and the newest deletion can be undone here.</value></data>
+  <data name="Settings.Trim.Remove" xml:space="preserve"><value>Revoke</value></data>
+  <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Removes this rule only. Data it already deleted does not come back; new data it kept out is recorded again.</value></data>
+  <data name="Settings.Trim.Undo" xml:space="preserve"><value>Undo last deletion ({0})</value></data>
+  <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>Brings back the data of the newest deletion from its safety copy and removes its rule. Older deletions cannot be undone.</value></data>
+  <data name="Settings.Trim.Deleted" xml:space="preserve"><value>Deleted {0}</value></data>
+  <data name="Settings.Trim.Future" xml:space="preserve"><value>also excluded from now on</value></data>
+  <data name="Settings.Trim.Failed" xml:space="preserve"><value>The change could not be saved. Try again in a moment.</value></data>
+  <data name="Settings.Trim.UndoFailed" xml:space="preserve"><value>The deletion could not be undone: its safety copy is missing or the index is busy. Try again in a moment.</value></data>
+  <data name="Settings.Trim.BackupFailed" xml:space="preserve"><value>The backup could not be saved, so nothing was deleted. Pick a different folder.</value></data>
+  <data name="Trim.Dialog.Title" xml:space="preserve"><value>Trim data</value></data>
+  <data name="Trim.Dialog.Intro" xml:space="preserve"><value>Deletes stored token usage from the index. The session files of your tools are never touched.</value></data>
+  <data name="Trim.Dialog.Selection" xml:space="preserve"><value>Selection</value></data>
+  <data name="Trim.Dialog.Provider" xml:space="preserve"><value>Provider</value></data>
+  <data name="Trim.Dialog.Project" xml:space="preserve"><value>Project</value></data>
+  <data name="Trim.Dialog.Model" xml:space="preserve"><value>Model</value></data>
+  <data name="Trim.Dialog.Pc" xml:space="preserve"><value>PC</value></data>
+  <data name="Trim.Dialog.All" xml:space="preserve"><value>All</value></data>
+  <data name="Trim.Dialog.ThisPc" xml:space="preserve"><value>This PC</value></data>
+  <data name="Trim.Dialog.Options" xml:space="preserve"><value>Options</value></data>
+  <data name="Trim.Dialog.Future" xml:space="preserve"><value>Also stop recording it from now on</value></data>
+  <data name="Trim.Dialog.Backup" xml:space="preserve"><value>Save a backup first</value></data>
+  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>Delete…</value></data>
+  <data name="Tip.Trim.Range" xml:space="preserve"><value>Limits the deletion to this period.</value></data>
+  <data name="Tip.Trim.Provider" xml:space="preserve"><value>Limits the deletion to one provider.</value></data>
+  <data name="Tip.Trim.Project" xml:space="preserve"><value>Limits the deletion to one project.</value></data>
+  <data name="Tip.Trim.Model" xml:space="preserve"><value>Limits the deletion to one model.</value></data>
+  <data name="Tip.Trim.Pc" xml:space="preserve"><value>Limits the deletion to the data of one PC: this PC or a PC imported from a backup or a shared folder.</value></data>
+  <data name="Tip.Trim.Future" xml:space="preserve"><value>New data of the chosen provider, project and model is dropped too, as long as this rule exists. Revoke it in the settings to record again.</value></data>
+  <data name="Tip.Trim.Backup" xml:space="preserve"><value>Asks where to save a full backup of your data before anything is deleted. If it cannot be saved, nothing is deleted.</value></data>
+  <data name="Tip.Trim.Delete" xml:space="preserve"><value>Shows what will be deleted and asks once more. Nothing is deleted yet.</value></data>
+  <data name="Trim.Preview.None" xml:space="preserve"><value>No data in this selection</value></data>
+  <data name="Trim.Preview.Days" xml:space="preserve"><value>on {0} days</value></data>
+  <data name="Trim.Preview.Days.One" xml:space="preserve"><value>on {0} day</value></data>
+  <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} sessions</value></data>
+  <data name="Trim.Preview.Sessions.One" xml:space="preserve"><value>{0} session</value></data>
+  <data name="Trim.Confirm.Title" xml:space="preserve"><value>Delete this data?</value></data>
+  <data name="Trim.Confirm.Body" xml:space="preserve"><value>This deletes from the index: {0}.</value></data>
+  <data name="Trim.Confirm.BodyNone" xml:space="preserve"><value>Nothing stored matches this selection.</value></data>
+  <data name="Trim.Confirm.Future" xml:space="preserve"><value>New data that matches it is not recorded from now on.</value></data>
+  <data name="Trim.Confirm.Backup" xml:space="preserve"><value>You choose where to save the backup next.</value></data>
+  <data name="Trim.Confirm.Undo" xml:space="preserve"><value>A safety copy is kept, and you can undo the newest deletion in the settings.</value></data>
+  <data name="Trim.Confirm.Delete" xml:space="preserve"><value>Delete now</value></data>
+  <data name="Trim.Confirm.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Trim.Summary.Range" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="Trim.Summary.From" xml:space="preserve"><value>from {0}</value></data>
+  <data name="Trim.Summary.To" xml:space="preserve"><value>until {0}</value></data>
+  <data name="Trim.Summary.Everything" xml:space="preserve"><value>All data</value></data>
 </root>
