@@ -192,6 +192,25 @@ public class UpdateNoticeTests
     }
 
     [Fact]
+    public async Task AnInstallThatFindsAnEvenNewerReleaseNamesItInTheNoticeWhenItDoesNotStart()
+    {
+        var settings = new AppSettings { KnownLatestTag = "v9.0.0", KnownLatestUrl = Page };
+        var update = new UpdateNoticeViewModel(settings, _ => { }, () => new RecordingHost("", [], ""))
+        {
+            // No assets: the install cannot start, so the notice stays for a manual install.
+            FetchLatestRelease = _ => Task.FromResult<UpdateCheck.Release?>(new("v9.1.0", Page)),
+        };
+        Assert.Equal("9.0.0", update.AvailableVersion);
+
+        var result = await update.InstallAsync(CancellationToken.None);
+
+        Assert.NotEqual(UpdateOutcome.Started, result.Outcome);
+        Assert.Equal("v9.1.0", settings.KnownLatestTag);
+        Assert.Equal("9.1.0", update.AvailableVersion);
+        Assert.Contains("9.1.0", update.NoticeText, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_notice_bar_shows_the_download_text_beside_the_install_button_while_installing()
     {
         var xaml = SourceScan.Read("src", "AiUsage", "Views", "MainWindow.xaml");

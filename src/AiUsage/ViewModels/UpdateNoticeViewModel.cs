@@ -125,12 +125,11 @@ public sealed partial class UpdateNoticeViewModel : ObservableObject
             }
 
             Record(release);
+            // The notice follows what was just found: gone when nothing newer exists, else naming the
+            // release this install is for, which may be newer than the one the notice showed.
+            Refresh();
             if (!UpdateCheck.IsNewer(AppInfo.Version, release.TagName))
-            {
-                // The notice was stale: nothing newer exists, so the bar goes away too.
-                Refresh();
                 return new UpdateInstallResult(UpdateOutcome.AlreadyCurrent, release.HtmlUrl);
-            }
 
             var installer = new UpdateInstaller(_createHost(), LogService.Shared.LogInfo);
             var outcome = await installer.InstallAsync(release, ct);
