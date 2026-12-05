@@ -118,6 +118,30 @@ public class WebUsageSourceTests
     }
 
     [Fact]
+    public async Task A_signed_out_rediscovery_after_a_failed_cached_read_forgets_the_organisation_too()
+    {
+        var settings = new AppSettings();
+        var scripts = new List<string>();
+        var ok = """{"status":"ok","path":"__PATH__","body":"{\"five_hour\":{\"utilization\":42,\"resets_at\":1788624000}}"}"""
+            .Replace("__PATH__", UsagePath);
+        // Discovery, a cached read that fails, a discovery that finds the browser signed out, the next sign-in.
+        var answers = new Queue<string>([ok, """{"status":"failed","attempts":[]}""", """{"status":"not_signed_in"}""", ok]);
+        var source = Source((script, _) =>
+        {
+            scripts.Add(script);
+            return Task.FromResult(answers.Dequeue());
+        });
+
+        await source.FetchAsync(settings, _ => { }, CancellationToken.None);
+        var signedOut = await source.FetchAsync(settings, _ => { }, CancellationToken.None);
+        await source.FetchAsync(settings, _ => { }, CancellationToken.None);
+
+        Assert.Equal(WebUsageOutcome.NotSignedIn, signedOut.Outcome);
+        Assert.Equal(4, scripts.Count);
+        Assert.DoesNotContain(OrgId, scripts[3], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_path_with_a_raw_id_from_an_older_file_is_replaced_by_its_placeholder_form()
     {
         var settings = new AppSettings { WebUsagePaths = { ["claude"] = UsagePath } };

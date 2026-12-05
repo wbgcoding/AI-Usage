@@ -154,12 +154,7 @@ public sealed class WebUsageSource
                 switch (cached.Outcome)
                 {
                     case WebUsageOutcome.NotSignedIn:
-                        // The next sign-in may be another account or organisation: its ids, cookies and
-                        // extras are found again instead of reusing this session's.
-                        _extras.Clear();
-                        _organizationId = null;
-                        _accountId = null;
-                        _session = null;
+                        ForgetSession();
                         break;
                     case WebUsageOutcome.Ok:
                         // What this read fetched is held from now on; what it left out comes from the hold.
@@ -180,6 +175,8 @@ public sealed class WebUsageSource
         // A discovery starts over: whatever was held may belong to a session that has changed.
         _extras.Clear();
         var (result, discoveredPath) = await RunDiscoveryAsync(ct);
+        if (result.Outcome == WebUsageOutcome.NotSignedIn)
+            ForgetSession();
         if (result.Outcome == WebUsageOutcome.Ok && discoveredPath is not null)
         {
             var (placeholderPath, discoveredOrg, discoveredAccount) = ToPlaceholderPath(discoveredPath);
@@ -189,6 +186,16 @@ public sealed class WebUsageSource
             save(settings);
         }
         return result;
+    }
+
+    /// <summary>The next sign-in may be another account or organisation: its ids, cookies and extras
+    /// are found again instead of reusing this session's.</summary>
+    private void ForgetSession()
+    {
+        _extras.Clear();
+        _organizationId = null;
+        _accountId = null;
+        _session = null;
     }
 
     private const string OrganizationPlaceholder = "{org}";
