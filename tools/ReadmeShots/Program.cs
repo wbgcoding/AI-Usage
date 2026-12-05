@@ -237,7 +237,7 @@ internal static class Program
                 RenderOptions.BitmapScalingMode="HighQuality">
             <DockPanel LastChildFill="True">
                 <controls:TitleBar DockPanel.Dock="Top" EyeSource="{Binding}" ShowWindowMenu="True" ShowStats="True"/>
-                <ItemsControl ItemsSource="{Binding DisplayRows}" Margin="8,8,8,0" DockPanel.Dock="Top">
+                <ItemsControl ItemsSource="{Binding DisplayRows}" Margin="8,4,8,0" DockPanel.Dock="Top">
                     <ItemsControl.Resources>
                         <DataTemplate DataType="{x:Type vm:ProviderTileViewModel}">
                             <controls:ProviderTile Margin="0,0,0,4"/>

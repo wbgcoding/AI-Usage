@@ -42,15 +42,18 @@
                             <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
                         </Style>
                     </ScrollViewer.Style>
-                    <StackPanel>
-                        <Border Margin="8,8,8,0" Padding="{StaticResource Space.S}" CornerRadius="{StaticResource Radius.Control}"
+                    <!-- Top, not Stretch: a stretched child is arranged at least as tall as the viewport,
+                         so content that shrinks (a notice dismissed, an error gone) never raised
+                         SizeChanged and the automatic height kept the old, taller window. -->
+                    <StackPanel x:Name="ScrollContentPanel" VerticalAlignment="Top">
+                        <Border Margin="8,4,8,0" Padding="{StaticResource Space.S}" CornerRadius="{StaticResource Radius.Control}"
                                 Background="{DynamicResource Bg.Raised}" BorderBrush="{DynamicResource Level.Warn}" BorderThickness="1"
                                 Visibility="{Binding ShowNewerVersionWarning, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{Binding NewerVersionWarningText}" TextWrapping="Wrap"
                                        Foreground="{DynamicResource Text.Secondary}"
                                        FontFamily="{DynamicResource Font.Ui}" FontSize="{StaticResource Font.Size.Small}"/>
                         </Border>
-                        <Border Margin="8,8,8,0" Padding="{StaticResource Space.S}" CornerRadius="{StaticResource Radius.Control}"
+                        <Border Margin="8,4,8,0" Padding="{StaticResource Space.S}" CornerRadius="{StaticResource Radius.Control}"
                                 Background="{DynamicResource Bg.Raised}" BorderBrush="{DynamicResource Accent}" BorderThickness="1"
                                 Visibility="{Binding Update.ShowNotice, Converter={StaticResource BoolToVis}}">
                             <StackPanel>
@@ -116,7 +119,7 @@
                                 <Style TargetType="ItemsControl">
                                     <!-- Every tile keeps a trailing gap of its own (below when stacked, to its
                                          right in a row), so the list omits its own gap on that side. -->
-                                    <Setter Property="Margin" Value="8,8,8,0"/>
+                                    <Setter Property="Margin" Value="8,4,8,0"/>
                                     <Setter Property="ItemsPanel">
                                         <Setter.Value>
                                             <ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate>
@@ -124,7 +127,7 @@
                                     </Setter>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsHorizontal}" Value="True">
-                                            <Setter Property="Margin" Value="8,8,0,8"/>
+                                            <Setter Property="Margin" Value="8,4,0,8"/>
                                             <Setter Property="ItemsPanel">
                                                 <Setter.Value>
                                                     <ItemsPanelTemplate><UniformGrid Columns="{Binding TileColumns}"/></ItemsPanelTemplate>
