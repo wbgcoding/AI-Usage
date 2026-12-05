@@ -48,7 +48,8 @@ public class TrimDataModelTests
         var model = Build(machineLabel: id => "Laptop of " + id);
 
         Assert.Equal(["claude", "codex"], model.ProviderPicks.Skip(1).Select(p => p.Value));
-        Assert.Equal(["model-a", "model-b"], model.ModelPicks.Skip(1).Select(p => p.Label));
+        Assert.Equal(["model-a", "model-b"], model.ModelPicks.Skip(1).Select(p => p.Value));
+        Assert.Equal(model.ModelPicks.Skip(1).Select(p => ModelDisplayNames.Resolve(p.Value!)), model.ModelPicks.Skip(1).Select(p => p.Label));
         // Two projects share a folder name, so the parent folder tells them apart.
         var projects = model.ProjectPicks.Skip(1).ToDictionary(p => p.Value!, p => p.Label);
         Assert.Contains("alpha (", projects[@"C:\work\alpha"]);
@@ -231,6 +232,17 @@ public class TrimDataModelTests
     }
 
     [Fact]
+    public void A_model_shows_its_readable_name_and_two_ids_with_the_same_name_keep_their_id()
+    {
+        var picks = TrimDataModel.ModelPicksFor(["claude-opus-4-8", "claude-sonnet-5", "claude-sonnet-5-20260101"]).ToList();
+
+        Assert.Equal("Opus 4.8", picks.Single(p => p.Value == "claude-opus-4-8").Label);
+        Assert.Equal("Sonnet 5 (claude-sonnet-5)", picks.Single(p => p.Value == "claude-sonnet-5").Label);
+        Assert.Equal("Sonnet 5 (claude-sonnet-5-20260101)", picks.Single(p => p.Value == "claude-sonnet-5-20260101").Label);
+        Assert.Contains("Opus 4.8", TrimRuleText.Summary(new TrimRule(Model: "claude-opus-4-8")));
+    }
+
+    [Fact]
     public void A_stored_rule_reads_as_provider_range_project_model_and_pc()
     {
         var rule = new TrimRule("codex", new DateOnly(2026, 3, 1), new DateOnly(2026, 3, 31), @"C:\work\alpha", "model-a", "", true);
@@ -244,7 +256,7 @@ public class TrimDataModelTests
         Assert.Contains(to, text);
         Assert.Contains("alpha", text);
         Assert.DoesNotContain(@"C:\work", text);
-        Assert.Contains("model-a", text);
+        Assert.Contains(ModelDisplayNames.Resolve("model-a"), text);
         Assert.Contains(Loc("Trim.Dialog.ThisPc"), text);
     }
 

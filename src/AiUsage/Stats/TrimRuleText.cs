@@ -30,7 +30,7 @@ internal static class TrimRuleText
         if (rule.Project is { } project)
             parts.Add(ProjectLabels.IsFullPath(project) ? ProjectLabels.Name(project) : project);
         if (rule.Model is { } model)
-            parts.Add(model);
+            parts.Add(ModelDisplayNames.Resolve(model));
         if (rule.Machine is { } machine)
             parts.Add((machineLabel ?? MachineLabel)(machine));
 

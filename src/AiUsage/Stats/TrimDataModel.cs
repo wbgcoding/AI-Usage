@@ -46,7 +46,7 @@ public sealed partial class TrimDataModel : ObservableObject
         ProviderPicks = [new TrimPick(null, all), .. choices.Providers.Select(id => new TrimPick(id, StatsViewModel.ProviderDisplayNames.GetValueOrDefault(id, id)))];
         var projectLabels = ProjectLabels.For(choices.Projects);
         ProjectPicks = [new TrimPick(null, all), .. choices.Projects.Select(project => new TrimPick(project, projectLabels.GetValueOrDefault(project, project))).OrderBy(pick => pick.Label, StringComparer.CurrentCultureIgnoreCase)];
-        ModelPicks = [new TrimPick(null, all), .. choices.Models.Select(model => new TrimPick(model, model))];
+        ModelPicks = [new TrimPick(null, all), .. ModelPicksFor(choices.Models)];
         var label = machineLabel ?? TrimRuleText.MachineLabel;
         MachinePicks = [new TrimPick(null, all), .. choices.Machines.Select(machine => new TrimPick(machine, label(machine)))];
         _selectedProvider = ProviderPicks[0];
@@ -61,6 +61,20 @@ public sealed partial class TrimDataModel : ObservableObject
     public ObservableCollection<Choice<string>> RangeChoices { get; } = [];
 
     public IReadOnlyList<TrimPick> ProviderPicks { get; }
+
+    /// <summary>Each model under the name the statistics window shows; two raw ids that share a
+    /// name (dated variants) keep the raw id in brackets so the user can still tell them apart.</summary>
+    internal static IEnumerable<TrimPick> ModelPicksFor(IEnumerable<string> models)
+    {
+        var named = models.Select(model => (Model: model, Name: ModelDisplayNames.Resolve(model))).ToList();
+        var shared = named.GroupBy(pick => pick.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+        return named
+            .Select(pick => new TrimPick(pick.Model, shared.Contains(pick.Name) ? $"{pick.Name} ({pick.Model})" : pick.Name))
+            .OrderBy(pick => pick.Label, StringComparer.CurrentCultureIgnoreCase);
+    }
 
     public IReadOnlyList<TrimPick> ProjectPicks { get; }
 
