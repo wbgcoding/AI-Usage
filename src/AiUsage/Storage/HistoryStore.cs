@@ -672,18 +672,21 @@ public class HistoryStore
         if (_lastPoints.TryGetValue(key, out var cached))
             return cached;
 
-        var point = FindLastPoint(providerId, window, label);
-        _lastPoints[key] = point;
+        var (readable, point) = FindLastPoint(providerId, window, label);
+        // A failed read is not "no point yet": it is asked again on the next append instead of
+        // being remembered for the rest of the run.
+        if (readable)
+            _lastPoints[key] = point;
         return point;
     }
 
-    private HistoryPoint? FindLastPoint(string providerId, WindowKind window, string label)
+    private (bool Readable, HistoryPoint? Point) FindLastPoint(string providerId, WindowKind window, string label)
     {
         LastPointReadsForTest++;
 
         var path = FilePath(providerId);
         if (!File.Exists(path))
-            return null;
+            return (true, null);
 
         try
         {
@@ -691,14 +694,14 @@ public class HistoryStore
             {
                 var point = ParseLineOrNull(line, providerId);
                 if (point is not null && point.Window == window && (point.Label ?? "") == label)
-                    return point;
+                    return (true, point);
             }
 
-            return null;
+            return (true, null);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return null;
+            return (false, null);
         }
     }
 

@@ -409,6 +409,25 @@ public class HistoryStoreTests : IDisposable
     }
 
     [Fact]
+    public void A_newest_point_that_could_not_be_read_is_read_again_on_the_next_append()
+    {
+        var directory = TempDirectory();
+        var clock = Now;
+        new HistoryStore(directory, () => clock).Append("codex", WindowKind.FiveHour, 42.0, resetsAt: null);
+        var store = new HistoryStore(directory, () => clock);
+        var file = Directory.GetFiles(directory, "*.jsonl").Single();
+
+        using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            store.Append("codex", WindowKind.FiveHour, 42.0, resetsAt: null);
+        var readsAfterFailure = store.LastPointReadsForTest;
+        clock = clock.AddMinutes(2);
+        store.Append("codex", WindowKind.FiveHour, 42.0, resetsAt: null);
+
+        Assert.Equal(1, readsAfterFailure);
+        Assert.Equal(2, store.LastPointReadsForTest);
+    }
+
+    [Fact]
     public void Append_after_a_prune_answers_from_the_rewritten_file_without_reading_it_again()
     {
         var directory = TempDirectory();
