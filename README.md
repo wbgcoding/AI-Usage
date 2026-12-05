@@ -79,7 +79,7 @@ history.
 - History chart per tile with a dotted previous-week line, kept locally for up to ten years
 - Tray icon with the busiest quota or the one you pick; its hover popup lists the agents in tile
   order, and each account can be left out of it
-- Notifications at two default thresholds (5-hour, and week plus other windows) or your own per
+- Notifications at three default thresholds (5-hour, week, other windows) or your own per
   agent and window, before a window fills, at the limit and when it is free again; quiet hours, Do
   Not Disturb, and **Pause notifications** for an hour or until tomorrow in the tray menu
 - A waiting mark on Claude, Codex and Gemini when the agent waits for your reply
