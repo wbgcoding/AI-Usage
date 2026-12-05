@@ -5,9 +5,10 @@ using AiUsage.Stats;
 namespace AiUsage.Views;
 
 /// <summary>
-/// The small dialog behind the statistics window's export button: format (CSV or JSON) and the parts
-/// to write. Same chrome, spacing and buttons as <see cref="ConfirmWindow"/>. The choice is kept for
-/// as long as the app runs and offered again on the next open; it is no setting.
+/// The small dialog behind the statistics window's export button: format (CSV or JSON), the parts
+/// to write, and the range and providers they cover (offered as the window has them set, changed here
+/// without touching the window). Same chrome, spacing and buttons as <see cref="ConfirmWindow"/>. Format
+/// and parts are kept for as long as the app runs and offered again on the next open; it is no setting.
 /// </summary>
 public partial class ExportDialog : Window
 {
@@ -26,6 +27,9 @@ public partial class ExportDialog : Window
         var title = LocalizationService.Instance["Stats.ExportDialog.Title"];
         Title = title;
         TitleBarControl.TitleText = title;
+        // No day after today, the same bound the statistics window's pickers have.
+        CustomFromPicker.DisplayDateEnd = DateTime.Today;
+        CustomToPicker.DisplayDateEnd = DateTime.Today;
         FitWidthToButtons();
 
         // Esc closes dialogs, keyboard-only throughout.
@@ -33,16 +37,19 @@ public partial class ExportDialog : Window
     }
 
     /// <summary>Shows the dialog owned by <paramref name="owner"/> (or the active window) with the last
-    /// choice of this app run; returns the confirmed choice, or null for cancel, Esc or the close button.</summary>
-    internal static StatsExportChoice? Ask(Window? owner)
+    /// format and parts of this app run and the range and providers of <paramref name="windowScope"/>
+    /// (null: the default range, every provider); returns the confirmed choice, or null for cancel, Esc or
+    /// the close button.</summary>
+    internal static StatsExportChoice? Ask(Window? owner, StatsExportScope? windowScope = null)
     {
-        var dialog = new ExportDialog(_remembered);
+        var dialog = new ExportDialog(_remembered with { Scope = windowScope });
         OwnerWindowResolver.ApplyOwner(dialog, owner);
         if (dialog.ShowDialog() != true)
             return null;
 
-        _remembered = dialog.Model.ToChoice();
-        return _remembered;
+        var choice = dialog.Model.ToChoice();
+        _remembered = choice with { Scope = null };
+        return choice;
     }
 
     /// <summary>Widens the window before it shows when the two buttons do not fit side by side at the

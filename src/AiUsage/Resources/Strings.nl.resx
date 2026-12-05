@@ -176,7 +176,10 @@
   <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>Tijdsverloop (dag, uur, weekdag)</value></data>
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sessies</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Afzonderlijke records</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Gebruikt de filters die in dit venster zijn ingesteld.</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Bereik en aanbieders beginnen zoals in dit venster ingesteld. Ook de model- en projectfilters van dit venster gelden.</value></data>
+  <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Bereik</value></data>
+  <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>Aanbieders</value></data>
+  <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>Alle</value></data>
   <data name="Stats.ExportDialog.Export" xml:space="preserve"><value>Exporteren</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>Het bestand kon niet worden opgeslagen.</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>Cijfers</value></data>

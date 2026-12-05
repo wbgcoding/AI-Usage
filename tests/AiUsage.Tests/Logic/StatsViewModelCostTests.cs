@@ -173,7 +173,7 @@ public class StatsViewModelCostTests
     /// <summary>The export button with every part chosen in the given format.</summary>
     private static void Export(StatsViewModel viewModel, StatsExportFormat format)
     {
-        viewModel.AskForExportChoice = () => new StatsExportChoice(format, StatsExportParts.All);
+        viewModel.AskForExportChoice = _ => new StatsExportChoice(format, StatsExportParts.All);
         viewModel.ExportCommand.Execute(null);
     }
 

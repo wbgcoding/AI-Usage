@@ -148,7 +148,7 @@ public class StatsExportPartsTests
         model.Sessions = true;
         model.IsJson = true;
         Assert.True(model.CanExport);
-        Assert.Equal(new StatsExportChoice(StatsExportFormat.Json, StatsExportParts.Sessions), model.ToChoice());
+        Assert.Equal(new StatsExportChoice(StatsExportFormat.Json, StatsExportParts.Sessions), model.ToChoice() with { Scope = null });
     }
 
     [Fact]

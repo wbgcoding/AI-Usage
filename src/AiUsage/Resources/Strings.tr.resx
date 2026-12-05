@@ -171,7 +171,10 @@
   <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>Zaman serisi (gün, saat, hafta günü)</value></data>
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Oturumlar</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Tek tek kayıtlar</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Bu pencerede ayarlanan filtreleri kullanır.</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Aralık ve sağlayıcılar bu pencerede ayarlandığı gibi başlar. Penceredeki model ve proje filtreleri de uygulanır.</value></data>
+  <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Aralık</value></data>
+  <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>Sağlayıcılar</value></data>
+  <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>Tümü</value></data>
   <data name="Stats.ExportDialog.Export" xml:space="preserve"><value>Dışa aktar</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>Dosya kaydedilemedi.</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>Rakamlar</value></data>

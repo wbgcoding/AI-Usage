@@ -182,7 +182,10 @@
   <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>Przebieg w czasie (dzień, godzina, dzień tygodnia)</value></data>
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sesje</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Pojedyncze wpisy</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Używa filtrów ustawionych w tym oknie.</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Zakres i dostawcy zaczynają od ustawień tego okna. Obowiązują też jego filtry modelu i projektu.</value></data>
+  <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Zakres</value></data>
+  <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>Dostawcy</value></data>
+  <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>Wszystkie</value></data>
   <data name="Stats.ExportDialog.Export" xml:space="preserve"><value>Eksportuj</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>Nie udało się zapisać pliku.</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>Liczby</value></data>

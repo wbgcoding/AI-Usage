@@ -1,4 +1,7 @@
+using System.Collections.ObjectModel;
+using AiUsage.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AiUsage.Stats;
 
@@ -31,17 +34,34 @@ public enum StatsExportParts
     All = Totals | Timeline | Sessions | Rows,
 }
 
-/// <summary>What the export dialog hands back: the format and the parts to write.</summary>
-public sealed record StatsExportChoice(StatsExportFormat Format, StatsExportParts Parts)
+/// <summary>The days and providers an export covers: a range of the statistics window (its value, and for
+/// the custom range the two days) and the providers to count, empty for all of them. The export dialog
+/// starts from the window's own and hands back what the user set; it never changes the window.</summary>
+public sealed record StatsExportScope(string Range, DateOnly CustomFrom, DateOnly CustomTo, IReadOnlyList<string> Providers)
+{
+    /// <summary>The week range, every provider; the custom days start on the last 30 days.</summary>
+    public static StatsExportScope CreateDefault()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        return new StatsExportScope("Week", StatsViewModel.RangeStart("Month", today), today, []);
+    }
+}
+
+/// <summary>What the export dialog hands back: the format, the parts to write and the days and providers
+/// they cover (null: the statistics window's own range and providers).</summary>
+public sealed record StatsExportChoice(StatsExportFormat Format, StatsExportParts Parts, StatsExportScope? Scope = null)
 {
     /// <summary>CSV with every part, what the dialog shows on its first open.</summary>
     public static StatsExportChoice Default { get; } = new(StatsExportFormat.Csv, StatsExportParts.All);
 }
 
-/// <summary>The state behind the export dialog's controls: one format, any set of parts, and whether
-/// the export button is enabled (at least one part picked).</summary>
+/// <summary>The state behind the export dialog's controls: one format, any set of parts, a range (with
+/// two days for the custom one), the providers to count, and whether the export button is enabled (a part
+/// and a provider picked, both days set for a custom range).</summary>
 public sealed partial class StatsExportChoiceModel : ObservableObject
 {
+    private string _range;
+
     public StatsExportChoiceModel(StatsExportChoice choice)
     {
         _format = choice.Format;
@@ -49,7 +69,30 @@ public sealed partial class StatsExportChoiceModel : ObservableObject
         _timeline = choice.Parts.HasFlag(StatsExportParts.Timeline);
         _sessions = choice.Parts.HasFlag(StatsExportParts.Sessions);
         _rows = choice.Parts.HasFlag(StatsExportParts.Rows);
+
+        var scope = choice.Scope ?? StatsExportScope.CreateDefault();
+        foreach (var (labelKey, value) in StatsViewModel.RangeChoiceKeys)
+            RangeChoices.Add(new Choice<string>(labelKey, value));
+        _range = RangeChoices.Any(item => item.Value == scope.Range) ? scope.Range : StatsExportScope.CreateDefault().Range;
+        Choice.Select(RangeChoices, _range);
+        _customFromDate = scope.CustomFrom.ToDateTime(TimeOnly.MinValue);
+        _customToDate = scope.CustomTo.ToDateTime(TimeOnly.MinValue);
+
+        foreach (var id in ProviderCoverage.IndexedProviderIds)
+        {
+            var option = new StatsProviderOption(id, StatsViewModel.ProviderDisplayNames.GetValueOrDefault(id, id));
+            option.SetChecked(StatsProviderSelection.IsActive(scope.Providers, id));
+            ProviderOptions.Add(option);
+        }
     }
+
+    /// <summary>The ranges of the statistics window, each row with its own selected flag; the dialog's own
+    /// copy, so picking one never moves the window's range.</summary>
+    public ObservableCollection<Choice<string>> RangeChoices { get; } = [];
+
+    /// <summary>One pill per provider, lit while the provider counts; the dialog's own copy of the
+    /// window's provider filter.</summary>
+    public ObservableCollection<StatsProviderOption> ProviderOptions { get; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCsv), nameof(IsJson))]
@@ -70,6 +113,67 @@ public sealed partial class StatsExportChoiceModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanExport))]
     private bool _rows;
+
+    /// <summary>The first day of the custom range, as the date picker holds it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanExport))]
+    private DateTime? _customFromDate;
+
+    /// <summary>The last day of the custom range, as the date picker holds it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanExport))]
+    private DateTime? _customToDate;
+
+    /// <summary>The range row a ComboBox binds its selected item to.</summary>
+    public Choice<string>? SelectedRangeChoice
+    {
+        get => RangeChoices.FirstOrDefault(item => item.IsSelected);
+        set
+        {
+            if (value is null || value.Value == _range)
+                return;
+
+            _range = value.Value;
+            Choice.Select(RangeChoices, _range);
+            OnPropertyChanged(nameof(SelectedRangeChoice));
+            OnPropertyChanged(nameof(IsCustomRange));
+            OnPropertyChanged(nameof(CanExport));
+        }
+    }
+
+    /// <summary>True while the two day pickers are needed.</summary>
+    public bool IsCustomRange => _range == StatsViewModel.CustomRange;
+
+    /// <summary>True while every provider counts (every pill lit).</summary>
+    public bool AllProvidersChecked => ProviderOptions.All(option => option.IsChecked);
+
+    /// <summary>True while some provider is switched off, so the "all" button has something to do.</summary>
+    public bool CanSelectAllProviders => !AllProvidersChecked;
+
+    /// <summary>A click on one provider pill: switches that provider on or off.</summary>
+    [RelayCommand]
+    private void ToggleProvider(string provider)
+    {
+        if (ProviderOptions.FirstOrDefault(option => option.Value == provider) is { } option)
+            option.SetChecked(!option.IsChecked);
+        ProvidersChanged();
+    }
+
+    /// <summary>A click on the "all" pill: every provider counts.</summary>
+    [RelayCommand]
+    private void SelectAllProviders()
+    {
+        foreach (var option in ProviderOptions)
+            option.SetChecked(true);
+        ProvidersChanged();
+    }
+
+    private void ProvidersChanged()
+    {
+        OnPropertyChanged(nameof(AllProvidersChecked));
+        OnPropertyChanged(nameof(CanSelectAllProviders));
+        OnPropertyChanged(nameof(CanExport));
+    }
 
     /// <summary>Bound to the CSV radio button; only a check changes the format, the uncheck that
     /// follows a click on the other button is ignored.</summary>
@@ -100,8 +204,25 @@ public sealed partial class StatsExportChoiceModel : ObservableObject
         | (Sessions ? StatsExportParts.Sessions : 0)
         | (Rows ? StatsExportParts.Rows : 0);
 
-    /// <summary>False with nothing picked: an export with no section would be a header only.</summary>
-    public bool CanExport => Parts != StatsExportParts.None;
+    /// <summary>False with nothing picked (an export with no section would be a header only), with no
+    /// provider counting, or with a custom range that lacks a day.</summary>
+    public bool CanExport =>
+        Parts != StatsExportParts.None
+        && ProviderOptions.Any(option => option.IsChecked)
+        && (!IsCustomRange || (CustomFromDate is not null && CustomToDate is not null));
 
-    public StatsExportChoice ToChoice() => new(Format, Parts);
+    /// <summary>The picked range and providers; every provider lit is the empty list (all).</summary>
+    public StatsExportScope ToScope()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var first = CustomFromDate is { } from ? DateOnly.FromDateTime(from) : today;
+        var last = CustomToDate is { } to ? DateOnly.FromDateTime(to) : today;
+        return new StatsExportScope(
+            _range,
+            first <= last ? first : last,
+            first <= last ? last : first,
+            AllProvidersChecked ? [] : [.. ProviderOptions.Where(option => option.IsChecked).Select(option => option.Value)]);
+    }
+
+    public StatsExportChoice ToChoice() => new(Format, Parts, ToScope());
 }

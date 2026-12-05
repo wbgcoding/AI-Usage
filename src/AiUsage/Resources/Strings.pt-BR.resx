@@ -176,7 +176,10 @@
   <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>Série temporal (dia, hora, dia da semana)</value></data>
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sessões</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Registros individuais</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Usa os filtros definidos nesta janela.</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>O período e os provedores começam como definidos nesta janela. Os filtros de modelo e projeto dela também valem.</value></data>
+  <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Período</value></data>
+  <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>Provedores</value></data>
+  <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>Todos</value></data>
   <data name="Stats.ExportDialog.Export" xml:space="preserve"><value>Exportar</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>Não foi possível salvar o arquivo.</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>Números</value></data>

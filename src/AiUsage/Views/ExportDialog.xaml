@@ -20,6 +20,24 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Margin" Value="0,16,0,0"/>
         </Style>
+        <!-- A provider pill: the statistics window's filter pill look; a provider that is switched off is
+             greyed out (still clickable). -->
+        <Style x:Key="ExportPill" TargetType="ToggleButton" BasedOn="{StaticResource PillToggleButton}">
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="False">
+                    <Setter Property="Opacity" Value="0.5"/>
+                </Trigger>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="IsChecked" Value="False"/>
+                        <Condition Property="IsMouseOver" Value="True"/>
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Opacity" Value="0.8"/>
+                </MultiTrigger>
+            </Style.Triggers>
+        </Style>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style x:Key="GroupHeading.First" TargetType="TextBlock" BasedOn="{StaticResource GroupHeading}">
             <Setter Property="Margin" Value="0"/>
         </Style>
@@ -61,6 +79,62 @@
                           AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Rows]}">
                     <TextBlock TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Rows]}"/>
                 </CheckBox>
+
+                <TextBlock x:Name="RangeHeading" Style="{StaticResource GroupHeading}"
+                           Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Range]}"/>
+                <ComboBox x:Name="RangeChoice" ItemsSource="{Binding RangeChoices}" SelectedItem="{Binding SelectedRangeChoice, Mode=TwoWay}"
+                          HorizontalAlignment="Left" MinWidth="160" Margin="0,8,0,0"
+                          AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Range]}"/>
+                <!-- The two days of a custom range, the same pickers the statistics window asks them with. -->
+                <Grid x:Name="CustomDays" Margin="0,8,0,0" Visibility="{Binding IsCustomRange, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.Range.From]}"
+                                   Foreground="{DynamicResource Text.Secondary}" FontSize="{StaticResource Font.Size.Small}" Margin="0,0,0,4"/>
+                        <DatePicker x:Name="CustomFromPicker" DisplayDateStart="2000-01-01" SelectedDate="{Binding CustomFromDate, Mode=TwoWay}"
+                                    AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.Range.From]}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.Range.To]}"
+                                   Foreground="{DynamicResource Text.Secondary}" FontSize="{StaticResource Font.Size.Small}" Margin="0,0,0,4"/>
+                        <DatePicker x:Name="CustomToPicker" DisplayDateStart="2000-01-01" SelectedDate="{Binding CustomToDate, Mode=TwoWay}"
+                                    AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.Range.To]}"/>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="ProvidersHeading" Style="{StaticResource GroupHeading.First}" VerticalAlignment="Center"
+                               Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Providers]}"/>
+                    <Button x:Name="AllProvidersButton" Grid.Column="1" Style="{StaticResource AiUsageQuietButton}" Padding="8,4"
+                            Command="{Binding SelectAllProvidersCommand}" IsEnabled="{Binding CanSelectAllProviders}"
+                            Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.AllProviders]}"
+                            AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.AllProviders]}"/>
+                </Grid>
+                <!-- One pill per provider, lit while the provider counts. -->
+                <ItemsControl x:Name="ProviderPills" ItemsSource="{Binding ProviderOptions}" IsTabStop="False" Margin="0,8,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ToggleButton Style="{StaticResource ExportPill}" Content="{Binding Label}" Tag="{Binding Brush}"
+                                          IsChecked="{Binding IsChecked, Mode=OneWay}"
+                                          Command="{Binding DataContext.ToggleProviderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                          CommandParameter="{Binding Value}"
+                                          AutomationProperties.Name="{Binding Label}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
                 <TextBlock x:Name="FiltersHint" TextWrapping="Wrap" Margin="0,16,0,0"
                            FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"

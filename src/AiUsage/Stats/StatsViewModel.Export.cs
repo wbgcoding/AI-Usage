@@ -4,31 +4,32 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace AiUsage.Stats;
 
-/// <summary>The export of the statistics window: one button opens the export dialog (format and
-/// parts), then the save dialog; the file holds what the window shows for its range and filters.</summary>
+/// <summary>The export of the statistics window: one button opens the export dialog (format, parts,
+/// range and providers), then the save dialog; the file holds what that dialog chose, starting from what
+/// the window shows for its range and filters.</summary>
 public sealed partial class StatsViewModel
 {
-    /// <summary>Asks for format and parts; null when the user cancels. The window sets it to its own
-    /// dialog owned by itself, tests to a fixed answer.</summary>
-    internal Func<StatsExportChoice?> AskForExportChoice { get; set; } = () => Views.ExportDialog.Ask(null);
+    /// <summary>Asks for format, parts, range and providers, starting from the given window scope; null when
+    /// the user cancels. The window sets it to its own dialog owned by itself, tests to a fixed answer.</summary>
+    internal Func<StatsExportScope, StatsExportChoice?> AskForExportChoice { get; set; } = scope => Views.ExportDialog.Ask(null, scope);
 
-    /// <summary>Writes everything the window computed for its current range, provider selection and
-    /// filters to one file the user picks (see <see cref="StatsExport"/>), in the format and with the
+    /// <summary>Writes the figures of the range and providers the export dialog returned (the window's model and
+    /// project filters still apply) to one file the user picks (see <see cref="StatsExport"/>), in the format and with the
     /// parts the export dialog returned. Cancelling either dialog does nothing; a write failure shows
     /// the app's own error text, never a raw exception message.</summary>
     [RelayCommand]
     private void Export()
     {
-        if (AskForExportChoice() is not { Parts: not StatsExportParts.None } choice)
+        if (AskForExportChoice(WindowExportScope) is not { Parts: not StatsExportParts.None } choice)
             return;
 
         if (choice.Format == StatsExportFormat.Json)
-            Export("json", rows => StatsExport.ToJson(rows), StatsExport.JsonFileEncoding, choice.Parts);
+            Export("json", rows => StatsExport.ToJson(rows), StatsExport.JsonFileEncoding, choice);
         else
-            Export("csv", rows => StatsExport.ToCsv(rows), StatsExport.FileEncoding, choice.Parts);
+            Export("csv", rows => StatsExport.ToCsv(rows), StatsExport.FileEncoding, choice);
     }
 
-    private void Export(string extension, Func<IReadOnlyList<StatsExportRow>, string> format, Encoding encoding, StatsExportParts parts)
+    private void Export(string extension, Func<IReadOnlyList<StatsExportRow>, string> format, Encoding encoding, StatsExportChoice choice)
     {
         var path = _askForSavePath($"ai-usage-stats-{DateTime.Now:yyyy-MM-dd}.{extension}");
         if (path is null)
@@ -37,7 +38,7 @@ public sealed partial class StatsViewModel
         var loc = LocalizationService.Instance;
         try
         {
-            File.WriteAllText(path, format(BuildExportRows(parts)), encoding);
+            File.WriteAllText(path, format(BuildExportRows(choice.Parts, choice.Scope)), encoding);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -45,25 +46,51 @@ public sealed partial class StatsViewModel
         }
     }
 
-    internal IReadOnlyList<StatsExportRow> BuildExportRows(StatsExportParts parts = StatsExportParts.All)
+    /// <summary>The range and providers the window shows right now; the export dialog starts from them.
+    /// The custom days are the applied ones, or the last 30 days while another range is set.</summary>
+    internal StatsExportScope WindowExportScope
     {
-        var scope = _exportScope;
-        var from = scope?.From ?? DateOnly.MinValue;
-        var to = scope?.To ?? DateOnly.MaxValue;
+        get
+        {
+            var today = DateOnly.FromDateTime(DateTime.Now);
+            var custom = SelectedRange == CustomRange ? (_customFrom, _customTo) : (RangeStart("Month", today), today);
+            return new StatsExportScope(SelectedRange, custom.Item1, custom.Item2, [.. _selectedProviders]);
+        }
+    }
+
+    /// <summary>The export lines for <paramref name="scope"/> (null: the window's own range and providers),
+    /// computed from the records in memory the way a rebuild computes the window: the window's model and
+    /// project filters still apply, the window itself is left as it is.</summary>
+    internal IReadOnlyList<StatsExportRow> BuildExportRows(StatsExportParts parts = StatsExportParts.All, StatsExportScope? scope = null)
+    {
+        scope ??= WindowExportScope;
+        var providers = scope.Providers;
+        var filter = new RowFilter([.. providers], SelectedModelFilter, SelectedProjectFilter);
+        var all = filter.Apply(Merged(_sourceRecords));
+        var period = ResolvePeriod(
+            scope.Range, DateOnly.FromDateTime(DateTime.Now), scope.CustomFrom, scope.CustomTo, EarliestRecordDay(_sourceRecords));
+        var (from, to) = (period.From, period.To);
+        var inRange = all.Where(record => record.Day >= from && record.Day <= to).ToList();
+        var previous = PreviousPeriod(all, period);
+        var periodDayCount = PeriodDayCount(scope.Range, from, to, all);
+        var figures = StatsAggregator.ComputeHeadlineFigures(
+            inRange, previous, periodDayCount, period.HasPrevious ? period.PreviousTo.DayNumber - period.PreviousFrom.DayNumber + 1 : 0);
         var raw = _sourceRecords
             .Where(record => record.Day >= from && record.Day <= to
-                && (!HasProviderFilter || _selectedProviders.Contains(record.Provider))
+                && (providers.Count == 0 || providers.Contains(record.Provider))
                 && (!HasModelFilter || ModelDisplayNames.Resolve(record.Model) == SelectedModelFilter)
                 && (!HasProjectFilter || MatchesProject(Aliases.Resolve(record.Project))))
             .ToList();
+        // The limits section is read for the window's own range; it is narrowed to the chosen providers.
+        var limits = LimitGroups.Where(group => providers.Count == 0 || providers.Contains(group.ProviderId)).ToList();
         return StatsExportBuilder.Build(new StatsExportData(
-            _currentPeriodRecords,
-            scope?.Previous ?? [],
+            inRange,
+            previous,
             raw,
-            StatsAggregator.SessionsInRange(ApplyFilters(_allSessions), from, to),
-            scope?.Figures ?? default,
-            scope?.PeriodDayCount ?? 1,
-            LimitGroups,
+            StatsAggregator.SessionsInRange(filter.Apply(Merged(_allSessions)), from, to),
+            figures,
+            periodDayCount,
+            limits,
             Aliases,
             new StatsCostView(_cost)), parts);
     }

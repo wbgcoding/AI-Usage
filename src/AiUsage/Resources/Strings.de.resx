@@ -176,7 +176,10 @@
   <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>Zeitverlauf (Tag, Stunde, Wochentag)</value></data>
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sitzungen</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Einzelne Einträge</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Nutzt die Filter, die in diesem Fenster gesetzt sind.</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Zeitraum und Anbieter starten wie in diesem Fenster eingestellt. Dessen Modell- und Projektfilter gelten ebenfalls.</value></data>
+  <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Zeitraum</value></data>
+  <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>Anbieter</value></data>
+  <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>Alle</value></data>
   <data name="Stats.ExportDialog.Export" xml:space="preserve"><value>Exportieren</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>Die Datei konnte nicht gespeichert werden.</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>Kennzahlen</value></data>

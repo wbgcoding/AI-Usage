@@ -30,7 +30,7 @@ public class StatsViewModelExportTests
             new StatsRecord("claude", today, "claude-sonnet-4-5", "projA", 100, 0, 0, 0),
             new StatsRecord("codex", today, "gpt-5", "projB", 7, 0, 0, 0),
         ]);
-        var viewModel = new StatsViewModel(store, probe.Save, _ => { }) { AskForExportChoice = () => choice };
+        var viewModel = new StatsViewModel(store, probe.Save, _ => { }) { AskForExportChoice = _ => choice };
         viewModel.Recompute();
         return viewModel;
     }

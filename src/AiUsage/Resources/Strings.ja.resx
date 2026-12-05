@@ -171,7 +171,10 @@
   <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>時系列（日・時間・曜日）</value></data>
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>セッション</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>個別の記録</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>このウィンドウで設定したフィルターを使います。</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>期間とプロバイダーはこのウィンドウの設定から始まります。モデルとプロジェクトのフィルターも適用されます。</value></data>
+  <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>期間</value></data>
+  <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>プロバイダー</value></data>
+  <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>すべて</value></data>
   <data name="Stats.ExportDialog.Export" xml:space="preserve"><value>書き出し</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>ファイルを保存できませんでした。</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>数値</value></data>

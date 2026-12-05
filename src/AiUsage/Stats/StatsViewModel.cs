@@ -74,6 +74,19 @@ public sealed partial class StatsViewModel : ObservableObject
     /// <summary>The range value that stands for the two dates the user picked.</summary>
     internal const string CustomRange = "Custom";
 
+    /// <summary>The ranges the stats window offers, in list order: the resource key of each label and
+    /// its range value. The export dialog offers the same list.</summary>
+    internal static readonly IReadOnlyList<(string LabelKey, string Value)> RangeChoiceKeys =
+    [
+        ("Chart.Range.Week", "Week"),
+        ("Chart.Range.Month", "Month"),
+        ("Stats.Range.ThisMonth", "ThisMonth"),
+        ("Stats.Range.LastMonth", "LastMonth"),
+        ("StatsWindow.Range.TwelveMonths", "Year"),
+        ("Chart.Range.All", "All"),
+        ("Stats.Range.Custom", CustomRange),
+    ];
+
     /// <summary>Raised when the custom range choice wants its date popup shown.</summary>
     public event EventHandler? CustomRangeRequested;
 
@@ -713,10 +726,6 @@ public sealed partial class StatsViewModel : ObservableObject
     [ObservableProperty]
     private DayDetailView selectedDayDetail = DayDetailView.Empty;
 
-    /// <summary>The records in the current period, kept from the last rebuild so a day click can
-    /// build its own detail without reading the store again.</summary>
-    private IReadOnlyList<StatsRecord> _currentPeriodRecords = [];
-
     /// <summary>Every stored record, kept for the day detail: the day grid spans the whole year
     /// whatever period is selected, so a day clicked there must not be looked up in the selected
     /// period only (a colored day outside a seven-day period would otherwise show zero tokens).</summary>
@@ -1042,13 +1051,8 @@ public sealed partial class StatsViewModel : ObservableObject
         _askForSavePath = askForSavePath ?? CsvSaveDialog.Show;
         _showMessage = showMessage ?? (message => Views.ConfirmWindow.ShowInfo(null, message));
 
-        RangeChoices.Add(new Choice<string>("Chart.Range.Week", "Week"));
-        RangeChoices.Add(new Choice<string>("Chart.Range.Month", "Month"));
-        RangeChoices.Add(new Choice<string>("Stats.Range.ThisMonth", "ThisMonth"));
-        RangeChoices.Add(new Choice<string>("Stats.Range.LastMonth", "LastMonth"));
-        RangeChoices.Add(new Choice<string>("StatsWindow.Range.TwelveMonths", "Year"));
-        RangeChoices.Add(new Choice<string>("Chart.Range.All", "All"));
-        RangeChoices.Add(new Choice<string>("Stats.Range.Custom", CustomRange));
+        foreach (var (labelKey, value) in RangeChoiceKeys)
+            RangeChoices.Add(new Choice<string>(labelKey, value));
         Choice.Select(RangeChoices, SelectedRange);
 
         GroupingChoices.Add(new Choice<StatsGrouping>("Stats.ByDay", StatsGrouping.Day));
@@ -1297,12 +1301,6 @@ public sealed partial class StatsViewModel : ObservableObject
 
     /// <summary>Every stored session, kept from the last load for the session grouping.</summary>
     private IReadOnlyList<StatsSessionRecord> _allSessions = [];
-
-    /// <summary>What the last rebuild computed beyond the filtered rows, kept for the CSV export.</summary>
-    private sealed record ExportScope(
-        DateOnly From, DateOnly To, IReadOnlyList<StatsRecord> Previous, StatsHeadlineFigures Figures, int PeriodDayCount);
-
-    private ExportScope? _exportScope;
 
     /// <summary>A period or grouping pick: the records are already in memory once a load has finished
     /// (only a window open or an index update changes them), so the rebuild reuses them instead of
@@ -2079,7 +2077,6 @@ public sealed partial class StatsViewModel : ObservableObject
     {
         _rebuildFailed = false;
         var loc = LocalizationService.Instance;
-        _currentPeriodRecords = o.InRange;
         _allRecords = o.All;
         RebuildSelectedDayDetail();
         IsWeeklyPerDay = o.IsWeeklyPerDay;
@@ -2149,7 +2146,6 @@ public sealed partial class StatsViewModel : ObservableObject
         VsPreviousCaption = o.VsPreviousCaption;
         ChangeFigureText = o.ChangeFigureText;
         ChangeIsIncrease = o.ChangeIsIncrease;
-        _exportScope = new ExportScope(o.From, o.To, o.Previous, o.Figures, o.PeriodDayCount);
         TotalCostText = o.TotalCostText;
         TotalCostTooltip = o.TotalCostTooltip;
         DailyTotalsSeries = o.DailyTotalsSeries;

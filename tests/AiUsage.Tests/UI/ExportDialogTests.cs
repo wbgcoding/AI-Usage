@@ -74,7 +74,7 @@ public class ExportDialogTests
             return dialog.Model.ToChoice();
         });
 
-        Assert.Equal(new StatsExportChoice(StatsExportFormat.Json, StatsExportParts.Timeline | StatsExportParts.Sessions), choice);
+        Assert.Equal(new StatsExportChoice(StatsExportFormat.Json, StatsExportParts.Timeline | StatsExportParts.Sessions), choice with { Scope = null });
     }
 
     [Fact]
@@ -86,6 +86,61 @@ public class ExportDialogTests
     }
 
     [Fact]
+    public void The_dialog_shows_the_range_and_providers_it_was_given()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var scope = new StatsExportScope("Month", today, today, ["codex"]);
+        var (range, lit, customVisible) = RunOnSta(() =>
+        {
+            var dialog = Settled(new ExportDialog(new StatsExportChoice(StatsExportFormat.Csv, StatsExportParts.All, scope)));
+            return (
+                (dialog.RangeChoice.SelectedItem as AiUsage.ViewModels.Choice<string>)?.Value,
+                dialog.Model.ProviderOptions.Where(option => option.IsChecked).Select(option => option.Value).ToList(),
+                dialog.CustomDays.Visibility == Visibility.Visible);
+        });
+
+        Assert.Equal("Month", range);
+        Assert.Equal(["codex"], lit);
+        Assert.False(customVisible);
+    }
+
+    [Fact]
+    public void The_day_pickers_show_for_a_custom_range_only()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var (before, after) = RunOnSta(() =>
+        {
+            var dialog = Settled(new ExportDialog(
+                new StatsExportChoice(StatsExportFormat.Csv, StatsExportParts.All, new StatsExportScope("Custom", today.AddDays(-3), today, []))));
+            var shown = dialog.CustomDays.Visibility == Visibility.Visible;
+            dialog.RangeChoice.SelectedItem = dialog.Model.RangeChoices.First(choice => choice.Value == "Week");
+            Settled(dialog);
+            return (shown, dialog.CustomDays.Visibility == Visibility.Visible);
+        });
+
+        Assert.True(before);
+        Assert.False(after);
+    }
+
+    [Fact]
+    public void The_export_button_is_disabled_while_no_provider_is_lit()
+    {
+        var (none, one) = RunOnSta(() =>
+        {
+            var dialog = Settled(new ExportDialog(StatsExportChoice.Default));
+            foreach (var option in dialog.Model.ProviderOptions.Where(option => option.IsChecked).ToList())
+                dialog.Model.ToggleProviderCommand.Execute(option.Value);
+            var noneLit = Read(dialog);
+
+            dialog.Model.ToggleProviderCommand.Execute(dialog.Model.ProviderOptions[0].Value);
+            return (noneLit, Read(dialog));
+        });
+
+        Assert.False(none.ExportEnabled);
+        Assert.True(one.ExportEnabled);
+    }
+
+    [Fact]
     public void Every_text_of_the_dialog_comes_from_the_resources()
     {
         var texts = RunOnSta(() =>
@@ -93,7 +148,8 @@ public class ExportDialogTests
             var dialog = new ExportDialog(StatsExportChoice.Default);
             return new[]
             {
-                dialog.Title, dialog.FormatHeading.Text, dialog.ContentHeading.Text, dialog.FiltersHint.Text,
+                dialog.Title, dialog.FormatHeading.Text, dialog.ContentHeading.Text, dialog.RangeHeading.Text, dialog.ProvidersHeading.Text,
+                dialog.FiltersHint.Text,
                 (string)dialog.ExportButton.Content, (string)dialog.CancelButton.Content,
             };
         });
@@ -103,7 +159,8 @@ public class ExportDialogTests
             new[]
             {
                 loc["Stats.ExportDialog.Title"], loc["Stats.ExportDialog.Format"], loc["Stats.ExportDialog.Content"],
-                loc["Stats.ExportDialog.Filters"], loc["Stats.ExportDialog.Export"], loc["Action.Cancel"],
+                loc["Stats.ExportDialog.Range"], loc["Stats.ExportDialog.Providers"], loc["Stats.ExportDialog.Filters"],
+                loc["Stats.ExportDialog.Export"], loc["Action.Cancel"],
             },
             texts);
     }

@@ -181,7 +181,10 @@
   <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>Evoluție în timp (zi, oră, zi a săptămânii)</value></data>
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sesiuni</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Înregistrări individuale</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Folosește filtrele setate în această fereastră.</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Intervalul și furnizorii pornesc de la setările acestei ferestre. Se aplică și filtrele ei de model și proiect.</value></data>
+  <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Interval</value></data>
+  <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>Furnizori</value></data>
+  <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>Toate</value></data>
   <data name="Stats.ExportDialog.Export" xml:space="preserve"><value>Exportă</value></data>
   <data name="StatsWindow.ExportFailed" xml:space="preserve"><value>Fișierul nu a putut fi salvat.</value></data>
   <data name="Stats.Section.Figures" xml:space="preserve"><value>Cifre</value></data>
