@@ -84,6 +84,9 @@ internal static class ReviewSettings
         var root = (FrameworkElement)window.Content;
         var width = context.Pick(viewModel.SettingsWidth, window.MinWidth);
 
+        // The page reads its stored deletions in the background; sample rows shown before that read
+        // ends would be replaced by the empty list of the throwaway index.
+        Program.PumpUntil(() => viewModel.TrimListLoadTask.IsCompleted, TimeSpan.FromSeconds(5), settle: TimeSpan.Zero);
         prepare(viewModel);
         Program.PumpUntil(() => false, TimeSpan.FromMilliseconds(300), settle: TimeSpan.Zero);
         root.Measure(new Size(width, double.PositiveInfinity));
