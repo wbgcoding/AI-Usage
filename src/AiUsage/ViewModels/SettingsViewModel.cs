@@ -1137,7 +1137,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             HistorySizeText = LocalizationService.Instance.Format("Settings.HistorySize", FormatHistorySize(bytes));
     }
 
-    private static string FormatHistorySize(long bytes)
+    internal static string FormatHistorySize(long bytes)
     {
         const long oneMb = 1024 * 1024;
         return bytes < oneMb

@@ -103,7 +103,7 @@
   <data name="Chart.Summary" xml:space="preserve"><value>Istoric {0}: {1} de valori, maxim {2}%.</value></data>
   <data name="Chart.Summary.One" xml:space="preserve"><value>Istoric {0}: {1} valoare, maxim {2}%.</value></data>
   <data name="Chart.Summary.Few" xml:space="preserve"><value>Istoric {0}: {1} valori, maxim {2}%.</value></data>
-  <data name="Settings.ResetConfirm" xml:space="preserve"><value>Resetezi toate setările la valorile implicite? Acțiunea nu poate fi anulată. Pentru a păstra o copie, alege mai întâi Exportă….</value></data>
+  <data name="Settings.ResetConfirm" xml:space="preserve"><value>Resetezi toate setările la valorile implicite? Acțiunea nu poate fi anulată. Pentru a păstra o copie, alege mai întâi Exportă.</value></data>
   <data name="Settings.NewerFile" xml:space="preserve"><value>Fișierul de setări provine dintr-o versiune mai nouă. Rămâne neatins și nimic nu se salvează în această sesiune; se folosesc valorile implicite.</value></data>
   <data name="Notify.Threshold" xml:space="preserve"><value>{0}: {1} la {2}% ({3})</value></data>
   <data name="Notify.ThresholdNoReset" xml:space="preserve"><value>{0}: {1} la {2}%</value></data>
@@ -173,7 +173,7 @@
   <data name="Chart.Range.All" xml:space="preserve"><value>Tot</value></data>
   <data name="StatsWindow.Title" xml:space="preserve"><value>Consum de tokeni</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12 luni</value></data>
-  <data name="Stats.Export" xml:space="preserve"><value>Exportă…</value></data>
+  <data name="Stats.Export" xml:space="preserve"><value>Exportă</value></data>
   <data name="Stats.ExportDialog.Title" xml:space="preserve"><value>Exportă statisticile</value></data>
   <data name="Stats.ExportDialog.Format" xml:space="preserve"><value>Format</value></data>
   <data name="Stats.ExportDialog.Content" xml:space="preserve"><value>Conținut</value></data>
@@ -374,18 +374,18 @@
   <data name="Tip.Settings.Import" xml:space="preserve"><value>Înlocuiește setările cu cele dintr-un fișier exportat. Poziția și dimensiunea ferestrei rămân neschimbate.</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>Readuce toate setările la valorile implicite. Cere mai întâi confirmarea.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini rândul {0}: {1} ignorat, rămâne valoarea veche.</value></data>
-  <data name="Settings.ExportHistory" xml:space="preserve"><value>Salvează istoricul ca CSV…</value></data>
+  <data name="Settings.ExportHistory" xml:space="preserve"><value>Salvează istoricul ca CSV</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Fișierul nu a putut fi scris. Alege alt folder.</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>Intrările acestui PC nu au putut fi eliminate din statistici.</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>Resetează setările</value></data>
-  <data name="Settings.ResetShort" xml:space="preserve"><value>Resetează…</value></data>
+  <data name="Settings.ResetShort" xml:space="preserve"><value>Resetează</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Șterge și istoricul înregistrat</value></data>
-  <data name="Settings.Export" xml:space="preserve"><value>Exportă…</value></data>
-  <data name="Settings.Import" xml:space="preserve"><value>Importă…</value></data>
+  <data name="Settings.Export" xml:space="preserve"><value>Exportă</value></data>
+  <data name="Settings.Import" xml:space="preserve"><value>Importă</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Setările au fost aplicate. Poziția și dimensiunea ferestrei au fost păstrate.</value></data>
   <data name="Settings.ImportRefused" xml:space="preserve"><value>Acest fișier nu este un fișier de setări utilizabil.</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>Folder de date</value></data>
-  <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>Alege folderul…</value></data>
+  <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>Alege folderul</value></data>
   <data name="Settings.MovingData" xml:space="preserve"><value>Se mută datele…</value></data>
   <data name="Settings.OpenDataFolder" xml:space="preserve"><value>Deschide folderul de date</value></data>
   <data name="Settings.DataFolderMoved" xml:space="preserve"><value>Datele se află acum în {0}. Folderul vechi poate fi șters manual.</value></data>
@@ -689,7 +689,7 @@
   <data name="Stats.Average7" xml:space="preserve"><value>Media pe 7 zile</value></data>
   <data name="Stats.Range.ThisMonth" xml:space="preserve"><value>Luna aceasta</value></data>
   <data name="Stats.Range.LastMonth" xml:space="preserve"><value>Luna trecută</value></data>
-  <data name="Stats.Range.Custom" xml:space="preserve"><value>Interval propriu…</value></data>
+  <data name="Stats.Range.Custom" xml:space="preserve"><value>Interval propriu</value></data>
   <data name="Stats.Range.CustomLabel" xml:space="preserve"><value>{0} până la {1}</value></data>
   <data name="Stats.Filter.ProviderLabel" xml:space="preserve"><value>Furnizor</value></data>
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Model: {0}</value></data>
@@ -704,8 +704,8 @@
   <data name="Settings.Group.Data" xml:space="preserve"><value>Date</value></data>
   <data name="Settings.Backup.Heading" xml:space="preserve"><value>Copie de rezervă</value></data>
   <data name="Settings.Transfer.Heading" xml:space="preserve"><value>Setări</value></data>
-  <data name="Settings.Backup.Create" xml:space="preserve"><value>Creează…</value></data>
-  <data name="Settings.Backup.Restore" xml:space="preserve"><value>Restaurează…</value></data>
+  <data name="Settings.Backup.Create" xml:space="preserve"><value>Creează</value></data>
+  <data name="Settings.Backup.Restore" xml:space="preserve"><value>Restaurează</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>Copie de rezervă AI-Usage (*.zip)|*.zip</value></data>
   <data name="Backup.Restored" xml:space="preserve"><value>Copia de rezervă a fost restaurată. Datele anterioare se află în {0}.</value></data>
   <data name="Backup.RestoreFailed" xml:space="preserve"><value>Copia de rezervă nu a putut fi restaurată. Datele tale sunt neschimbate.</value></data>
@@ -716,13 +716,13 @@
   <data name="Settings.Backup.Refused" xml:space="preserve"><value>Acest fișier nu este o copie de rezervă AI-Usage sau provine dintr-o versiune mai nouă.</value></data>
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>Restaurarea nu a putut fi pregătită. Datele tale actuale nu au fost modificate.</value></data>
   <data name="Settings.RestoreRestartFailed" xml:space="preserve"><value>AI-Usage nu a putut reporni, așa că nu s-a restaurat nimic. Datele tale actuale nu au fost modificate.</value></data>
-  <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Importă copia de rezervă a altui PC…</value></data>
+  <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Importă copia de rezervă a altui PC</value></data>
   <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Citește istoricul de tokeni din copia de rezervă a altui PC și îl îmbină cu istoricul de aici. Datele proprii ale acestui PC rămân neatinse; importarea aceluiași PC din nou îi înlocuiește copia anterioară.</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>Această copie de rezervă provine de pe acest PC.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsv" xml:space="preserve"><value>O dată pe săptămână, la ora aleasă, salvează consumul de tokeni din săptămâna anterioară ca fișier CSV în folderul ales. Dacă aplicația nu rulează atunci, recuperează la următoarea pornire.</value></data>
   <data name="Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Ziua</value></data>
   <data name="Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Ora</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>Schimbă folderul…</value></data>
+  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>Schimbă folderul</value></data>
   <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>Niciun folder ales încă</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Importă o singură dată în statistici fișierele de sesiune Claude Code dintr-un folder, de exemplu o copie veche. Sesiunile deja numărate nu sunt numărate de două ori.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>Au fost importate {0} de zile de istoric de tokeni de la {1}.</value></data>
@@ -789,11 +789,11 @@
   <data name="Settings.ConsoleSignIn" xml:space="preserve"><value>Conectare la platform.claude.com</value></data>
   <data name="Settings.ConsoleSignIn.Note" xml:space="preserve"><value>Arată pe card soldul de credite API al Claude Console. Se citește doar soldul.</value></data>
   <data name="Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Export CSV săptămânal</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>Alege folderul…</value></data>
+  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>Alege folderul</value></data>
   <data name="Settings.Stats.ExtraFolders" xml:space="preserve"><value>Mai multe foldere (citite la fiecare rulare)</value></data>
-  <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Adaugă folder…</value></data>
+  <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Adaugă folder</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>Elimină</value></data>
-  <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>Citește fișierele de sesiune o singură dată…</value></data>
+  <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>Citește fișierele de sesiune o singură dată</value></data>
   <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>Fișiere de sesiune citite: {0}, noi: {1}</value></data>
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>Folderul nu a putut fi citit. Verifică dacă mai există și dacă îl poți deschide.</value></data>
   <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>Statisticile sunt încă în curs de corectare și așteaptă un fișier de sesiune aflat în uz. Nu s-a citit nimic. Încearcă importul din nou mai târziu.</value></data>
@@ -855,7 +855,7 @@
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>O combinație de taste care afișează sau ascunde fereastra din orice aplicație. Fă clic în caseta de mai jos și apasă tastele.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Limba aplicației. Sistem urmează limba de afișare din Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Cât timp este păstrat istoricul de consum. Intrările mai vechi sunt șterse.</value></data>
-  <data name="Settings.Trim.Button" xml:space="preserve"><value>Șterge date…</value></data>
+  <data name="Settings.Trim.Button" xml:space="preserve"><value>Șterge date</value></data>
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Șterge consumul de tokeni stocat pentru o perioadă, un furnizor, un proiect, un model sau un PC. Mai întâi se copiază indexul, iar ultima ștergere poate fi anulată aici.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Revocă</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Elimină doar această regulă. Datele deja șterse nu revin; datele noi pe care le excludea sunt din nou înregistrate.</value></data>
@@ -878,7 +878,7 @@
   <data name="Trim.Dialog.Options" xml:space="preserve"><value>Opțiuni</value></data>
   <data name="Trim.Dialog.Future" xml:space="preserve"><value>Nu mai înregistra nici pe viitor</value></data>
   <data name="Trim.Dialog.Backup" xml:space="preserve"><value>Salvează mai întâi o copie de rezervă</value></data>
-  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>Șterge…</value></data>
+  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>Șterge</value></data>
   <data name="Tip.Trim.Range" xml:space="preserve"><value>Limitează ștergerea la această perioadă.</value></data>
   <data name="Tip.Trim.Provider" xml:space="preserve"><value>Limitează ștergerea la un furnizor.</value></data>
   <data name="Tip.Trim.Project" xml:space="preserve"><value>Limitează ștergerea la un proiect.</value></data>
@@ -892,7 +892,8 @@
   <data name="Trim.Preview.Days.One" xml:space="preserve"><value>în {0} zi</value></data>
   <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} de sesiuni</value></data>
   <data name="Trim.Preview.Sessions.One" xml:space="preserve"><value>{0} sesiune</value></data>
-  <data name="Trim.Confirm.Title" xml:space="preserve"><value>Ștergi aceste date?</value></data>
+  <data name="Trim.Preview.Space" xml:space="preserve"><value>Eliberează aproximativ {0} de spațiu pe disc.</value></data>
+  <data name="Trim.Confirm.Title" xml:space="preserve"><value>Sigur ștergi?</value></data>
   <data name="Trim.Confirm.Body" xml:space="preserve"><value>Se șterge din index: {0}.</value></data>
   <data name="Trim.Confirm.BodyNone" xml:space="preserve"><value>Nimic din ce este stocat nu se potrivește cu această selecție.</value></data>
   <data name="Trim.Confirm.Future" xml:space="preserve"><value>Datele noi care se potrivesc nu mai sunt înregistrate de acum înainte.</value></data>

@@ -179,7 +179,7 @@ internal static class ReviewDialogs
             ["claude", "codex", "gemini"], ["D:/Work/Atlas", "D:/Work/Beacon"], ["claude-opus-4-1", "gpt-5"], ["", "pc-laptop"],
             new DateOnly(2026, 1, 12), new DateOnly(2026, 10, 9));
         var model = new TrimDataModel(
-            choices, _ => noData ? default : new TrimPreview(12_400_000, 5_100, 37, 214),
+            choices, _ => noData ? default : new TrimPreview(12_400_000, 5_100, 37, 214, 3_400_000),
             id => id.Length == 0 ? LocalizationService.Instance["Trim.Dialog.ThisPc"] : "Laptop");
         model.PreviewTask.GetAwaiter().GetResult();
         if (confirm)

@@ -218,6 +218,24 @@ public class TrimDataModelTests
     }
 
     [Fact]
+    public void The_space_text_names_the_freed_size_in_the_form_and_in_the_question()
+    {
+        var model = Build(_ => new TrimPreview(12_400_000, 300, 37, 214, 3 * 1024 * 1024 + 300 * 1024));
+        model.PreviewTask.GetAwaiter().GetResult();
+        var tiny = Build(_ => new TrimPreview(5, 1, 1, 0, 200));
+        tiny.PreviewTask.GetAwaiter().GetResult();
+        var unknown = Build(_ => new TrimPreview(5, 1, 1, 0));
+        unknown.PreviewTask.GetAwaiter().GetResult();
+
+        Assert.Matches(@"3[.,]3 MB", model.SpaceText);
+        Assert.True(model.HasSpace);
+        Assert.Contains(model.SpaceText, model.ConfirmText);
+        Assert.Matches(@"\b1 kB", tiny.SpaceText);
+        Assert.Equal("", unknown.SpaceText);
+        Assert.False(unknown.HasSpace);
+    }
+
+    [Fact]
     public void The_request_carries_the_rule_and_the_backup_choice()
     {
         var model = Build();

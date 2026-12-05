@@ -103,7 +103,7 @@
   <data name="Chart.Summary" xml:space="preserve"><value>Historia {0}: {1} wartości, najwyższa {2}%.</value></data>
   <data name="Chart.Summary.One" xml:space="preserve"><value>Historia {0}: {1} wartość, najwyższa {2}%.</value></data>
   <data name="Chart.Summary.Few" xml:space="preserve"><value>Historia {0}: {1} wartości, najwyższa {2}%.</value></data>
-  <data name="Settings.ResetConfirm" xml:space="preserve"><value>Przywrócić wszystkie ustawienia domyślne? Tej operacji nie można cofnąć. Aby zachować kopię, najpierw wybierz Eksportuj…</value></data>
+  <data name="Settings.ResetConfirm" xml:space="preserve"><value>Przywrócić wszystkie ustawienia domyślne? Tej operacji nie można cofnąć. Aby zachować kopię, najpierw wybierz Eksportuj.</value></data>
   <data name="Settings.NewerFile" xml:space="preserve"><value>Plik ustawień pochodzi z nowszej wersji. Zostaje nietknięty i w tej sesji nic się nie zapisuje; używane są ustawienia domyślne.</value></data>
   <data name="Notify.Threshold" xml:space="preserve"><value>{0}: {1} przy {2}% ({3})</value></data>
   <data name="Notify.ThresholdNoReset" xml:space="preserve"><value>{0}: {1} przy {2}%</value></data>
@@ -174,7 +174,7 @@
   <data name="Chart.Range.All" xml:space="preserve"><value>Wszystko</value></data>
   <data name="StatsWindow.Title" xml:space="preserve"><value>Użycie tokenów</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12 miesięcy</value></data>
-  <data name="Stats.Export" xml:space="preserve"><value>Eksportuj…</value></data>
+  <data name="Stats.Export" xml:space="preserve"><value>Eksportuj</value></data>
   <data name="Stats.ExportDialog.Title" xml:space="preserve"><value>Eksportuj statystyki</value></data>
   <data name="Stats.ExportDialog.Format" xml:space="preserve"><value>Format</value></data>
   <data name="Stats.ExportDialog.Content" xml:space="preserve"><value>Zawartość</value></data>
@@ -375,18 +375,18 @@
   <data name="Tip.Settings.Import" xml:space="preserve"><value>Zastępuje ustawienia danymi z wyeksportowanego pliku. Położenie i rozmiar okna pozostają bez zmian.</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>Przywraca wszystkie ustawienia do wartości domyślnych. Najpierw pyta o potwierdzenie.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini wiersz {0}: {1} pominięto, zostaje poprzednia wartość.</value></data>
-  <data name="Settings.ExportHistory" xml:space="preserve"><value>Zapisz historię jako CSV…</value></data>
+  <data name="Settings.ExportHistory" xml:space="preserve"><value>Zapisz historię jako CSV</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Nie udało się zapisać pliku. Wybierz inny folder.</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>Nie udało się usunąć wpisów tego komputera ze statystyk.</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>Przywróć ustawienia</value></data>
-  <data name="Settings.ResetShort" xml:space="preserve"><value>Przywróć…</value></data>
+  <data name="Settings.ResetShort" xml:space="preserve"><value>Przywróć</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Usuń także zapisaną historię</value></data>
-  <data name="Settings.Export" xml:space="preserve"><value>Eksportuj…</value></data>
-  <data name="Settings.Import" xml:space="preserve"><value>Importuj…</value></data>
+  <data name="Settings.Export" xml:space="preserve"><value>Eksportuj</value></data>
+  <data name="Settings.Import" xml:space="preserve"><value>Importuj</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Ustawienia zastosowane. Pozycja i rozmiar okna zostały zachowane.</value></data>
   <data name="Settings.ImportRefused" xml:space="preserve"><value>Ten plik nie jest użytecznym plikiem ustawień.</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>Folder danych</value></data>
-  <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>Wybierz folder…</value></data>
+  <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>Wybierz folder</value></data>
   <data name="Settings.MovingData" xml:space="preserve"><value>Przenoszenie danych…</value></data>
   <data name="Settings.OpenDataFolder" xml:space="preserve"><value>Otwórz folder danych</value></data>
   <data name="Settings.DataFolderMoved" xml:space="preserve"><value>Dane są teraz w {0}. Stary folder możesz usunąć ręcznie.</value></data>
@@ -690,7 +690,7 @@
   <data name="Stats.Average7" xml:space="preserve"><value>Średnia z 7 dni</value></data>
   <data name="Stats.Range.ThisMonth" xml:space="preserve"><value>Ten miesiąc</value></data>
   <data name="Stats.Range.LastMonth" xml:space="preserve"><value>Zeszły miesiąc</value></data>
-  <data name="Stats.Range.Custom" xml:space="preserve"><value>Własny zakres…</value></data>
+  <data name="Stats.Range.Custom" xml:space="preserve"><value>Własny zakres</value></data>
   <data name="Stats.Range.CustomLabel" xml:space="preserve"><value>{0} do {1}</value></data>
   <data name="Stats.Filter.ProviderLabel" xml:space="preserve"><value>Dostawca</value></data>
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Model: {0}</value></data>
@@ -705,8 +705,8 @@
   <data name="Settings.Group.Data" xml:space="preserve"><value>Dane</value></data>
   <data name="Settings.Backup.Heading" xml:space="preserve"><value>Kopia zapasowa</value></data>
   <data name="Settings.Transfer.Heading" xml:space="preserve"><value>Ustawienia</value></data>
-  <data name="Settings.Backup.Create" xml:space="preserve"><value>Utwórz…</value></data>
-  <data name="Settings.Backup.Restore" xml:space="preserve"><value>Przywróć…</value></data>
+  <data name="Settings.Backup.Create" xml:space="preserve"><value>Utwórz</value></data>
+  <data name="Settings.Backup.Restore" xml:space="preserve"><value>Przywróć</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>Kopia zapasowa AI-Usage (*.zip)|*.zip</value></data>
   <data name="Backup.Restored" xml:space="preserve"><value>Kopia zapasowa przywrócona. Poprzednie dane są w {0}.</value></data>
   <data name="Backup.RestoreFailed" xml:space="preserve"><value>Nie udało się przywrócić kopii zapasowej. Twoje dane są bez zmian.</value></data>
@@ -717,13 +717,13 @@
   <data name="Settings.Backup.Refused" xml:space="preserve"><value>Ten plik nie jest kopią zapasową AI-Usage albo pochodzi z nowszej wersji.</value></data>
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>Nie udało się przygotować przywracania. Twoje obecne dane pozostały bez zmian.</value></data>
   <data name="Settings.RestoreRestartFailed" xml:space="preserve"><value>AI-Usage nie mógł się uruchomić ponownie, więc nic nie zostało przywrócone. Twoje obecne dane pozostały bez zmian.</value></data>
-  <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Importuj kopię zapasową innego komputera…</value></data>
+  <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Importuj kopię zapasową innego komputera</value></data>
   <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Odczytuje historię tokenów z kopii zapasowej innego komputera i łączy ją z historią tutaj. Dane tego komputera zostają nietknięte; ponowny import tego samego komputera zastępuje jego wcześniejszą kopię.</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>Ta kopia zapasowa pochodzi z tego komputera.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Raz w tygodniu o wybranej godzinie zapisuje zużycie tokenów z poprzedniego tygodnia jako plik CSV w wybranym folderze. Jeśli aplikacja nie działa o tej porze, nadrabia to przy następnym uruchomieniu.</value></data>
   <data name="Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Dzień</value></data>
   <data name="Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Godzina</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>Zmień folder…</value></data>
+  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>Zmień folder</value></data>
   <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>Nie wybrano jeszcze folderu</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Jednorazowo wczytuje do statystyk pliki sesji Claude Code z folderu, na przykład starą kopię. Sesje już policzone nie są liczone dwa razy.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>Zaimportowano {0} dni historii tokenów z {1}.</value></data>
@@ -790,11 +790,11 @@
   <data name="Settings.ConsoleSignIn" xml:space="preserve"><value>Zaloguj do platform.claude.com</value></data>
   <data name="Settings.ConsoleSignIn.Note" xml:space="preserve"><value>Pokazuje na kafelku saldo środków API Twojego Claude Console. Odczytywane jest tylko saldo.</value></data>
   <data name="Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Cotygodniowy eksport CSV</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>Wybierz folder…</value></data>
+  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>Wybierz folder</value></data>
   <data name="Settings.Stats.ExtraFolders" xml:space="preserve"><value>Więcej folderów (odczytywane przy każdym uruchomieniu)</value></data>
-  <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Dodaj folder…</value></data>
+  <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Dodaj folder</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>Usuń</value></data>
-  <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>Wczytaj pliki sesji jednorazowo…</value></data>
+  <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>Wczytaj pliki sesji jednorazowo</value></data>
   <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>Odczytano plików sesji: {0}, nowych: {1}</value></data>
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>Nie udało się odczytać folderu. Sprawdź, czy nadal istnieje i czy możesz go otworzyć.</value></data>
   <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>Statystyki są jeszcze korygowane i czekają na plik sesji, który jest w użyciu. Nic nie zostało odczytane. Spróbuj ponownie później.</value></data>
@@ -856,7 +856,7 @@
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Kombinacja klawiszy, która pokazuje lub ukrywa okno z dowolnej aplikacji. Kliknij pole poniżej i naciśnij klawisze.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Język aplikacji. System podąża za językiem wyświetlania Windows.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Jak długo przechowywana jest historia użycia. Starsze wpisy są usuwane.</value></data>
-  <data name="Settings.Trim.Button" xml:space="preserve"><value>Usuń dane…</value></data>
+  <data name="Settings.Trim.Button" xml:space="preserve"><value>Usuń dane</value></data>
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Usuwa zapisane zużycie tokenów dla okresu, dostawcy, projektu, modelu lub komputera. Najpierw kopiowany jest indeks, a ostatnie usunięcie można tutaj cofnąć.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Cofnij regułę</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Usuwa tylko tę regułę. Dane, które już usunęła, nie wracają; nowe dane, które pomijała, są znowu zapisywane.</value></data>
@@ -879,7 +879,7 @@
   <data name="Trim.Dialog.Options" xml:space="preserve"><value>Opcje</value></data>
   <data name="Trim.Dialog.Future" xml:space="preserve"><value>Nie zapisuj tego także w przyszłości</value></data>
   <data name="Trim.Dialog.Backup" xml:space="preserve"><value>Najpierw zapisz kopię zapasową</value></data>
-  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>Usuń…</value></data>
+  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>Usuń</value></data>
   <data name="Tip.Trim.Range" xml:space="preserve"><value>Ogranicza usunięcie do tego okresu.</value></data>
   <data name="Tip.Trim.Provider" xml:space="preserve"><value>Ogranicza usunięcie do jednego dostawcy.</value></data>
   <data name="Tip.Trim.Project" xml:space="preserve"><value>Ogranicza usunięcie do jednego projektu.</value></data>
@@ -893,7 +893,8 @@
   <data name="Trim.Preview.Days.One" xml:space="preserve"><value>z {0} dnia</value></data>
   <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} sesji</value></data>
   <data name="Trim.Preview.Sessions.One" xml:space="preserve"><value>{0} sesja</value></data>
-  <data name="Trim.Confirm.Title" xml:space="preserve"><value>Usunąć te dane?</value></data>
+  <data name="Trim.Preview.Space" xml:space="preserve"><value>Zwalnia około {0} miejsca na dysku.</value></data>
+  <data name="Trim.Confirm.Title" xml:space="preserve"><value>Na pewno usunąć?</value></data>
   <data name="Trim.Confirm.Body" xml:space="preserve"><value>To usuwa z indeksu: {0}.</value></data>
   <data name="Trim.Confirm.BodyNone" xml:space="preserve"><value>Żadne zapisane dane nie pasują do tego wyboru.</value></data>
   <data name="Trim.Confirm.Future" xml:space="preserve"><value>Nowe pasujące dane nie będą już zapisywane.</value></data>

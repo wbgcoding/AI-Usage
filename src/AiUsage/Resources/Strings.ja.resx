@@ -97,7 +97,7 @@
   <data name="Chart.Empty" xml:space="preserve"><value>2回分の読み取りがそろうとグラフが表示されます。</value></data>
   <data name="Stats.Chart.Empty" xml:space="preserve"><value>この期間のトークンはまだありません。</value></data>
   <data name="Chart.Summary" xml:space="preserve"><value>履歴 {0}: {1}件、最高 {2}%。</value></data>
-  <data name="Settings.ResetConfirm" xml:space="preserve"><value>すべての設定を初期値に戻しますか?この操作は元に戻せません。コピーを残す場合は、先に「エクスポート…」を選んでください。</value></data>
+  <data name="Settings.ResetConfirm" xml:space="preserve"><value>すべての設定を初期値に戻しますか?この操作は元に戻せません。コピーを残す場合は、先に「エクスポート」を選んでください。</value></data>
   <data name="Settings.NewerFile" xml:space="preserve"><value>設定ファイルは新しいバージョンのものです。変更せずそのままにし、今回は何も保存せず、初期値を使用します。</value></data>
   <data name="Notify.Threshold" xml:space="preserve"><value>{0}: {1} が {2}%({3})</value></data>
   <data name="Notify.ThresholdNoReset" xml:space="preserve"><value>{0}: {1} が {2}%</value></data>
@@ -163,7 +163,7 @@
   <data name="Chart.Range.All" xml:space="preserve"><value>すべて</value></data>
   <data name="StatsWindow.Title" xml:space="preserve"><value>トークン使用量</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12か月</value></data>
-  <data name="Stats.Export" xml:space="preserve"><value>書き出し…</value></data>
+  <data name="Stats.Export" xml:space="preserve"><value>書き出し</value></data>
   <data name="Stats.ExportDialog.Title" xml:space="preserve"><value>統計を書き出し</value></data>
   <data name="Stats.ExportDialog.Format" xml:space="preserve"><value>形式</value></data>
   <data name="Stats.ExportDialog.Content" xml:space="preserve"><value>内容</value></data>
@@ -362,18 +362,18 @@
   <data name="Tip.Settings.Import" xml:space="preserve"><value>設定をエクスポートしたファイルの内容で置き換えます。ウィンドウの位置とサイズはそのままです。</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>すべての設定を既定値に戻します。実行前に確認します。</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini の {0} 行目: {1} は無視され、以前の値のままです。</value></data>
-  <data name="Settings.ExportHistory" xml:space="preserve"><value>履歴をCSVで保存…</value></data>
+  <data name="Settings.ExportHistory" xml:space="preserve"><value>履歴をCSVで保存</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>ファイルを書き込めませんでした。別のフォルダーを選んでください。</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>このPCのデータを統計から削除できませんでした。</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>設定をリセット</value></data>
-  <data name="Settings.ResetShort" xml:space="preserve"><value>リセット…</value></data>
+  <data name="Settings.ResetShort" xml:space="preserve"><value>リセット</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>記録された履歴も削除する</value></data>
-  <data name="Settings.Export" xml:space="preserve"><value>エクスポート…</value></data>
-  <data name="Settings.Import" xml:space="preserve"><value>インポート…</value></data>
+  <data name="Settings.Export" xml:space="preserve"><value>エクスポート</value></data>
+  <data name="Settings.Import" xml:space="preserve"><value>インポート</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>設定を適用しました。ウィンドウの位置とサイズは維持されます。</value></data>
   <data name="Settings.ImportRefused" xml:space="preserve"><value>このファイルは使用できる設定ファイルではありません。</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>データフォルダー</value></data>
-  <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>フォルダーを選択…</value></data>
+  <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>フォルダーを選択</value></data>
   <data name="Settings.MovingData" xml:space="preserve"><value>データを移動中…</value></data>
   <data name="Settings.OpenDataFolder" xml:space="preserve"><value>データフォルダーを開く</value></data>
   <data name="Settings.DataFolderMoved" xml:space="preserve"><value>データは {0} に移動しました。古いフォルダーは手動で削除できます。</value></data>
@@ -651,7 +651,7 @@
   <data name="Stats.Average7" xml:space="preserve"><value>7日間平均</value></data>
   <data name="Stats.Range.ThisMonth" xml:space="preserve"><value>今月</value></data>
   <data name="Stats.Range.LastMonth" xml:space="preserve"><value>先月</value></data>
-  <data name="Stats.Range.Custom" xml:space="preserve"><value>期間を指定…</value></data>
+  <data name="Stats.Range.Custom" xml:space="preserve"><value>期間を指定</value></data>
   <data name="Stats.Range.CustomLabel" xml:space="preserve"><value>{0} から {1}</value></data>
   <data name="Stats.Filter.ProviderLabel" xml:space="preserve"><value>プロバイダー</value></data>
   <data name="Stats.Filter.Model" xml:space="preserve"><value>モデル: {0}</value></data>
@@ -666,8 +666,8 @@
   <data name="Settings.Group.Data" xml:space="preserve"><value>データ</value></data>
   <data name="Settings.Backup.Heading" xml:space="preserve"><value>バックアップ</value></data>
   <data name="Settings.Transfer.Heading" xml:space="preserve"><value>設定</value></data>
-  <data name="Settings.Backup.Create" xml:space="preserve"><value>作成…</value></data>
-  <data name="Settings.Backup.Restore" xml:space="preserve"><value>復元…</value></data>
+  <data name="Settings.Backup.Create" xml:space="preserve"><value>作成</value></data>
+  <data name="Settings.Backup.Restore" xml:space="preserve"><value>復元</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>AI-Usageバックアップ (*.zip)|*.zip</value></data>
   <data name="Backup.Restored" xml:space="preserve"><value>バックアップを復元しました。以前のデータは {0} にあります。</value></data>
   <data name="Backup.RestoreFailed" xml:space="preserve"><value>バックアップを復元できませんでした。データは変更されていません。</value></data>
@@ -678,13 +678,13 @@
   <data name="Settings.Backup.Refused" xml:space="preserve"><value>このファイルはAI-Usageのバックアップではないか、新しいバージョンのものです。</value></data>
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>復元を準備できませんでした。現在のデータは変更されていません。</value></data>
   <data name="Settings.RestoreRestartFailed" xml:space="preserve"><value>AI-Usage を再起動できなかったため、何も復元されていません。現在のデータは変更されていません。</value></data>
-  <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>別のPCのバックアップをインポート…</value></data>
+  <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>別のPCのバックアップをインポート</value></data>
   <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>別のPCのバックアップからトークン履歴を読み込み、ここの履歴と統合します。このPC自身のデータは変更されません。同じPCをもう一度インポートすると、以前のコピーが置き換わります。</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>このバックアップはこのPCのものです。</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsv" xml:space="preserve"><value>週に一度、選択した時刻に、前週のトークン使用量を CSV ファイルとして選択したフォルダーに保存します。その時刻にアプリが起動していない場合は、次回の起動時に保存します。</value></data>
   <data name="Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>曜日</value></data>
   <data name="Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>時刻</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>フォルダーを変更…</value></data>
+  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>フォルダーを変更</value></data>
   <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>フォルダーはまだ選択されていません</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>フォルダー内の Claude Code のセッションファイルを一度だけ統計に読み込みます（例: 古いコピー）。すでに集計済みのセッションが二重に集計されることはありません。</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{1} から {0} 日分のトークン履歴をインポートしました。</value></data>
@@ -747,11 +747,11 @@
   <data name="Settings.ConsoleSignIn" xml:space="preserve"><value>platform.claude.com にサインイン</value></data>
   <data name="Settings.ConsoleSignIn.Note" xml:space="preserve"><value>Claude ConsoleのAPIクレジット残高をタイルに表示します。読み取るのは残高だけです。</value></data>
   <data name="Settings.Stats.WeeklyCsv" xml:space="preserve"><value>週次CSVエクスポート</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>フォルダーを選択…</value></data>
+  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>フォルダーを選択</value></data>
   <data name="Settings.Stats.ExtraFolders" xml:space="preserve"><value>追加のフォルダー(実行のたびに読み込み)</value></data>
-  <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>フォルダーを追加…</value></data>
+  <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>フォルダーを追加</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>削除</value></data>
-  <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>セッションファイルを一度だけ読み込む…</value></data>
+  <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>セッションファイルを一度だけ読み込む</value></data>
   <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>セッションファイル {0} 件を読み込み、新規 {1} 件</value></data>
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>フォルダーを読み取れませんでした。フォルダーがまだあるか、また、開く権限があるかを確認してください。</value></data>
   <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>統計はまだ修正中で、使用中のセッションファイルを待っています。何も読み込まれていません。後でもう一度インポートしてください。</value></data>
@@ -813,7 +813,7 @@
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>どのアプリからでもウィンドウを表示または非表示にするキーの組み合わせです。下のボックスをクリックしてキーを押してください。</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>アプリの言語です。システムはWindowsの表示言語に従います。</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>使用量の履歴を保持する期間です。それより古い項目は削除されます。</value></data>
-  <data name="Settings.Trim.Button" xml:space="preserve"><value>データを削除…</value></data>
+  <data name="Settings.Trim.Button" xml:space="preserve"><value>データを削除</value></data>
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>期間、プロバイダー、プロジェクト、モデル、PCを指定して、保存済みのトークン使用量を削除します。先にインデックスをコピーし、直近の削除はここで元に戻せます。</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>解除</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>このルールだけを削除します。すでに削除したデータは戻りません。ルールが除外していた新しいデータは再び記録されます。</value></data>
@@ -836,7 +836,7 @@
   <data name="Trim.Dialog.Options" xml:space="preserve"><value>オプション</value></data>
   <data name="Trim.Dialog.Future" xml:space="preserve"><value>今後も記録しない</value></data>
   <data name="Trim.Dialog.Backup" xml:space="preserve"><value>先にバックアップを保存</value></data>
-  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>削除…</value></data>
+  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>削除</value></data>
   <data name="Tip.Trim.Range" xml:space="preserve"><value>削除をこの期間に限定します。</value></data>
   <data name="Tip.Trim.Provider" xml:space="preserve"><value>削除を1つのプロバイダーに限定します。</value></data>
   <data name="Tip.Trim.Project" xml:space="preserve"><value>削除を1つのプロジェクトに限定します。</value></data>
@@ -848,7 +848,8 @@
   <data name="Trim.Preview.None" xml:space="preserve"><value>この選択にデータはありません</value></data>
   <data name="Trim.Preview.Days" xml:space="preserve"><value>{0} 日分</value></data>
   <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} セッション</value></data>
-  <data name="Trim.Confirm.Title" xml:space="preserve"><value>このデータを削除しますか？</value></data>
+  <data name="Trim.Preview.Space" xml:space="preserve"><value>約 {0} のディスク容量を空けます。</value></data>
+  <data name="Trim.Confirm.Title" xml:space="preserve"><value>本当に削除しますか？</value></data>
   <data name="Trim.Confirm.Body" xml:space="preserve"><value>インデックスから削除されます: {0}。</value></data>
   <data name="Trim.Confirm.BodyNone" xml:space="preserve"><value>この選択に一致する保存済みデータはありません。</value></data>
   <data name="Trim.Confirm.Future" xml:space="preserve"><value>一致する新しいデータは、今後記録されません。</value></data>

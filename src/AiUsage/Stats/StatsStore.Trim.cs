@@ -104,7 +104,8 @@ public sealed partial class StatsStore
     private static readonly string SessionModelColumnList = string.Join(", ", SessionModelColumns);
 
     // Puts back what a deletion took, from the attached copy: rows that are missing now are inserted, a
-    // row that exists again (new data of the same key arrived since) gets the deleted tokens added.
+    // row that exists again (new data of the same key arrived since) gets the deleted tokens added. A
+    // restored session's main model is worked out again from its merged models.
     private static readonly string UndoSql = $"""
         INSERT INTO main.usage ({UsageColumnList})
             SELECT {UsageColumnList} FROM {TrimBackupAlias}.usage WHERE {UsageMatch("", TrimMode.Delete)}
@@ -132,9 +133,17 @@ public sealed partial class StatsStore
                 SELECT 1 FROM {TrimBackupAlias}.session s WHERE {SessionKeyJoin($"{TrimBackupAlias}.session_model.")}
                     AND {SessionNoModel("s.", TrimMode.Delete)} AND NOT ({SessionHit("s.", TrimMode.Delete)}))
             ON CONFLICT (provider, machine, session_id, model) DO UPDATE SET tokens = tokens + excluded.tokens;
+        UPDATE main.session AS t SET main_model = COALESCE((
+                SELECT model FROM main.session_model m
+                WHERE m.provider = t.provider AND m.machine = t.machine AND m.session_id = t.session_id
+                ORDER BY tokens DESC, model LIMIT 1), t.main_model)
+            WHERE EXISTS (
+                SELECT 1 FROM {TrimBackupAlias}.session s
+                WHERE s.provider = t.provider AND s.machine = t.machine AND s.session_id = t.session_id
+                    AND {SessionNoModel("s.", TrimMode.Delete)});
         """;
 
-    private static string Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null! : value;
+    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 
     // Empty provider, project and model mean any (null); the machine keeps its empty string (this PC).
     private static TrimRule NormalizeRule(TrimRule rule) =>
@@ -204,14 +213,96 @@ public sealed partial class StatsStore
         return new TrimPreview(tokens, rows, days, sessions);
     }
 
-    /// <summary>What <paramref name="rule"/> would remove right now; all zero when the index cannot be read.</summary>
+    private static readonly string[] TrimmedTables = ["usage", "session", "session_model"];
+
+    // The session model rows a deletion takes along: every model row of a removed session, plus the
+    // rule's own model in sessions that stay.
+    private static string SessionModelCountSql() => $"""
+        SELECT COUNT(*) FROM session_model WHERE EXISTS (
+            SELECT 1 FROM session s WHERE {SessionKeyJoin("session_model.")} AND {SessionHit("s.", TrimMode.Delete)})
+        OR ($model IS NOT NULL AND model = $model AND EXISTS (
+            SELECT 1 FROM session s WHERE {SessionKeyJoin("session_model.")} AND {SessionNoModel("s.", TrimMode.Delete)}))
+        """;
+
+    private static readonly string SessionModelCount = SessionModelCountSql();
+
+    private static long ScalarLong(SqliteConnection connection, string sql)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        return command.ExecuteScalar() is { } value and not DBNull ? Convert.ToInt64(value, CultureInfo.InvariantCulture) : 0;
+    }
+
+    /// <summary>The bytes one row of each trimmed table takes on disk, its indexes included. Read from
+    /// SQLite's page statistics; without them the used part of the file is shared out evenly over all rows.</summary>
+    private static Dictionary<string, double> BytesPerRow(SqliteConnection connection)
+    {
+        var rows = TrimmedTables.ToDictionary(table => table, table => ScalarLong(connection, $"SELECT COUNT(*) FROM {table}"));
+        var perRow = new Dictionary<string, double>();
+        try
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                SELECT m.tbl_name, SUM(d.pgsize) FROM dbstat d JOIN sqlite_master m ON m.name = d.name
+                WHERE m.tbl_name IN ('usage', 'session', 'session_model') GROUP BY m.tbl_name
+                """;
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                var table = reader.GetString(0);
+                if (rows.GetValueOrDefault(table) is > 0 and var count)
+                    perRow[table] = reader.GetInt64(1) / (double)count;
+            }
+
+            return perRow;
+        }
+        catch (SqliteException)
+        {
+            var used = (ScalarLong(connection, "PRAGMA page_count") - ScalarLong(connection, "PRAGMA freelist_count"))
+                       * ScalarLong(connection, "PRAGMA page_size");
+            var all = rows.Values.Sum();
+            foreach (var table in TrimmedTables)
+                perRow[table] = all > 0 ? used / (double)all : 0;
+            return perRow;
+        }
+    }
+
+    // The space a deletion gives back once the file is compacted: the rows it removes times what one row
+    // of their table takes.
+    private static long EstimateFreedBytes(SqliteConnection connection, TrimRule rule, DateOnly deletionDay, TrimPreview preview)
+    {
+        if (preview.IsEmpty)
+            return 0;
+
+        long modelRows;
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = SessionModelCount;
+            BindRule(command, rule, deletionDay);
+            modelRows = Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+        }
+
+        var perRow = BytesPerRow(connection);
+        var bytes = preview.UsageRows * perRow.GetValueOrDefault("usage")
+                    + preview.Sessions * perRow.GetValueOrDefault("session")
+                    + modelRows * perRow.GetValueOrDefault("session_model");
+        return (long)bytes;
+    }
+
+    /// <summary>What <paramref name="rule"/> would remove right now, with the space it frees; all zero
+    /// when the index cannot be read.</summary>
     public TrimPreview Count(TrimRule rule)
     {
         rule = NormalizeRule(rule);
         try
         {
             using var connection = Open();
-            return IsUsable ? CountWithin(connection, null, rule, LocalDayOf(DateTimeOffset.UtcNow)) : default;
+            if (!IsUsable)
+                return default;
+
+            var day = LocalDayOf(DateTimeOffset.UtcNow);
+            var preview = CountWithin(connection, null, rule, day);
+            return preview with { Bytes = EstimateFreedBytes(connection, rule, day, preview) };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
         {
@@ -300,57 +391,95 @@ public sealed partial class StatsStore
             if (!IsUsable)
                 return failed;
 
-            var now = DateTimeOffset.UtcNow;
-            var today = LocalDayOf(now);
-            var preview = CountWithin(connection, null, rule, today);
-            var backup = "";
-            if (!preview.IsEmpty)
+            for (var attempt = 1; ; attempt++)
             {
-                backup = WriteTrimBackup(now);
-                if (backup is null)
-                    return failed;
-            }
-            else if (!rule.Future)
-            {
-                return new TrimResult(true, preview, null, null);
-            }
-
-            Execute(connection, "BEGIN IMMEDIATE");
-            try
-            {
-                // Counted again under the write lock: this is what the rule records as removed.
-                preview = CountWithin(connection, null, rule, today);
-                RunRule(connection, null, UsageDeleteDelete, rule, today);
-                RunRule(connection, null, SessionDeleteDelete, rule, today);
-                Execute(connection, "UPDATE trim_rule SET undoable = 0");
-
-                long id;
-                using (var insert = connection.CreateCommand())
+                var now = DateTimeOffset.UtcNow;
+                var today = LocalDayOf(now);
+                var copied = CountWithin(connection, null, rule, today);
+                var backup = "";
+                if (!copied.IsEmpty)
                 {
-                    insert.CommandText = """
-                        INSERT INTO trim_rule (created_utc, provider, day_from, day_to, project, model, machine, future, deleted_tokens, backup_file, undoable)
-                        VALUES ($created, $provider, $from, $to, $project, $model, $machine, $future, $tokens, $backup, 1);
-                        SELECT last_insert_rowid();
-                        """;
-                    BindRule(insert, rule, today);
-                    insert.Parameters.AddWithValue("$created", FormatUtc(now));
-                    insert.Parameters.AddWithValue("$tokens", preview.Tokens);
-                    insert.Parameters.AddWithValue("$backup", backup);
-                    id = Convert.ToInt64(insert.ExecuteScalar(), CultureInfo.InvariantCulture);
+                    backup = WriteTrimBackup(now);
+                    if (backup is null)
+                        return failed;
+                }
+                else if (!rule.Future)
+                {
+                    return new TrimResult(true, copied, null, null);
                 }
 
-                Execute(connection, "COMMIT");
-                return new TrimResult(true, preview, id, backup.Length == 0 ? null : backup);
-            }
-            catch
-            {
-                TryExecute(connection, "ROLLBACK");
-                throw;
+                Execute(connection, "BEGIN IMMEDIATE");
+                // Counted again under the write lock. A read that wrote matching rows between the copy and
+                // the lock would delete rows the copy does not hold, so undo could not bring them back:
+                // the copy is taken again instead.
+                var preview = CountWithin(connection, null, rule, today);
+                if (preview != copied)
+                {
+                    TryExecute(connection, "ROLLBACK");
+                    if (backup.Length > 0)
+                        TryRemoveOldCopy(Path.Combine(DataDirectory, WeeklyCopyFolder, backup));
+                    if (attempt >= 3)
+                        return failed;
+                    continue;
+                }
+
+                return DeleteUnderLock(connection, rule, today, now, preview, backup);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
         {
             return failed;
+        }
+    }
+
+    // Runs inside the BEGIN IMMEDIATE that Delete opened; commits or rolls back.
+    private TrimResult DeleteUnderLock(SqliteConnection connection, TrimRule rule, DateOnly today, DateTimeOffset now, TrimPreview preview, string backup)
+    {
+        try
+        {
+            RunRule(connection, null, UsageDeleteDelete, rule, today);
+            RunRule(connection, null, SessionDeleteDelete, rule, today);
+            Execute(connection, "UPDATE trim_rule SET undoable = 0");
+
+            long id;
+            using (var insert = connection.CreateCommand())
+            {
+                insert.CommandText = """
+                    INSERT INTO trim_rule (created_utc, provider, day_from, day_to, project, model, machine, future, deleted_tokens, backup_file, undoable)
+                    VALUES ($created, $provider, $from, $to, $project, $model, $machine, $future, $tokens, $backup, 1);
+                    SELECT last_insert_rowid();
+                    """;
+                BindRule(insert, rule, today);
+                insert.Parameters.AddWithValue("$created", FormatUtc(now));
+                insert.Parameters.AddWithValue("$tokens", preview.Tokens);
+                insert.Parameters.AddWithValue("$backup", backup);
+                id = Convert.ToInt64(insert.ExecuteScalar(), CultureInfo.InvariantCulture);
+            }
+
+            Execute(connection, "COMMIT");
+            if (!preview.IsEmpty)
+                CompactAfterTrim(connection);
+            return new TrimResult(true, preview, id, backup.Length == 0 ? null : backup);
+        }
+        catch
+        {
+            TryExecute(connection, "ROLLBACK");
+            throw;
+        }
+    }
+
+    // A deletion only marks pages as free; rebuilding the file hands them back to the disk, which is what
+    // the dialog promised. Best effort: a busy index (a read in progress) stays as it is until the next one.
+    private void CompactAfterTrim(SqliteConnection connection)
+    {
+        try
+        {
+            Execute(connection, "VACUUM");
+            Execute(connection, "PRAGMA wal_checkpoint(TRUNCATE)");
+        }
+        catch (SqliteException ex)
+        {
+            _logError?.Invoke($"Statistics: the index could not be compacted after a deletion (SQLite {ex.SqliteErrorCode}).");
         }
     }
 

@@ -97,7 +97,7 @@
   <data name="Chart.Empty" xml:space="preserve"><value>Grafik, iki okuma olunca görünür.</value></data>
   <data name="Stats.Chart.Empty" xml:space="preserve"><value>Bu dönem için henüz sayılan token yok.</value></data>
   <data name="Chart.Summary" xml:space="preserve"><value>Geçmiş {0}: {1} değer, en yüksek %{2}.</value></data>
-  <data name="Settings.ResetConfirm" xml:space="preserve"><value>Tüm ayarlar varsayılanlara sıfırlansın mı? Bu geri alınamaz. Bir kopya saklamak için önce Dışa aktar…'ı seç.</value></data>
+  <data name="Settings.ResetConfirm" xml:space="preserve"><value>Tüm ayarlar varsayılanlara sıfırlansın mı? Bu geri alınamaz. Bir kopya saklamak için önce Dışa aktar'ı seç.</value></data>
   <data name="Settings.NewerFile" xml:space="preserve"><value>Ayar dosyası daha yeni bir sürümden. Dokunulmadan bırakıldı ve bu oturumda hiçbir şey kaydedilmeyecek; varsayılanlar kullanılıyor.</value></data>
   <data name="Notify.Threshold" xml:space="preserve"><value>{0}: {1} %{2} ({3})</value></data>
   <data name="Notify.ThresholdNoReset" xml:space="preserve"><value>{0}: {1} %{2}</value></data>
@@ -163,7 +163,7 @@
   <data name="Chart.Range.All" xml:space="preserve"><value>Tümü</value></data>
   <data name="StatsWindow.Title" xml:space="preserve"><value>Token kullanımı</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12 ay</value></data>
-  <data name="Stats.Export" xml:space="preserve"><value>Dışa aktar…</value></data>
+  <data name="Stats.Export" xml:space="preserve"><value>Dışa aktar</value></data>
   <data name="Stats.ExportDialog.Title" xml:space="preserve"><value>İstatistikleri dışa aktar</value></data>
   <data name="Stats.ExportDialog.Format" xml:space="preserve"><value>Biçim</value></data>
   <data name="Stats.ExportDialog.Content" xml:space="preserve"><value>İçerik</value></data>
@@ -362,18 +362,18 @@
   <data name="Tip.Settings.Import" xml:space="preserve"><value>Ayarlarınızı dışa aktarılmış bir dosyadakilerle değiştirir. Pencere konumu ve boyutu aynı kalır.</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>Tüm ayarları varsayılan değerlerine döndürür. Önce onay ister.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini satır {0}: {1} yok sayıldı, eski değer kalıyor.</value></data>
-  <data name="Settings.ExportHistory" xml:space="preserve"><value>Geçmişi CSV olarak kaydet…</value></data>
+  <data name="Settings.ExportHistory" xml:space="preserve"><value>Geçmişi CSV olarak kaydet</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Dosya yazılamadı. Başka bir klasör seç.</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>Bu bilgisayarın kayıtları istatistiklerden kaldırılamadı.</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>Ayarları sıfırla</value></data>
-  <data name="Settings.ResetShort" xml:space="preserve"><value>Sıfırla…</value></data>
+  <data name="Settings.ResetShort" xml:space="preserve"><value>Sıfırla</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Kaydedilmiş geçmişi de sil</value></data>
-  <data name="Settings.Export" xml:space="preserve"><value>Dışa aktar…</value></data>
-  <data name="Settings.Import" xml:space="preserve"><value>İçe aktar…</value></data>
+  <data name="Settings.Export" xml:space="preserve"><value>Dışa aktar</value></data>
+  <data name="Settings.Import" xml:space="preserve"><value>İçe aktar</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Ayarlar uygulandı. Pencere konumu ve boyutu korundu.</value></data>
   <data name="Settings.ImportRefused" xml:space="preserve"><value>Bu dosya kullanılabilir bir ayar dosyası değil.</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>Veri klasörü</value></data>
-  <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>Klasör seç…</value></data>
+  <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>Klasör seç</value></data>
   <data name="Settings.MovingData" xml:space="preserve"><value>Veriler taşınıyor…</value></data>
   <data name="Settings.OpenDataFolder" xml:space="preserve"><value>Veri klasörünü aç</value></data>
   <data name="Settings.DataFolderMoved" xml:space="preserve"><value>Veriler artık {0} içinde. Eski klasörü elle silebilirsin.</value></data>
@@ -651,7 +651,7 @@
   <data name="Stats.Average7" xml:space="preserve"><value>7 günlük ortalama</value></data>
   <data name="Stats.Range.ThisMonth" xml:space="preserve"><value>Bu ay</value></data>
   <data name="Stats.Range.LastMonth" xml:space="preserve"><value>Geçen ay</value></data>
-  <data name="Stats.Range.Custom" xml:space="preserve"><value>Özel aralık…</value></data>
+  <data name="Stats.Range.Custom" xml:space="preserve"><value>Özel aralık</value></data>
   <data name="Stats.Range.CustomLabel" xml:space="preserve"><value>{0} ile {1} arası</value></data>
   <data name="Stats.Filter.ProviderLabel" xml:space="preserve"><value>Sağlayıcı</value></data>
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Model: {0}</value></data>
@@ -666,8 +666,8 @@
   <data name="Settings.Group.Data" xml:space="preserve"><value>Veri</value></data>
   <data name="Settings.Backup.Heading" xml:space="preserve"><value>Yedek</value></data>
   <data name="Settings.Transfer.Heading" xml:space="preserve"><value>Ayarlar</value></data>
-  <data name="Settings.Backup.Create" xml:space="preserve"><value>Oluştur…</value></data>
-  <data name="Settings.Backup.Restore" xml:space="preserve"><value>Geri yükle…</value></data>
+  <data name="Settings.Backup.Create" xml:space="preserve"><value>Oluştur</value></data>
+  <data name="Settings.Backup.Restore" xml:space="preserve"><value>Geri yükle</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>AI-Usage yedeği (*.zip)|*.zip</value></data>
   <data name="Backup.Restored" xml:space="preserve"><value>Yedek geri yüklendi. Önceki veriler {0} içinde.</value></data>
   <data name="Backup.RestoreFailed" xml:space="preserve"><value>Yedek geri yüklenemedi. Verilerin değişmedi.</value></data>
@@ -678,13 +678,13 @@
   <data name="Settings.Backup.Refused" xml:space="preserve"><value>Bu dosya bir AI-Usage yedeği değil ya da daha yeni bir sürümden.</value></data>
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>Geri yükleme hazırlanamadı. Mevcut verilerin değişmedi.</value></data>
   <data name="Settings.RestoreRestartFailed" xml:space="preserve"><value>AI-Usage yeniden başlatılamadı, bu yüzden hiçbir şey geri yüklenmedi. Mevcut verilerin değişmedi.</value></data>
-  <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Başka bir bilgisayarın yedeğini içe aktar…</value></data>
+  <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Başka bir bilgisayarın yedeğini içe aktar</value></data>
   <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Token geçmişini başka bir bilgisayarın yedeğinden okur ve buradaki geçmişle birleştirir. Bu bilgisayarın kendi verilerine dokunulmaz; aynı bilgisayarı yeniden içe aktarmak onun önceki kopyasını değiştirir.</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>Bu yedek bu bilgisayardan.</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Haftada bir, seçilen saatte, önceki haftanın token kullanımını seçilen klasöre CSV dosyası olarak kaydeder. Uygulama o saatte çalışmıyorsa bir sonraki açılışta telafi eder.</value></data>
   <data name="Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Gün</value></data>
   <data name="Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Saat</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>Klasörü değiştir…</value></data>
+  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>Klasörü değiştir</value></data>
   <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>Henüz klasör seçilmedi</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Örneğin eski bir kopyadaki Claude Code oturum dosyalarını bir klasörden istatistiklere bir kez aktarır. Daha önce sayılan oturumlar iki kez sayılmaz.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{1} kaynağından {0} günlük token geçmişi içe aktarıldı.</value></data>
@@ -747,11 +747,11 @@
   <data name="Settings.ConsoleSignIn" xml:space="preserve"><value>platform.claude.com'da oturum aç</value></data>
   <data name="Settings.ConsoleSignIn.Note" xml:space="preserve"><value>Claude Console'unun API kredi bakiyesini kutucukta gösterir. Yalnızca bakiye okunur.</value></data>
   <data name="Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Haftalık CSV dışa aktarma</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>Klasör seç…</value></data>
+  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>Klasör seç</value></data>
   <data name="Settings.Stats.ExtraFolders" xml:space="preserve"><value>Diğer klasörler (her çalıştırmada okunur)</value></data>
-  <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Klasör ekle…</value></data>
+  <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Klasör ekle</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>Kaldır</value></data>
-  <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>Oturum dosyalarını bir kez oku…</value></data>
+  <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>Oturum dosyalarını bir kez oku</value></data>
   <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>{0} oturum dosyası okundu, {1} yeni</value></data>
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>Klasör okunamadı. Klasörün hâlâ var olup olmadığını ve klasörü açma iznin olup olmadığını kontrol et.</value></data>
   <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>İstatistikler hâlâ düzeltiliyor ve kullanımda olan bir oturum dosyasını bekliyor. Hiçbir şey okunmadı. İçe aktarmayı daha sonra yeniden dene.</value></data>
@@ -813,7 +813,7 @@
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Pencereyi herhangi bir uygulamadan gösteren veya gizleyen bir tuş birleşimi. Aşağıdaki kutuya tıkla ve tuşlara bas.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Uygulamanın dili. Sistem, Windows görüntüleme dilini izler.</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>Kullanım geçmişinin ne kadar süre tutulduğu. Daha eski kayıtlar silinir.</value></data>
-  <data name="Settings.Trim.Button" xml:space="preserve"><value>Verileri sil…</value></data>
+  <data name="Settings.Trim.Button" xml:space="preserve"><value>Verileri sil</value></data>
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Bir dönem, sağlayıcı, proje, model veya bilgisayar için kayıtlı token kullanımını siler. Önce dizin kopyalanır, en son silme burada geri alınabilir.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Kuralı kaldır</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Yalnızca bu kuralı kaldırır. Zaten silinen veriler geri gelmez; kuralın dışarıda tuttuğu yeni veriler yeniden kaydedilir.</value></data>
@@ -836,7 +836,7 @@
   <data name="Trim.Dialog.Options" xml:space="preserve"><value>Seçenekler</value></data>
   <data name="Trim.Dialog.Future" xml:space="preserve"><value>Bundan sonra da kaydetme</value></data>
   <data name="Trim.Dialog.Backup" xml:space="preserve"><value>Önce yedek kaydet</value></data>
-  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>Sil…</value></data>
+  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>Sil</value></data>
   <data name="Tip.Trim.Range" xml:space="preserve"><value>Silmeyi bu dönemle sınırlar.</value></data>
   <data name="Tip.Trim.Provider" xml:space="preserve"><value>Silmeyi tek bir sağlayıcıyla sınırlar.</value></data>
   <data name="Tip.Trim.Project" xml:space="preserve"><value>Silmeyi tek bir projeyle sınırlar.</value></data>
@@ -848,7 +848,8 @@
   <data name="Trim.Preview.None" xml:space="preserve"><value>Bu seçimde veri yok</value></data>
   <data name="Trim.Preview.Days" xml:space="preserve"><value>{0} günde</value></data>
   <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} oturum</value></data>
-  <data name="Trim.Confirm.Title" xml:space="preserve"><value>Bu veriler silinsin mi?</value></data>
+  <data name="Trim.Preview.Space" xml:space="preserve"><value>Yaklaşık {0} disk alanı boşaltır.</value></data>
+  <data name="Trim.Confirm.Title" xml:space="preserve"><value>Gerçekten silinsin mi?</value></data>
   <data name="Trim.Confirm.Body" xml:space="preserve"><value>Dizinden silinecek: {0}.</value></data>
   <data name="Trim.Confirm.BodyNone" xml:space="preserve"><value>Bu seçimle eşleşen kayıtlı veri yok.</value></data>
   <data name="Trim.Confirm.Future" xml:space="preserve"><value>Eşleşen yeni veriler bundan sonra kaydedilmez.</value></data>

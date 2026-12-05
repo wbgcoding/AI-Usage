@@ -97,7 +97,7 @@
   <data name="Chart.Empty" xml:space="preserve"><value>有两次读数后才会显示图表。</value></data>
   <data name="Stats.Chart.Empty" xml:space="preserve"><value>此时间段内还没有统计到令牌。</value></data>
   <data name="Chart.Summary" xml:space="preserve"><value>历史 {0}：{1} 个值，最高 {2}%。</value></data>
-  <data name="Settings.ResetConfirm" xml:space="preserve"><value>将所有设置恢复为默认值吗?此操作无法撤销。若要保留副本,请先选择“导出…”。</value></data>
+  <data name="Settings.ResetConfirm" xml:space="preserve"><value>将所有设置恢复为默认值吗?此操作无法撤销。若要保留副本,请先选择“导出”。</value></data>
   <data name="Settings.NewerFile" xml:space="preserve"><value>设置文件来自更新的版本。它将保持原样,本次会话不会保存任何内容,并使用默认值。</value></data>
   <data name="Notify.Threshold" xml:space="preserve"><value>{0}:{1} 达到 {2}%({3})</value></data>
   <data name="Notify.ThresholdNoReset" xml:space="preserve"><value>{0}:{1} 达到 {2}%</value></data>
@@ -163,7 +163,7 @@
   <data name="Chart.Range.All" xml:space="preserve"><value>全部</value></data>
   <data name="StatsWindow.Title" xml:space="preserve"><value>令牌用量</value></data>
   <data name="StatsWindow.Range.TwelveMonths" xml:space="preserve"><value>12 个月</value></data>
-  <data name="Stats.Export" xml:space="preserve"><value>导出…</value></data>
+  <data name="Stats.Export" xml:space="preserve"><value>导出</value></data>
   <data name="Stats.ExportDialog.Title" xml:space="preserve"><value>导出统计</value></data>
   <data name="Stats.ExportDialog.Format" xml:space="preserve"><value>格式</value></data>
   <data name="Stats.ExportDialog.Content" xml:space="preserve"><value>内容</value></data>
@@ -362,18 +362,18 @@
   <data name="Tip.Settings.Import" xml:space="preserve"><value>用导出文件中的设置替换当前设置。窗口位置和大小保持不变。</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>将所有设置恢复为默认值。操作前会先确认。</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini 第 {0} 行：{1} 已忽略，保留原值。</value></data>
-  <data name="Settings.ExportHistory" xml:space="preserve"><value>将历史另存为 CSV…</value></data>
+  <data name="Settings.ExportHistory" xml:space="preserve"><value>将历史另存为 CSV</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>无法写入文件。请选择其他文件夹。</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>无法从统计中移除此电脑的记录。</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>重置设置</value></data>
-  <data name="Settings.ResetShort" xml:space="preserve"><value>重置…</value></data>
+  <data name="Settings.ResetShort" xml:space="preserve"><value>重置</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>同时删除已记录的历史</value></data>
-  <data name="Settings.Export" xml:space="preserve"><value>导出…</value></data>
-  <data name="Settings.Import" xml:space="preserve"><value>导入…</value></data>
+  <data name="Settings.Export" xml:space="preserve"><value>导出</value></data>
+  <data name="Settings.Import" xml:space="preserve"><value>导入</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>设置已应用。窗口位置和大小已保留。</value></data>
   <data name="Settings.ImportRefused" xml:space="preserve"><value>此文件不是可用的设置文件。</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>数据文件夹</value></data>
-  <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>选择文件夹…</value></data>
+  <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>选择文件夹</value></data>
   <data name="Settings.MovingData" xml:space="preserve"><value>正在移动数据…</value></data>
   <data name="Settings.OpenDataFolder" xml:space="preserve"><value>打开数据文件夹</value></data>
   <data name="Settings.DataFolderMoved" xml:space="preserve"><value>数据现已保存在 {0}。旧文件夹可以手动删除。</value></data>
@@ -651,7 +651,7 @@
   <data name="Stats.Average7" xml:space="preserve"><value>7 天平均</value></data>
   <data name="Stats.Range.ThisMonth" xml:space="preserve"><value>本月</value></data>
   <data name="Stats.Range.LastMonth" xml:space="preserve"><value>上月</value></data>
-  <data name="Stats.Range.Custom" xml:space="preserve"><value>自定义范围…</value></data>
+  <data name="Stats.Range.Custom" xml:space="preserve"><value>自定义范围</value></data>
   <data name="Stats.Range.CustomLabel" xml:space="preserve"><value>{0} 至 {1}</value></data>
   <data name="Stats.Filter.ProviderLabel" xml:space="preserve"><value>服务商</value></data>
   <data name="Stats.Filter.Model" xml:space="preserve"><value>模型:{0}</value></data>
@@ -666,8 +666,8 @@
   <data name="Settings.Group.Data" xml:space="preserve"><value>数据</value></data>
   <data name="Settings.Backup.Heading" xml:space="preserve"><value>备份</value></data>
   <data name="Settings.Transfer.Heading" xml:space="preserve"><value>设置</value></data>
-  <data name="Settings.Backup.Create" xml:space="preserve"><value>创建…</value></data>
-  <data name="Settings.Backup.Restore" xml:space="preserve"><value>恢复…</value></data>
+  <data name="Settings.Backup.Create" xml:space="preserve"><value>创建</value></data>
+  <data name="Settings.Backup.Restore" xml:space="preserve"><value>恢复</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>AI-Usage 备份 (*.zip)|*.zip</value></data>
   <data name="Backup.Restored" xml:space="preserve"><value>备份已恢复。之前的数据位于 {0}。</value></data>
   <data name="Backup.RestoreFailed" xml:space="preserve"><value>无法恢复备份。你的数据未变。</value></data>
@@ -678,13 +678,13 @@
   <data name="Settings.Backup.Refused" xml:space="preserve"><value>此文件不是 AI-Usage 备份,或来自更新的版本。</value></data>
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>无法准备还原。您当前的数据未更改。</value></data>
   <data name="Settings.RestoreRestartFailed" xml:space="preserve"><value>AI-Usage 无法重新启动，因此未还原任何内容。您当前的数据未更改。</value></data>
-  <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>导入另一台电脑的备份…</value></data>
+  <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>导入另一台电脑的备份</value></data>
   <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>从另一台电脑的备份中读取令牌历史,并与这里的历史合并。这台电脑自己的数据不受影响;再次导入同一台电脑会替换其之前的副本。</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>此备份来自这台电脑。</value></data>
   <data name="Tip.Settings.Stats.WeeklyCsv" xml:space="preserve"><value>每周在所选时间，把上一周的令牌用量保存为 CSV 文件到所选文件夹。如果此时应用未运行，会在下次启动时补上。</value></data>
   <data name="Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>星期</value></data>
   <data name="Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>时间</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>更改文件夹…</value></data>
+  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>更改文件夹</value></data>
   <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>尚未选择文件夹</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>一次性把文件夹中的 Claude Code 会话文件读入统计，例如旧的副本。已统计过的会话不会重复计算。</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>已从 {1} 导入 {0} 天的令牌历史。</value></data>
@@ -747,11 +747,11 @@
   <data name="Settings.ConsoleSignIn" xml:space="preserve"><value>登录 platform.claude.com</value></data>
   <data name="Settings.ConsoleSignIn.Note" xml:space="preserve"><value>在磁贴上显示你的 Claude Console 的 API 额度余额。只读取余额。</value></data>
   <data name="Settings.Stats.WeeklyCsv" xml:space="preserve"><value>每周 CSV 导出</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>选择文件夹…</value></data>
+  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>选择文件夹</value></data>
   <data name="Settings.Stats.ExtraFolders" xml:space="preserve"><value>更多文件夹(每次运行时读取)</value></data>
-  <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>添加文件夹…</value></data>
+  <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>添加文件夹</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>移除</value></data>
-  <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>一次性读取会话文件…</value></data>
+  <data name="Settings.Stats.ImportFolder" xml:space="preserve"><value>一次性读取会话文件</value></data>
   <data name="Settings.Stats.ImportFolderDone" xml:space="preserve"><value>已读取 {0} 个会话文件，其中新增 {1} 个</value></data>
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>无法读取该文件夹。请检查它是否仍然存在，以及你是否有权限打开它。</value></data>
   <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>统计数据仍在修正，正在等待一个正被占用的会话文件。尚未读取任何内容。请稍后再试导入。</value></data>
@@ -813,7 +813,7 @@
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>可在任何应用中显示或隐藏窗口的组合键。点击下方的框,然后按下按键。</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>应用的语言。系统会跟随 Windows 的显示语言。</value></data>
   <data name="Tip.Settings.Retention" xml:space="preserve"><value>用量历史保留多久。更早的记录会被删除。</value></data>
-  <data name="Settings.Trim.Button" xml:space="preserve"><value>删除数据…</value></data>
+  <data name="Settings.Trim.Button" xml:space="preserve"><value>删除数据</value></data>
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>按时间段、服务商、项目、模型或电脑删除已保存的令牌用量。删除前会先复制索引，最近一次删除可在此撤销。</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>解除</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>仅移除这条规则。它已删除的数据不会恢复；它之前排除的新数据将重新记录。</value></data>
@@ -836,7 +836,7 @@
   <data name="Trim.Dialog.Options" xml:space="preserve"><value>选项</value></data>
   <data name="Trim.Dialog.Future" xml:space="preserve"><value>今后也不再记录</value></data>
   <data name="Trim.Dialog.Backup" xml:space="preserve"><value>先保存备份</value></data>
-  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>删除…</value></data>
+  <data name="Trim.Dialog.Delete" xml:space="preserve"><value>删除</value></data>
   <data name="Tip.Trim.Range" xml:space="preserve"><value>将删除限定在此时间段。</value></data>
   <data name="Tip.Trim.Provider" xml:space="preserve"><value>将删除限定为一个服务商。</value></data>
   <data name="Tip.Trim.Project" xml:space="preserve"><value>将删除限定为一个项目。</value></data>
@@ -848,7 +848,8 @@
   <data name="Trim.Preview.None" xml:space="preserve"><value>此选择中没有数据</value></data>
   <data name="Trim.Preview.Days" xml:space="preserve"><value>涉及 {0} 天</value></data>
   <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} 个会话</value></data>
-  <data name="Trim.Confirm.Title" xml:space="preserve"><value>删除这些数据？</value></data>
+  <data name="Trim.Preview.Space" xml:space="preserve"><value>可释放约 {0} 磁盘空间。</value></data>
+  <data name="Trim.Confirm.Title" xml:space="preserve"><value>确定要删除吗？</value></data>
   <data name="Trim.Confirm.Body" xml:space="preserve"><value>将从索引中删除：{0}。</value></data>
   <data name="Trim.Confirm.BodyNone" xml:space="preserve"><value>没有已保存的数据符合此选择。</value></data>
   <data name="Trim.Confirm.Future" xml:space="preserve"><value>符合条件的新数据今后不再记录。</value></data>

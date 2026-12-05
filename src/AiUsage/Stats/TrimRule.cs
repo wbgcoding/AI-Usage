@@ -18,8 +18,9 @@ public sealed record TrimRule(
     bool Future = false);
 
 /// <summary>What a rule would remove (or removed): token total over the usage rows, the number of
-/// usage rows, the distinct days they fall on and the sessions.</summary>
-public readonly record struct TrimPreview(long Tokens, long UsageRows, int Days, int Sessions)
+/// usage rows, the distinct days they fall on and the sessions. <see cref="Bytes"/> is the estimated
+/// space the index file gives back (0 when not estimated).</summary>
+public readonly record struct TrimPreview(long Tokens, long UsageRows, int Days, int Sessions, long Bytes = 0)
 {
     public bool IsEmpty => UsageRows == 0 && Sessions == 0;
 }

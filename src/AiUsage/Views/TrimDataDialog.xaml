@@ -35,9 +35,9 @@
             <controls:TitleBar x:Name="TitleBarControl" DockPanel.Dock="Top" ShowEyeMenu="False" ShowRefresh="False"
                                ShowSettings="False" ShowMinimize="False" AllowCollapse="False"
                                CloseRequested="TitleBarControl_CloseRequested"/>
-            <StackPanel Margin="{StaticResource Space.Xl}">
-                <!-- The form: what to delete. -->
-                <StackPanel x:Name="FormPanel" Visibility="{Binding IsForm, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <!-- The form: what to delete. It stays in view (locked) while the question lies over it. -->
+                <StackPanel x:Name="FormPanel" Margin="{StaticResource Space.Xl}" IsEnabled="{Binding IsForm}">
                     <TextBlock x:Name="IntroText" TextWrapping="Wrap" Foreground="{DynamicResource Text.Secondary}"
                                FontSize="{StaticResource Font.Size.Small}"
                                Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Dialog.Intro]}"/>
@@ -134,6 +134,10 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
+                    <TextBlock x:Name="SpaceLine" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Foreground="{DynamicResource Text.Secondary}" FontSize="{StaticResource Font.Size.Small}"
+                               AutomationProperties.AutomationId="TrimSpace"
+                               Text="{Binding SpaceText, Mode=OneWay}"/>
 
                     <StackPanel x:Name="ButtonRow" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
                         <Button x:Name="DeleteButton" Style="{StaticResource AiUsageButton}" Padding="16,4" Margin="0,0,8,0" IsDefault="True"
@@ -149,24 +153,35 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- The confirmation, in the same window. -->
-                <StackPanel x:Name="ConfirmPanel" Visibility="{Binding IsConfirming, Converter={StaticResource BoolToVis}}">
-                    <TextBlock x:Name="ConfirmHeading" Style="{StaticResource GroupHeading.First}"
-                               Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Title]}"/>
-                    <TextBlock x:Name="ConfirmBody" TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.AutomationId="TrimConfirmText"
-                               Text="{Binding ConfirmText, Mode=OneWay}"/>
-                    <StackPanel x:Name="ConfirmButtonRow" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
-                        <Button x:Name="ConfirmButton" Style="{StaticResource AiUsageButton}" Padding="16,4" Margin="0,0,8,0" Click="ConfirmButton_Click"
-                                AutomationProperties.AutomationId="TrimConfirm"
-                                Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Delete]}"
-                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Delete]}"/>
-                        <Button x:Name="BackButton" Style="{StaticResource AiUsageButton}" Padding="16,4" Click="BackButton_Click"
-                                AutomationProperties.AutomationId="TrimBack"
-                                Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Back]}"
-                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Back]}"/>
-                    </StackPanel>
-                </StackPanel>
-            </StackPanel>
+                <!-- The question, as a card over the dimmed form, so the selection stays readable behind it. -->
+                <Grid x:Name="ConfirmOverlay" Visibility="{Binding IsConfirming, Converter={StaticResource BoolToVis}}">
+                    <Rectangle x:Name="ConfirmScrim" Fill="{DynamicResource Bg.Window}" Opacity="0.6"/>
+                    <Border x:Name="ConfirmCard" VerticalAlignment="Center" Margin="{StaticResource Space.L}"
+                            Padding="{StaticResource Space.Xl}" Background="{DynamicResource Bg.Popup}"
+                            BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Card}"
+                            AutomationProperties.AutomationId="TrimConfirmCard">
+                        <Border.Effect>
+                            <DropShadowEffect Color="{DynamicResource Shadow}" BlurRadius="16" ShadowDepth="2" Opacity="1"/>
+                        </Border.Effect>
+                        <StackPanel x:Name="ConfirmPanel">
+                            <TextBlock x:Name="ConfirmHeading" Style="{StaticResource GroupHeading.First}"
+                                       Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Title]}"/>
+                            <TextBlock x:Name="ConfirmBody" TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.AutomationId="TrimConfirmText"
+                                       Text="{Binding ConfirmText, Mode=OneWay}"/>
+                            <StackPanel x:Name="ConfirmButtonRow" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                                <Button x:Name="ConfirmButton" Style="{StaticResource AiUsageButton}" Padding="16,4" Margin="0,0,8,0" Click="ConfirmButton_Click"
+                                        AutomationProperties.AutomationId="TrimConfirm"
+                                        Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Delete]}"
+                                        AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Delete]}"/>
+                                <Button x:Name="BackButton" Style="{StaticResource AiUsageButton}" Padding="16,4" Click="BackButton_Click"
+                                        AutomationProperties.AutomationId="TrimBack"
+                                        Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Back]}"
+                                        AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Trim.Confirm.Back]}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
         </DockPanel>
     </Border>
 </Window>

@@ -4,10 +4,10 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.5.4] - unreleased
+## [1.6.0] - unreleased
 
 ### Added
-- The statistics window exports through one "Export…" button: a small dialog picks CSV or JSON (the same rows; JSON has the numbers as numbers and no columns to guess) and what goes into the file: totals and breakdowns, time series, sessions, single records. The dialog starts with the range and providers set in the window and can change both for the file (a preset or its own from and to day; all providers or any of them); the model and project filters of the window apply too. Format and content stay as chosen until the app closes.
+- The statistics window exports through one "Export" button: a small dialog picks CSV or JSON (the same rows; JSON has the numbers as numbers and no columns to guess) and what goes into the file: totals and breakdowns, time series, sessions, single records. The dialog starts with the range and providers set in the window and can change both for the file (a preset or its own from and to day; all providers or any of them); the model and project filters of the window apply too. Format and content stay as chosen until the app closes.
 - Every setting is also in `settings.ini` in the data folder, one line each with a short note above it ("Open settings.ini" in Settings). A change saved in any text editor applies within two seconds; a line the app cannot use is named in a notification and the old value stays.
 - The tray popup lists the providers in the same order as the tiles, also when they are sorted by usage. Settings > Display > Notification area has "Tray popup shows", a list to tick the accounts it lists (all by default); one left out still counts for the tray icon.
 - The tile menu has "Token usage of ..." for Claude, Codex and Gemini, which opens the statistics window for that provider only (the saved provider filter stays as it is), and "Open status page" for every provider that has one, not only after a failed read.
@@ -16,9 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > Token usage has "Shared folder for other PCs": pick a synced folder (OneDrive or similar) on each PC, and every PC puts a copy of its token history there once a day and reads in the copies of the others. Re-reading a PC replaces its earlier rows, so nothing is counted twice; "Stop sharing" ends it, the imported histories stay.
 - An account added in Settings is named after its plan on its first read (for example "Claude · Max", "Max 2" for a second one on the same plan) instead of a number. A name you give it is never replaced.
 - Signed updates install on their own right after the screen is unlocked while the daily update check is on: the app checks the signature as for a click, installs, and starts again in the same place. It waits while a backup or import runs, skips an install that would need administrator rights, and tries a failed update only once; the update notice stays for a manual install.
-- Settings > Token usage has "Trim data…": delete stored token history by time range, provider, project, model or PC. A live count shows what the selection holds, a backup file is saved first (on by default; nothing is deleted if it fails), and "Also stop recording it from now on" keeps new data of the selection out. Every deletion is listed below with "Revoke" (removes only the rule) and the newest one can be undone.
+- Settings > Token usage has "Trim data": delete stored token history by time range, provider, project, model or PC. A live count shows what the selection holds and about how much disk space deleting it frees, the question to confirm appears over the form so the selection stays in view, a backup file is saved first (on by default; nothing is deleted if it fails), and "Also stop recording it from now on" keeps new data of the selection out. Every deletion is listed below with "Revoke" (removes only the rule) and the newest one can be undone.
 
 ### Changed
+- Buttons and menu entries no longer end in "…" (for example "Export" instead of "Export…"); a click simply opens what the label names.
 - Windows 11 (22H2 or later) is now required. The installer checks the Windows version before installing.
 - Claude is read through its signed-in browser session only. The app no longer reads Claude Code's sign-in file on this PC or asks Anthropic's usage address with its token; without a browser sign-in the Claude tile asks you to sign in.
 - Gemini now reads live numbers only through the app's own browser sign-in and no longer uses the Antigravity CLI's sign-in or asks Google for a token; without a browser sign-in the Gemini tile asks you to sign in. Token statistics still come from the local conversation files.
@@ -64,6 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In the statistics window's project list, the share bar of the "no project" row and of rows without a colour is drawn again instead of staying invisible.
 - Settings > About lists an account added while the window is open the next time the page is opened.
 - A restore that was interrupted and could not be fully undone is no longer overwritten by a waiting restore; a partial copy of a restore backup left by a crash is removed at the next start.
+- "Read session files once" says the folder could not be read when reading it fails, instead of reporting "Session files read: 0, new: 0".
 
 ## [1.5.3] - 2026-11-26
 

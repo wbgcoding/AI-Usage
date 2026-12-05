@@ -138,13 +138,16 @@ public class LocalizationParityTests
         // The same English wording is often reused under several keys ("{0} min" in a tooltip and in
         // a list). When a language translates it under one key, the key still in English is a miss
         // that the length threshold above lets through for short texts.
+        // Key names ("Key.Delete") follow what the keycaps print, which is English on many keyboards
+        // even where the same word as a button label is translated.
         var english = Values(LocalizationService.Languages.Single(l => l.Code == "en").Resources!);
         var offenders = new List<string>();
         foreach (var language in LocalizationService.Languages.Where(l => l.Resources is not null && l.Code is not "en"))
         {
             var values = Values(language.Resources!);
             var groups = english
-                .Where(e => !e.Key.StartsWith("Language.", StringComparison.Ordinal) && ContainsLetters(Placeholder.Replace(e.Value, "")))
+                .Where(e => !e.Key.StartsWith("Language.", StringComparison.Ordinal) && !e.Key.StartsWith("Key.", StringComparison.Ordinal)
+                    && ContainsLetters(Placeholder.Replace(e.Value, "")))
                 .GroupBy(e => e.Value, e => e.Key);
             foreach (var group in groups)
             {

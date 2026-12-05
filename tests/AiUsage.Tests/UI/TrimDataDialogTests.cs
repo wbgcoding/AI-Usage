@@ -36,13 +36,28 @@ public class TrimDataDialogTests
         {
             var dialog = Settled(_ => Match);
             return (dialog.FutureChoice.IsChecked, dialog.BackupChoice.IsChecked,
-                dialog.FormPanel.Visibility, dialog.ConfirmPanel.Visibility);
+                dialog.FormPanel.IsEnabled, dialog.ConfirmOverlay.Visibility);
         });
 
         Assert.False(future);
         Assert.True(backup);
-        Assert.Equal(Visibility.Visible, form);
+        Assert.True(form);
         Assert.Equal(Visibility.Collapsed, confirm);
+    }
+
+    [Fact]
+    public void The_space_line_names_the_freed_size_and_stays_empty_without_a_match()
+    {
+        var (withMatch, without) = RunOnSta(() =>
+        {
+            var matched = Settled(_ => Match with { Bytes = 3 * 1024 * 1024 }).SpaceLine.Text;
+            var empty = Settled(_ => default).SpaceLine.Text;
+            return (matched, empty);
+        });
+
+        Assert.Equal(TrimDataModel.FormatSpace(3 * 1024 * 1024), withMatch);
+        Assert.Contains("3", withMatch);
+        Assert.Equal("", without);
     }
 
     [Fact]
@@ -59,26 +74,30 @@ public class TrimDataDialogTests
     }
 
     [Fact]
-    public void Delete_is_enabled_for_a_match_and_leads_to_the_confirm_step_and_back()
+    public void Delete_opens_the_question_over_the_form_which_stays_visible_but_locked()
     {
-        var (enabled, confirming, formWhileConfirming, deleteDefault, backDefault, afterBack) = RunOnSta(() =>
+        var (enabled, confirming, formVisible, formEnabled, deleteDefault, backDefault, afterBack, overlayAfterBack) = RunOnSta(() =>
         {
             var dialog = Settled(_ => Match);
             var canDelete = dialog.DeleteButton.IsEnabled;
             dialog.DeleteButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
             Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.DataBind);
-            var inConfirm = (dialog.ConfirmPanel.Visibility, dialog.FormPanel.Visibility, dialog.DeleteButton.IsDefault, dialog.BackButton.IsDefault);
+            var inConfirm = (dialog.ConfirmOverlay.Visibility, dialog.FormPanel.Visibility, dialog.FormPanel.IsEnabled,
+                dialog.DeleteButton.IsDefault, dialog.BackButton.IsDefault);
             dialog.BackButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
             Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.DataBind);
-            return (canDelete, inConfirm.Item1, inConfirm.Item2, inConfirm.Item3, inConfirm.Item4, dialog.FormPanel.Visibility);
+            return (canDelete, inConfirm.Item1, inConfirm.Item2, inConfirm.Item3, inConfirm.Item4, inConfirm.Item5,
+                dialog.FormPanel.IsEnabled, dialog.ConfirmOverlay.Visibility);
         });
 
         Assert.True(enabled);
         Assert.Equal(Visibility.Visible, confirming);
-        Assert.Equal(Visibility.Collapsed, formWhileConfirming);
+        Assert.Equal(Visibility.Visible, formVisible);
+        Assert.False(formEnabled);
         Assert.False(deleteDefault);
         Assert.True(backDefault);
-        Assert.Equal(Visibility.Visible, afterBack);
+        Assert.True(afterBack);
+        Assert.Equal(Visibility.Collapsed, overlayAfterBack);
     }
 
     [Fact]
@@ -91,7 +110,7 @@ public class TrimDataDialogTests
             {
                 dialog.RangeChoice, dialog.ProviderChoice, dialog.ProjectChoice, dialog.ModelChoice, dialog.MachineChoice,
                 dialog.CustomFromPicker, dialog.CustomToPicker, dialog.FutureChoice, dialog.BackupChoice, dialog.PreviewLine,
-                dialog.DeleteButton, dialog.CancelButton, dialog.ConfirmButton, dialog.BackButton,
+                dialog.SpaceLine, dialog.ConfirmCard, dialog.DeleteButton, dialog.CancelButton, dialog.ConfirmButton, dialog.BackButton,
             }.Select(element => AutomationProperties.GetAutomationId(element)).ToList();
         });
 

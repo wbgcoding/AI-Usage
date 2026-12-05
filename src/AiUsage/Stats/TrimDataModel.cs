@@ -111,13 +111,13 @@ public sealed partial class TrimDataModel : ObservableObject
     [ObservableProperty]
     private bool _saveBackup = true;
 
-    /// <summary>True while the confirm step replaces the form.</summary>
+    /// <summary>True while the confirm question lies over the form (which stays visible, but locked).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsForm), nameof(ConfirmText))]
     private bool _isConfirming;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PreviewText), nameof(HasMatch), nameof(CanDelete), nameof(IsPreviewReady), nameof(ConfirmText))]
+    [NotifyPropertyChangedFor(nameof(PreviewText), nameof(HasMatch), nameof(CanDelete), nameof(IsPreviewReady), nameof(ConfirmText), nameof(SpaceText), nameof(HasSpace))]
     private TrimPreview? _preview;
 
     public bool IsForm => !IsConfirming;
@@ -154,11 +154,18 @@ public sealed partial class TrimDataModel : ObservableObject
     /// <summary>The line under the options: what the selection holds, or that it holds nothing.</summary>
     public string PreviewText => Preview is { } preview ? FormatPreview(preview) : "";
 
+    /// <summary>The line under the preview: about how much disk space the deletion frees; empty when it
+    /// frees nothing.</summary>
+    public string SpaceText => Preview is { IsEmpty: false, Bytes: > 0 } preview ? FormatSpace(preview.Bytes) : "";
+
+    /// <summary>True while <see cref="SpaceText"/> has something to say.</summary>
+    public bool HasSpace => SpaceText.Length > 0;
+
     /// <summary>Delete is possible when the selection holds data, or when it also covers the future
     /// (a rule that only blocks what comes later).</summary>
     public bool CanDelete => IsPreviewReady && (HasMatch || Future);
 
-    /// <summary>The question of the confirm step: the amount, and what else happens.</summary>
+    /// <summary>The question of the confirm step: the amount, the space it frees, and what else happens.</summary>
     public string ConfirmText
     {
         get
@@ -167,6 +174,8 @@ public sealed partial class TrimDataModel : ObservableObject
             var text = HasMatch
                 ? loc.Format("Trim.Confirm.Body", FormatPreview(Preview!.Value))
                 : loc["Trim.Confirm.BodyNone"];
+            if (HasSpace)
+                text = TextCompose.Sentences(text, SpaceText);
             if (Future)
                 text = TextCompose.Sentences(text, loc["Trim.Confirm.Future"]);
             if (SaveBackup)
@@ -259,6 +268,10 @@ public sealed partial class TrimDataModel : ObservableObject
             parts.Add(loc.FormatCount("Trim.Preview.Sessions", preview.Sessions, preview.Sessions.ToString("N0", CultureInfo.CurrentCulture)));
         return TextCompose.List(parts);
     }
+
+    /// <summary>"Frees about 3.1 MB of disk space"; anything under a kilobyte reads as one.</summary>
+    internal static string FormatSpace(long bytes) =>
+        LocalizationService.Instance.Format("Trim.Preview.Space", SettingsViewModel.FormatHistorySize(Math.Max(bytes, 1024)));
 
     /// <summary>The request a confirmed deletion hands back; null while the form cannot delete.</summary>
     public TrimRequest? ToRequest() =>

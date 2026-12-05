@@ -7,8 +7,9 @@ namespace AiUsage.Views;
 /// <summary>
 /// The dialog behind "Trim data" in the token usage settings: what to delete from the stored token
 /// usage (range, provider, project, model, PC), whether new data of that selection is dropped from now on
-/// and whether a backup file is saved first, a live count of what the selection holds, and a confirm step
-/// in the same window (no second dialog). Same chrome, spacing and buttons as <see cref="ExportDialog"/>.
+/// and whether a backup file is saved first, a live count of what the selection holds and the space it frees,
+/// and the confirm question as a card over the dimmed form in the same window (no second dialog), so the
+/// selection stays in view. Same chrome, spacing and buttons as <see cref="ExportDialog"/>.
 /// It only collects the choice; the deletion itself runs afterwards in the caller.
 /// </summary>
 public partial class TrimDataDialog : Window
@@ -70,28 +71,31 @@ public partial class TrimDataDialog : Window
             DeleteButton.Focus();
     }
 
-    /// <summary>Widens the window before it shows when the two buttons of a step do not fit side by side
-    /// at the default width (long labels in a wide font), the same way <see cref="ExportDialog"/> does.</summary>
+    /// <summary>Widens the window before it shows when the two buttons of the form or of the question card
+    /// do not fit side by side at the default width (long labels in a wide font), the same way
+    /// <see cref="ExportDialog"/> does.</summary>
     private void FitWidthToButtons()
     {
-        var infinite = new Size(double.PositiveInfinity, double.PositiveInfinity);
-        var widest = 0.0;
-        foreach (var row in new[] { ButtonRow, ConfirmButtonRow })
-        {
-            var buttons = 0.0;
-            foreach (var button in row.Children.OfType<FrameworkElement>())
-            {
-                button.Measure(infinite);
-                buttons += button.DesiredSize.Width + button.Margin.Left + button.Margin.Right;
-            }
+        var border = ChromeBorder.BorderThickness;
+        var form = RowWidth(ButtonRow) + Horizontal(FormPanel.Margin);
+        var card = RowWidth(ConfirmButtonRow) + Horizontal(ConfirmCard.Margin) + Horizontal(ConfirmCard.Padding)
+                   + Horizontal(ConfirmCard.BorderThickness);
+        Width = Math.Max(MinWidth, Math.Ceiling(Math.Max(form, card) + Horizontal(border)));
+    }
 
-            widest = Math.Max(widest, buttons);
+    private static double Horizontal(Thickness thickness) => thickness.Left + thickness.Right;
+
+    private static double RowWidth(Panel row)
+    {
+        var infinite = new Size(double.PositiveInfinity, double.PositiveInfinity);
+        var width = 0.0;
+        foreach (var button in row.Children.OfType<FrameworkElement>())
+        {
+            button.Measure(infinite);
+            width += button.DesiredSize.Width + Horizontal(button.Margin);
         }
 
-        var margin = ((FrameworkElement)ButtonRow.Parent).Margin;
-        var panelMargin = ((FrameworkElement)((FrameworkElement)ButtonRow.Parent).Parent).Margin;
-        var border = ChromeBorder.BorderThickness;
-        Width = Math.Max(MinWidth, Math.Ceiling(widest + margin.Left + margin.Right + panelMargin.Left + panelMargin.Right + border.Left + border.Right));
+        return width;
     }
 
     private void DeleteButton_Click(object sender, RoutedEventArgs e)
