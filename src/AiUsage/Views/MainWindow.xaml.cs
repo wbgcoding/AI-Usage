@@ -651,10 +651,9 @@ public partial class MainWindow : Window, IDisposable
         // Every in-app sign-in goes through the app's own WebView2 sign-in window. The account
         // is reconnected only once that window reports a finished sign-in (CompleteSignIn):
         // reconnecting at the start let a local source fill the tile while the user was still
-        // signing in. Copilot and the primary Claude account have no web session of their own (or
-        // skip it with the local-only switch): "sign in" only ever resumes reading the sign-in the
-        // GitHub CLI or Claude Code already holds, Copilot offering the CLI's own download page when
-        // it is missing. Never runs "gh auth login" itself.
+        // signing in. Copilot has no web session of its own (and a local-only account skips it):
+        // "sign in" only ever resumes reading the sign-in the GitHub CLI already holds, offering the
+        // CLI's own download page when it is missing. Never runs "gh auth login" itself.
         tile.ActionRequested += (_, _) =>
         {
             if (tile.SupportsInAppSignIn && !tile.LocalOnly)

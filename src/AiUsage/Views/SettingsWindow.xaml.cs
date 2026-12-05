@@ -308,7 +308,7 @@ public partial class SettingsWindow : Window
                 return;
             if (!tile.SupportsInAppSignIn)
             {
-                // Copilot or the primary Claude account: no web session of its own - see
+                // Copilot: no web session of its own, it reads the GitHub CLI's sign-in - see
                 // MainWindow.WireSignIn's own branch for an account read through another tool.
                 if (WebSignInFlow.OfferGitHubCliIfMissing(this, tile.RealProviderId))
                     return;

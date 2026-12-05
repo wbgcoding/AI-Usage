@@ -330,7 +330,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     public bool SupportsSignOut => (!LocalOnly && (SupportsInAppSignIn || RealProviderId == "copilot")) || DisconnectsLocalSignIn;
 
     /// <summary>Set from <see cref="Services.IUsageProvider.SupportsSignOut"/>: the account reads a
-    /// sign-in another tool holds (the primary Claude account through Claude Code), so "sign out"
+    /// sign-in another tool holds (Copilot through the GitHub CLI), so "sign out"
     /// only stops this app's reads and "sign in" resumes them.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SupportsSignOut))]
@@ -340,7 +340,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     private bool disconnectsLocalSignIn;
 
     /// <summary>Whether the Settings window offers an "add account" button for this tile - only a
-    /// provider that can hold more than one account at once (Claude today).</summary>
+    /// provider that can hold more than one account at once.</summary>
     public bool SupportsAddAccount { get; init; }
 
     /// <summary>Where this tile's provider actually looks (<see cref="Services.IUsageProvider.ReadLocations"/>),

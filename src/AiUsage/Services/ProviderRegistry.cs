@@ -195,8 +195,8 @@ public static class ProviderRegistry
         return (BuildClaudeProvider(accountKey, settings, store.RequestSave, runner, logService), runner);
     }
 
-    /// <summary>The primary account ("claude") reads Claude Code's own sign-in first and the app's
-    /// web session when that sign-in has no token; a further account is the web session only.</summary>
+    /// <summary>Every Claude account reads through the app's own web session for that account, plus the
+    /// balance of its Claude Console.</summary>
     private static ClaudeProvider BuildClaudeProvider(
         string accountKey, AppSettings settings, Action<AppSettings> saveSettings, WebSessionScriptRunner runner,
         LogService? logService = null)
