@@ -855,7 +855,7 @@
   <data name="Trim.Dialog.All" xml:space="preserve"><value>Tous</value></data>
   <data name="Trim.Dialog.ThisPc" xml:space="preserve"><value>Ce PC</value></data>
   <data name="Trim.Dialog.Options" xml:space="preserve"><value>Options</value></data>
-  <data name="Trim.Dialog.Future" xml:space="preserve"><value>Ne plus enregistrer non plus à l'avenir</value></data>
+  <data name="Trim.Dialog.Future" xml:space="preserve"><value>Ne plus l'enregistrer à l'avenir</value></data>
   <data name="Trim.Dialog.Backup" xml:space="preserve"><value>Enregistrer d'abord une sauvegarde</value></data>
   <data name="Trim.Dialog.Delete" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Tip.Trim.Range" xml:space="preserve"><value>Limite la suppression à cette période.</value></data>
