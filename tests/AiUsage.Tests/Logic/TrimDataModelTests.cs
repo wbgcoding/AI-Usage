@@ -287,4 +287,10 @@ public class TrimDataModelTests
         Assert.Equal(LocalizationService.Instance.Format("Trim.Summary.From", day), TrimRuleText.Summary(new TrimRule(From: new DateOnly(2026, 3, 1))));
         Assert.Equal(LocalizationService.Instance.Format("Trim.Summary.To", day), TrimRuleText.Summary(new TrimRule(To: new DateOnly(2026, 3, 1))));
     }
+
+    [Fact]
+    public void A_picker_entry_reads_as_its_label_for_screen_readers()
+    {
+        Assert.Equal("Claude", new TrimPick("claude", "Claude").ToString());
+    }
 }

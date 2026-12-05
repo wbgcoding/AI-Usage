@@ -11,7 +11,11 @@ namespace AiUsage.Stats;
 public sealed record TrimRequest(TrimRule Rule, bool SaveBackup);
 
 /// <summary>One entry of a picker: the value the rule gets (null = any) and the text shown for it.</summary>
-public sealed record TrimPick(string? Value, string Label);
+public sealed record TrimPick(string? Value, string Label)
+{
+    // Screen readers name a combo box item by its text, which is the label, not the record dump.
+    public override string ToString() => Label;
+}
 
 /// <summary>
 /// The state behind the "Trim data" dialog: a time range (a preset or two own days), one provider, project,
