@@ -66,18 +66,18 @@ public class PlanChangeNoticeTests
     }
 
     [Fact]
-    public void A_change_shows_for_a_week_and_is_hidden_after_eight_days()
+    public void A_change_shows_for_a_day_and_is_hidden_after_it()
     {
         var settings = new ProviderSettings { LastPlan = "Max" };
         MainViewModel.ObservePlan(settings, "ultra", Now);
         var tile = OkTile();
 
-        tile.SetPlanChange(settings.PlanChange, Now.AddDays(1));
+        tile.SetPlanChange(settings.PlanChange, Now.AddHours(23));
         Assert.True(tile.ShowPlanChangeNotice);
         Assert.Contains("Max", tile.PlanChangeText);
         Assert.Contains("Ultra", tile.PlanChangeText);
 
-        tile.SetPlanChange(settings.PlanChange, Now.AddDays(8));
+        tile.SetPlanChange(settings.PlanChange, Now.AddDays(1));
         Assert.False(tile.ShowPlanChangeNotice);
         Assert.Equal("", tile.PlanChangeText);
     }

@@ -590,7 +590,7 @@ public sealed class ProviderSettings
 public sealed class StoredPlanChange
 {
     /// <summary>How long the tile names the change.</summary>
-    public static readonly TimeSpan ShowFor = TimeSpan.FromDays(7);
+    public static readonly TimeSpan ShowFor = TimeSpan.FromDays(1);
 
     public string From { get; set; } = "";
 
