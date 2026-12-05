@@ -63,4 +63,21 @@ public class LevelAnnouncementTests
 
         Assert.Empty(heard);
     }
+
+    [Fact]
+    public void TwoOtherWindowsSwappingRowSlotsAnnounceNothing()
+    {
+        static ProviderSnapshot Others(params (string Label, double Percent)[] windows) => new(
+            "claude", windows.Select(w => new UsageWindow(w.Label, WindowKind.Other, w.Percent, Now.AddHours(2), 300)).ToList(),
+            "Plus", SourceKind.LocalFile, Now, Now, ProviderStatus.Ok, null);
+
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        var heard = new List<string>();
+        tile.LevelAnnounced += heard.Add;
+
+        tile.Apply(Others(("A", 95), ("B", 10)), Now);
+        tile.Apply(Others(("B", 10), ("A", 95)), Now); // same numbers, the slots swap
+
+        Assert.Empty(heard);
+    }
 }

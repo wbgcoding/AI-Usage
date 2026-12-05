@@ -1845,8 +1845,11 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         {
             for (var i = 0; i < visibleWindows.Count; i++)
             {
+                // Two "other" rows can swap places between reads; a row that now shows another
+                // window has no earlier level of its own, so a level change it reports is not real.
+                var sameWindow = Rows[i].Label == visibleWindows[i].Label;
                 var key = Rows[i].Update(visibleWindows[i], now, Density, ThresholdPercentFor(visibleWindows[i].Kind, thresholds));
-                if (key is not null && !IsHidden)
+                if (key is not null && sameWindow && !IsHidden)
                     AnnounceLevel(Rows[i], key);
             }
         }
