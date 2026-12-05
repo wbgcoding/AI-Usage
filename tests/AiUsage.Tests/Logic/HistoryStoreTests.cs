@@ -64,6 +64,20 @@ public class HistoryStoreTests : IDisposable
     }
 
     [Fact]
+    public void DeleteAll_forgets_the_newest_point_even_when_the_account_id_differs_in_case()
+    {
+        var directory = TempDirectory();
+        var store = new HistoryStore(directory, () => Now);
+
+        store.Append("Codex-Work", WindowKind.FiveHour, 42.0, resetsAt: null);
+        Assert.True(store.DeleteAll(["codex-work"])); // same file on a case-insensitive disk
+        store.Append("Codex-Work", WindowKind.FiveHour, 42.0, resetsAt: null);
+
+        // A stale cached newest point would call the unchanged value "already on disk" and skip it.
+        Assert.Single(store.Load("Codex-Work", TimeSpan.FromDays(1)));
+    }
+
+    [Fact]
     public void Append_keeps_writing_an_unchanged_value_after_the_clock_was_set_back()
     {
         var directory = TempDirectory();

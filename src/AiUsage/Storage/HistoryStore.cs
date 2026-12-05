@@ -818,7 +818,7 @@ public class HistoryStore
     // Every label variant of the provider goes, not just the plain per-kind keys.
     private void ForgetNewest(string providerId)
     {
-        foreach (var key in _lastPoints.Keys.Where(key => key.ProviderId == providerId).ToList())
+        foreach (var key in _lastPoints.Keys.Where(key => string.Equals(key.ProviderId, providerId, StringComparison.OrdinalIgnoreCase)).ToList())
             _lastPoints[key] = null;
     }
 
