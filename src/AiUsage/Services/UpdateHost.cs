@@ -52,7 +52,7 @@ public sealed class UpdateHost(Action exitApplication) : IUpdateHost
                 ? null
                 : new Version(info.FileMajorPart, info.FileMinorPart, info.FileBuildPart, info.FilePrivatePart);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FileNotFoundException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return null;
         }
@@ -73,7 +73,7 @@ public sealed class UpdateHost(Action exitApplication) : IUpdateHost
         {
             return NormalizeVersionText(pick(FileVersionInfo.GetVersionInfo(path)));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FileNotFoundException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return null;
         }
