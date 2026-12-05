@@ -433,7 +433,7 @@ public sealed partial class CodexProvider : IUsageProvider
         var primaryKind = CodexWindowKinds.KindFor(limits.PrimaryWindowMinutes, WindowKind.FiveHour);
         if (limits.PrimaryUsedPercent is { } primaryUsedPercent)
             windows.Add(new UsageWindow(
-                CodexWindowKinds.LabelFor(primaryKind), primaryKind, primaryUsedPercent,
+                CodexWindowKinds.LabelFor(primaryKind, limits.PrimaryWindowMinutes), primaryKind, primaryUsedPercent,
                 limits.PrimaryResetsAt, limits.PrimaryWindowMinutes,
                 // The figure counts the whole rollout; it describes this window only while the rollout
                 // was still talking inside it.
@@ -446,7 +446,7 @@ public sealed partial class CodexProvider : IUsageProvider
             var secondaryKind = CodexWindowKinds.KindFor(
                 limits.SecondaryWindowMinutes, WindowKind.Weekly, limits.PrimaryUsedPercent is null ? null : primaryKind);
             windows.Add(new UsageWindow(
-                CodexWindowKinds.LabelFor(secondaryKind), secondaryKind, secondaryUsedPercent,
+                CodexWindowKinds.LabelFor(secondaryKind, limits.SecondaryWindowMinutes), secondaryKind, secondaryUsedPercent,
                 limits.SecondaryResetsAt, limits.SecondaryWindowMinutes));
         }
 

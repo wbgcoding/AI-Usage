@@ -49,8 +49,15 @@ internal static class CodexWindowKinds
         return PlausibleMinutesOrNull(minutes);
     }
 
-    // The two window lengths a Codex plan reports; any other length is mapped onto one of the two bars.
-    private static readonly int[] KnownWindowMinutes = [300, 10080];
+    // The window lengths a Codex plan reports: five hours and a week on the paid plans, 30 days on the
+    // free plan (shown on the weekly bar under its own monthly label). Any other length is mapped onto
+    // one of the two bars.
+    private static readonly int[] KnownWindowMinutes = [300, 10080, MonthlyMinutes];
+
+    private const int MonthlyMinutes = 30 * 24 * 60;
+
+    /// <summary>From 28 days up a window is a month, not a week (the free plan's 30-day window).</summary>
+    private const int MonthlyThresholdMinutes = 28 * 24 * 60;
 
     /// <summary>
     /// What in one rate-limit container (a block that holds the windows side by side) no longer
@@ -85,9 +92,16 @@ internal static class CodexWindowKinds
             }
 
             if (WindowMinutes(property.Value) is { } length && !KnownWindowMinutes.Contains(length))
-                notes.Add($"the window '{name}' runs {length} minutes, neither 5 hours nor 7 days; from one day up it is shown on the weekly bar, else on the five-hour bar.");
+                notes.Add($"the window '{name}' runs {length} minutes, neither 5 hours, 7 days nor 30 days; from one day up it is shown on the weekly bar, else on the five-hour bar.");
         }
     }
 
-    internal static string LabelFor(WindowKind kind) => kind == WindowKind.Weekly ? "Window_Weekly" : "Window_FiveHour";
+    /// <summary>The label of a window of <paramref name="kind"/>: a weekly-bar window of a month or longer
+    /// is named as the month it is, never as 7 days.</summary>
+    internal static string LabelFor(WindowKind kind, int? windowMinutes) => kind switch
+    {
+        WindowKind.Weekly when windowMinutes >= MonthlyThresholdMinutes => "Window_Month",
+        WindowKind.Weekly => "Window_Weekly",
+        _ => "Window_FiveHour",
+    };
 }

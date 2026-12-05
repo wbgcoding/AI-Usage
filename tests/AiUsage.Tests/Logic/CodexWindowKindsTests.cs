@@ -69,10 +69,21 @@ public class CodexWindowKindsTests
     [Fact]
     public void Labels_are_the_resource_keys_of_the_two_bars()
     {
-        Assert.Equal("Window_Weekly", CodexWindowKinds.LabelFor(WindowKind.Weekly));
-        Assert.Equal("Window_FiveHour", CodexWindowKinds.LabelFor(WindowKind.FiveHour));
-        Assert.Equal("Window_FiveHour", CodexWindowKinds.LabelFor(WindowKind.Other));
+        Assert.Equal("Window_Weekly", CodexWindowKinds.LabelFor(WindowKind.Weekly, 10080));
+        Assert.Equal("Window_Weekly", CodexWindowKinds.LabelFor(WindowKind.Weekly, null));
+        Assert.Equal("Window_FiveHour", CodexWindowKinds.LabelFor(WindowKind.FiveHour, 300));
+        Assert.Equal("Window_FiveHour", CodexWindowKinds.LabelFor(WindowKind.Other, null));
     }
+
+    [Theory]
+    [InlineData(43200)]
+    [InlineData(40320)]
+    public void The_free_plans_thirty_day_window_is_named_a_month(int minutes) =>
+        Assert.Equal("Window_Month", CodexWindowKinds.LabelFor(WindowKind.Weekly, minutes));
+
+    [Fact]
+    public void The_free_plans_thirty_day_window_is_a_known_length() =>
+        Assert.Empty(Notes("""{ "primary_window": { "used_percent": 1, "window_minutes": 43200 } }"""));
 
     [Fact]
     public void The_usual_shape_produces_no_notes() =>

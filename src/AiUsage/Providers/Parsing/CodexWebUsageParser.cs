@@ -119,7 +119,7 @@ public static class CodexWebUsageParser
 
         // The length decides which bar this is; the position only answers when the length is unknown.
         var kind = CodexWindowKinds.KindFor(windowMinutes, byPosition, windows.Count > 0 ? windows[^1].Kind : null);
-        windows.Add(new UsageWindow(CodexWindowKinds.LabelFor(kind), kind, usedPercent, ResetsAt(window, now), windowMinutes));
+        windows.Add(new UsageWindow(CodexWindowKinds.LabelFor(kind, windowMinutes), kind, usedPercent, ResetsAt(window, now), windowMinutes));
     }
 
     // No usage window runs longer than a year; anything beyond reads as no reset at all.

@@ -150,9 +150,9 @@ public class ProviderChangeNotesTests
             """{"rate_limit":{"primary_window":{"percent":5,"limit_window_seconds":18000}}}""")), StringComparison.Ordinal);
 
     [Fact]
-    public void Codex_a_window_length_that_is_neither_five_hours_nor_a_week_is_noted() =>
-        Assert.Contains("runs 43200 minutes", Assert.Single(CodexWebUsageParser.ChangeNotes(
-            """{"rate_limit":{"primary_window":{"used_percent":5,"limit_window_seconds":2592000}}}""")), StringComparison.Ordinal);
+    public void Codex_a_window_length_that_is_neither_five_hours_a_week_nor_a_month_is_noted() =>
+        Assert.Contains("runs 600 minutes", Assert.Single(CodexWebUsageParser.ChangeNotes(
+            """{"rate_limit":{"primary_window":{"used_percent":5,"limit_window_seconds":36000}}}""")), StringComparison.Ordinal);
 
     [Fact]
     public void Codex_a_session_line_as_adapted_needs_no_note()
