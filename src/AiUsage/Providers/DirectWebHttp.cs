@@ -150,9 +150,10 @@ internal sealed class DirectWebHttp
         {
             throw new DirectReadFallbackException("network");
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)
         {
-            // An answer in a character set .NET cannot decode; the browser read copes with it.
+            // An answer in a character set .NET cannot decode, or a body whose gzip/brotli stream is
+            // corrupt (not wrapped into HttpRequestException); the browser read copes with it.
             throw new DirectReadFallbackException("unreadable answer");
         }
     }

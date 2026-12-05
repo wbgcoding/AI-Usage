@@ -159,6 +159,17 @@ public class DirectReadTests
     }
 
     [Fact]
+    public async Task A_corrupt_compressed_answer_hands_the_read_back_with_a_fixed_reason()
+    {
+        var network = new FakeNetwork(_ => throw new InvalidDataException("The archive entry was compressed using an unsupported method."));
+
+        var thrown = await Assert.ThrowsAsync<DirectReadFallbackException>(() =>
+            new DirectWebHttp(new Uri("https://claude.ai"), Session, network).GetAsync("/api/organizations", null, CancellationToken.None));
+
+        Assert.Equal("unreadable answer", thrown.Reason);
+    }
+
+    [Fact]
     public void The_session_names_no_value_when_printed()
     {
         var text = Session.ToString();
