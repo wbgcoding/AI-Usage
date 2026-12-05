@@ -213,11 +213,45 @@ public sealed class StatsTrimTests : IDisposable
         var before = Total(store);
         var result = store.Delete(rule);
 
-        Assert.Equal(new TrimPreview(1200, 2, 2, 2), preview);
-        Assert.Equal(preview, result.Removed);
+        Assert.Equal(new TrimPreview(1200, 2, 2, 2), preview with { Bytes = 0 });
+        Assert.True(preview.Bytes > 0);
+        Assert.Equal(preview with { Bytes = 0 }, result.Removed);
         Assert.Equal(before - preview.Tokens, Total(store));
         Assert.Equal(preview.Tokens, Assert.Single(store.ListTrimRules()).DeletedTokens);
         Assert.Equal(default, store.Count(rule));
+    }
+
+    [Fact]
+    public void The_estimated_space_matches_what_the_file_gives_back_after_the_deletion()
+    {
+        var directory = Temp();
+        var store = new StatsStore(directory);
+        var start = new DateOnly(2025, 1, 1);
+        var rows = new List<StatsRecord>();
+        var sessions = new List<StatsSessionDelta>();
+        for (var i = 0; i < 3000; i++)
+        {
+            var day = start.AddDays(i % 300);
+            var provider = i % 2 == 0 ? "claude" : "codex";
+            rows.Add(new StatsRecord(provider, day, $"model-{i % 7}", $"C:\\work\\project-{i % 40}", 1000 + i, 10, 0, 0, Hour: i % 24));
+            if (i % 3 == 0)
+                sessions.Add(Session(provider, $"session-{i}", $"C:\\work\\project-{i % 40}", day, $"model-{i % 7}", 1000 + i));
+        }
+
+        store.AddDelta(rows);
+        store.ReplaceSessionsAndMarkBackfilled(sessions);
+        var file = Path.Combine(directory, "stats.db");
+        StatsStore.CheckpointIndex(file);
+        var before = new FileInfo(file).Length;
+
+        var rule = new TrimRule(Provider: "claude");
+        var estimate = store.Count(rule).Bytes;
+        Assert.True(store.Delete(rule).Succeeded);
+        IndexPools.Release(directory);
+        var freed = before - new FileInfo(file).Length;
+
+        Assert.True(freed > 0, $"the file did not shrink ({before} bytes before)");
+        Assert.InRange(estimate, freed / 2, freed * 2);
     }
 
     [Fact]
@@ -375,6 +409,8 @@ public sealed class StatsTrimTests : IDisposable
         {
             var result = store.Delete(new TrimRule(Provider: provider));
             names.Add(result.BackupFile!);
+            // The rule would filter the rows added next, so the next deletion would have nothing to copy.
+            Assert.True(store.RemoveTrimRule(result.RuleId!.Value));
             store.AddDelta([Row(provider, D1, "modelX", "projX", 5)]);
         }
 
@@ -418,6 +454,26 @@ public sealed class StatsTrimTests : IDisposable
         Assert.Empty(store.ListTrimRules());
         Assert.False(store.CanUndoLastTrim);
         Assert.False(store.UndoLastTrim());
+    }
+
+    [Fact]
+    public void Undo_works_out_the_main_model_again_when_a_restored_session_meets_new_data_of_it()
+    {
+        static StatsSessionDelta Mixed(Dictionary<string, long> models) =>
+            new("claude", "s1", "projA", new DateTimeOffset(Today.ToDateTime(new TimeOnly(0, 10))), new DateTimeOffset(Today.ToDateTime(new TimeOnly(0, 20))),
+                models.Values.Sum(), 0, 0, 0, 0, models);
+
+        var store = new StatsStore(Temp());
+        store.ReplaceSessionsAndMarkBackfilled([Mixed(new() { ["modelA"] = 1000, ["modelB"] = 50 })]);
+        Assert.True(store.Delete(new TrimRule(Provider: "claude")).Succeeded);
+        // The same session goes on after the deletion, now only with the smaller model.
+        Assert.True(store.ApplyIndexResult([], new StatsSourceFileState("file-a", "claude", 1, 1, DateTime.UtcNow),
+            [Mixed(new() { ["modelB"] = 10 })]));
+        Assert.Equal("modelB", store.LoadSessions().Single().MainModel);
+
+        Assert.True(store.UndoLastTrim());
+
+        Assert.Equal("modelA", store.LoadSessions().Single().MainModel);
     }
 
     [Fact]

@@ -630,7 +630,7 @@ public sealed partial class StatsStore
             finally
             {
                 if (attached)
-                    TryExecute(connection, $"DETACH DATABASE {TrimBackupAlias}");
+                    DetachOrDiscard(connection, TrimBackupAlias);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
