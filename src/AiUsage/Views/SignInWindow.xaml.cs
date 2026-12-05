@@ -294,7 +294,7 @@ public partial class SignInWindow : Window
         {
             case PopupRequest.LoadInOpenPopup:
                 args.Handled = true;
-                _popup!.CoreWebView2.Navigate(args.Uri);
+                SafeNavigate(() => _popup?.CoreWebView2, args.Uri);
                 return;
             case PopupRequest.Ignore:
                 // The first popup is still starting; a second control here would never be disposed.
@@ -328,7 +328,7 @@ public partial class SignInWindow : Window
                 // A popup of the popup loads in the popup itself.
                 inner.Handled = true;
                 if (IsPopupAddressAllowed(inner.Uri))
-                    popup.CoreWebView2.Navigate(inner.Uri);
+                    SafeNavigate(() => popup.CoreWebView2, inner.Uri);
             };
             popup.CoreWebView2.WindowCloseRequested += (_, _) => ClosePopup();
             // The title names the host the popup stands on, the same way it does for the page.
@@ -347,17 +347,37 @@ public partial class SignInWindow : Window
             LogService.Shared.LogInfo($"Sign-in window for '{_accountKey}': the popup failed ({ex.GetType().Name}), loading it in the page.");
             ClosePopup();
             args.Handled = true;
-            Browser.CoreWebView2?.Navigate(args.Uri);
+            if (!_closed)
+                SafeNavigate(LiveCore, args.Uri);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            // An async void handler: anything escaping here would end the process.
+            // An async void handler: anything escaping here would end the process. The half-built
+            // popup goes, so the page shows again and the next popup request can open a new one.
             LogService.Shared.LogInfo($"Sign-in window for '{_accountKey}': the popup request failed ({ex.GetType().Name}).");
+            ClosePopup();
             args.Handled = true;
         }
         finally
         {
             deferral.Complete();
+        }
+    }
+
+    /// <summary>Loads <paramref name="uri"/> in the browser <paramref name="core"/> returns, if there is
+    /// one and the address is not empty. A browser whose process crashed throws from its getter and
+    /// from Navigate; that is logged, never thrown out of an event handler.</summary>
+    private void SafeNavigate(Func<CoreWebView2?> core, string uri)
+    {
+        if (string.IsNullOrEmpty(uri))
+            return;
+        try
+        {
+            core()?.Navigate(uri);
+        }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException or ArgumentException)
+        {
+            LogService.Shared.LogInfo($"Sign-in window for '{_accountKey}': an address could not be loaded ({ex.GetType().Name}).");
         }
     }
 
