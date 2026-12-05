@@ -50,6 +50,28 @@ public class CompleteLineReaderTests
     }
 
     [Fact]
+    public void A_byte_order_mark_shaped_line_after_a_skipped_oversized_first_line_is_left_as_it_is()
+    {
+        using var stream = new MemoryStream([.. new byte[300], .. "\n"u8.ToArray(), 0xEF, 0xBB, 0xBF, .. "y\n"u8.ToArray()]);
+        var lines = new List<string>();
+
+        CompleteLineReader.Read(stream, 0, false, 100, () => { }, lines.Add, CancellationToken.None);
+
+        Assert.Equal(["\uFEFFy"], lines);
+    }
+
+    [Fact]
+    public void A_record_past_the_cap_without_a_newline_can_be_cancelled()
+    {
+        using var stream = new MemoryStream(new byte[200_000]);
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
+
+        Assert.Throws<OperationCanceledException>(
+            () => CompleteLineReader.Read(stream, 0, false, 100, () => { }, _ => { }, cancelled.Token));
+    }
+
+    [Fact]
     public void A_discarded_tail_of_a_stream_that_shrank_is_consumed_only_as_far_as_it_was_read()
     {
         using var stream = new ShrunkStream(new byte[3 * Mib], 4 * Mib);

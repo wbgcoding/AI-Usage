@@ -12,7 +12,7 @@ internal static class CompleteLineReader
     /// <summary>Reads complete lines from <paramref name="startOffset"/> to the stream's length at call
     /// time in fixed chunks and returns the offset after the last newline. A trailing unterminated
     /// line counts only when <paramref name="acceptTrailingLineWithoutNewline"/>; cancellation is
-    /// checked per line. <paramref name="endLimit"/> caps the read; lines the <paramref
+    /// checked per chunk and per line. <paramref name="endLimit"/> caps the read; lines the <paramref
     /// name="prefilter"/> rejects go to <paramref name="onFiltered"/>.</summary>
     internal static long Read(
         Stream stream, long startOffset, bool acceptTrailingLineWithoutNewline, int maxRecordBytes, Action onOversized,
@@ -60,6 +60,8 @@ internal static class CompleteLineReader
 
         while (remaining > 0)
         {
+            // Per chunk as well as per line: a long record past the cap has no newline to check at.
+            cancellationToken.ThrowIfCancellationRequested();
             var toRead = (int)Math.Min(buffer.Length, remaining);
             var read = stream.Read(buffer, 0, toRead);
             if (read <= 0)
@@ -78,17 +80,18 @@ internal static class CompleteLineReader
                     {
                         discardedBytes += rest;
                     }
+                    else if (carryLength + rest > maxRecordBytes)
+                    {
+                        // Past the cap with no newline yet: stop buffering, count the bytes only. Checked
+                        // before appending, so an oversized record never grows the carry.
+                        onOversized();
+                        discarding = true;
+                        discardedBytes += carryLength + rest;
+                        carryLength = 0;
+                    }
                     else
                     {
                         AppendToCarry(ref carry, ref carryLength, buffer.AsSpan(position, rest));
-                        if (carryLength > maxRecordBytes)
-                        {
-                            // Past the cap with no newline yet: stop buffering, count the bytes only.
-                            onOversized();
-                            discarding = true;
-                            discardedBytes += carryLength;
-                            carryLength = 0;
-                        }
                     }
 
                     break;
@@ -100,6 +103,8 @@ internal static class CompleteLineReader
                 {
                     if (!discarding)
                         onOversized();
+                    // The skipped record was the first one: a byte order mark is only the file's, never a later line's.
+                    atFileStart = false;
                     consumedOffset += discardedBytes + carryLength + newline + 1;
                     discarding = false;
                     discardedBytes = 0;
