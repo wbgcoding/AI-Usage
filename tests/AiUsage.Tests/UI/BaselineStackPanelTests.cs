@@ -181,19 +181,41 @@ public class BaselineStackPanelTests
     }
 
     [Fact]
-    public void A_child_that_is_not_text_is_centred_on_the_row_height()
+    public void Without_text_a_child_is_centred_on_the_row_height()
     {
         Sta(() =>
         {
             var icon = Box(10, 20);
-            var text = Text("text", 24);
             var panel = new BaselineStackPanel();
             panel.Children.Add(icon);
-            panel.Children.Add(text);
 
             Layout(panel, 200, 60);
 
             Assert.Equal((60 - 20) / 2.0, LayoutInformation.GetLayoutSlot(icon).Top, 6);
+        });
+    }
+
+    [Fact]
+    public void An_icon_is_centred_on_the_digits_of_the_largest_text()
+    {
+        Sta(() =>
+        {
+            var icon = Box(9, 9);
+            var small = Text("3 h", 11);
+            var large = Text("79 %", 18);
+            var panel = new BaselineStackPanel();
+            panel.Children.Add(icon);
+            panel.Children.Add(large);
+            panel.Children.Add(small);
+
+            Layout(panel, 300, 60);
+
+            // Segoe UI: baseline 1.0791 em, cap height 0.7002 em, so at 18 px the digits run from
+            // 6.820 to 19.424 below the top and their middle sits at 13.122.
+            var iconMiddle = LayoutInformation.GetLayoutSlot(icon).Top + 9 / 2.0;
+            Assert.Equal(13.122, iconMiddle, 2);
+            // The old rule (middle of the 23.94 px line box, 11.97) put it more than a pixel too high.
+            Assert.True(iconMiddle - panel.DesiredSize.Height / 2 > 1);
         });
     }
 

@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace AiUsage.Views.Controls;
 
@@ -8,4 +9,10 @@ namespace AiUsage.Views.Controls;
 internal static class TextBaseline
 {
     public static double Of(TextBlock text) => text.Margin.Top + text.FontFamily.Baseline * text.FontSize;
+
+    /// <summary>How far the capital letters and digits of <paramref name="text"/> reach above its
+    /// baseline: the band an icon beside the text has to be centred on, since the layout box adds the
+    /// font's ascent above and descent below it.</summary>
+    public static double CapHeight(TextBlock text) =>
+        new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch).CapsHeight * text.FontSize;
 }
