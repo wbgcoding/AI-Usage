@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > Token usage has "Trim data": delete stored token history by time range, provider, project, model or PC. A live count shows what the selection holds and about how much disk space deleting it frees, the question to confirm appears over the form so the selection stays in view, a backup file is saved first (on by default; nothing is deleted if it fails), and "Also stop recording it from now on" keeps new data of the selection out. Every deletion is listed below with "Revoke" (removes only the rule) and the newest one can be undone.
 
 ### Changed
+- The two kinds of history have fixed names everywhere: "Quota history" for the percentages behind the tile charts and "Token history" for the token statistics. The retention setting is now called "Keep quota history" and says the token statistics are not affected.
 - Settings can no longer be exported and imported as a file. Restoring a backup now offers "Only take over the settings": it applies just the settings of the backup and leaves the history and the token index as they are, without a restart.
 - Buttons and menu entries no longer end in "…" (for example "Export" instead of "Export…"); a click simply opens what the label names.
 - Windows 11 (22H2 or later) is now required. The installer checks the Windows version before installing.

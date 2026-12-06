@@ -135,9 +135,10 @@
   <data name="Crash.OpenLogFolder" xml:space="preserve"><value>Abrir pasta de logs</value></data>
   <data name="Crash.Close" xml:space="preserve"><value>Fechar</value></data>
   <data name="Settings.Title" xml:space="preserve"><value>Configurações</value></data>
-  <data name="Settings.Retention" xml:space="preserve"><value>Manter histórico por {0}</value></data>
-  <data name="Settings.RetentionLabel" xml:space="preserve"><value>Retenção do histórico</value></data>
-  <data name="Settings.HistorySize" xml:space="preserve"><value>Tamanho do histórico em disco: {0}</value></data>
+  <data name="Settings.Retention" xml:space="preserve"><value>Manter histórico de cota por {0}</value></data>
+  <data name="Settings.Retention.TokenHint" xml:space="preserve"><value>As estatísticas de tokens não são afetadas.</value></data>
+  <data name="Settings.RetentionLabel" xml:space="preserve"><value>Manter histórico de cota</value></data>
+  <data name="Settings.HistorySize" xml:space="preserve"><value>Histórico de cota em disco: {0}</value></data>
   <data name="Slider.Decrease" xml:space="preserve"><value>Diminuir o valor</value></data>
   <data name="Slider.Increase" xml:space="preserve"><value>Aumentar o valor</value></data>
   <data name="Tile.Menu.OpenUsagePage" xml:space="preserve"><value>Abrir página de uso</value></data>
@@ -176,7 +177,7 @@
   <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>Série temporal (dia, hora, dia da semana)</value></data>
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sessões</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Registros individuais</value></data>
-  <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>Histórico de cotas</value></data>
+  <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>Histórico de cota</value></data>
   <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>Os filtros de modelo e projeto não se aplicam ao histórico de cotas. Provedores sem números de tokens só entram quando todos os provedores estão selecionados.</value></data>
   <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>O período e os provedores começam como definidos nesta janela. Os filtros de modelo e projeto dela também valem.</value></data>
   <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Período</value></data>
@@ -308,7 +309,7 @@
   <data name="Action.Ok" xml:space="preserve"><value>OK</value></data>
   <data name="Settings.AccountRemoved" xml:space="preserve"><value>A conta foi removida.</value></data>
   <data name="Settings.RemoveAccount.Confirm" xml:space="preserve"><value>Remover esta conta do AI-Usage? O login dela no AI-Usage é apagado. A conta no provedor não é alterada.</value></data>
-  <data name="Settings.RemoveAccount.AlsoHistory" xml:space="preserve"><value>Apagar também o histórico registrado</value></data>
+  <data name="Settings.RemoveAccount.AlsoHistory" xml:space="preserve"><value>Apagar também o histórico de cota registrado</value></data>
   <data name="Settings.RemoveAccount.HistoryFailed" xml:space="preserve"><value>A conta foi removida, mas não foi possível apagar o histórico registrado.</value></data>
   <data name="Settings.RemoveAccount.Failed" xml:space="preserve"><value>A conta não foi removida: não foi possível apagar os arquivos de login. Tente novamente em instantes.</value></data>
   <data name="Settings.TileDensity" xml:space="preserve"><value>Densidade dos blocos</value></data>
@@ -364,15 +365,15 @@
   <data name="Tip.Settings.Threshold.Agent" xml:space="preserve"><value>A conta à qual este limite se aplica.</value></data>
   <data name="Tip.Settings.Threshold.Window" xml:space="preserve"><value>A janela de uso à qual este limite se aplica.</value></data>
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Um nome seu para esta conta, exibido ao lado do nome do provedor no bloco.</value></data>
-  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Salva suas configurações, o histórico e o índice de tokens em um arquivo zip.</value></data>
-  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Substitui suas configurações, o histórico e o índice de tokens pelos de um backup. Aplicado na próxima inicialização.</value></data>
+  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Salva suas configurações, o histórico de cota e o histórico de tokens em um arquivo zip.</value></data>
+  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Substitui suas configurações, o histórico de cota e o histórico de tokens pelos de um backup. Aplicado na próxima inicialização.</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>Restaura todas as configurações para os valores padrão. Pergunta antes.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini linha {0}: {1} ignorado, o valor anterior permanece.</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Não foi possível gravar o arquivo. Escolha outra pasta.</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>Não foi possível remover as entradas deste PC das estatísticas.</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>Redefinir configurações</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Redefinir</value></data>
-  <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Apagar também o histórico registrado</value></data>
+  <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Apagar também o histórico de cota registrado</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Configurações aplicadas. A posição e o tamanho da janela foram mantidos.</value></data>
   <data name="Settings.ImportRefused" xml:space="preserve"><value>Este backup não contém configurações utilizáveis.</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>Pasta de dados</value></data>
@@ -511,7 +512,7 @@
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Escolhe o uso de quem o ícone na área de notificação da barra de tarefas mostra. Em Automático, mostra o maior uso entre todos os blocos.</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Escolhe quais contas têm uma linha na janela que abre pelo ícone da área de notificação.</value></data>
   <data name="Tip.Settings.TrayWindow" xml:space="preserve"><value>Escolhe qual janela de tempo o ícone mostra, por exemplo 5 horas ou 7 dias. Em Automática, mostra o valor mais alto.</value></data>
-  <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Onde ficam guardados suas configurações, seu histórico e o índice de tokens.</value></data>
+  <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Onde ficam guardados suas configurações, o histórico de cota e o histórico de tokens.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Abre a página de login deste provedor em uma janela própria. A sessão fica neste PC.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Apaga deste PC a sessão de navegador salva deste provedor.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Mostra ou oculta o bloco deste provedor na janela principal. Os dados dele continuam sendo coletados nos dois casos.</value></data>
@@ -687,7 +688,7 @@
   <data name="Backup.Restored" xml:space="preserve"><value>Backup restaurado. Os dados anteriores estão em {0}.</value></data>
   <data name="Backup.RestoreFailed" xml:space="preserve"><value>Não foi possível restaurar o backup. Seus dados não foram alterados.</value></data>
   <data name="Settings.Machine.Unknown" xml:space="preserve"><value>PC desconhecido</value></data>
-  <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>Restaurar substitui todas as configurações, o histórico e o índice de tokens atuais pelos do backup. Tudo o que for mais novo que o backup é guardado à parte na pasta {0} e deixa de ser exibido.</value></data>
+  <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>Restaurar substitui todas as configurações atuais, o histórico de cota e o histórico de tokens pelos do backup. Tudo o que for mais novo que o backup é guardado à parte na pasta {0} e deixa de ser exibido.</value></data>
   <data name="Settings.Backup.RestoreButton" xml:space="preserve"><value>Restaurar</value></data>
   <data name="Settings.Backup.SettingsOnly" xml:space="preserve"><value>Aplicar somente as configurações</value></data>
   <data name="Settings.Backup.Saved" xml:space="preserve"><value>Backup salvo.</value></data>
@@ -695,7 +696,7 @@
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>Não foi possível preparar a restauração. Seus dados atuais não foram alterados.</value></data>
   <data name="Settings.RestoreRestartFailed" xml:space="preserve"><value>O AI-Usage não conseguiu reiniciar, então nada foi restaurado. Seus dados atuais não foram alterados.</value></data>
   <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Importar o backup de outro PC</value></data>
-  <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Lê o histórico de tokens do backup de outro PC e o combina com o histórico daqui. Os dados deste PC não são alterados; importar o mesmo PC de novo substitui a cópia anterior dele.</value></data>
+  <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Lê o histórico de tokens do backup de outro PC e o combina com o histórico de tokens daqui. Os dados deste PC não são alterados; importar o mesmo PC de novo substitui a cópia anterior dele.</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>Este backup vem deste PC.</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Importa uma única vez para as estatísticas os arquivos de sessão do Claude Code de uma pasta, como uma cópia antiga. Sessões já contabilizadas não são contadas novamente.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{0} dias de histórico de tokens importados de {1}.</value></data>
@@ -706,7 +707,7 @@
   <data name="Settings.SharedFolder.Choose" xml:space="preserve"><value>Escolher pasta</value></data>
   <data name="Settings.SharedFolder.Off" xml:space="preserve"><value>Desativado</value></data>
   <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Parar de compartilhar</value></data>
-  <data name="Stats.ImportedFrom" xml:space="preserve"><value>Inclui histórico de: {0}</value></data>
+  <data name="Stats.ImportedFrom" xml:space="preserve"><value>Inclui histórico de tokens de: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} pede menos solicitações</value></data>
   <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Solicitações demais no momento (HTTP {1}). A próxima tentativa espera um pouco mais.</value></data>
   <data name="Update.Downloading" xml:space="preserve"><value>Baixando a atualização…</value></data>
@@ -715,7 +716,7 @@
   <data name="Settings.QuietHours.Until" xml:space="preserve"><value>Sem avisos até as</value></data>
   <data name="Settings.DataFolder.Unreachable" xml:space="preserve"><value>A pasta que você escolheu, {0}, não está disponível no momento, então esta sessão usa a pasta padrão.</value></data>
   <data name="Settings.DataFolder.Risky.Title" xml:space="preserve"><value>Usar esta pasta?</value></data>
-  <data name="Settings.DataFolder.Risky.Body" xml:space="preserve"><value>Esta pasta está em uma unidade de rede, uma unidade removível ou uma pasta sincronizada na nuvem. O índice de tokens pode ser danificado ali se a conexão cair ou uma sincronização rodar durante a gravação, e ele é a única cópia do seu uso passado. Usar mesmo assim?</value></data>
+  <data name="Settings.DataFolder.Risky.Body" xml:space="preserve"><value>Esta pasta está em uma unidade de rede, uma unidade removível ou uma pasta sincronizada na nuvem. O histórico de tokens pode ser danificado ali se a conexão cair ou uma sincronização rodar durante a gravação, e ele é a única cópia do seu uso passado. Usar mesmo assim?</value></data>
   <data name="Settings.DataFolder.Risky.UseAnyway" xml:space="preserve"><value>Usar mesmo assim</value></data>
   <data name="Settings.DataFolder.Replace.Body" xml:space="preserve"><value>Esta pasta contém uma cópia mais antiga dos seus dados do AI-Usage. Substituí-la pelos dados atuais?</value></data>
   <data name="Settings.DataFolder.Replace.Button" xml:space="preserve"><value>Substituir</value></data>
@@ -730,12 +731,12 @@
   <data name="Toast.MuteToday" xml:space="preserve"><value>Não mais hoje</value></data>
   <data name="Tray.Note.SignIn" xml:space="preserve"><value>Login necessário</value></data>
   <data name="Tray.Note.AsOf" xml:space="preserve"><value>(de {0})</value></data>
-  <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Fazer backup semanal do índice de tokens</value></data>
+  <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Fazer backup semanal do histórico de tokens</value></data>
   <data name="Tip.Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Mantém três cópias na pasta stats-backups. Um índice danificado é restaurado a partir delas.</value></data>
   <data name="Stats.Indexing.Progress" xml:space="preserve"><value>Lendo arquivos de log de sessão: {0} de {1}</value></data>
-  <data name="Settings.Backup.Preview" xml:space="preserve"><value>Backup de {0}. Histórico de {1} a {2} para {3} contas.</value></data>
-  <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>Backup de {0}. Histórico de {1} a {2} para {3} conta.</value></data>
-  <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>Backup de {0}. Sem histórico.</value></data>
+  <data name="Settings.Backup.Preview" xml:space="preserve"><value>Backup de {0}. Histórico de cota de {1} a {2} para {3} contas.</value></data>
+  <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>Backup de {0}. Histórico de cota de {1} a {2} para {3} conta.</value></data>
+  <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>Backup de {0}. Sem histórico de cota.</value></data>
   <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>O provedor mudou algo; os valores podem estar incompletos.</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>Abrir log</value></data>
   <data name="Tile.ApiCredit.Label" xml:space="preserve"><value>Créditos de API</value></data>
@@ -794,7 +795,7 @@
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Dimensiona o widget inteiro, texto e blocos por igual.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Empilha os blocos um abaixo do outro ou os coloca lado a lado.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Personalizada mantém a ordem que você definiu. Por uso coloca no topo o bloco mais próximo do limite.</value></data>
-  <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Quanto histórico o gráfico da janela principal mostra.</value></data>
+  <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Quanto histórico de cota o gráfico da janela principal mostra.</value></data>
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Desenha o uso da semana passada como uma linha fina no gráfico, para comparar.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Mostra o gráfico de uso deste provedor na janela principal.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Mostra o widget como janela normal, sempre no topo ou como sobreposição: levemente transparente, acima de tudo e deixando os cliques do mouse passarem para a janela de trás.</value></data>
@@ -821,7 +822,7 @@
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Procura uma versão mais nova uma vez por dia e avisa quando houver uma. Uma atualização assinada se instala sozinha logo depois que você desbloqueia a tela.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Uma combinação de teclas que mostra ou oculta a janela a partir de qualquer app. Clique na caixa abaixo e pressione as teclas.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Idioma do app. Sistema segue o idioma de exibição do Windows.</value></data>
-  <data name="Tip.Settings.Retention" xml:space="preserve"><value>Por quanto tempo o histórico de uso é mantido. Entradas mais antigas são excluídas.</value></data>
+  <data name="Tip.Settings.Retention" xml:space="preserve"><value>Por quanto tempo o histórico de cota por trás dos gráficos dos blocos é mantido. Entradas mais antigas são excluídas. O histórico de tokens das estatísticas nunca é excluído automaticamente.</value></data>
   <data name="Settings.Trim.Button" xml:space="preserve"><value>Excluir dados</value></data>
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Exclui o uso de tokens armazenado de um período, provedor, projeto, modelo ou PC. Antes, o índice é copiado, e a última exclusão pode ser desfeita aqui.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Revogar</value></data>

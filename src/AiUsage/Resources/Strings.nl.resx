@@ -135,9 +135,10 @@
   <data name="Crash.OpenLogFolder" xml:space="preserve"><value>Logmap openen</value></data>
   <data name="Crash.Close" xml:space="preserve"><value>Sluiten</value></data>
   <data name="Settings.Title" xml:space="preserve"><value>Instellingen</value></data>
-  <data name="Settings.Retention" xml:space="preserve"><value>Geschiedenis {0} bewaren</value></data>
-  <data name="Settings.RetentionLabel" xml:space="preserve"><value>Bewaartermijn geschiedenis</value></data>
-  <data name="Settings.HistorySize" xml:space="preserve"><value>Grootte geschiedenis op schijf: {0}</value></data>
+  <data name="Settings.Retention" xml:space="preserve"><value>Quotageschiedenis {0} bewaren</value></data>
+  <data name="Settings.Retention.TokenHint" xml:space="preserve"><value>De tokenstatistieken blijven ongewijzigd.</value></data>
+  <data name="Settings.RetentionLabel" xml:space="preserve"><value>Quotageschiedenis bewaren</value></data>
+  <data name="Settings.HistorySize" xml:space="preserve"><value>Quotageschiedenis op schijf: {0}</value></data>
   <data name="Slider.Decrease" xml:space="preserve"><value>Waarde verlagen</value></data>
   <data name="Slider.Increase" xml:space="preserve"><value>Waarde verhogen</value></data>
   <data name="Tile.Menu.OpenUsagePage" xml:space="preserve"><value>Verbruikspagina openen</value></data>
@@ -308,7 +309,7 @@
   <data name="Action.Ok" xml:space="preserve"><value>OK</value></data>
   <data name="Settings.AccountRemoved" xml:space="preserve"><value>Het account is verwijderd.</value></data>
   <data name="Settings.RemoveAccount.Confirm" xml:space="preserve"><value>Dit account uit AI-Usage verwijderen? De aanmelding ervan in AI-Usage wordt gewist. Het account bij de aanbieder blijft ongemoeid.</value></data>
-  <data name="Settings.RemoveAccount.AlsoHistory" xml:space="preserve"><value>Ook de vastgelegde geschiedenis wissen</value></data>
+  <data name="Settings.RemoveAccount.AlsoHistory" xml:space="preserve"><value>Ook de vastgelegde quotageschiedenis wissen</value></data>
   <data name="Settings.RemoveAccount.HistoryFailed" xml:space="preserve"><value>Het account is verwijderd, maar de vastgelegde geschiedenis kon niet worden gewist.</value></data>
   <data name="Settings.RemoveAccount.Failed" xml:space="preserve"><value>Het account is niet verwijderd: de aanmeldbestanden konden niet worden gewist. Probeer het zo meteen opnieuw.</value></data>
   <data name="Settings.TileDensity" xml:space="preserve"><value>Tegeldichtheid</value></data>
@@ -364,15 +365,15 @@
   <data name="Tip.Settings.Threshold.Agent" xml:space="preserve"><value>Het account waarvoor deze drempel geldt.</value></data>
   <data name="Tip.Settings.Threshold.Window" xml:space="preserve"><value>Het gebruiksvenster waarvoor deze drempel geldt.</value></data>
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Een eigen naam voor dit account, naast de naam van de aanbieder op de tegel.</value></data>
-  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Slaat je instellingen, geschiedenis en tokenindex op in één zipbestand.</value></data>
-  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Vervangt je instellingen, geschiedenis en tokenindex door die uit een back-up. Geldt vanaf de volgende start.</value></data>
+  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Slaat je instellingen, quotageschiedenis en tokengeschiedenis op in één zipbestand.</value></data>
+  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Vervangt je instellingen, quotageschiedenis en tokengeschiedenis door die uit een back-up. Geldt vanaf de volgende start.</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>Zet alle instellingen terug naar hun standaardwaarde. Vraagt eerst om bevestiging.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini regel {0}: {1} genegeerd, de oude waarde blijft.</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Het bestand kon niet worden geschreven. Kies een andere map.</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>De items van deze pc konden niet uit de statistieken worden verwijderd.</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>Instellingen resetten</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Resetten</value></data>
-  <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Ook de vastgelegde geschiedenis wissen</value></data>
+  <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Ook de vastgelegde quotageschiedenis wissen</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Instellingen toegepast. Vensterpositie en -grootte zijn behouden.</value></data>
   <data name="Settings.ImportRefused" xml:space="preserve"><value>Deze back-up bevat geen bruikbare instellingen.</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>Gegevensmap</value></data>
@@ -511,7 +512,7 @@
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Kiest van wie het verbruik het pictogram in het systeemvak toont. Bij Automatisch toont het het hoogste verbruik van alle tegels.</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Kiest welke accounts een regel krijgen in het venster dat vanuit het systeemvakpictogram opent.</value></data>
   <data name="Tip.Settings.TrayWindow" xml:space="preserve"><value>Kiest welk tijdvenster het pictogram toont, bijvoorbeeld 5 uur of 7 dagen. Bij Automatisch toont het de hoogste waarde.</value></data>
-  <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Waar je instellingen, je geschiedenis en de tokenindex worden opgeslagen.</value></data>
+  <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Waar je instellingen, de quotageschiedenis en de tokengeschiedenis worden opgeslagen.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Opent de aanmeldpagina van deze aanbieder in een eigen venster. De sessie blijft op deze pc.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Wist de opgeslagen browsersessie van deze aanbieder van deze pc.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Toont of verbergt de tegel van deze aanbieder in het hoofdvenster. De gegevens worden in beide gevallen verzameld.</value></data>
@@ -687,7 +688,7 @@
   <data name="Backup.Restored" xml:space="preserve"><value>Back-up teruggezet. De vorige gegevens staan in {0}.</value></data>
   <data name="Backup.RestoreFailed" xml:space="preserve"><value>De back-up kon niet worden teruggezet. Je gegevens zijn ongewijzigd.</value></data>
   <data name="Settings.Machine.Unknown" xml:space="preserve"><value>Onbekende pc</value></data>
-  <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>Terugzetten vervangt alle huidige instellingen, geschiedenis en de tokenindex door de back-up. Alles wat nieuwer is dan de back-up wordt apart gezet in de map {0} en niet meer getoond.</value></data>
+  <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>Terugzetten vervangt alle huidige instellingen, de quotageschiedenis en de tokengeschiedenis door de back-up. Alles wat nieuwer is dan de back-up wordt apart gezet in de map {0} en niet meer getoond.</value></data>
   <data name="Settings.Backup.RestoreButton" xml:space="preserve"><value>Terugzetten</value></data>
   <data name="Settings.Backup.SettingsOnly" xml:space="preserve"><value>Alleen de instellingen overnemen</value></data>
   <data name="Settings.Backup.Saved" xml:space="preserve"><value>Back-up opgeslagen.</value></data>
@@ -695,7 +696,7 @@
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>Het herstel kon niet worden voorbereid. Je huidige gegevens zijn ongewijzigd.</value></data>
   <data name="Settings.RestoreRestartFailed" xml:space="preserve"><value>AI-Usage kon niet opnieuw starten, dus er is niets hersteld. Je huidige gegevens zijn ongewijzigd.</value></data>
   <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Back-up van een andere pc importeren</value></data>
-  <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Leest de tokengeschiedenis uit de back-up van een andere pc en voegt die samen met de geschiedenis hier. De eigen gegevens van deze pc blijven ongemoeid; dezelfde pc opnieuw importeren vervangt zijn eerdere kopie.</value></data>
+  <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Leest de tokengeschiedenis uit de back-up van een andere pc en voegt die samen met de tokengeschiedenis hier. De eigen gegevens van deze pc blijven ongemoeid; dezelfde pc opnieuw importeren vervangt zijn eerdere kopie.</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>Deze back-up komt van deze pc.</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Leest de sessiebestanden van Claude Code uit een map eenmalig in de statistieken in, bijvoorbeeld een oude kopie. Sessies die al zijn geteld, worden niet dubbel geteld.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{0} dagen tokengeschiedenis van {1} geïmporteerd.</value></data>
@@ -706,7 +707,7 @@
   <data name="Settings.SharedFolder.Choose" xml:space="preserve"><value>Map kiezen</value></data>
   <data name="Settings.SharedFolder.Off" xml:space="preserve"><value>Uit</value></data>
   <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Stoppen met delen</value></data>
-  <data name="Stats.ImportedFrom" xml:space="preserve"><value>Bevat geschiedenis van: {0}</value></data>
+  <data name="Stats.ImportedFrom" xml:space="preserve"><value>Bevat tokengeschiedenis van: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} vraagt om minder aanvragen</value></data>
   <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Op dit moment te veel aanvragen (HTTP {1}). De volgende poging wacht iets langer.</value></data>
   <data name="Update.Downloading" xml:space="preserve"><value>Update downloaden…</value></data>
@@ -715,7 +716,7 @@
   <data name="Settings.QuietHours.Until" xml:space="preserve"><value>Geen meldingen tot</value></data>
   <data name="Settings.DataFolder.Unreachable" xml:space="preserve"><value>Je gekozen map {0} is nu niet beschikbaar, dus deze sessie gebruikt de standaardmap.</value></data>
   <data name="Settings.DataFolder.Risky.Title" xml:space="preserve"><value>Deze map gebruiken?</value></data>
-  <data name="Settings.DataFolder.Risky.Body" xml:space="preserve"><value>Deze map staat op een netwerkschijf, een verwijderbare schijf of in een cloudsynchronisatiemap. De tokenindex kan daar beschadigd raken als de verbinding wegvalt of er een synchronisatie loopt terwijl hij wordt geschreven, en het is de enige kopie van je eerdere verbruik. Toch gebruiken?</value></data>
+  <data name="Settings.DataFolder.Risky.Body" xml:space="preserve"><value>Deze map staat op een netwerkschijf, een verwijderbare schijf of in een cloudsynchronisatiemap. De tokengeschiedenis kan daar beschadigd raken als de verbinding wegvalt of er een synchronisatie loopt terwijl die wordt geschreven, en het is de enige kopie van je eerdere verbruik. Toch gebruiken?</value></data>
   <data name="Settings.DataFolder.Risky.UseAnyway" xml:space="preserve"><value>Toch gebruiken</value></data>
   <data name="Settings.DataFolder.Replace.Body" xml:space="preserve"><value>Deze map bevat een oudere kopie van je AI-Usage-gegevens. Vervangen door de huidige gegevens?</value></data>
   <data name="Settings.DataFolder.Replace.Button" xml:space="preserve"><value>Vervangen</value></data>
@@ -730,12 +731,12 @@
   <data name="Toast.MuteToday" xml:space="preserve"><value>Vandaag niet meer</value></data>
   <data name="Tray.Note.SignIn" xml:space="preserve"><value>Inloggen nodig</value></data>
   <data name="Tray.Note.AsOf" xml:space="preserve"><value>(per {0})</value></data>
-  <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Tokenindex wekelijks back-uppen</value></data>
+  <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Tokengeschiedenis wekelijks back-uppen</value></data>
   <data name="Tip.Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Bewaart drie kopieën in de map stats-backups. Een beschadigde index wordt daaruit hersteld.</value></data>
   <data name="Stats.Indexing.Progress" xml:space="preserve"><value>Sessielogbestanden lezen: {0} van {1}</value></data>
-  <data name="Settings.Backup.Preview" xml:space="preserve"><value>Back-up van {0}. Geschiedenis van {1} tot {2} voor {3} accounts.</value></data>
-  <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>Back-up van {0}. Geschiedenis van {1} tot {2} voor {3} account.</value></data>
-  <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>Back-up van {0}. Geen geschiedenis.</value></data>
+  <data name="Settings.Backup.Preview" xml:space="preserve"><value>Back-up van {0}. Quotageschiedenis van {1} tot {2} voor {3} accounts.</value></data>
+  <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>Back-up van {0}. Quotageschiedenis van {1} tot {2} voor {3} account.</value></data>
+  <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>Back-up van {0}. Geen quotageschiedenis.</value></data>
   <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>De aanbieder heeft iets gewijzigd; waarden kunnen onvolledig zijn.</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>Log openen</value></data>
   <data name="Tile.ApiCredit.Label" xml:space="preserve"><value>API-tegoed</value></data>
@@ -794,7 +795,7 @@
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Schaalt de hele widget, tekst en tegels in dezelfde mate.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Stapelt de tegels onder elkaar of zet ze naast elkaar.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Aangepast behoudt de volgorde die je instelt. Op verbruik zet de tegel die het dichtst bij zijn limiet zit bovenaan.</value></data>
-  <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Hoeveel geschiedenis de grafiek in het hoofdvenster toont.</value></data>
+  <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Hoeveel quotageschiedenis de grafiek in het hoofdvenster toont.</value></data>
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Tekent het verbruik van vorige week als dunne lijn in de grafiek, ter vergelijking.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Toont de verbruiksgrafiek van deze aanbieder in het hoofdvenster.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Toont de widget als normaal venster, altijd bovenop of als overlay: licht doorzichtig, boven alles en met muisklikken die door naar het venster erachter gaan.</value></data>
@@ -821,7 +822,7 @@
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Zoekt één keer per dag naar een nieuwere versie en laat het je weten als er een is. Een ondertekende update installeert zichzelf direct nadat je het scherm ontgrendelt.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Een toetsencombinatie die het venster vanuit elke app toont of verbergt. Klik op het vak hieronder en druk op de toetsen.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Taal van de app. Systeem volgt de weergavetaal van Windows.</value></data>
-  <data name="Tip.Settings.Retention" xml:space="preserve"><value>Hoe lang de verbruiksgeschiedenis wordt bewaard. Oudere items worden verwijderd.</value></data>
+  <data name="Tip.Settings.Retention" xml:space="preserve"><value>Hoe lang de quotageschiedenis achter de tegelgrafieken wordt bewaard. Oudere items worden verwijderd. De tokengeschiedenis van de statistieken wordt nooit automatisch verwijderd.</value></data>
   <data name="Settings.Trim.Button" xml:space="preserve"><value>Gegevens verwijderen</value></data>
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Verwijdert opgeslagen tokengebruik voor een periode, aanbieder, project, model of pc. Eerst wordt de index gekopieerd, en de nieuwste verwijdering kun je hier ongedaan maken.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Intrekken</value></data>

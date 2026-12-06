@@ -132,9 +132,10 @@
   <data name="Crash.OpenLogFolder" xml:space="preserve"><value>ログフォルダーを開く</value></data>
   <data name="Crash.Close" xml:space="preserve"><value>閉じる</value></data>
   <data name="Settings.Title" xml:space="preserve"><value>設定</value></data>
-  <data name="Settings.Retention" xml:space="preserve"><value>履歴を{0}保持</value></data>
-  <data name="Settings.RetentionLabel" xml:space="preserve"><value>履歴の保持期間</value></data>
-  <data name="Settings.HistorySize" xml:space="preserve"><value>ディスク上の履歴サイズ: {0}</value></data>
+  <data name="Settings.Retention" xml:space="preserve"><value>使用枠の履歴を{0}保持</value></data>
+  <data name="Settings.Retention.TokenHint" xml:space="preserve"><value>トークン統計には影響しません。</value></data>
+  <data name="Settings.RetentionLabel" xml:space="preserve"><value>使用枠の履歴を保持</value></data>
+  <data name="Settings.HistorySize" xml:space="preserve"><value>ディスク上の使用枠の履歴: {0}</value></data>
   <data name="Slider.Decrease" xml:space="preserve"><value>値を下げる</value></data>
   <data name="Slider.Increase" xml:space="preserve"><value>値を上げる</value></data>
   <data name="Tile.Menu.OpenUsagePage" xml:space="preserve"><value>使用状況ページを開く</value></data>
@@ -171,7 +172,7 @@
   <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>時系列（日・時間・曜日）</value></data>
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>セッション</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>個別の記録</value></data>
-  <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>利用枠の履歴</value></data>
+  <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>使用枠の履歴</value></data>
   <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>モデルとプロジェクトのフィルターは利用枠の履歴には適用されません。トークン数のないプロバイダーは、すべてのプロバイダーを選んだときだけ含まれます。</value></data>
   <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>期間とプロバイダーはこのウィンドウの設定から始まります。モデルとプロジェクトのフィルターも適用されます。</value></data>
   <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>期間</value></data>
@@ -302,7 +303,7 @@
   <data name="Action.Ok" xml:space="preserve"><value>OK</value></data>
   <data name="Settings.AccountRemoved" xml:space="preserve"><value>アカウントを削除しました。</value></data>
   <data name="Settings.RemoveAccount.Confirm" xml:space="preserve"><value>このアカウントをAI-Usageから削除しますか?AI-Usage内のサインインは削除されます。プロバイダー側のアカウントには影響しません。</value></data>
-  <data name="Settings.RemoveAccount.AlsoHistory" xml:space="preserve"><value>記録された履歴も削除する</value></data>
+  <data name="Settings.RemoveAccount.AlsoHistory" xml:space="preserve"><value>記録された使用枠の履歴も削除する</value></data>
   <data name="Settings.RemoveAccount.HistoryFailed" xml:space="preserve"><value>アカウントは削除しましたが、記録された履歴を削除できませんでした。</value></data>
   <data name="Settings.RemoveAccount.Failed" xml:space="preserve"><value>アカウントを削除できませんでした。サインインファイルを削除できません。しばらくしてからもう一度お試しください。</value></data>
   <data name="Settings.TileDensity" xml:space="preserve"><value>タイルの密度</value></data>
@@ -358,15 +359,15 @@
   <data name="Tip.Settings.Threshold.Agent" xml:space="preserve"><value>このしきい値を適用するアカウント。</value></data>
   <data name="Tip.Settings.Threshold.Window" xml:space="preserve"><value>このしきい値を適用する使用量の期間。</value></data>
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>このアカウントの独自の名前。タイルのプロバイダー名の横に表示されます。</value></data>
-  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>設定、履歴、トークンインデックスを 1 つの zip ファイルに保存します。</value></data>
-  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>設定、履歴、トークンインデックスをバックアップの内容で置き換えます。次回の起動時に適用されます。</value></data>
+  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>設定、使用枠の履歴、トークン履歴を 1 つの zip ファイルに保存します。</value></data>
+  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>設定、使用枠の履歴、トークン履歴をバックアップの内容で置き換えます。次回の起動時に適用されます。</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>すべての設定を既定値に戻します。実行前に確認します。</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini の {0} 行目: {1} は無視され、以前の値のままです。</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>ファイルを書き込めませんでした。別のフォルダーを選んでください。</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>このPCのデータを統計から削除できませんでした。</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>設定をリセット</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>リセット</value></data>
-  <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>記録された履歴も削除する</value></data>
+  <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>記録された使用枠の履歴も削除する</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>設定を適用しました。ウィンドウの位置とサイズは維持されます。</value></data>
   <data name="Settings.ImportRefused" xml:space="preserve"><value>このバックアップには使用できる設定が含まれていません。</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>データフォルダー</value></data>
@@ -498,7 +499,7 @@
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>タスクバーの通知領域のアイコンに、どのプロバイダーの使用量を表示するかを選びます。「自動」では、全タイルのうち最も高い使用量を表示します。</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>トレイアイコンから開くウィンドウに、どのアカウントの行を表示するかを選びます。</value></data>
   <data name="Tip.Settings.TrayWindow" xml:space="preserve"><value>アイコンに表示する時間枠(例: 5時間や7日間)を選びます。「自動」では、最も高い値を表示します。</value></data>
-  <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>設定、履歴、トークンインデックスの保存先です。</value></data>
+  <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>設定、使用枠の履歴、トークン履歴の保存先です。</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>このプロバイダーのサインインページを専用のウィンドウで開きます。セッションはこのPCにだけ保存されます。</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>このプロバイダーの保存済みブラウザーセッションをこのPCから削除します。</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>メインウィンドウでこのプロバイダーのタイルを表示または非表示にします。どちらの場合もデータは収集され続けます。</value></data>
@@ -668,7 +669,7 @@
   <data name="Backup.Restored" xml:space="preserve"><value>バックアップを復元しました。以前のデータは {0} にあります。</value></data>
   <data name="Backup.RestoreFailed" xml:space="preserve"><value>バックアップを復元できませんでした。データは変更されていません。</value></data>
   <data name="Settings.Machine.Unknown" xml:space="preserve"><value>不明なPC</value></data>
-  <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>復元すると、現在の設定、履歴、トークンインデックスがすべてバックアップの内容に置き換わります。バックアップより新しいデータはフォルダー {0} に退避され、表示されなくなります。</value></data>
+  <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>復元すると、現在の設定、使用枠の履歴、トークン履歴がすべてバックアップの内容に置き換わります。バックアップより新しいデータはフォルダー {0} に退避され、表示されなくなります。</value></data>
   <data name="Settings.Backup.RestoreButton" xml:space="preserve"><value>復元</value></data>
   <data name="Settings.Backup.SettingsOnly" xml:space="preserve"><value>設定のみを引き継ぐ</value></data>
   <data name="Settings.Backup.Saved" xml:space="preserve"><value>バックアップを保存しました。</value></data>
@@ -676,7 +677,7 @@
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>復元を準備できませんでした。現在のデータは変更されていません。</value></data>
   <data name="Settings.RestoreRestartFailed" xml:space="preserve"><value>AI-Usage を再起動できなかったため、何も復元されていません。現在のデータは変更されていません。</value></data>
   <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>別のPCのバックアップをインポート</value></data>
-  <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>別のPCのバックアップからトークン履歴を読み込み、ここの履歴と統合します。このPC自身のデータは変更されません。同じPCをもう一度インポートすると、以前のコピーが置き換わります。</value></data>
+  <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>別のPCのバックアップからトークン履歴を読み込み、ここのトークン履歴と統合します。このPC自身のデータは変更されません。同じPCをもう一度インポートすると、以前のコピーが置き換わります。</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>このバックアップはこのPCのものです。</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>フォルダー内の Claude Code のセッションファイルを一度だけ統計に読み込みます（例: 古いコピー）。すでに集計済みのセッションが二重に集計されることはありません。</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{1} から {0} 日分のトークン履歴をインポートしました。</value></data>
@@ -686,7 +687,7 @@
   <data name="Settings.SharedFolder.Choose" xml:space="preserve"><value>フォルダーを選択</value></data>
   <data name="Settings.SharedFolder.Off" xml:space="preserve"><value>オフ</value></data>
   <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>共有をやめる</value></data>
-  <data name="Stats.ImportedFrom" xml:space="preserve"><value>次の履歴を含む: {0}</value></data>
+  <data name="Stats.ImportedFrom" xml:space="preserve"><value>次のトークン履歴を含む: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0}がリクエストの抑制を求めています</value></data>
   <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>現在リクエストが多すぎます(HTTP {1})。次の試行まで少し長く待ちます。</value></data>
   <data name="Update.Downloading" xml:space="preserve"><value>アップデートをダウンロード中…</value></data>
@@ -695,7 +696,7 @@
   <data name="Settings.QuietHours.Until" xml:space="preserve"><value>通知しない終了時刻</value></data>
   <data name="Settings.DataFolder.Unreachable" xml:space="preserve"><value>選択したフォルダー {0} は現在使用できないため、今回のセッションでは既定のフォルダーを使用します。</value></data>
   <data name="Settings.DataFolder.Risky.Title" xml:space="preserve"><value>このフォルダーを使用しますか?</value></data>
-  <data name="Settings.DataFolder.Risky.Body" xml:space="preserve"><value>このフォルダーはネットワークドライブ、リムーバブルドライブ、またはクラウド同期フォルダー内にあります。書き込み中に接続が切れたり同期が実行されたりすると、トークンインデックスが破損するおそれがあり、これは過去の使用量の唯一のコピーです。それでも使用しますか?</value></data>
+  <data name="Settings.DataFolder.Risky.Body" xml:space="preserve"><value>このフォルダーはネットワークドライブ、リムーバブルドライブ、またはクラウド同期フォルダー内にあります。書き込み中に接続が切れたり同期が実行されたりすると、トークン履歴が破損するおそれがあり、これは過去の使用量の唯一のコピーです。それでも使用しますか?</value></data>
   <data name="Settings.DataFolder.Risky.UseAnyway" xml:space="preserve"><value>そのまま使用</value></data>
   <data name="Settings.DataFolder.Replace.Body" xml:space="preserve"><value>このフォルダーには、AI-Usageのデータの古いコピーがあります。現在のデータで置き換えますか?</value></data>
   <data name="Settings.DataFolder.Replace.Button" xml:space="preserve"><value>置き換える</value></data>
@@ -710,11 +711,11 @@
   <data name="Toast.MuteToday" xml:space="preserve"><value>今日は通知しない</value></data>
   <data name="Tray.Note.SignIn" xml:space="preserve"><value>サインインが必要</value></data>
   <data name="Tray.Note.AsOf" xml:space="preserve"><value>({0}時点)</value></data>
-  <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>トークンインデックスを毎週バックアップ</value></data>
+  <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>トークン履歴を毎週バックアップ</value></data>
   <data name="Tip.Settings.Backup.WeeklyCopy" xml:space="preserve"><value>stats-backups フォルダーに 3 つのコピーを保持します。破損したインデックスはそこから復元されます。</value></data>
   <data name="Stats.Indexing.Progress" xml:space="preserve"><value>セッションログを読み取り中: {1} ファイル中 {0}</value></data>
-  <data name="Settings.Backup.Preview" xml:space="preserve"><value>{0} のバックアップ。{3} 件のアカウントの {1} から {2} までの履歴。</value></data>
-  <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>{0} のバックアップ。履歴なし。</value></data>
+  <data name="Settings.Backup.Preview" xml:space="preserve"><value>{0} のバックアップ。{3} 件のアカウントの {1} から {2} までの使用枠の履歴。</value></data>
+  <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>{0} のバックアップ。使用枠の履歴なし。</value></data>
   <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>プロバイダー側で変更があり、値が不完全な可能性があります。</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>ログを開く</value></data>
   <data name="Tile.ApiCredit.Label" xml:space="preserve"><value>APIクレジット</value></data>
@@ -773,7 +774,7 @@
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>テキストもタイルも含め、ウィジェット全体の大きさを変えます。</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>タイルを縦に並べるか、横に並べます。</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>カスタムは設定した順序を保ちます。使用量順は上限に最も近いタイルを一番上にします。</value></data>
-  <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>メインウィンドウのグラフに表示する履歴の期間です。</value></data>
+  <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>メインウィンドウのグラフに表示する使用枠の履歴の期間です。</value></data>
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>先週の使用量を細い線でグラフに描き、比較できるようにします。</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>このプロバイダーの使用量グラフをメインウィンドウに表示します。</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>ウィジェットを通常のウィンドウ、常に手前、またはオーバーレイとして表示します。オーバーレイは少し透過し、すべての手前に表示され、マウスのクリックは背後のウィンドウに届きます。</value></data>
@@ -800,7 +801,7 @@
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>1日に1回新しいバージョンを確認し、あれば知らせます。署名済みの更新は、画面のロックを解除した直後に自動でインストールされます。</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>どのアプリからでもウィンドウを表示または非表示にするキーの組み合わせです。下のボックスをクリックしてキーを押してください。</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>アプリの言語です。システムはWindowsの表示言語に従います。</value></data>
-  <data name="Tip.Settings.Retention" xml:space="preserve"><value>使用量の履歴を保持する期間です。それより古い項目は削除されます。</value></data>
+  <data name="Tip.Settings.Retention" xml:space="preserve"><value>タイルのグラフの元になる使用枠の履歴を保持する期間です。それより古い項目は削除されます。統計のトークン履歴が自動で削除されることはありません。</value></data>
   <data name="Settings.Trim.Button" xml:space="preserve"><value>データを削除</value></data>
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>期間、プロバイダー、プロジェクト、モデル、PCを指定して、保存済みのトークン使用量を削除します。先にインデックスをコピーし、直近の削除はここで元に戻せます。</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>解除</value></data>

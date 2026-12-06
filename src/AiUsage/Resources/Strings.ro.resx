@@ -138,9 +138,10 @@
   <data name="Crash.OpenLogFolder" xml:space="preserve"><value>Deschide folderul de jurnale</value></data>
   <data name="Crash.Close" xml:space="preserve"><value>Închide</value></data>
   <data name="Settings.Title" xml:space="preserve"><value>Setări</value></data>
-  <data name="Settings.Retention" xml:space="preserve"><value>Păstrează istoricul {0}</value></data>
-  <data name="Settings.RetentionLabel" xml:space="preserve"><value>Păstrarea istoricului</value></data>
-  <data name="Settings.HistorySize" xml:space="preserve"><value>Dimensiunea istoricului pe disc: {0}</value></data>
+  <data name="Settings.Retention" xml:space="preserve"><value>Păstrează istoricul de cotă {0}</value></data>
+  <data name="Settings.Retention.TokenHint" xml:space="preserve"><value>Statisticile de tokeni nu sunt afectate.</value></data>
+  <data name="Settings.RetentionLabel" xml:space="preserve"><value>Păstrează istoricul de cotă</value></data>
+  <data name="Settings.HistorySize" xml:space="preserve"><value>Istoricul de cotă pe disc: {0}</value></data>
   <data name="Slider.Decrease" xml:space="preserve"><value>Scade valoarea</value></data>
   <data name="Slider.Increase" xml:space="preserve"><value>Crește valoarea</value></data>
   <data name="Tile.Menu.OpenUsagePage" xml:space="preserve"><value>Deschide pagina de consum</value></data>
@@ -181,7 +182,7 @@
   <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>Evoluție în timp (zi, oră, zi a săptămânii)</value></data>
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sesiuni</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Înregistrări individuale</value></data>
-  <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>Istoricul cotelor</value></data>
+  <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>Istoric de cotă</value></data>
   <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>Filtrele de model și de proiect nu se aplică istoricului cotelor. Furnizorii fără cifre de tokeni sunt incluși doar când sunt selectați toți furnizorii.</value></data>
   <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Intervalul și furnizorii pornesc de la setările acestei ferestre. Se aplică și filtrele ei de model și proiect.</value></data>
   <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Interval</value></data>
@@ -314,7 +315,7 @@
   <data name="Action.Ok" xml:space="preserve"><value>OK</value></data>
   <data name="Settings.AccountRemoved" xml:space="preserve"><value>Contul a fost eliminat.</value></data>
   <data name="Settings.RemoveAccount.Confirm" xml:space="preserve"><value>Elimini acest cont din AI-Usage? Conectarea lui din AI-Usage se șterge. Contul de la furnizor rămâne neatins.</value></data>
-  <data name="Settings.RemoveAccount.AlsoHistory" xml:space="preserve"><value>Șterge și istoricul înregistrat</value></data>
+  <data name="Settings.RemoveAccount.AlsoHistory" xml:space="preserve"><value>Șterge și istoricul de cotă înregistrat</value></data>
   <data name="Settings.RemoveAccount.HistoryFailed" xml:space="preserve"><value>Contul a fost eliminat, dar istoricul înregistrat nu a putut fi șters.</value></data>
   <data name="Settings.RemoveAccount.Failed" xml:space="preserve"><value>Contul nu a fost eliminat: fișierele lui de conectare nu au putut fi șterse. Încearcă din nou peste puțin timp.</value></data>
   <data name="Settings.TileDensity" xml:space="preserve"><value>Densitatea cardurilor</value></data>
@@ -370,15 +371,15 @@
   <data name="Tip.Settings.Threshold.Agent" xml:space="preserve"><value>Contul pentru care se aplică acest prag.</value></data>
   <data name="Tip.Settings.Threshold.Window" xml:space="preserve"><value>Fereastra de utilizare pentru care se aplică acest prag.</value></data>
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Un nume propriu pentru acest cont, afișat lângă numele furnizorului pe dala sa.</value></data>
-  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Salvează setările, istoricul și indexul de tokeni într-un singur fișier zip.</value></data>
-  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Înlocuiește setările, istoricul și indexul de tokeni cu cele dintr-o copie de rezervă. Se aplică la următoarea pornire.</value></data>
+  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Salvează setările, istoricul de cotă și istoricul de tokeni într-un singur fișier zip.</value></data>
+  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Înlocuiește setările, istoricul de cotă și istoricul de tokeni cu cele dintr-o copie de rezervă. Se aplică la următoarea pornire.</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>Readuce toate setările la valorile implicite. Cere mai întâi confirmarea.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini rândul {0}: {1} ignorat, rămâne valoarea veche.</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Fișierul nu a putut fi scris. Alege alt folder.</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>Intrările acestui PC nu au putut fi eliminate din statistici.</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>Resetează setările</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Resetează</value></data>
-  <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Șterge și istoricul înregistrat</value></data>
+  <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Șterge și istoricul de cotă înregistrat</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Setările au fost aplicate. Poziția și dimensiunea ferestrei au fost păstrate.</value></data>
   <data name="Settings.ImportRefused" xml:space="preserve"><value>Această copie de rezervă nu conține setări utilizabile.</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>Folder de date</value></data>
@@ -524,7 +525,7 @@
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Alege al cui consum îl arată pictograma din zona de notificare a barei de activități. La Automat, arată cel mai mare consum dintre toate cardurile.</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Alege ce conturi au un rând în fereastra care se deschide din pictograma din zona de notificare.</value></data>
   <data name="Tip.Settings.TrayWindow" xml:space="preserve"><value>Alege ce fereastră de timp arată pictograma, de exemplu 5 ore sau 7 zile. La Automat, arată cea mai mare valoare.</value></data>
-  <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Unde sunt stocate setările, istoricul și indexul de tokeni.</value></data>
+  <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Unde sunt stocate setările, istoricul de cotă și istoricul de tokeni.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Deschide pagina de conectare a acestui furnizor într-o fereastră separată. Sesiunea rămâne pe acest PC.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Șterge de pe acest PC sesiunea de browser salvată a acestui furnizor.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Arată sau ascunde cardul acestui furnizor în fereastra principală. Datele continuă să fie colectate în ambele cazuri.</value></data>
@@ -706,7 +707,7 @@
   <data name="Backup.Restored" xml:space="preserve"><value>Copia de rezervă a fost restaurată. Datele anterioare se află în {0}.</value></data>
   <data name="Backup.RestoreFailed" xml:space="preserve"><value>Copia de rezervă nu a putut fi restaurată. Datele tale sunt neschimbate.</value></data>
   <data name="Settings.Machine.Unknown" xml:space="preserve"><value>PC necunoscut</value></data>
-  <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>Restaurarea înlocuiește toate setările, istoricul și indexul de tokeni curente cu copia de rezervă. Tot ce este mai nou decât copia de rezervă este pus deoparte în folderul {0} și nu mai este afișat.</value></data>
+  <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>Restaurarea înlocuiește toate setările curente, istoricul de cotă și istoricul de tokeni cu copia de rezervă. Tot ce este mai nou decât copia de rezervă este pus deoparte în folderul {0} și nu mai este afișat.</value></data>
   <data name="Settings.Backup.RestoreButton" xml:space="preserve"><value>Restaurează</value></data>
   <data name="Settings.Backup.SettingsOnly" xml:space="preserve"><value>Preia doar setările</value></data>
   <data name="Settings.Backup.Saved" xml:space="preserve"><value>Copia de rezervă a fost salvată.</value></data>
@@ -714,7 +715,7 @@
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>Restaurarea nu a putut fi pregătită. Datele tale actuale nu au fost modificate.</value></data>
   <data name="Settings.RestoreRestartFailed" xml:space="preserve"><value>AI-Usage nu a putut reporni, așa că nu s-a restaurat nimic. Datele tale actuale nu au fost modificate.</value></data>
   <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Importă copia de rezervă a altui PC</value></data>
-  <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Citește istoricul de tokeni din copia de rezervă a altui PC și îl îmbină cu istoricul de aici. Datele proprii ale acestui PC rămân neatinse; importarea aceluiași PC din nou îi înlocuiește copia anterioară.</value></data>
+  <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Citește istoricul de tokeni din copia de rezervă a altui PC și îl îmbină cu istoricul de tokeni de aici. Datele proprii ale acestui PC rămân neatinse; importarea aceluiași PC din nou îi înlocuiește copia anterioară.</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>Această copie de rezervă provine de pe acest PC.</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Importă o singură dată în statistici fișierele de sesiune Claude Code dintr-un folder, de exemplu o copie veche. Sesiunile deja numărate nu sunt numărate de două ori.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>Au fost importate {0} de zile de istoric de tokeni de la {1}.</value></data>
@@ -726,7 +727,7 @@
   <data name="Settings.SharedFolder.Choose" xml:space="preserve"><value>Alege folderul</value></data>
   <data name="Settings.SharedFolder.Off" xml:space="preserve"><value>Dezactivat</value></data>
   <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Oprește partajarea</value></data>
-  <data name="Stats.ImportedFrom" xml:space="preserve"><value>Include istoric de la: {0}</value></data>
+  <data name="Stats.ImportedFrom" xml:space="preserve"><value>Include istoric de tokeni de la: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} cere mai puține solicitări</value></data>
   <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Prea multe cereri chiar acum (HTTP {1}). Următoarea încercare așteaptă puțin mai mult.</value></data>
   <data name="Update.Downloading" xml:space="preserve"><value>Se descarcă actualizarea…</value></data>
@@ -735,7 +736,7 @@
   <data name="Settings.QuietHours.Until" xml:space="preserve"><value>Fără notificări până la</value></data>
   <data name="Settings.DataFolder.Unreachable" xml:space="preserve"><value>Folderul ales de tine, {0}, nu este disponibil acum, așa că această sesiune folosește folderul implicit.</value></data>
   <data name="Settings.DataFolder.Risky.Title" xml:space="preserve"><value>Folosești acest folder?</value></data>
-  <data name="Settings.DataFolder.Risky.Body" xml:space="preserve"><value>Acest folder se află pe o unitate de rețea, pe o unitate amovibilă sau într-un folder sincronizat cu cloudul. Indexul de tokeni se poate deteriora acolo dacă se pierde conexiunea sau rulează o sincronizare în timp ce este scris, iar el este singura copie a consumului tău anterior. Îl folosești oricum?</value></data>
+  <data name="Settings.DataFolder.Risky.Body" xml:space="preserve"><value>Acest folder se află pe o unitate de rețea, pe o unitate amovibilă sau într-un folder sincronizat cu cloudul. Istoricul de tokeni se poate deteriora acolo dacă se pierde conexiunea sau rulează o sincronizare în timp ce este scris, iar el este singura copie a consumului tău anterior. Îl folosești oricum?</value></data>
   <data name="Settings.DataFolder.Risky.UseAnyway" xml:space="preserve"><value>Folosește oricum</value></data>
   <data name="Settings.DataFolder.Replace.Body" xml:space="preserve"><value>Acest folder conține o copie mai veche a datelor tale AI-Usage. O înlocuiești cu datele curente?</value></data>
   <data name="Settings.DataFolder.Replace.Button" xml:space="preserve"><value>Înlocuiește</value></data>
@@ -750,13 +751,13 @@
   <data name="Toast.MuteToday" xml:space="preserve"><value>Nu mai azi</value></data>
   <data name="Tray.Note.SignIn" xml:space="preserve"><value>Conectare necesară</value></data>
   <data name="Tray.Note.AsOf" xml:space="preserve"><value>(la {0})</value></data>
-  <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Copie săptămânală a indexului</value></data>
+  <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Copie săptămânală a istoricului de tokeni</value></data>
   <data name="Tip.Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Păstrează trei copii în folderul stats-backups. Un index deteriorat este restaurat din ele.</value></data>
   <data name="Stats.Indexing.Progress" xml:space="preserve"><value>Se citesc fișierele jurnal de sesiune: {0} din {1}</value></data>
-  <data name="Settings.Backup.Preview" xml:space="preserve"><value>Copie de rezervă din {0}. Istoric de la {1} până la {2} pentru {3} de conturi.</value></data>
+  <data name="Settings.Backup.Preview" xml:space="preserve"><value>Copie de rezervă din {0}. Istoric de cotă de la {1} până la {2} pentru {3} de conturi.</value></data>
   <data name="Settings.Backup.Preview.Few" xml:space="preserve"><value>Copie de rezervă din {0}. Istoric de la {1} până la {2} pentru {3} conturi.</value></data>
-  <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>Copie de rezervă din {0}. Istoric de la {1} până la {2} pentru {3} cont.</value></data>
-  <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>Copie de rezervă din {0}. Fără istoric.</value></data>
+  <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>Copie de rezervă din {0}. Istoric de cotă de la {1} până la {2} pentru {3} cont.</value></data>
+  <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>Copie de rezervă din {0}. Fără istoric de cotă.</value></data>
   <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>Furnizorul a schimbat ceva; valorile pot fi incomplete.</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>Deschide jurnalul</value></data>
   <data name="Tile.ApiCredit.Label" xml:space="preserve"><value>Credite API</value></data>
@@ -815,7 +816,7 @@
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Scalează tot widgetul, text și carduri deopotrivă.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Așază cardurile unul sub altul sau unul lângă altul.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Personalizat păstrează ordinea setată de tine. După consum pune sus cardul cel mai apropiat de limită.</value></data>
-  <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Cât istoric arată graficul din fereastra principală.</value></data>
+  <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Cât istoric de cotă arată graficul din fereastra principală.</value></data>
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Desenează consumul săptămânii trecute ca o linie subțire în grafic, pentru comparație.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Arată graficul de consum al acestui furnizor în fereastra principală.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Afișează widgetul ca fereastră obișnuită, mereu deasupra sau ca suprapunere: ușor transparentă, deasupra tuturor și lăsând clicurile de mouse să treacă spre fereastra din spate.</value></data>
@@ -842,7 +843,7 @@
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Caută o versiune mai nouă o dată pe zi și te anunță când există una. O actualizare semnată se instalează singură imediat după ce deblochezi ecranul.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>O combinație de taste care afișează sau ascunde fereastra din orice aplicație. Fă clic în caseta de mai jos și apasă tastele.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Limba aplicației. Sistem urmează limba de afișare din Windows.</value></data>
-  <data name="Tip.Settings.Retention" xml:space="preserve"><value>Cât timp este păstrat istoricul de consum. Intrările mai vechi sunt șterse.</value></data>
+  <data name="Tip.Settings.Retention" xml:space="preserve"><value>Cât timp este păstrat istoricul de cotă din spatele graficelor de pe carduri. Intrările mai vechi sunt șterse. Istoricul de tokeni din statistici nu este șters niciodată automat.</value></data>
   <data name="Settings.Trim.Button" xml:space="preserve"><value>Șterge date</value></data>
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Șterge consumul de tokeni stocat pentru o perioadă, un furnizor, un proiect, un model sau un PC. Mai întâi se copiază indexul, iar ultima ștergere poate fi anulată aici.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Revocă</value></data>

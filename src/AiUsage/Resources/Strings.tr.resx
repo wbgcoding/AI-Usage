@@ -132,9 +132,10 @@
   <data name="Crash.OpenLogFolder" xml:space="preserve"><value>Günlük klasörünü aç</value></data>
   <data name="Crash.Close" xml:space="preserve"><value>Kapat</value></data>
   <data name="Settings.Title" xml:space="preserve"><value>Ayarlar</value></data>
-  <data name="Settings.Retention" xml:space="preserve"><value>Geçmişi {0} sakla</value></data>
-  <data name="Settings.RetentionLabel" xml:space="preserve"><value>Geçmişi saklama</value></data>
-  <data name="Settings.HistorySize" xml:space="preserve"><value>Diskteki geçmiş boyutu: {0}</value></data>
+  <data name="Settings.Retention" xml:space="preserve"><value>Kota geçmişini {0} sakla</value></data>
+  <data name="Settings.Retention.TokenHint" xml:space="preserve"><value>Token istatistikleri etkilenmez.</value></data>
+  <data name="Settings.RetentionLabel" xml:space="preserve"><value>Kota geçmişini sakla</value></data>
+  <data name="Settings.HistorySize" xml:space="preserve"><value>Diskteki kota geçmişi: {0}</value></data>
   <data name="Slider.Decrease" xml:space="preserve"><value>Değeri azalt</value></data>
   <data name="Slider.Increase" xml:space="preserve"><value>Değeri artır</value></data>
   <data name="Tile.Menu.OpenUsagePage" xml:space="preserve"><value>Kullanım sayfasını aç</value></data>
@@ -302,7 +303,7 @@
   <data name="Action.Ok" xml:space="preserve"><value>Tamam</value></data>
   <data name="Settings.AccountRemoved" xml:space="preserve"><value>Hesap kaldırıldı.</value></data>
   <data name="Settings.RemoveAccount.Confirm" xml:space="preserve"><value>Bu hesap AI-Usage'dan kaldırılsın mı? AI-Usage içindeki oturumu silinir. Sağlayıcıdaki hesaba dokunulmaz.</value></data>
-  <data name="Settings.RemoveAccount.AlsoHistory" xml:space="preserve"><value>Kaydedilmiş geçmişini de sil</value></data>
+  <data name="Settings.RemoveAccount.AlsoHistory" xml:space="preserve"><value>Kaydedilmiş kota geçmişini de sil</value></data>
   <data name="Settings.RemoveAccount.HistoryFailed" xml:space="preserve"><value>Hesap kaldırıldı, ancak kaydedilmiş geçmişi silinemedi.</value></data>
   <data name="Settings.RemoveAccount.Failed" xml:space="preserve"><value>Hesap kaldırılmadı: oturum dosyaları silinemedi. Biraz sonra yeniden dene.</value></data>
   <data name="Settings.TileDensity" xml:space="preserve"><value>Kutucuk yoğunluğu</value></data>
@@ -358,15 +359,15 @@
   <data name="Tip.Settings.Threshold.Agent" xml:space="preserve"><value>Bu eşiğin uygulandığı hesap.</value></data>
   <data name="Tip.Settings.Threshold.Window" xml:space="preserve"><value>Bu eşiğin uygulandığı kullanım penceresi.</value></data>
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Bu hesap için kendi adınız; kutucuğunda sağlayıcı adının yanında görünür.</value></data>
-  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Ayarlarınızı, geçmişi ve token dizinini tek bir zip dosyasına kaydeder.</value></data>
-  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Ayarlarınızı, geçmişi ve token dizinini bir yedektekilerle değiştirir. Bir sonraki başlatmada uygulanır.</value></data>
+  <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Ayarlarınızı, kota geçmişini ve token geçmişini tek bir zip dosyasına kaydeder.</value></data>
+  <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Ayarlarınızı, kota geçmişini ve token geçmişini bir yedektekilerle değiştirir. Bir sonraki başlatmada uygulanır.</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>Tüm ayarları varsayılan değerlerine döndürür. Önce onay ister.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini satır {0}: {1} yok sayıldı, eski değer kalıyor.</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Dosya yazılamadı. Başka bir klasör seç.</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>Bu bilgisayarın kayıtları istatistiklerden kaldırılamadı.</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>Ayarları sıfırla</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Sıfırla</value></data>
-  <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Kaydedilmiş geçmişi de sil</value></data>
+  <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Kaydedilmiş kota geçmişini de sil</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Ayarlar uygulandı. Pencere konumu ve boyutu korundu.</value></data>
   <data name="Settings.ImportRefused" xml:space="preserve"><value>Bu yedek kullanılabilir ayar içermiyor.</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>Veri klasörü</value></data>
@@ -498,7 +499,7 @@
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Görev çubuğu bildirim alanındaki simgenin kimin kullanımını göstereceğini seçer. Otomatik seçiliyse tüm kutucukların en yüksek kullanımını gösterir.</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Bildirim alanı simgesinden açılan pencerede hangi hesapların bir satırı olacağını seçer.</value></data>
   <data name="Tip.Settings.TrayWindow" xml:space="preserve"><value>Simgenin hangi zaman penceresini göstereceğini seçer, örneğin 5 saat veya 7 gün. Otomatik seçiliyse en yüksek değeri gösterir.</value></data>
-  <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Ayarlarının, geçmişinin ve token dizininin saklandığı yer.</value></data>
+  <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Ayarlarının, kota geçmişinin ve token geçmişinin saklandığı yer.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Bu sağlayıcının oturum açma sayfasını kendi penceresinde açar. Oturum bu bilgisayarda kalır.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Bu sağlayıcının kayıtlı tarayıcı oturumunu bu bilgisayardan siler.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Bu sağlayıcının kutucuğunu ana pencerede gösterir veya gizler. Veriler her iki durumda da toplanmaya devam eder.</value></data>
@@ -668,7 +669,7 @@
   <data name="Backup.Restored" xml:space="preserve"><value>Yedek geri yüklendi. Önceki veriler {0} içinde.</value></data>
   <data name="Backup.RestoreFailed" xml:space="preserve"><value>Yedek geri yüklenemedi. Verilerin değişmedi.</value></data>
   <data name="Settings.Machine.Unknown" xml:space="preserve"><value>Bilinmeyen bilgisayar</value></data>
-  <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>Geri yükleme, tüm geçerli ayarları, geçmişi ve token dizinini yedekle değiştirir. Yedekten daha yeni olan her şey {0} klasörüne ayrılır ve artık gösterilmez.</value></data>
+  <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>Geri yükleme, tüm geçerli ayarları, kota geçmişini ve token geçmişini yedekle değiştirir. Yedekten daha yeni olan her şey {0} klasörüne ayrılır ve artık gösterilmez.</value></data>
   <data name="Settings.Backup.RestoreButton" xml:space="preserve"><value>Geri yükle</value></data>
   <data name="Settings.Backup.SettingsOnly" xml:space="preserve"><value>Yalnızca ayarları al</value></data>
   <data name="Settings.Backup.Saved" xml:space="preserve"><value>Yedek kaydedildi.</value></data>
@@ -676,7 +677,7 @@
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>Geri yükleme hazırlanamadı. Mevcut verilerin değişmedi.</value></data>
   <data name="Settings.RestoreRestartFailed" xml:space="preserve"><value>AI-Usage yeniden başlatılamadı, bu yüzden hiçbir şey geri yüklenmedi. Mevcut verilerin değişmedi.</value></data>
   <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Başka bir bilgisayarın yedeğini içe aktar</value></data>
-  <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Token geçmişini başka bir bilgisayarın yedeğinden okur ve buradaki geçmişle birleştirir. Bu bilgisayarın kendi verilerine dokunulmaz; aynı bilgisayarı yeniden içe aktarmak onun önceki kopyasını değiştirir.</value></data>
+  <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Token geçmişini başka bir bilgisayarın yedeğinden okur ve buradaki token geçmişiyle birleştirir. Bu bilgisayarın kendi verilerine dokunulmaz; aynı bilgisayarı yeniden içe aktarmak onun önceki kopyasını değiştirir.</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>Bu yedek bu bilgisayardan.</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Örneğin eski bir kopyadaki Claude Code oturum dosyalarını bir klasörden istatistiklere bir kez aktarır. Daha önce sayılan oturumlar iki kez sayılmaz.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{1} kaynağından {0} günlük token geçmişi içe aktarıldı.</value></data>
@@ -686,7 +687,7 @@
   <data name="Settings.SharedFolder.Choose" xml:space="preserve"><value>Klasör seç</value></data>
   <data name="Settings.SharedFolder.Off" xml:space="preserve"><value>Kapalı</value></data>
   <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Paylaşımı durdur</value></data>
-  <data name="Stats.ImportedFrom" xml:space="preserve"><value>Şuradan geçmişi içerir: {0}</value></data>
+  <data name="Stats.ImportedFrom" xml:space="preserve"><value>Şuradan token geçmişini içerir: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} daha az istek istiyor</value></data>
   <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Şu anda çok fazla istek var (HTTP {1}). Sonraki deneme biraz daha uzun bekler.</value></data>
   <data name="Update.Downloading" xml:space="preserve"><value>Güncelleme indiriliyor…</value></data>
@@ -695,7 +696,7 @@
   <data name="Settings.QuietHours.Until" xml:space="preserve"><value>Şu saate kadar bildirim yok</value></data>
   <data name="Settings.DataFolder.Unreachable" xml:space="preserve"><value>Seçtiğin {0} klasörü şu an kullanılamıyor, bu yüzden bu oturum varsayılan klasörü kullanıyor.</value></data>
   <data name="Settings.DataFolder.Risky.Title" xml:space="preserve"><value>Bu klasör kullanılsın mı?</value></data>
-  <data name="Settings.DataFolder.Risky.Body" xml:space="preserve"><value>Bu klasör bir ağ sürücüsünde, çıkarılabilir bir sürücüde ya da bulut eşitleme klasöründe. Bağlantı koptuğunda veya yazma sırasında bir eşitleme çalıştığında token dizini orada zarar görebilir ve geçmiş kullanımının tek kopyası odur. Yine de kullanılsın mı?</value></data>
+  <data name="Settings.DataFolder.Risky.Body" xml:space="preserve"><value>Bu klasör bir ağ sürücüsünde, çıkarılabilir bir sürücüde ya da bulut eşitleme klasöründe. Bağlantı koptuğunda veya yazma sırasında bir eşitleme çalıştığında token geçmişi orada zarar görebilir ve geçmiş kullanımının tek kopyası odur. Yine de kullanılsın mı?</value></data>
   <data name="Settings.DataFolder.Risky.UseAnyway" xml:space="preserve"><value>Yine de kullan</value></data>
   <data name="Settings.DataFolder.Replace.Body" xml:space="preserve"><value>Bu klasörde AI-Usage verilerinin daha eski bir kopyası var. Geçerli verilerle değiştirilsin mi?</value></data>
   <data name="Settings.DataFolder.Replace.Button" xml:space="preserve"><value>Değiştir</value></data>
@@ -710,11 +711,11 @@
   <data name="Toast.MuteToday" xml:space="preserve"><value>Bugün bir daha gösterme</value></data>
   <data name="Tray.Note.SignIn" xml:space="preserve"><value>Oturum açmak gerekiyor</value></data>
   <data name="Tray.Note.AsOf" xml:space="preserve"><value>({0} itibarıyla)</value></data>
-  <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Token dizinini haftalık yedekle</value></data>
+  <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Token geçmişini haftalık yedekle</value></data>
   <data name="Tip.Settings.Backup.WeeklyCopy" xml:space="preserve"><value>stats-backups klasöründe üç kopya tutar. Bozulan bir dizin bunlardan geri yüklenir.</value></data>
   <data name="Stats.Indexing.Progress" xml:space="preserve"><value>Okunan oturum günlüğü dosyaları: {0}/{1}</value></data>
-  <data name="Settings.Backup.Preview" xml:space="preserve"><value>{0} tarihli yedek. {3} hesap için {1} ile {2} arası geçmiş.</value></data>
-  <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>{0} tarihli yedek. Geçmiş yok.</value></data>
+  <data name="Settings.Backup.Preview" xml:space="preserve"><value>{0} tarihli yedek. {3} hesap için {1} ile {2} arası kota geçmişi.</value></data>
+  <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>{0} tarihli yedek. Kota geçmişi yok.</value></data>
   <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>Sağlayıcı bir şeyi değiştirdi; değerler eksik olabilir.</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>Günlüğü aç</value></data>
   <data name="Tile.ApiCredit.Label" xml:space="preserve"><value>API kredisi</value></data>
@@ -773,7 +774,7 @@
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Metin ve kutucuklar dahil tüm widget'ı aynı oranda ölçekler.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Kutucukları alt alta dizer veya yan yana koyar.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Özel, belirlediğin sırayı korur. Kullanıma göre, sınırına en yakın kutucuğu en üste koyar.</value></data>
-  <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Ana penceredeki grafiğin ne kadar geçmiş gösterdiği.</value></data>
+  <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Ana penceredeki grafiğin ne kadar kota geçmişi gösterdiği.</value></data>
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Geçen haftanın kullanımını, karşılaştırma için grafikte ince bir çizgi olarak çizer.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Bu sağlayıcının kullanım grafiğini ana pencerede gösterir.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Widget'ı normal pencere, her zaman üstte veya yer paylaşımı olarak gösterir: hafif saydam, her şeyin üstünde ve fare tıklamalarını arkasındaki pencereye geçirir.</value></data>
@@ -800,7 +801,7 @@
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Günde bir kez daha yeni bir sürüm arar ve varsa sana haber verir. İmzalı bir güncelleme, ekran kilidini açtıktan hemen sonra kendiliğinden yüklenir.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Pencereyi herhangi bir uygulamadan gösteren veya gizleyen bir tuş birleşimi. Aşağıdaki kutuya tıkla ve tuşlara bas.</value></data>
   <data name="Tip.Settings.Language" xml:space="preserve"><value>Uygulamanın dili. Sistem, Windows görüntüleme dilini izler.</value></data>
-  <data name="Tip.Settings.Retention" xml:space="preserve"><value>Kullanım geçmişinin ne kadar süre tutulduğu. Daha eski kayıtlar silinir.</value></data>
+  <data name="Tip.Settings.Retention" xml:space="preserve"><value>Kutucuk grafiklerinin arkasındaki kota geçmişinin ne kadar süre tutulduğu. Daha eski kayıtlar silinir. İstatistiklerdeki token geçmişi hiçbir zaman otomatik silinmez.</value></data>
   <data name="Settings.Trim.Button" xml:space="preserve"><value>Verileri sil</value></data>
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Bir dönem, sağlayıcı, proje, model veya bilgisayar için kayıtlı token kullanımını siler. Önce dizin kopyalanır, en son silme burada geri alınabilir.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Kuralı kaldır</value></data>
