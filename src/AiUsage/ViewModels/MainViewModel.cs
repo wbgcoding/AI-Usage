@@ -255,6 +255,15 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
     /// MainWindow opens (or focuses) the settings window at that account.</summary>
     public event EventHandler<string>? ProviderSettingsRequested;
 
+    /// <summary>The user's answer to the question Hide in a tile's menu asks while
+    /// <see cref="HideProviderAction"/> is Ask: also stop reading the provider, and whether that answer is
+    /// remembered (the "do not ask again" box, counted only when a button was pressed).</summary>
+    public readonly record struct HideAnswer(bool StopReading, bool Remember);
+
+    /// <summary>Shows the question and returns the answer; MainWindow supplies the dialog. Unset, the
+    /// question is skipped and the tile is only hidden.</summary>
+    public Func<HideAnswer>? AskHideProvider { get; set; }
+
     /// <summary>Drives the title bar's own refresh button spinner - true while any tile is fetching,
     /// not only the one a per-tile button started. Re-raised from each tile's own PropertyChanged
     /// (wired up next to the HideRequested/RefreshRequested subscriptions below), since IsFetching
@@ -604,6 +613,12 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
     [ObservableProperty]
     private string windowLayer = WindowLayers.Normal;
 
+    /// <summary>What Hide in a tile's menu does (one of <see cref="HideProviderActions"/>), persisted in
+    /// <see cref="Models.AppSettings.HideProviderAction"/>. The "do not ask again" answer of the question
+    /// writes it, the Settings window's picker undoes it.</summary>
+    [ObservableProperty]
+    private string hideProviderAction = HideProviderActions.Ask;
+
     [ObservableProperty]
     private bool hotkeyEnabled;
 
@@ -703,6 +718,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
         heightAutomatic = CurrentSizes.Height is null;
         widthAutomatic = !CurrentSizes.WidthIsManual;
         windowLayer = WindowLayers.Normalize(settings.WindowLayer);
+        hideProviderAction = HideProviderActions.Normalize(settings.HideProviderAction);
         hotkeyEnabled = settings.HotkeyEnabled;
         hotkeyText = settings.Hotkey;
         UpdateDensitySelection();
@@ -829,7 +845,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
             RefreshMinutes = providerSettings?.RefreshMinutes,
         };
         tile.RefreshChoiceLabels(_settings.RemoteRefreshMinutes);
-        tile.HideRequested += (_, _) => ToggleHidden(tile.ProviderId);
+        tile.HideRequested += (_, _) => HideFromTileMenu(tile);
         tile.RefreshRequested += (_, _) => RefreshProvider(tile.ProviderId);
         tile.InstallUpdateRequested += (_, _) => InstallUpdateRequested?.Invoke(this, EventArgs.Empty);
         tile.ReadChangeFixVersion = Update.AvailableVersion;
@@ -1590,6 +1606,31 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
 
     [RelayCommand]
     private void ToggleHidden(string providerId) => SetHidden(providerId, !ResolveRowHidden(providerId));
+
+    /// <summary>The tile menu's Hide entry (the eye popup's <see cref="ToggleHidden"/> is not asked): per
+    /// <see cref="HideProviderAction"/> it hides the tile, or hides it and also switches the account's
+    /// reading off, asking first while the setting is Ask.</summary>
+    private void HideFromTileMenu(ProviderTileViewModel tile)
+    {
+        if (tile.IsHidden)
+        {
+            SetHidden(tile.ProviderId, false);
+            return;
+        }
+
+        var action = HideProviderActions.Normalize(HideProviderAction);
+        if (action == HideProviderActions.Ask)
+        {
+            var answer = AskHideProvider?.Invoke() ?? new HideAnswer(false, false);
+            action = answer.StopReading ? HideProviderActions.HideAndStop : HideProviderActions.HideOnly;
+            if (answer.Remember)
+                HideProviderAction = action;
+        }
+
+        SetHidden(tile.ProviderId, true);
+        if (action == HideProviderActions.HideAndStop)
+            tile.ReadingOff = true;
+    }
 
     /// <summary>Eye popup's up/down arrows swap this row's own position in <see cref="DisplayRows"/>
     /// with whichever neighbour it lands on and persist - a no-op already at the relevant end,
@@ -2587,6 +2628,19 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
     }
 
     public event EventHandler<string>? WindowLayerChanged;
+
+    partial void OnHideProviderActionChanged(string value)
+    {
+        var allowed = HideProviderActions.Normalize(value);
+        if (allowed != value)
+        {
+            HideProviderAction = allowed; // re-enters this handler once more with the allowed value
+            return;
+        }
+
+        _settings.HideProviderAction = value;
+        _settingsStore.RequestSave(_settings);
+    }
 
     /// <summary>Raised whenever the hotkey's enabled flag or its combination text changes -
     /// MainWindow is the only thing that ever actually registers/unregisters the native hotkey

@@ -16,7 +16,7 @@ public class SettingsIniTests
         nameof(AppSettings.StatsWeeklyCopy), nameof(AppSettings.StatsExtraFolders),
         nameof(AppSettings.SharedFolder), nameof(AppSettings.StatsOpenRange), nameof(AppSettings.StatsWeekStart), nameof(AppSettings.StatsHiddenSections),
         nameof(AppSettings.RefreshSeconds), nameof(AppSettings.RemoteRefreshMinutes), nameof(AppSettings.WindowLayer),
-        nameof(AppSettings.TaskbarButton), nameof(AppSettings.HideOnFullscreen), nameof(AppSettings.ZoomPercent), nameof(AppSettings.Layout), nameof(AppSettings.Theme),
+        nameof(AppSettings.TaskbarButton), nameof(AppSettings.HideProviderAction), nameof(AppSettings.HideOnFullscreen), nameof(AppSettings.ZoomPercent), nameof(AppSettings.Layout), nameof(AppSettings.Theme),
         nameof(AppSettings.MicaEnabled), nameof(AppSettings.Language), nameof(AppSettings.Autostart),
         nameof(AppSettings.HistoryRetentionDays), nameof(AppSettings.ChartRange), nameof(AppSettings.ShowPreviousWeekLine),
         nameof(AppSettings.ShowPaceMarker), nameof(AppSettings.ShowPaceBelowHint), nameof(AppSettings.ShowCostEstimate),
@@ -80,6 +80,7 @@ public class SettingsIniTests
         ("window", "zoom", "125"),
         ("window", "taskbar_button", "hide"),
         ("window", "tile_order", "ByUsage"),
+        ("window", "hide_provider_action", "stop"),
         ("window", "day_grid", "on"),
         ("window", "chart_range", "Month"),
         ("window", "pace_marker", "off"),
@@ -154,6 +155,7 @@ public class SettingsIniTests
         Assert.Equal("Dark", fresh.Theme);
         Assert.Equal("de", fresh.Language);
         Assert.Equal("Hide", fresh.TaskbarButton);
+        Assert.Equal(HideProviderActions.HideAndStop, fresh.HideProviderAction);
         Assert.Equal(45, fresh.RefreshSeconds);
         Assert.Equal(85, fresh.DefaultThreshold);
         Assert.False(fresh.DefaultThresholdWeeklyEnabled);

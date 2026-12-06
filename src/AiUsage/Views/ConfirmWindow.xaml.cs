@@ -25,6 +25,10 @@ public partial class ConfirmWindow : Window
     /// opting into the destructive one.</summary>
     public bool ExtraOptionChecked { get; set; }
 
+    /// <summary>True once the user pressed the confirm or the cancel button (not Esc or the close
+    /// button), so a caller can tell a deliberate answer from a dismissal.</summary>
+    public bool AnsweredByButton { get; private set; }
+
     // Set only while RunWithProgress owns this window: the work the cancel button, Esc and the close
     // button stop instead of closing the window out from under it.
     private CancellationTokenSource? _workCancellation;
@@ -130,6 +134,20 @@ public partial class ConfirmWindow : Window
         return dialog.ShowDialog() == true;
     }
 
+    /// <summary>What <see cref="ShowWithExtraOption"/> reports: the confirm button was pressed, a button
+    /// (not Esc or the close button) closed the dialog, and the extra option was checked.</summary>
+    public readonly record struct Answer(bool Confirmed, bool ByButton, bool ExtraOptionChecked);
+
+    /// <summary>A two-button question with one extra check box, unchecked at first.</summary>
+    public static Answer ShowWithExtraOption(Window? owner, string title, string message, string confirmText, string cancelText,
+        string extraOptionText)
+    {
+        var dialog = new ConfirmWindow(title, message, confirmText, cancelText, showExtraOption: true, extraOptionText: extraOptionText);
+        OwnerWindowResolver.ApplyOwner(dialog, owner);
+        var confirmed = dialog.ShowDialog() == true;
+        return new Answer(confirmed, dialog.AnsweredByButton, dialog.ExtraOptionChecked);
+    }
+
     /// <summary>The themed replacement for a plain framework message box: one message, one OK
     /// button, owned by <paramref name="owner"/> or the active window.</summary>
     public static void ShowInfo(Window? owner, string message)
@@ -210,7 +228,15 @@ public partial class ConfirmWindow : Window
 
     private void TitleBarControl_CloseRequested(object? sender, EventArgs e) => RequestClose();
 
-    private void ConfirmButton_Click(object sender, RoutedEventArgs e) => DialogResult = true;
+    private void ConfirmButton_Click(object sender, RoutedEventArgs e)
+    {
+        AnsweredByButton = true;
+        DialogResult = true;
+    }
 
-    private void CancelButton_Click(object sender, RoutedEventArgs e) => RequestClose();
+    private void CancelButton_Click(object sender, RoutedEventArgs e)
+    {
+        AnsweredByButton = true;
+        RequestClose();
+    }
 }

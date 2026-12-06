@@ -114,6 +114,8 @@ public static class SettingsIni
                 s => s.TileDensity, (s, v) => SetChoice(v, ["Auto", .. Enum.GetNames<TileDensity>()], x => s.TileDensity = x)),
             new("tile_order", "Tile order: Custom (as arranged) or ByUsage (fullest first)",
                 s => s.TileOrderMode, (s, v) => SetChoice(v, ["Custom", "ByUsage"], x => s.TileOrderMode = x)),
+            new("hide_provider_action", "Hide in a tile's menu: ask, hide (the tile only) or stop (also stop reading)",
+                s => HideProviderActions.ToIni(s.HideProviderAction), SetHideProviderAction),
             new("hide_on_fullscreen", "Step aside while a full-screen program runs: on or off",
                 s => Flag(s.HideOnFullscreen), (s, v) => SetFlag(v, x => s.HideOnFullscreen = x)),
             new("day_grid", "Show the day overview tile: on or off",
@@ -533,6 +535,15 @@ public static class SettingsIni
             return true;
         }
         return SetChoice(value, ["Auto", .. Enum.GetNames<WindowKind>()], x => settings.TrayWindow = x);
+    }
+
+    private static bool SetHideProviderAction(AppSettings settings, string value)
+    {
+        var action = HideProviderActions.FromIni(value);
+        if (action is null)
+            return false;
+        settings.HideProviderAction = action;
+        return true;
     }
 
     private static bool SetTrayAccount(AppSettings settings, string value)

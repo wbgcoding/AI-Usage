@@ -37,6 +37,19 @@ public class SettingsRefreshPlacementTests
     }
 
     [Fact]
+    public void The_hide_action_picker_sits_in_the_provider_card_below_the_account_list()
+    {
+        var picker = Load().Descendants(Wpf + "ComboBox")
+            .Single(e => (string?)e.Attribute(X + "Name") == "HideProviderActionCombo");
+
+        Assert.Equal("Providers", CategoryOf(picker));
+        Assert.Equal("{Binding HideProviderActionChoices}", (string?)picker.Attribute("ItemsSource"));
+        Assert.Equal("{Binding SelectedHideProviderActionChoice, Mode=TwoWay}", (string?)picker.Attribute("SelectedItem"));
+        var list = picker.Parent!.Elements(Wpf + "ItemsControl").Single(e => (string?)e.Attribute(X + "Name") == "ProviderSettingsList");
+        Assert.True(list.IsBefore(picker));
+    }
+
+    [Fact]
     public void The_account_list_in_the_provider_card_is_named_and_marks_the_opened_account()
     {
         var list = Load().Descendants(Wpf + "ItemsControl")

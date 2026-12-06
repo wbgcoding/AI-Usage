@@ -298,6 +298,25 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void TheHideActionPickerStartsOnAskWritesTheSettingAndFollowsTheTileMenusAnswer()
+    {
+        var (vm, settings) = Build();
+        Assert.Equal(HideProviderActions.Ask, vm.SelectedHideProviderActionChoice?.Value);
+        Assert.Equal([HideProviderActions.Ask, HideProviderActions.HideOnly, HideProviderActions.HideAndStop],
+            vm.HideProviderActionChoices.Select(c => c.Value));
+
+        vm.SelectedHideProviderActionChoice = vm.HideProviderActionChoices.Single(c => c.Value == HideProviderActions.HideOnly);
+        Assert.Equal(HideProviderActions.HideOnly, settings.HideProviderAction);
+
+        // "Do not ask again" in the tile menu's question changes the main view model while this window is open.
+        vm.Main.HideProviderAction = HideProviderActions.HideAndStop;
+        Assert.Equal(HideProviderActions.HideAndStop, vm.SelectedHideProviderActionChoice?.Value);
+
+        vm.SelectedHideProviderActionChoice = vm.HideProviderActionChoices.Single(c => c.Value == HideProviderActions.Ask);
+        Assert.Equal(HideProviderActions.Ask, settings.HideProviderAction);
+    }
+
+    [Fact]
     public void AnUnknownTaskbarButtonValueFallsBackToAuto()
     {
         var (vm, settings) = Build();

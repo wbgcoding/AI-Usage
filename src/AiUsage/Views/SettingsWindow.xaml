@@ -1071,6 +1071,11 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.HideProviderAction]}" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="HideProviderActionCombo" ItemsSource="{Binding HideProviderActionChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.HideProviderAction]}"
+                              SelectedItem="{Binding SelectedHideProviderActionChoice, Mode=TwoWay}"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.HideProviderAction]}"
+                              HorizontalAlignment="Left"/>
                 </StackPanel>
             </Border>
         </StackPanel>

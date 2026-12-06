@@ -143,6 +143,20 @@ internal static class ReviewDialogs
         RenderWindowContent(window, window.Width, double.NaN, outputPath);
     }
 
+    /// <summary>The question the tile menu's Hide asks: hide only, or also stop reading.</summary>
+    internal static void RenderHideProviderQuestion(string outputPath)
+    {
+        var loc = LocalizationService.Instance;
+        var window = new ConfirmWindow(
+            loc["Tile.Hide.Title"],
+            loc["Tile.Hide.Message"],
+            loc["Tile.Hide.Stop"],
+            loc["Tile.Hide.Only"],
+            showExtraOption: true,
+            extraOptionText: loc["Tile.Hide.DontAsk"]);
+        RenderWindowContent(window, window.Width, double.NaN, outputPath);
+    }
+
     /// <summary>The restore question (with a long set-aside folder in it) and the notice shown after the restart.</summary>
     internal static void RenderRestoreConfirm(string outputPath)
     {

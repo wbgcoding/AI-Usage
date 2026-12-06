@@ -161,6 +161,35 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>The choices of "When hiding a provider", in the order listed.</summary>
+    public ObservableCollection<Choice<string>> HideProviderActionChoices { get; } =
+    [
+        new("Settings.HideProviderAction.Ask", HideProviderActions.Ask),
+        new("Settings.HideProviderAction.HideOnly", HideProviderActions.HideOnly),
+        new("Settings.HideProviderAction.HideAndStop", HideProviderActions.HideAndStop),
+    ];
+
+    /// <summary>Same shape as <see cref="SelectedWindowLayerChoice"/>, for the "When hiding a provider" picker.</summary>
+    public Choice<string>? SelectedHideProviderActionChoice
+    {
+        get => HideProviderActionChoices.FirstOrDefault(c => c.IsSelected);
+        set
+        {
+            if (value is not null && value.Value != Main.HideProviderAction)
+                Main.HideProviderAction = value.Value;
+        }
+    }
+
+    /// <summary>The tile menu's question remembered its answer ("do not ask again") while this window is
+    /// open: the picker follows.</summary>
+    private void OnMainHideProviderActionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(MainViewModel.HideProviderAction))
+            return;
+        Choice.Select(HideProviderActionChoices, Main.HideProviderAction);
+        OnPropertyChanged(nameof(SelectedHideProviderActionChoice));
+    }
+
     /// <summary>Whether the "the overlay ignores the mouse" hint shows under the window-level picker.</summary>
     public bool WindowLayerIsOverlay => Main.WindowLayer == WindowLayers.Overlay;
 
@@ -960,6 +989,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Choice.Select(LayoutChoices, settings.Layout);
         Choice.Select(WindowLayerChoices, Main.WindowLayer);
         Main.WindowLayerChanged += OnMainWindowLayerChanged;
+        Choice.Select(HideProviderActionChoices, Main.HideProviderAction);
+        Main.PropertyChanged += OnMainHideProviderActionChanged;
         Main.SigningOutChanged += OnSigningOutChanged;
         Choice.Select(TileOrderChoices, settings.TileOrderMode);
         Choice.Select(CostCurrencyChoices, settings.CostCurrency);
@@ -997,6 +1028,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         LocalizationService.Instance.PropertyChanged -= OnLocalizationChanged;
         Main.Tiles.CollectionChanged -= OnTilesChanged;
         Main.WindowLayerChanged -= OnMainWindowLayerChanged;
+        Main.PropertyChanged -= OnMainHideProviderActionChanged;
         Main.SigningOutChanged -= OnSigningOutChanged;
         if (_sharedFolderSync is not null)
             _sharedFolderSync.MachinesImported -= OnSharedMachinesImported;
@@ -1321,6 +1353,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         foreach (var choice in WindowLayerChoices)
             choice.RefreshLabel();
         foreach (var choice in TaskbarButtonChoices)
+            choice.RefreshLabel();
+        foreach (var choice in HideProviderActionChoices)
             choice.RefreshLabel();
         foreach (var choice in TileOrderChoices)
             choice.RefreshLabel();
@@ -2543,6 +2577,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.RemoteRefreshMinutes = source.RemoteRefreshMinutes;
         _settings.WindowLayer = source.WindowLayer;
         _settings.TaskbarButton = TaskbarButtonPolicy.Normalize(source.TaskbarButton);
+        _settings.HideProviderAction = HideProviderActions.Normalize(source.HideProviderAction);
         _settings.Layout = source.Layout;
         _settings.TileOrderMode = source.TileOrderMode;
         _settings.Theme = source.Theme;
@@ -2616,6 +2651,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         SetLayout(_settings.Layout);
         SetTileOrder(_settings.TileOrderMode);
         Main.WindowLayer = WindowLayers.Normalize(_settings.WindowLayer);
+        Main.HideProviderAction = _settings.HideProviderAction;
         Main.ReloadTraySelection();
         Main.HotkeyEnabled = _settings.HotkeyEnabled;
         Main.HotkeyText = _settings.Hotkey;

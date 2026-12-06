@@ -72,6 +72,10 @@ public sealed class AppSettings
     /// taskbar button. Auto (the default) shows it only while the widget is a normal window.</summary>
     public string TaskbarButton { get; set; } = Services.TaskbarButtonPolicy.Auto;
 
+    /// <summary>One of <see cref="HideProviderActions"/>: what Hide in a tile's menu does. Ask (the default)
+    /// asks once whether the provider should also stop being read.</summary>
+    public string HideProviderAction { get; set; } = HideProviderActions.Ask;
+
     /// <summary>The old on/off "always on top" flag, read only to migrate it into <see cref="WindowLayer"/>
     /// and then cleared, so it is never written back.</summary>
     [System.Text.Json.Serialization.JsonPropertyName("AlwaysOnTop")]

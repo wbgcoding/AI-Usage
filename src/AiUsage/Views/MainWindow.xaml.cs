@@ -211,6 +211,7 @@ public partial class MainWindow : Window, IDisposable
         _tray.StatsRequested += (_, _) => TitleBarControl_StatsRequested(this, EventArgs.Empty);
         ViewModel.TokenStatsRequested += (_, providerId) => OpenStats(providerId);
         ViewModel.ProviderSettingsRequested += (_, accountKey) => OpenSettings(accountKey);
+        ViewModel.AskHideProvider = AskHideProvider;
         _tray.ResetPositionRequested += (_, _) => ResetPosition();
         _tray.ExitRequested += (_, _) => ShutdownFromTray();
         _tray.WindowLayerChanged += (_, layer) => ViewModel.WindowLayer = layer;
@@ -1885,6 +1886,16 @@ public partial class MainWindow : Window, IDisposable
 
     /// <summary>Opens the settings window, or brings the open one forward; with an account key it also
     /// goes to that account in the Providers category (the tile menu's "Settings for this account").</summary>
+    /// <summary>The question the tile menu's Hide asks while the setting is Ask: hide only, or hide and also
+    /// stop reading. Closing it with Esc or the close button counts as "only hide" and is never remembered.</summary>
+    private MainViewModel.HideAnswer AskHideProvider()
+    {
+        var loc = LocalizationService.Instance;
+        var answer = ConfirmWindow.ShowWithExtraOption(this, loc["Tile.Hide.Title"], loc["Tile.Hide.Message"],
+            loc["Tile.Hide.Stop"], loc["Tile.Hide.Only"], loc["Tile.Hide.DontAsk"]);
+        return new MainViewModel.HideAnswer(answer.Confirmed, Remember: answer.ByButton && answer.ExtraOptionChecked);
+    }
+
     private void OpenSettings(string? accountKey)
     {
         // An account that was just removed has nothing to show: no window, no error.

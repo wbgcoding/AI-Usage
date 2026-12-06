@@ -119,6 +119,38 @@ public class ConfirmWindowProgressTests
         Assert.Equal(Visibility.Collapsed, detail.Item5);
     }
 
+    [Fact]
+    public void AButtonAnswerIsToldApartFromEscAndTheExtraOptionStartsUnchecked()
+    {
+        var result = RunOnSta(() =>
+        {
+            static ConfirmWindow Question() => new("T", "Message", "Stop", "Only", showExtraOption: true, extraOptionText: "Do not ask again");
+
+            // The windows are never shown here, so setting the dialog result throws after the button
+            // handler noted the answer; what is checked is that note.
+            var confirmed = Question();
+            Assert.Throws<InvalidOperationException>(() => confirmed.ConfirmButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)));
+            var cancelled = Question();
+            Assert.Throws<InvalidOperationException>(() => cancelled.CancelButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)));
+            var dismissed = Question();
+            Assert.Throws<InvalidOperationException>(() => dismissed.RaiseEvent(new System.Windows.Input.KeyEventArgs(
+                System.Windows.Input.Keyboard.PrimaryDevice,
+                new System.Windows.Interop.HwndSource(0, 0, 0, 0, 0, "x", IntPtr.Zero),
+                0, System.Windows.Input.Key.Escape)
+            { RoutedEvent = UIElement.PreviewKeyDownEvent }));
+
+            return (confirmed.AnsweredByButton, cancelled.AnsweredByButton, dismissed.AnsweredByButton,
+                dismissed.ShowExtraOption, dismissed.ExtraOptionText, dismissed.ExtraOptionChecked);
+        });
+
+        Assert.True(result.Item1);
+        Assert.True(result.Item2);
+        Assert.False(result.Item3, "Esc is a dismissal, not an answer");
+        Assert.True(result.Item4);
+        Assert.Equal("Do not ask again", result.Item5);
+        Assert.False(result.Item6);
+    }
+
     private static T RunOnSta<T>(Func<T> work)
     {
         T? result = default;

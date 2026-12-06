@@ -210,6 +210,11 @@
   <data name="Stats.Effort.Minimal" xml:space="preserve"><value>Minimalny</value></data>
   <data name="Tile.Hide" xml:space="preserve"><value>Ukryj tego dostawcę</value></data>
   <data name="Tile.Settings" xml:space="preserve"><value>Ustawienia tego konta</value></data>
+  <data name="Tile.Hide.Title" xml:space="preserve"><value>Ukryć tego dostawcę?</value></data>
+  <data name="Tile.Hide.Message" xml:space="preserve"><value>Ukrycie usuwa tylko kafelek. AI-Usage nadal odczytuje tego dostawcę, zapisuje jego historię i wysyła powiadomienia. Czy chcesz też przestać go odczytywać i wyłączyć jego powiadomienia?</value></data>
+  <data name="Tile.Hide.Stop" xml:space="preserve"><value>Ukryj i przestań odczytywać</value></data>
+  <data name="Tile.Hide.Only" xml:space="preserve"><value>Tylko ukryj</value></data>
+  <data name="Tile.Hide.DontAsk" xml:space="preserve"><value>Nie pytaj ponownie</value></data>
   <data name="Tile.Show" xml:space="preserve"><value>Pokaż tego dostawcę</value></data>
   <data name="Tile.SourceTip" xml:space="preserve"><value>Źródło: {0}</value></data>
   <data name="Tile.BarSegment" xml:space="preserve"><value>{0} · {1}</value></data>
@@ -302,6 +307,10 @@
   <data name="Settings.TaskbarButton.Auto" xml:space="preserve"><value>Automatycznie</value></data>
   <data name="Settings.TaskbarButton.Show" xml:space="preserve"><value>Pokaż</value></data>
   <data name="Settings.TaskbarButton.Hide" xml:space="preserve"><value>Ukryj</value></data>
+  <data name="Settings.HideProviderAction" xml:space="preserve"><value>Przy ukrywaniu dostawcy</value></data>
+  <data name="Settings.HideProviderAction.Ask" xml:space="preserve"><value>Pytaj</value></data>
+  <data name="Settings.HideProviderAction.HideOnly" xml:space="preserve"><value>Tylko ukryj</value></data>
+  <data name="Settings.HideProviderAction.HideAndStop" xml:space="preserve"><value>Ukryj i przestań odczytywać</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Zawsze na wierzchu</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normalnie</value></data>
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Nakładka (przepuszcza kliknięcia)</value></data>
@@ -858,6 +867,7 @@
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Pokazuje wykres użycia tego dostawcy w oknie głównym.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Pokazuje widżet jako zwykłe okno, zawsze na wierzchu lub jako nakładkę: lekko przezroczystą, ponad wszystkim, przepuszczającą kliknięcia myszą do okna za nią.</value></data>
   <data name="Tip.Settings.TaskbarButton" xml:space="preserve"><value>Automatycznie ukrywa przycisk, dopóki widżet pozostaje na wierzchu lub działa jako nakładka. Ikona w obszarze powiadomień zawsze zostaje.</value></data>
+  <data name="Tip.Settings.HideProviderAction" xml:space="preserve"><value>Co robi pozycja Ukryj w menu kafelka. Wybierz Pytaj, aby znów zobaczyć pytanie.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Ukrywa widżet, gdy gra, film lub inna aplikacja wypełnia cały ekran, a potem pokazuje go ponownie.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Powiadamia, gdy użycie okna osiągnie tę wartość. Każdy dostawca może niżej ustawić własną wartość.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Ostrzega, gdy przy obecnym tempie limit zostanie prawdopodobnie osiągnięty w czasie wyprzedzenia podanym poniżej.</value></data>

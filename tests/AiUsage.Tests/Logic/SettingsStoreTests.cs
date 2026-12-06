@@ -261,6 +261,30 @@ public class SettingsStoreTests : IDisposable
         Assert.Equal(expected, store.Load().TaskbarButton);
     }
 
+    [Theory]
+    [InlineData("HideOnly", "HideOnly")]
+    [InlineData("hideandstop", "HideAndStop")]
+    [InlineData("Sometimes", "Ask")]
+    [InlineData("", "Ask")]
+    public void An_unknown_hide_action_loads_as_Ask(string stored, string expected)
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(Path.Combine(directory, "settings.json"), "{\"schemaVersion\":1,\"hideProviderAction\":\"" + stored + "\"}");
+        using var store = new SettingsStore(directory);
+
+        Assert.Equal(expected, store.Load().HideProviderAction);
+    }
+
+    [Fact]
+    public void A_file_without_a_hide_action_loads_as_Ask()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(Path.Combine(directory, "settings.json"), "{\"schemaVersion\":1}");
+        using var store = new SettingsStore(directory);
+
+        Assert.Equal(HideProviderActions.Ask, store.Load().HideProviderAction);
+    }
+
     [Fact]
     public void A_file_without_a_taskbar_button_value_loads_as_Auto()
     {
@@ -282,6 +306,7 @@ public class SettingsStoreTests : IDisposable
             RefreshSeconds = 30,
             WindowLayer = WindowLayers.Overlay,
             TaskbarButton = TaskbarButtonPolicy.Hide,
+            HideProviderAction = HideProviderActions.HideAndStop,
             Layout = "Horizontal",
             Theme = "Terminal",
             Language = "de",
@@ -304,6 +329,7 @@ public class SettingsStoreTests : IDisposable
         Assert.Equal(30, loaded.RefreshSeconds);
         Assert.Equal(WindowLayers.Overlay, loaded.WindowLayer);
         Assert.Equal(TaskbarButtonPolicy.Hide, loaded.TaskbarButton);
+        Assert.Equal(HideProviderActions.HideAndStop, loaded.HideProviderAction);
         Assert.Equal("Horizontal", loaded.Layout);
         Assert.Equal("Terminal", loaded.Theme);
         Assert.Equal("de", loaded.Language);
