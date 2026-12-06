@@ -498,6 +498,64 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
         return before != default ? Value(before) : null;
     }
 
+    /// <summary>The rows the tray icon (and the collapsed title bar) stands for: the highest level
+    /// among the shown rows, its percent, and the one row that number comes from.</summary>
+    /// <param name="Pinned">The tile the chosen tray provider selects, null on automatic or when it shows no numbers.</param>
+    /// <param name="Window">The tray window after <see cref="ResolveTrayWindow"/>.</param>
+    /// <param name="Top">Every row tied for the highest level, with its tile.</param>
+    /// <param name="Source">The first of those rows with the highest percent: what the icon's number reads.</param>
+    internal readonly record struct TrayRowPick(
+        ProviderTileViewModel? Pinned, string? Window, UsageLevel HighestLevel, int? HighestPercent,
+        IReadOnlyList<(ProviderTileViewModel Tile, UsageRowViewModel Row)> Top,
+        (ProviderTileViewModel Tile, UsageRowViewModel Row)? Source);
+
+    /// <summary>The one place the tray's row choice lives: shown tiles with numbers, narrowed to the
+    /// pinned provider when it shows numbers, then to the chosen window kind (a window the tiles no
+    /// longer show moves on to the next one rather than to the highest of all), then the highest level
+    /// and percent. The tray summary and the collapsed title bar both read it.</summary>
+    internal static TrayRowPick PickTrayRows(IEnumerable<ProviderTileViewModel> tiles, string? trayProvider, string? trayWindow)
+    {
+        var shown = tiles.Where(t => !t.IsHidden && t.HasNumbers).ToList();
+        var pinned = shown.FirstOrDefault(t => t.ProviderId == trayProvider);
+
+        var visibleRows = (pinned is null ? shown : [pinned]).SelectMany(t => t.Rows.Select(r => (Tile: t, Row: r))).ToList();
+        trayWindow = ResolveTrayWindow(trayWindow, [.. visibleRows.Select(r => (r.Row.Kind, r.Row.Label))]);
+        if (trayWindow is not null && trayWindow.StartsWith(TrayWindowLabelPrefix, StringComparison.Ordinal))
+        {
+            var label = trayWindow[TrayWindowLabelPrefix.Length..];
+            if (visibleRows.Any(r => r.Row.Label == label))
+                visibleRows = visibleRows.Where(r => r.Row.Label == label).ToList();
+        }
+        else if (Enum.TryParse<WindowKind>(trayWindow, out var kind) && visibleRows.Any(r => r.Row.Kind == kind))
+        {
+            visibleRows = visibleRows.Where(r => r.Row.Kind == kind).ToList();
+        }
+
+        var highest = visibleRows.Select(r => r.Row.Level).DefaultIfEmpty(UsageLevel.Ok).Max();
+        var top = visibleRows.Where(r => r.Row.Level == highest).ToList();
+        var topPercent = top.Select(r => (int?)StatusTextMap.UsagePercent(r.Row.UsedPercent)).Max();
+        (ProviderTileViewModel Tile, UsageRowViewModel Row)? source = top.Count > 0
+            ? top.First(r => StatusTextMap.UsagePercent(r.Row.UsedPercent) == topPercent)
+            : null;
+        return new TrayRowPick(pinned, trayWindow, highest, topPercent, top, source);
+    }
+
+    /// <summary>The collapsed title bar's text, e.g. "Claude 63% Week, 3d 4h left": the row the tray
+    /// icon's number comes from (<see cref="PickTrayRows"/>, hidden providers skipped like the tray),
+    /// with the time left until its reset when that is known and still ahead. Null when no provider
+    /// has a value: the bar then keeps the product name.</summary>
+    public string? CollapsedTitle(DateTimeOffset now)
+    {
+        if (PickTrayRows(Tiles, TrayProvider, EffectiveTrayWindow).Source is not { } source)
+            return null;
+
+        var loc = LocalizationService.Instance;
+        var percent = StatusTextMap.UsagePercent(source.Row.UsedPercent);
+        if (source.Row.ResetsAt is { } reset && reset > now)
+            return loc.Format("TitleBar.CollapsedValue", source.Tile.TrayName, percent, source.Row.LabelText, CountdownFormatter.FormatElapsed(reset - now));
+        return loc.Format("TitleBar.CollapsedValue.NoReset", source.Tile.TrayName, percent, source.Row.LabelText);
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsHorizontal))]
     private string layout;

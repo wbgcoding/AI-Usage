@@ -35,6 +35,11 @@ public partial class TitleBar : UserControl
     public static readonly DependencyProperty TitleTextProperty =
         DependencyProperty.Register(nameof(TitleText), typeof(string), typeof(TitleBar), new PropertyMetadata(AppInfo.ProductName));
 
+    /// <summary>What a screen reader hears for the title text while <see cref="TitleText"/> shows a
+    /// changing value (the main window's collapsed bar). Null (every dialog) reads the text itself.</summary>
+    public static readonly DependencyProperty AutomationTitleProperty =
+        DependencyProperty.Register(nameof(AutomationTitle), typeof(string), typeof(TitleBar), new PropertyMetadata(null));
+
     public static readonly DependencyProperty ShowEyeMenuProperty =
         DependencyProperty.Register(nameof(ShowEyeMenu), typeof(bool), typeof(TitleBar), new PropertyMetadata(true, (d, _) => ((TitleBar)d).ApplyButtonVisibility()));
 
@@ -109,6 +114,12 @@ public partial class TitleBar : UserControl
     {
         get => (string)GetValue(TitleTextProperty);
         set => SetValue(TitleTextProperty, value);
+    }
+
+    public string? AutomationTitle
+    {
+        get => (string?)GetValue(AutomationTitleProperty);
+        set => SetValue(AutomationTitleProperty, value);
     }
 
     public bool ShowEyeMenu

@@ -90,7 +90,13 @@
             <Image Grid.Column="0" Width="20" Height="20" Margin="8,0,8,0" VerticalAlignment="Center"
                    RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"
                    Source="{StaticResource AppMarkImage}"/>
+            <!-- The tooltip carries the full text once the trimming cuts it (the collapsed value of the
+                 main window); the screen reader keeps the stable AutomationTitle instead of hearing the
+                 value change, and never announces a change (LiveSetting Off). -->
             <TextBlock Grid.Column="1" Text="{Binding TitleText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                       ToolTip="{Binding TitleText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                       AutomationProperties.Name="{Binding AutomationTitle, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                       AutomationProperties.LiveSetting="Off"
                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                        Foreground="{DynamicResource Text.Primary}"
                        FontFamily="{DynamicResource Font.Ui}" FontSize="{StaticResource Font.Size.Body}" FontWeight="SemiBold"/>

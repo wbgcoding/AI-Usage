@@ -235,6 +235,8 @@
   <data name="TitleBar.Collapse" xml:space="preserve"><value>Replier</value></data>
   <data name="TitleBar.Expand" xml:space="preserve"><value>Déplier</value></data>
   <data name="TitleBar.WithShortcut" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="TitleBar.CollapsedValue" xml:space="preserve"><value>{0} {1} % {2}, encore {3}</value></data>
+  <data name="TitleBar.CollapsedValue.NoReset" xml:space="preserve"><value>{0} {1} % {2}</value></data>
   <data name="Key.Ctrl" xml:space="preserve"><value>Ctrl</value></data>
   <data name="Key.Alt" xml:space="preserve"><value>Alt</value></data>
   <data name="Key.Shift" xml:space="preserve"><value>Shift</value></data>

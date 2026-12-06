@@ -25,6 +25,7 @@
                 <controls:TitleBar x:Name="TitleBarControl" DockPanel.Dock="Top"
                                     EyeSource="{Binding}"
                                     IsRefreshing="{Binding IsAnyFetching}"
+                                    AutomationTitle="{x:Static services:AppInfo.ProductName}"
                                     ShowWindowMenu="True"
                                     ShowStats="True"
                                     ShowShortcutHints="True"

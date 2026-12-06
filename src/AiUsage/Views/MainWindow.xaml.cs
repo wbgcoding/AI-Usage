@@ -494,6 +494,17 @@ public partial class MainWindow : Window, IDisposable
         // always show, so it is handed the lines on every tick; an open popup follows at once. It
         // follows the order on screen and leaves out the accounts switched off for it.
         _tray.UpdatePopup(BuildTrayLines(ViewModel.TrayPopupTiles));
+        UpdateCollapsedTitle();
+    }
+
+    /// <summary>The title bar text: the most important value while the window is collapsed, else (and
+    /// with no value) the product name. Only the bar's own text changes, never <see cref="Window.Title"/>
+    /// (taskbar, Alt+Tab, screen readers), and only when the finished text differs from the shown one.</summary>
+    private void UpdateCollapsedTitle()
+    {
+        var text = (_settings.Window.Collapsed ? ViewModel.CollapsedTitle(DateTimeOffset.Now) : null) ?? AppInfo.ProductName;
+        if (TitleBarControl.TitleText != text)
+            TitleBarControl.TitleText = text;
     }
 
     /// <summary>The real work behind <see cref="UpdateTray"/>, pulled out so it is unit-testable
@@ -514,30 +525,14 @@ public partial class MainWindow : Window, IDisposable
         var lines = BuildTrayLines(tiles);
         tooltipText = TrayTooltipBuilder.Build(lines, pausedUntil is { } until ? TrayTooltipBuilder.PausedLine(until) : null);
 
-        var shown = tiles.Where(t => !t.IsHidden && t.HasNumbers).ToList();
-        var pinned = shown.FirstOrDefault(t => t.ProviderId == trayProvider);
-
-        var visibleRows = (pinned is null ? shown : [pinned]).SelectMany(t => t.Rows.Select(r => (Tile: t, Row: r))).ToList();
-        // A chosen window the tile no longer shows (a plan without it, a hidden row) moves on to the
-        // next one the tile does show, rather than to the highest of all.
-        trayWindow = MainViewModel.ResolveTrayWindow(trayWindow, [.. visibleRows.Select(r => (r.Row.Kind, r.Row.Label))]);
-        if (trayWindow is not null && trayWindow.StartsWith(MainViewModel.TrayWindowLabelPrefix, StringComparison.Ordinal))
-        {
-            var label = trayWindow[MainViewModel.TrayWindowLabelPrefix.Length..];
-            if (visibleRows.Any(r => r.Row.Label == label))
-                visibleRows = visibleRows.Where(r => r.Row.Label == label).ToList();
-        }
-        else if (Enum.TryParse<WindowKind>(trayWindow, out var kind) && visibleRows.Any(r => r.Row.Kind == kind))
-        {
-            visibleRows = visibleRows.Where(r => r.Row.Kind == kind).ToList();
-        }
-        var highest = visibleRows.Select(r => r.Row.Level).DefaultIfEmpty(UsageLevel.Ok).Max();
-        highestLevel = highest;
-        var top = visibleRows.Where(r => r.Row.Level == highest).ToList();
-        var topPercent = top.Select(r => (int?)StatusTextMap.UsagePercent(r.Row.UsedPercent)).Max();
-        highestPercent = topPercent;
+        var pick = MainViewModel.PickTrayRows(tiles, trayProvider, trayWindow);
+        trayWindow = pick.Window;
+        var pinned = pick.Pinned;
+        highestLevel = pick.HighestLevel;
+        highestPercent = pick.HighestPercent;
+        var topPercent = pick.HighestPercent;
         // The icon shows the highest number; it goes grey only when every row tied for it comes from old values.
-        dimmed = top.Count > 0 && top.Where(r => StatusTextMap.UsagePercent(r.Row.UsedPercent) == topPercent).All(r => !IsCurrent(r.Tile));
+        dimmed = pick.Top.Count > 0 && pick.Top.Where(r => StatusTextMap.UsagePercent(r.Row.UsedPercent) == topPercent).All(r => !IsCurrent(r.Tile));
 
         var badge = NeedsTrayBadge(tiles);
 
@@ -1735,6 +1730,7 @@ public partial class MainWindow : Window, IDisposable
         MinHeight = WindowPlacementService.MinHeightFor(collapsed: true, _zoom);
         SizeToContent = SizeToContent.Height;
         TitleBarControl.IsCollapsed = true;
+        UpdateCollapsedTitle();
     }
 
     private void Restore()
@@ -1743,6 +1739,7 @@ public partial class MainWindow : Window, IDisposable
         MinHeight = WindowPlacementService.MinHeightFor(collapsed: false, _zoom);
         _settings.Window.Collapsed = false;
         TitleBarControl.IsCollapsed = false;
+        UpdateCollapsedTitle();
 
         var automatic = Current.Height is null;
         _heightIsAutomatic = automatic;

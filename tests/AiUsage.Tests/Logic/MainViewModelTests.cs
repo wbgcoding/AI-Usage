@@ -155,6 +155,49 @@ public partial class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public void TheCollapsedTitleNamesTheHighestRowWithItsTimeLeft()
+    {
+        var (vm, _, _) = Build(new AppSettings(), new Dictionary<string, double> { ["codex"] = 30, ["claude"] = 91, ["gemini"] = 42, ["copilot"] = 55 });
+        vm.Tick(Now);
+        var tile = vm.Tiles.Single(t => t.ProviderId == "claude");
+
+        var title = vm.CollapsedTitle(Now);
+
+        Assert.Equal(LocalizationService.Instance.Format("TitleBar.CollapsedValue", tile.TrayName, 91, tile.Rows[0].LabelText, "2h"), title);
+    }
+
+    [Fact]
+    public void TheCollapsedTitleDropsTheTimeOnceTheResetIsPast()
+    {
+        var (vm, _, _) = Build(new AppSettings(), new Dictionary<string, double> { ["claude"] = 91 });
+        vm.Tick(Now);
+        var tile = vm.Tiles.Single(t => t.ProviderId == "claude");
+
+        var title = vm.CollapsedTitle(Now.AddHours(3));
+
+        Assert.Equal(LocalizationService.Instance.Format("TitleBar.CollapsedValue.NoReset", tile.TrayName, 91, tile.Rows[0].LabelText), title);
+    }
+
+    [Fact]
+    public void TheCollapsedTitleSkipsAHiddenProviderLikeTheTrayAndIsNullWithoutAValue()
+    {
+        var settings = SettingsWithVisibility(("codex", true), ("claude", false), ("gemini", true), ("copilot", true));
+        var (vm, _, _) = Build(settings, new Dictionary<string, double> { ["codex"] = 30, ["claude"] = 90, ["gemini"] = 42, ["copilot"] = 42 });
+        Assert.Null(vm.CollapsedTitle(Now));
+
+        vm.Tick(Now);
+        var title = vm.CollapsedTitle(Now)!;
+
+        Assert.Contains("gemini", title);
+        Assert.DoesNotContain("claude", title);
+        Assert.Contains("42", title);
+
+        var (none, _, _) = Build(SettingsWithVisibility(("codex", false), ("claude", false), ("gemini", false), ("copilot", false)));
+        none.Tick(Now);
+        Assert.Null(none.CollapsedTitle(Now));
+    }
+
+    [Fact]
     public void HiddenProvidersAreStillFetchedAndWrittenToHistory()
     {
         var settings = SettingsWithVisibility(("codex", true), ("claude", false), ("gemini", false), ("copilot", true));

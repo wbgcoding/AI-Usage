@@ -75,4 +75,18 @@ public class TitleBarMarkupTests
             .ToList();
         Assert.Equal(["EyeButton", "RefreshButton", "StatsButton", "SettingsButton", "MinimizeButton", "CloseButton"], names);
     }
+
+    /// <summary>The title text may carry the collapsed value: a tooltip shows it whole, and the
+    /// screen reader keeps a stable name instead of announcing every change.</summary>
+    [Fact]
+    public void The_title_text_has_a_tooltip_and_a_stable_automation_name_that_never_announces_changes()
+    {
+        var document = XDocument.Load(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "Controls", "TitleBar.xaml"));
+
+        var title = document.Descendants(Presentation + "TextBlock")
+            .Single(t => ((string?)t.Attribute("Text") ?? "").Contains("TitleText", StringComparison.Ordinal));
+        Assert.Contains("TitleText", (string?)title.Attribute("ToolTip"), StringComparison.Ordinal);
+        Assert.Contains("AutomationTitle", (string?)title.Attribute("AutomationProperties.Name"), StringComparison.Ordinal);
+        Assert.Equal("Off", (string?)title.Attribute("AutomationProperties.LiveSetting"));
+    }
 }
