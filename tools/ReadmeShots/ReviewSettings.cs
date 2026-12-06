@@ -124,6 +124,10 @@ internal static class ReviewSettings
             var historyStore = new HistoryStore(dataDirectory, () => now);
             var providers = samples.Select(sample => (IUsageProvider)new SampleProviders.Provider(sample)).ToList();
             _main = new MainViewModel(settingsStore, settings, providers, historyStore);
+            // The tiles start empty; with the sample answers the accounts that have a weekly window show
+            // their rows (for example the early notice choices in Settings > Notifications).
+            foreach (var tile in _main.Tiles)
+                tile.Apply(samples.Single(sample => sample.Id == tile.ProviderId).Snapshot, now);
 
             // Fakes keep the run away from the real Run key and the process-wide language.
             ViewModel = new SettingsViewModel(_main, settings, settingsStore,

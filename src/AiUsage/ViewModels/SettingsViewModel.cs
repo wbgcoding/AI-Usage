@@ -1078,6 +1078,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         if (e.PropertyName == nameof(ProviderTileViewModel.ShowInTrayPopup))
             RaiseTrayPopupSummary();
+        if (e.PropertyName == nameof(ProviderTileViewModel.HasWeeklyWindow))
+            OnPropertyChanged(nameof(HasUnusedEarlyChoices));
         if (e.PropertyName is nameof(ProviderTileViewModel.UnusedEarlyEnabled) or nameof(ProviderTileViewModel.NotifyWaitingEnabled)
             or nameof(ProviderTileViewModel.NotifyUnusualUsage))
             RefreshNotifyPreset();
@@ -1093,11 +1095,17 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             row.RefreshAgentName();
     }
 
+    /// <summary>Whether any account has a weekly window, so the "early notice" rows in Settings >
+    /// Notifications have a row to show; without one the label above them stays hidden too.</summary>
+    public bool HasUnusedEarlyChoices => Main.Tiles.Any(tile => tile.HasWeeklyWindow);
+
     private void OnTilesChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
     {
         // A reordered tile changes nothing about the own thresholds, so a row being edited stays as it is.
         if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Move)
             return;
+
+        OnPropertyChanged(nameof(HasUnusedEarlyChoices));
 
         RebuildProviderRows();
         RefreshNotifyPreset();
