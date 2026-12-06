@@ -1301,12 +1301,25 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
 
     /// <summary>Marks the Claude tile whose account is the one Claude Code is signed in with on this PC.
     /// Only with more than one Claude account set up: a single tile is always that account, so a marker
-    /// would tell nothing. Run after every applied read; the reader skips an unchanged file.</summary>
-    internal void ApplyActiveAccountMarkers()
+    /// would tell nothing. Run after every applied read. The file read (a multi-megabyte settings file
+    /// of Claude Code, parsed only when it changed) runs on a worker; the marks are set back on the
+    /// calling context. Starts the work and returns at once; <see cref="ApplyActiveAccountMarkersAsync"/>
+    /// is the same work to await.</summary>
+    internal void ApplyActiveAccountMarkers() => _ = ApplyActiveAccountMarkersAsync();
+
+    private int _activeAccountMarkerRun;
+
+    internal async Task ApplyActiveAccountMarkersAsync()
     {
-        var claude = Tiles.Where(t => t.RealProviderId == "claude").ToList();
-        var login = claude.Count > 1 ? LocalClaudeLogin() : null;
-        foreach (var tile in claude)
+        // Only the newest run applies its result: an older read that finishes late must not overwrite it.
+        var run = ++_activeAccountMarkerRun;
+        string? login = null;
+        if (Tiles.Count(t => t.RealProviderId == "claude") > 1)
+            login = await Task.Run(() => LocalClaudeLogin());
+        if (run != _activeAccountMarkerRun)
+            return;
+
+        foreach (var tile in Tiles.Where(t => t.RealProviderId == "claude").ToList())
             tile.IsActiveAccount = login is { Length: > 0 }
                 && string.Equals(tile.AccountText, login, StringComparison.OrdinalIgnoreCase);
     }

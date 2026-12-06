@@ -53,13 +53,13 @@ public sealed class ActiveAccountMarkerTests : IDisposable
         vm.Tiles.Single(t => t.ProviderId == accountKey).AccountText = email;
 
     [Fact]
-    public void The_tile_with_the_local_login_is_marked_and_the_comparison_ignores_case()
+    public async Task The_tile_with_the_local_login_is_marked_and_the_comparison_ignores_case()
     {
         var vm = Build(2, () => "Account-One");
         Name(vm, "claude", "Account-Other");
         Name(vm, "claude#2", "account-one");
 
-        vm.ApplyActiveAccountMarkers();
+        await vm.ApplyActiveAccountMarkersAsync();
 
         Assert.False(vm.Tiles.Single(t => t.ProviderId == "claude").IsActiveAccount);
         var marked = vm.Tiles.Single(t => t.ProviderId == "claude#2");
@@ -69,59 +69,114 @@ public sealed class ActiveAccountMarkerTests : IDisposable
     }
 
     [Fact]
-    public void A_single_Claude_tile_is_never_marked_and_the_login_is_not_even_read()
+    public async Task A_single_Claude_tile_is_never_marked_and_the_login_is_not_even_read()
     {
         var reads = 0;
         var vm = Build(1, () => { reads++; return "account-one"; });
         Name(vm, "claude", "account-one");
 
-        vm.ApplyActiveAccountMarkers();
+        await vm.ApplyActiveAccountMarkersAsync();
 
         Assert.False(vm.Tiles.Single().IsActiveAccount);
         Assert.Equal(0, reads);
     }
 
     [Fact]
-    public void Without_a_local_login_no_tile_is_marked()
+    public async Task Without_a_local_login_no_tile_is_marked()
     {
         var vm = Build(2, () => null);
         Name(vm, "claude", "account-a");
         Name(vm, "claude#2", "account-b");
 
-        vm.ApplyActiveAccountMarkers();
+        await vm.ApplyActiveAccountMarkersAsync();
 
         Assert.All(vm.Tiles, t => Assert.False(t.IsActiveAccount));
     }
 
     [Fact]
-    public void A_switch_of_the_local_login_moves_the_marker()
+    public async Task A_switch_of_the_local_login_moves_the_marker()
     {
         var login = "account-a";
         var vm = Build(2, () => login);
         Name(vm, "claude", "account-a");
         Name(vm, "claude#2", "account-b");
-        vm.ApplyActiveAccountMarkers();
+        await vm.ApplyActiveAccountMarkersAsync();
         Assert.True(vm.Tiles.Single(t => t.ProviderId == "claude").IsActiveAccount);
 
         login = "account-b";
-        vm.ApplyActiveAccountMarkers();
+        await vm.ApplyActiveAccountMarkersAsync();
 
         Assert.False(vm.Tiles.Single(t => t.ProviderId == "claude").IsActiveAccount);
         Assert.True(vm.Tiles.Single(t => t.ProviderId == "claude#2").IsActiveAccount);
     }
 
     [Fact]
-    public void The_mini_tile_has_no_marker()
+    public async Task The_mini_tile_has_no_marker()
     {
         var vm = Build(2, () => "account-a");
         Name(vm, "claude", "account-a");
-        vm.ApplyActiveAccountMarkers();
+        await vm.ApplyActiveAccountMarkersAsync();
         var tile = vm.Tiles.Single(t => t.ProviderId == "claude");
 
         tile.Density = TileDensity.Mini;
 
         Assert.True(tile.IsActiveAccount);
         Assert.False(tile.ShowActiveMarker);
+    }
+
+    [Fact]
+    public async Task The_file_read_runs_off_the_calling_thread()
+    {
+        using var readDone = new ManualResetEventSlim();
+        var readOn = -1;
+        var vm = Build(2, () => { readOn = Environment.CurrentManagedThreadId; readDone.Set(); return "account-a"; });
+        Name(vm, "claude", "account-a");
+
+        // A thread of its own that stays alive until the read is done, so the worker cannot be the same thread.
+        var callerThread = -1;
+        var readSeen = false;
+        Task? run = null;
+        var caller = new Thread(() =>
+        {
+            callerThread = Environment.CurrentManagedThreadId;
+            run = vm.ApplyActiveAccountMarkersAsync();
+            readSeen = readDone.Wait(TimeSpan.FromSeconds(10));
+        });
+        caller.Start();
+        caller.Join();
+        await run!;
+
+        Assert.True(readSeen);
+        Assert.NotEqual(-1, readOn);
+        Assert.NotEqual(callerThread, readOn);
+        Assert.True(vm.Tiles.Single(t => t.ProviderId == "claude").IsActiveAccount);
+    }
+
+    [Fact]
+    public async Task A_read_that_finishes_after_a_newer_one_does_not_overwrite_it()
+    {
+        var release = new TaskCompletionSource();
+        var started = new TaskCompletionSource();
+        var calls = 0;
+        var vm = Build(2, () =>
+        {
+            if (Interlocked.Increment(ref calls) != 1)
+                return "account-b";
+            started.SetResult();
+            release.Task.Wait();
+            return "account-a";
+        });
+        Name(vm, "claude", "account-a");
+        Name(vm, "claude#2", "account-b");
+
+        var slow = vm.ApplyActiveAccountMarkersAsync();
+        await started.Task;
+        await vm.ApplyActiveAccountMarkersAsync();
+        release.SetResult();
+        await slow;
+
+        Assert.False(vm.Tiles.Single(t => t.ProviderId == "claude").IsActiveAccount);
+        Assert.True(vm.Tiles.Single(t => t.ProviderId == "claude#2").IsActiveAccount);
     }
 
     private sealed class IdleProvider(string accountKey) : IUsageProvider
