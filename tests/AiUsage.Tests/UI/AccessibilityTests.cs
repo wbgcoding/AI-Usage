@@ -179,6 +179,17 @@ public class AccessibilityTests
         Assert.Contains("AutomationProperties.Name", closeButton.Value, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void TheTitleBars_refresh_button_is_named_for_a_screen_reader()
+    {
+        var text = File.ReadAllText(Path.Combine(SrcDir, "Views", "Controls", "TitleBar.xaml"));
+        var button = Regex.Match(text, @"<Button\s+x:Name=""RefreshButton""[\s\S]*?>");
+
+        Assert.True(button.Success, "TitleBar.xaml no longer has a RefreshButton.");
+        Assert.Contains("AutomationProperties.Name", button.Value, StringComparison.Ordinal);
+        Assert.Contains("Action.RefreshNow", button.Value, StringComparison.Ordinal);
+    }
+
     // Window-chrome buttons explain themselves by their glyph; a tooltip popping up over close
     // or minimize only gets in the way. Their screen-reader names stay.
     [Fact]

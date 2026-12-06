@@ -35,12 +35,23 @@ public partial class TitleBar : UserControl
         DependencyProperty.Register(nameof(TitleText), typeof(string), typeof(TitleBar), new PropertyMetadata(AppInfo.ProductName));
 
     public static readonly DependencyProperty ShowEyeMenuProperty =
-        DependencyProperty.Register(nameof(ShowEyeMenu), typeof(bool), typeof(TitleBar), new PropertyMetadata(true));
+        DependencyProperty.Register(nameof(ShowEyeMenu), typeof(bool), typeof(TitleBar), new PropertyMetadata(true, (d, _) => ((TitleBar)d).ApplyButtonVisibility()));
 
-    /// <summary>Whether the window menu offers "Refresh".</summary>
+    /// <summary>Whether the window menu and the title bar offer "Refresh".</summary>
     public static readonly DependencyProperty ShowRefreshProperty =
         DependencyProperty.Register(nameof(ShowRefresh), typeof(bool), typeof(TitleBar),
-            new PropertyMetadata(true, (d, _) => ((TitleBar)d).ApplyRefreshMenuVisibility()));
+            new PropertyMetadata(true, (d, _) =>
+            {
+                var bar = (TitleBar)d;
+                bar.ApplyRefreshMenuVisibility();
+                bar.ApplyButtonVisibility();
+            }));
+
+    /// <summary>True while a read runs: the refresh button's glyph spins. Set by MainWindow's binding
+    /// to <c>IsAnyFetching</c>, like <see cref="EyeSource"/> never through the inherited DataContext.</summary>
+    public static readonly DependencyProperty IsRefreshingProperty =
+        DependencyProperty.Register(nameof(IsRefreshing), typeof(bool), typeof(TitleBar),
+            new PropertyMetadata(false, (d, e) => ((TitleBar)d).RefreshIcon.IsSpinning = (bool)e.NewValue));
 
     /// <summary>Appends the keyboard shortcut to the stats, settings and eye button tooltips. Opt-in
     /// like <see cref="ShowWindowMenu"/>: only the main widget handles those keys, so a dialog's own
@@ -57,7 +68,7 @@ public partial class TitleBar : UserControl
     /// false rather than needing its own explicit override, the reverse convention from the other
     /// Show* flags above.</summary>
     public static readonly DependencyProperty ShowStatsProperty =
-        DependencyProperty.Register(nameof(ShowStats), typeof(bool), typeof(TitleBar), new PropertyMetadata(false));
+        DependencyProperty.Register(nameof(ShowStats), typeof(bool), typeof(TitleBar), new PropertyMetadata(false, (d, _) => ((TitleBar)d).ApplyButtonVisibility()));
 
     public static readonly DependencyProperty ShowMinimizeProperty =
         DependencyProperty.Register(nameof(ShowMinimize), typeof(bool), typeof(TitleBar), new PropertyMetadata(true));
@@ -71,7 +82,12 @@ public partial class TitleBar : UserControl
     /// inherited DataContext.</summary>
     public static readonly DependencyProperty IsCollapsedProperty =
         DependencyProperty.Register(nameof(IsCollapsed), typeof(bool), typeof(TitleBar),
-            new PropertyMetadata(false, (d, _) => ((TitleBar)d).RefreshWindowMenuCollapseHeader()));
+            new PropertyMetadata(false, (d, _) =>
+            {
+                var bar = (TitleBar)d;
+                bar.RefreshWindowMenuCollapseHeader();
+                bar.ApplyButtonVisibility();
+            }));
 
     /// <summary>Only the main widget gets the window menu (right-click or Alt+Space) that restores
     /// window-manager behaviour lost to <c>AllowsTransparency</c> - every dialog built on this same
@@ -103,6 +119,12 @@ public partial class TitleBar : UserControl
     {
         get => (bool)GetValue(ShowRefreshProperty);
         set => SetValue(ShowRefreshProperty, value);
+    }
+
+    public bool IsRefreshing
+    {
+        get => (bool)GetValue(IsRefreshingProperty);
+        set => SetValue(IsRefreshingProperty, value);
     }
 
     public bool ShowShortcutHints
@@ -161,6 +183,7 @@ public partial class TitleBar : UserControl
         _windowLayerMenu.Chosen += (_, layer) => WindowLayerRequested?.Invoke(this, layer);
         RefreshWindowMenuCollapseHeader();
         RefreshButtonTooltips();
+        ApplyButtonVisibility();
         // The collapse entry's header is set from code (a context menu cannot reach IsCollapsed
         // through a RelativeSource binding), so it has to follow a language switch by hand. A weak
         // subscription, so the long-lived localization service never keeps a closed dialog alive.
@@ -256,6 +279,7 @@ public partial class TitleBar : UserControl
         StatsButton.ToolTip = Tip(loc["Tray.Stats"], Shortcut(ModifierKeys.Control, "T"));
         SettingsButton.ToolTip = Tip(loc["Tray.Settings"], Shortcut(ModifierKeys.Control, ","));
         EyeButton.ToolTip = Tip(loc["Eye.Menu"], Shortcut(ModifierKeys.Control, "L"));
+        RefreshButton.ToolTip = Tip(loc["Action.RefreshNow"], Shortcut(ModifierKeys.None, "F5"));
     }
 
     private string Tip(string text, string shortcut) => ShowShortcutHints ? WithShortcut(text, shortcut) : text;
@@ -310,6 +334,19 @@ public partial class TitleBar : UserControl
         RefreshMenuItem.Visibility = ShowRefresh ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private void RefreshButton_Click(object sender, RoutedEventArgs e) => RefreshRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Eye, refresh and stats each need their own flag and an expanded bar: collapsed, only the
+    /// title, minimize and close remain (settings keeps following its flag).</summary>
+    private void ApplyButtonVisibility()
+    {
+        if (EyeButton is null)
+            return;
+        EyeButton.Visibility = ShowEyeMenu && !IsCollapsed ? Visibility.Visible : Visibility.Collapsed;
+        RefreshButton.Visibility = ShowRefresh && !IsCollapsed ? Visibility.Visible : Visibility.Collapsed;
+        StatsButton.Visibility = ShowStats && !IsCollapsed ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void SettingsButton_Click(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke(this, EventArgs.Empty);
 
     private void StatsButton_Click(object sender, RoutedEventArgs e) => StatsRequested?.Invoke(this, EventArgs.Empty);
@@ -333,7 +370,7 @@ public partial class TitleBar : UserControl
     /// keyboard click on the eye button would. Does nothing where the eye button is hidden.</summary>
     internal void OpenEyeMenu()
     {
-        if (!ShowEyeMenu || EyePopup.IsOpen)
+        if (!ShowEyeMenu || IsCollapsed || EyePopup.IsOpen)
             return;
         _eyeOpenedByKeyboard = true;
         EyePopup.IsOpen = true;

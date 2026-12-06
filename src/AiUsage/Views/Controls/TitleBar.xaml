@@ -97,7 +97,6 @@
         </Grid>
         <StackPanel Grid.Column="1" Orientation="Horizontal">
             <Button x:Name="EyeButton" Style="{StaticResource TitleBarButton}" Click="EyeButton_Click"
-                    Visibility="{Binding ShowEyeMenu, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
                     AutomationProperties.Name="{Binding EyeSource.EyeButtonAccessibleName, RelativeSource={RelativeSource AncestorType=UserControl}}">
                 <Path Style="{StaticResource TitleBarIcon}" Data="{StaticResource Icon.Layout}"/>
             </Button>
@@ -193,9 +192,17 @@
                 </Border>
                 </Grid>
             </Popup>
+            <!-- Spins while a read runs (IsRefreshing). Eye, refresh and stats visibility is code-set
+                 (ApplyButtonVisibility): each needs its Show flag and an expanded bar. -->
+            <Button x:Name="RefreshButton" Style="{StaticResource TitleBarButton}"
+                    Click="RefreshButton_Click"
+                    AutomationProperties.AutomationId="RefreshButton"
+                    AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Action.RefreshNow]}">
+                <local:RefreshGlyph x:Name="RefreshIcon" Width="16" Height="16"
+                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+            </Button>
             <Button x:Name="StatsButton" Style="{StaticResource TitleBarButton}"
                     Click="StatsButton_Click"
-                    Visibility="{Binding ShowStats, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
                     AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tray.Stats]}">
                 <Path Style="{StaticResource TitleBarIcon}" Data="{StaticResource Icon.Stats}"/>
             </Button>

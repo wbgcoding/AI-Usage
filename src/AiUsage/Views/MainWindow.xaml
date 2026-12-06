@@ -24,6 +24,7 @@
             <DockPanel LastChildFill="True">
                 <controls:TitleBar x:Name="TitleBarControl" DockPanel.Dock="Top"
                                     EyeSource="{Binding}"
+                                    IsRefreshing="{Binding IsAnyFetching}"
                                     ShowWindowMenu="True"
                                     ShowStats="True"
                                     ShowShortcutHints="True"

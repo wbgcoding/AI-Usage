@@ -124,6 +124,100 @@ public class TitleBarTests
         GC.KeepAlive(titleBar);
     }
 
+    [Fact]
+    public void TheRefreshButtonExistsRaisesRefreshAndSpinsWhileARefreshRuns()
+    {
+        var result = OnSta(bar =>
+        {
+            var raised = 0;
+            bar.RefreshRequested += (_, _) => raised++;
+            bar.RefreshButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            var glyph = (RefreshGlyph)bar.RefreshButton.Content;
+            var idle = glyph.IsSpinning;
+            bar.IsRefreshing = true;
+            return (System.Windows.Automation.AutomationProperties.GetAutomationId(bar.RefreshButton), raised, idle, glyph.IsSpinning);
+        });
+
+        Assert.Equal(("RefreshButton", 1, false, true), result);
+    }
+
+    [Fact]
+    public void ACollapsedBarHidesTheEyeRefreshAndStatsButtons()
+    {
+        var result = OnSta(bar =>
+        {
+            bar.ShowStats = true;
+            Visibility[] Read() => [bar.EyeButton.Visibility, bar.RefreshButton.Visibility, bar.StatsButton.Visibility,
+                bar.SettingsButton.Visibility, bar.MinimizeButton.Visibility, bar.CloseButton.Visibility];
+            var expanded = Read();
+            bar.IsCollapsed = true;
+            return (expanded, Read());
+        });
+
+        Assert.All(result.expanded, v => Assert.Equal(Visibility.Visible, v));
+        Assert.Equal([Visibility.Collapsed, Visibility.Collapsed, Visibility.Collapsed, Visibility.Visible, Visibility.Visible, Visibility.Visible], result.Item2);
+    }
+
+    [Fact]
+    public void TheRefreshButtonFollowsShowRefreshAndNamesItselfWithTheShortcut()
+    {
+        var result = OnSta(bar =>
+        {
+            var visibleByDefault = bar.RefreshButton.Visibility;
+            bar.ShowShortcutHints = true;
+            var tip = (string)bar.RefreshButton.ToolTip;
+            var name = System.Windows.Automation.AutomationProperties.GetName(bar.RefreshButton);
+            bar.ShowRefresh = false;
+            return (visibleByDefault, bar.RefreshButton.Visibility, tip, name);
+        });
+
+        Assert.Equal(Visibility.Visible, result.visibleByDefault);
+        Assert.Equal(Visibility.Collapsed, result.Item2);
+        Assert.Contains("F5", result.tip, StringComparison.Ordinal);
+        Assert.False(string.IsNullOrWhiteSpace(result.name));
+    }
+
+    /// <summary>Runs <paramref name="work"/> on a fresh title bar on its own STA thread.</summary>
+    private static T OnSta<T>(Func<TitleBar, T> work)
+    {
+        T? value = default;
+        Exception? failure = null;
+        var worker = new Thread(() =>
+        {
+            using var wpf = WpfGate.Shared();
+            try
+            {
+                using var appGate = TestApplication.BeginNew();
+                var app = TestApplication.Create();
+                app.InitializeComponent();
+                try
+                {
+                    value = work(new TitleBar());
+                }
+                finally
+                {
+                    Application.Current?.Shutdown();
+                    Dispatcher.CurrentDispatcher.InvokeShutdown();
+                    typeof(Application).GetField("_appInstance", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, null);
+                }
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+            }
+        })
+        {
+            IsBackground = true,
+        };
+        worker.SetApartmentState(ApartmentState.STA);
+        worker.Start();
+        if (!worker.Join(TimeSpan.FromSeconds(30)))
+            throw new TimeoutException("title bar test did not finish");
+        if (failure is not null)
+            throw new InvalidOperationException("title bar test failed.", failure);
+        return value!;
+    }
+
     private static TitleBar CreateTitleBarOnThisThread()
     {
         using var appGate = TestApplication.BeginNew();

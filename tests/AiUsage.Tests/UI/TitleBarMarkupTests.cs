@@ -10,12 +10,9 @@ public class TitleBarMarkupTests
     private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
 
     [Fact]
-    public void The_title_bar_has_no_refresh_button_and_the_window_menu_leads_with_refresh()
+    public void The_window_menu_leads_with_refresh()
     {
         var document = XDocument.Load(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "Controls", "TitleBar.xaml"));
-
-        Assert.DoesNotContain(document.Descendants(Presentation + "Button"),
-            button => (string?)button.Attribute(Xaml + "Name") == "RefreshButton");
 
         var menu = document.Descendants(Presentation + "ContextMenu").Single(m => (string?)m.Attribute(Xaml + "Name") == "WindowMenu");
         var first = menu.Elements().First();
@@ -23,6 +20,27 @@ public class TitleBarMarkupTests
         Assert.Equal("RefreshMenuItem", (string?)first.Attribute(Xaml + "Name"));
         Assert.Equal("F5", (string?)first.Attribute("InputGestureText"));
         Assert.Contains("Action.RefreshNow", (string?)first.Attribute("Header"), StringComparison.Ordinal);
+    }
+
+    /// <summary>Only the main widget shows the refresh button: every other window hosting the bar
+    /// must switch it off, so a new host cannot get it by accident.</summary>
+    [Fact]
+    public void Every_title_bar_host_except_the_main_window_switches_the_refresh_button_off()
+    {
+        var views = Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views");
+        var hosts = Directory.EnumerateFiles(views, "*.xaml", SearchOption.AllDirectories)
+            .Where(file => !file.EndsWith(Path.Combine("Controls", "TitleBar.xaml"), StringComparison.Ordinal))
+            .Select(file => (File: file, Bars: XDocument.Load(file).Descendants().Where(e => e.Name.LocalName == "TitleBar").ToList()))
+            .Where(host => host.Bars.Count > 0)
+            .ToList();
+
+        Assert.True(hosts.Count >= 9, "the scan found too few title bar hosts");
+        foreach (var (file, bars) in hosts)
+        {
+            var isMain = Path.GetFileName(file) == "MainWindow.xaml";
+            foreach (var bar in bars)
+                Assert.Equal(isMain ? null : "False", (string?)bar.Attribute("ShowRefresh"));
+        }
     }
 
     [Fact]
@@ -35,14 +53,14 @@ public class TitleBarMarkupTests
     }
 
     [Fact]
-    public void The_title_bar_keeps_the_eye_stats_settings_minimize_and_close_buttons()
+    public void The_title_bar_keeps_the_eye_refresh_stats_settings_minimize_and_close_buttons_in_order()
     {
         var document = XDocument.Load(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "Controls", "TitleBar.xaml"));
 
         var names = document.Descendants(Presentation + "Button")
             .Select(button => (string?)button.Attribute(Xaml + "Name"))
-            .Where(name => name is not null && name.EndsWith("Button", StringComparison.Ordinal) && name != "RefreshButton")
+            .Where(name => name is not null && name.EndsWith("Button", StringComparison.Ordinal))
             .ToList();
-        Assert.Equal(["EyeButton", "StatsButton", "SettingsButton", "MinimizeButton", "CloseButton"], names);
+        Assert.Equal(["EyeButton", "RefreshButton", "StatsButton", "SettingsButton", "MinimizeButton", "CloseButton"], names);
     }
 }
