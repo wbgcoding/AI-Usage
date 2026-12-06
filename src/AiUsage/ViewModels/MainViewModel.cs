@@ -742,6 +742,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             CanSkipWebSession = canSkipWebSession,
             LocalOnly = canSkipWebSession && (providerSettings?.LocalOnly ?? false),
             ReadingOff = providerSettings?.ReadingOff ?? false,
+            SuppressNetworkNotice = IsOffline,
             ShowInTrayPopup = providerSettings?.ShowInTrayPopup ?? true,
             DisconnectsLocalSignIn = provider.SupportsSignOut,
             SupportsAddAccount = provider.SupportsMultipleAccounts,
@@ -1174,6 +1175,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 TryClearFetching(providerId);
         }
         PausedUntil = _scheduler.PausedUntil;
+        RefreshOffline();
         ClearEndedAlertPause(DateTimeOffset.Now);
         CatchUpAfterNetworkHold();
         _scheduler.Tick(IsTileHidden, RefreshAttended, IsAccountNotRead, _lifetimeCts.Token);
@@ -1209,8 +1211,30 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     /// <summary>The network came back: reads again, at once, the providers whose last attempt failed
     /// for lack of a connection (see <see cref="RefreshScheduler.RefreshNetworkFailed"/>).</summary>
-    public void RefreshNetworkFailed() =>
+    public void RefreshNetworkFailed()
+    {
+        RefreshOffline();
         _scheduler.RefreshNetworkFailed(IsTileHidden, RefreshAttended, IsAccountNotRead, _lifetimeCts.Token);
+    }
+
+    /// <summary>True while this PC has no network connection at all: the window shows one offline line
+    /// and the tiles leave out their own network notice (see
+    /// <see cref="ProviderTileViewModel.SuppressNetworkNotice"/>).</summary>
+    [ObservableProperty]
+    private bool isOffline;
+
+    /// <summary>Reads the connection again (every tick and when the network reports a change); raises
+    /// a change, and updates the tiles, only on a flip.</summary>
+    private void RefreshOffline()
+    {
+        var offline = !NetworkStatus.HasInternet();
+        if (offline == IsOffline)
+            return;
+
+        IsOffline = offline;
+        foreach (var tile in Tiles)
+            tile.SuppressNetworkNotice = offline;
+    }
 
     private readonly object _windowTokensApplyLock = new();
 

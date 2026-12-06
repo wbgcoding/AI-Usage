@@ -596,6 +596,7 @@
   <data name="Tile.Menu.HideChart" xml:space="preserve"><value>Ascunde graficul</value></data>
   <data name="Tile.Menu.Density" xml:space="preserve"><value>Densitatea acestei plăci</value></data>
   <data name="Tile.Menu.DensityLikeAll" xml:space="preserve"><value>Ca toate plăcile</value></data>
+  <data name="Banner.Offline" xml:space="preserve"><value>Fără conexiune la internet. Se afișează ultimele valori cunoscute.</value></data>
   <data name="Tile.Menu.ShowChart" xml:space="preserve"><value>Arată graficul</value></data>
   <data name="Tile.CodexLocalHint" xml:space="preserve"><value>Se actualizează la următoarea rulare Codex. Pentru valori live, conectează-te pe web.</value></data>
   <data name="Tile.CodexSignInWeb" xml:space="preserve"><value>Conectare pe web</value></data>

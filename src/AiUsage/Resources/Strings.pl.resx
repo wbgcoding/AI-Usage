@@ -597,6 +597,7 @@
   <data name="Tile.Menu.HideChart" xml:space="preserve"><value>Ukryj wykres</value></data>
   <data name="Tile.Menu.Density" xml:space="preserve"><value>Gęstość tego kafelka</value></data>
   <data name="Tile.Menu.DensityLikeAll" xml:space="preserve"><value>Jak wszystkie kafelki</value></data>
+  <data name="Banner.Offline" xml:space="preserve"><value>Brak połączenia z internetem. Wyświetlane są ostatnie znane wartości.</value></data>
   <data name="Tile.Menu.ShowChart" xml:space="preserve"><value>Pokaż wykres</value></data>
   <data name="Tile.CodexLocalHint" xml:space="preserve"><value>Aktualizuje się przy następnym uruchomieniu Codex. Aby mieć wartości na żywo, zaloguj się w sieci.</value></data>
   <data name="Tile.CodexSignInWeb" xml:space="preserve"><value>Zaloguj w sieci</value></data>

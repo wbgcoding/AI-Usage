@@ -701,6 +701,45 @@ public partial class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public void WithoutAConnectionTheWindowIsOfflineAndTilesDropTheirNetworkNoticeUntilItIsBack()
+    {
+        var settings = SettingsWithVisibility(("codex", true), ("claude", true));
+        var providers = new List<IUsageProvider> { new FakeProvider("codex"), new FakeProvider("claude") };
+        var vm = new MainViewModel(new SettingsStore(TempDirectory()), settings, providers, new HistoryStore(TempDirectory(), () => Now));
+        Assert.NotEmpty(vm.Tiles);
+        var flips = new List<bool>();
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.IsOffline))
+                flips.Add(vm.IsOffline);
+        };
+        try
+        {
+            NetworkStatus.Probe = () => true;
+            vm.Tick(Now);
+            Assert.False(vm.IsOffline);
+            Assert.All(vm.Tiles, t => Assert.False(t.SuppressNetworkNotice));
+
+            NetworkStatus.Probe = () => false;
+            vm.Tick(Now);
+            vm.Tick(Now);
+            Assert.True(vm.IsOffline);
+            Assert.All(vm.Tiles, t => Assert.True(t.SuppressNetworkNotice));
+
+            NetworkStatus.Probe = () => true;
+            vm.RefreshNetworkFailed();
+            Assert.False(vm.IsOffline);
+            Assert.All(vm.Tiles, t => Assert.False(t.SuppressNetworkNotice));
+        }
+        finally
+        {
+            NetworkStatus.Probe = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable;
+        }
+
+        Assert.Equal([true, false], flips); // a change is raised only on a flip
+    }
+
+    [Fact]
     public void TheTileMenuDensityEntriesPinOneTileSaveItAndAskForAFreshLayout()
     {
         var settings = new AppSettings();

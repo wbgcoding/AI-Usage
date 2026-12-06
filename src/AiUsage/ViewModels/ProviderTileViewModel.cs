@@ -501,6 +501,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     [NotifyPropertyChangedFor(nameof(ShowHeaderSignIn))]
     [NotifyPropertyChangedFor(nameof(ShowStatusLink))]
     [NotifyPropertyChangedFor(nameof(ShowFailureLink))]
+    [NotifyPropertyChangedFor(nameof(ShowFailureNotice))]
     private FailureKind failureKind;
 
     /// <summary>True while a fetch the user started (tile menu, F5, tray, title bar menu) runs for this
@@ -528,7 +529,16 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     [ObservableProperty]
     private string failureNoticeText = "";
 
-    public bool ShowFailureNotice => IsShowingLastValues && !IsMini;
+    /// <summary>True while the window shows one offline line for the whole list (set by MainViewModel
+    /// from <see cref="Services.NetworkStatus"/>): a network failure over kept values then adds no
+    /// notice line of its own - the age line and the dimmed values stay. A failure of another kind
+    /// (the provider failing while online) is shown as before.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowFailureNotice))]
+    [NotifyPropertyChangedFor(nameof(ShowFailureLink))]
+    private bool suppressNetworkNotice;
+
+    public bool ShowFailureNotice => IsShowingLastValues && !IsMini && !(SuppressNetworkNotice && FailureKind == FailureKind.Network);
 
     /// <summary>Whether the last read that landed saw the provider's answer change shape (see
     /// <see cref="ProviderSnapshot.ReadChanged"/>). Kept across a held-over answer, which parsed nothing.</summary>

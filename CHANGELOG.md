@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > Token usage has "Trim data": delete stored token history by time range, provider, project, model or PC. A live count shows what the selection holds and about how much disk space deleting it frees, the question to confirm appears over the form so the selection stays in view, a backup file is saved first (on by default; nothing is deleted if it fails), and "Also stop recording it from now on" keeps new data of the selection out. Every deletion is listed below with "Revoke" (removes only the rule) and the newest one can be undone.
 
 ### Changed
+- With no internet connection the window shows one line at the top ("No internet connection. Showing the last known values.") and the tiles keep their last values, instead of each tile showing its own network error.
 - The bar colours follow your own notification value: red from the value and yellow 25 points before it. While a window keeps its built-in default value, the bar stays yellow above 60 % and red above 85 % as before.
 - In the small tile, a reset more than 24 hours away shows only the date; the full day and time are in the tooltip.
 - The API balance in the Claude tile header now reads "API balance 18.40 $"; when that no longer fits beside the name, a small wallet icon with the same text in its tooltip stays.

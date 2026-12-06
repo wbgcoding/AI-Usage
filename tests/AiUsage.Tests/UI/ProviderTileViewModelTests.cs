@@ -185,6 +185,52 @@ public class ProviderTileViewModelTests
     }
 
     [Fact]
+    public void ANetworkFailureOverKeptValuesDropsItsNoticeLineOnlyWhileTheWindowShowsTheOfflineLine()
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        tile.Apply(Snapshot(ProviderStatus.Ok, percent: 42), Now);
+        tile.Apply(FailedSnapshot(FailureKind.Network), Now.AddMinutes(5));
+        Assert.True(tile.ShowFailureNotice);
+
+        tile.SuppressNetworkNotice = true;
+
+        Assert.False(tile.ShowFailureNotice);
+        Assert.False(tile.ShowFailureLink);
+        Assert.True(tile.IsShowingLastValues); // the age line and the dimmed values stay
+        Assert.True(tile.DimLastValues);
+        Assert.Single(tile.Rows);
+
+        tile.SuppressNetworkNotice = false;
+
+        Assert.True(tile.ShowFailureNotice);
+    }
+
+    [Theory]
+    [InlineData(FailureKind.ServerError)]
+    [InlineData(FailureKind.Timeout)]
+    [InlineData(FailureKind.Other)]
+    public void AFailureThatIsNotTheNetworkKeepsItsNoticeWhileOffline(FailureKind kind)
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude") { SuppressNetworkNotice = true };
+        tile.Apply(Snapshot(ProviderStatus.Ok, percent: 42), Now);
+        tile.Apply(FailedSnapshot(kind), Now.AddMinutes(5));
+
+        Assert.True(tile.ShowFailureNotice);
+    }
+
+    [Fact]
+    public void ATileWithoutKeptValuesKeepsItsOwnOfflineBlockWhileOffline()
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude") { SuppressNetworkNotice = true };
+
+        tile.Apply(FailedSnapshot(FailureKind.Network), Now);
+
+        Assert.False(tile.IsShowingLastValues);
+        Assert.False(tile.ShowFailureNotice);
+        Assert.NotEmpty(tile.HeadlineText);
+    }
+
+    [Fact]
     public void LastValuesEndWithTheNextGoodSnapshot()
     {
         var tile = new ProviderTileViewModel("claude", "Claude");

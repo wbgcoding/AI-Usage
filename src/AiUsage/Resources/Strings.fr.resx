@@ -581,6 +581,7 @@
   <data name="Tile.Menu.HideChart" xml:space="preserve"><value>Masquer le graphique</value></data>
   <data name="Tile.Menu.Density" xml:space="preserve"><value>Densité de cette tuile</value></data>
   <data name="Tile.Menu.DensityLikeAll" xml:space="preserve"><value>Comme toutes les tuiles</value></data>
+  <data name="Banner.Offline" xml:space="preserve"><value>Pas de connexion internet. Les dernières valeurs connues sont affichées.</value></data>
   <data name="Tile.Menu.ShowChart" xml:space="preserve"><value>Afficher le graphique</value></data>
   <data name="Tile.CodexLocalHint" xml:space="preserve"><value>Mis à jour au prochain lancement de Codex. Pour des valeurs en direct, connecte-toi sur le web.</value></data>
   <data name="Tile.CodexSignInWeb" xml:space="preserve"><value>Se connecter sur le web</value></data>

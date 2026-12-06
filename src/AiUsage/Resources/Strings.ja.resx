@@ -566,6 +566,7 @@
   <data name="Tile.Menu.HideChart" xml:space="preserve"><value>グラフを非表示</value></data>
   <data name="Tile.Menu.Density" xml:space="preserve"><value>このタイルの表示サイズ</value></data>
   <data name="Tile.Menu.DensityLikeAll" xml:space="preserve"><value>すべてのタイルと同じ</value></data>
+  <data name="Banner.Offline" xml:space="preserve"><value>インターネットに接続されていません。最後に取得した値を表示しています。</value></data>
   <data name="Tile.Menu.ShowChart" xml:space="preserve"><value>グラフを表示</value></data>
   <data name="Tile.CodexLocalHint" xml:space="preserve"><value>次回Codexを実行したときに更新されます。リアルタイムの値はWebでサインインしてください。</value></data>
   <data name="Tile.CodexSignInWeb" xml:space="preserve"><value>Webでサインイン</value></data>
