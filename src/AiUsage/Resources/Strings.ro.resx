@@ -972,4 +972,6 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: o dată, la {2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>Astăzi nu s-a contactat încă nimic.</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>Sunt listate doar adresele, niciodată conținutul. Lista se șterge la închiderea programului.</value></data>
+  <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: nu a putut fi citit</value></data>
+  <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: este necesară autentificarea</value></data>
 </root>

@@ -1,4 +1,5 @@
 using AiUsage.Models;
+using AiUsage.Services;
 using AiUsage.ViewModels;
 using Xunit;
 
@@ -79,5 +80,97 @@ public class LevelAnnouncementTests
         tile.Apply(Others(("B", 10), ("A", 95)), Now); // same numbers, the slots swap
 
         Assert.Empty(heard);
+    }
+
+    private static ProviderSnapshot WithStatus(ProviderStatus status, int windows = 1) => new(
+        "claude", windows == 0 ? [] : [new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 30, Now.AddHours(2), 300)],
+        "Plus", SourceKind.LocalFile, Now, Now, status, null);
+
+    private static (ProviderTileViewModel Tile, List<string> Heard) TileWith(ProviderStatus first)
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        var heard = new List<string>();
+        tile.LevelAnnounced += heard.Add;
+        tile.Apply(WithStatus(first), Now); // first sight: never announced
+        return (tile, heard);
+    }
+
+    [Theory]
+    [InlineData(ProviderStatus.NotSignedIn, "A11y.Status.SignIn")]
+    [InlineData(ProviderStatus.Failed, "A11y.Status.Error")]
+    [InlineData(ProviderStatus.SourceUnavailable, "A11y.Status.Error")]
+    [InlineData(ProviderStatus.Blocked, "A11y.Status.Error")]
+    public void AChangeIntoASignInOrErrorStatusIsAnnouncedOnce(ProviderStatus entered, string key)
+    {
+        var (tile, heard) = TileWith(ProviderStatus.Ok);
+
+        tile.Apply(WithStatus(entered), Now.AddMinutes(1));
+        tile.Apply(WithStatus(entered), Now.AddMinutes(2)); // the same status again
+
+        Assert.Equal([LocalizationService.Instance.Format(key, "Claude")], heard);
+    }
+
+    [Fact]
+    public void StaleAndNoLocalDataAreNeverAnnounced()
+    {
+        var (tile, heard) = TileWith(ProviderStatus.Ok);
+
+        tile.Apply(WithStatus(ProviderStatus.Stale), Now.AddMinutes(1));
+        tile.Apply(WithStatus(ProviderStatus.NoLocalData, 0), Now.AddMinutes(30));
+
+        Assert.Empty(heard);
+    }
+
+    [Theory]
+    [InlineData(ProviderStatus.Ok)]
+    [InlineData(ProviderStatus.Failed)]
+    [InlineData(ProviderStatus.NotSignedIn)]
+    public void TheFirstSnapshotOfATileIsNeverAnnounced(ProviderStatus first)
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        var heard = new List<string>();
+        tile.LevelAnnounced += heard.Add;
+
+        tile.Apply(WithStatus(first, 0), Now);
+
+        Assert.Empty(heard);
+    }
+
+    [Fact]
+    public void AHiddenTileSaysNothingAboutItsStatus()
+    {
+        var (tile, heard) = TileWith(ProviderStatus.Ok);
+        tile.IsHidden = true;
+
+        tile.Apply(WithStatus(ProviderStatus.Failed, 0), Now.AddMinutes(1));
+
+        Assert.Empty(heard);
+    }
+
+    [Fact]
+    public void AtMostOneStatusSentenceComesPerTenMinutes()
+    {
+        var (tile, heard) = TileWith(ProviderStatus.Ok);
+
+        tile.Apply(WithStatus(ProviderStatus.Failed, 0), Now.AddMinutes(1)); // kept failure: announced
+        tile.Apply(WithStatus(ProviderStatus.Ok), Now.AddMinutes(2));
+        tile.Apply(WithStatus(ProviderStatus.NotSignedIn, 0), Now.AddMinutes(5)); // inside the window
+        Assert.Single(heard);
+
+        tile.Apply(WithStatus(ProviderStatus.Ok), Now.AddMinutes(6));
+        tile.Apply(WithStatus(ProviderStatus.Failed, 0), Now.AddMinutes(12)); // 11 minutes after the first
+        Assert.Equal(2, heard.Count);
+    }
+
+    [Fact]
+    public void AFailureThatKeepsTheNumbersOnShowIsAnnouncedWhenTheNoticeAppearsNotAgain()
+    {
+        var (tile, heard) = TileWith(ProviderStatus.Ok);
+
+        tile.Apply(WithStatus(ProviderStatus.NotSignedIn, 0), Now.AddMinutes(1));
+        Assert.True(tile.IsShowingLastValues);
+        tile.Apply(WithStatus(ProviderStatus.NotSignedIn, 0), Now.AddMinutes(30));
+
+        Assert.Equal([LocalizationService.Instance.Format("A11y.Status.SignIn", "Claude")], heard);
     }
 }

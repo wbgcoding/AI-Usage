@@ -949,4 +949,6 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: één keer, om {2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>Vandaag is nog niets benaderd.</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>Alleen adressen worden getoond, nooit inhoud. De lijst wordt gewist wanneer het programma stopt.</value></data>
+  <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: kon niet worden gelezen</value></data>
+  <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: aanmelden vereist</value></data>
 </root>

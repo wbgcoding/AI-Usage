@@ -973,4 +973,6 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: raz, o {2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>Dzisiaj jeszcze z niczym się nie łączono.</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>Wyświetlane są tylko adresy, nigdy treści. Lista jest czyszczona po zamknięciu programu.</value></data>
+  <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: nie udało się odczytać</value></data>
+  <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: wymagane zalogowanie</value></data>
 </root>

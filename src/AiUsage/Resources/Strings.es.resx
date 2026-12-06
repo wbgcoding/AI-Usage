@@ -949,4 +949,6 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: una vez, a las {2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>Hoy todavía no se ha contactado con nada.</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>Solo se muestran direcciones, nunca contenidos. La lista se borra al cerrar el programa.</value></data>
+  <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: no se pudo leer</value></data>
+  <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: hace falta iniciar sesión</value></data>
 </root>

@@ -926,4 +926,6 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0}：1 次，在 {2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>今天还没有联系任何地址。</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>只列出地址，从不包含内容。程序退出时此列表会被清除。</value></data>
+  <data name="A11y.Status.Error" xml:space="preserve"><value>{0}：无法读取</value></data>
+  <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}：需要登录</value></data>
 </root>

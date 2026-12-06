@@ -926,4 +926,6 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: 1回、{2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>今日はまだどこにも接続していません。</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>表示されるのはアドレスだけで、内容は含まれません。この一覧はプログラムの終了時に消去されます。</value></data>
+  <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: 読み取れませんでした</value></data>
+  <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: サインインが必要です</value></data>
 </root>

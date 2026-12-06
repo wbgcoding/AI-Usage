@@ -588,6 +588,20 @@ public partial class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public void A_tile_changing_into_an_error_status_is_forwarded_to_the_screen_reader_event()
+    {
+        var (vm, _, _) = Build(new AppSettings());
+        var announced = new List<string>();
+        vm.LevelAnnounced += announced.Add;
+        var codex = vm.Tiles.Single(t => t.ProviderId == "codex");
+        SetPercent(codex, 10);
+
+        codex.Apply(new ProviderSnapshot(codex.ProviderId, [], null, SourceKind.LocalFile, Now, Now, ProviderStatus.Failed, null), Now.AddMinutes(1));
+
+        Assert.Equal([LocalizationService.Instance.Format("A11y.Status.Error", codex.HeaderDisplayName)], announced);
+    }
+
+    [Fact]
     public async Task A_failure_without_numbers_that_lands_before_the_start_reading_keeps_the_numbers_and_the_notice()
     {
         var gate = new TaskCompletionSource();

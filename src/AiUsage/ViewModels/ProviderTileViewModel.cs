@@ -1835,6 +1835,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         bool keepLastValues = true)
     {
         var staleSignedOut = IsSignedOutVerdictFromBeforeTheSignIn(snapshot);
+        var hadSnapshot = _lastSnapshot is not null;
         // The scheduler builds its own failed answers (a timeout, an exception) and they carry no
         // balance; neither does a sign-out verdict from before the sign-in. Both leave the balance on
         // show, like the account name and the plan below.
@@ -1849,7 +1850,11 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         // emptying the tile; only a sign-out from this app (keepLastValues false) forgets them.
         if (keepLastValues && ShouldKeepLastValues(snapshot))
         {
+            var alreadyShowing = IsShowingLastValues;
             ShowKeptFailure(snapshot, now);
+            // The notice line appearing is the news; the numbers on show keep the status as it was.
+            if (!alreadyShowing && advanceSilenceClock)
+                AnnounceStatus(snapshot.Status, now);
             return;
         }
 
@@ -1881,7 +1886,10 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         }
         _lastRefreshInterval = refreshInterval;
         IsWaitingForUser = ComputeWaiting(snapshot);
+        var statusBefore = Status;
         Status = snapshot.Status;
+        if (hadSnapshot && advanceSilenceClock && snapshot.Status != statusBefore)
+            AnnounceStatus(snapshot.Status, now);
         // A provider that read through a cheaper route this tick can still say what it learned about
         // its own browser session (see ProviderSnapshot.WebSessionSignedIn) - that wins over what the
         // shown snapshot's own status would otherwise imply, because it is the newer fact about the
@@ -2081,6 +2089,31 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// <summary>Raised with the finished sentence when a shown window rises into yellow, red or full;
     /// the main window hands it to screen readers. Never raised for a hidden tile.</summary>
     internal event Action<string>? LevelAnnounced;
+
+    /// <summary>One status sentence per tile at most this often, so a flapping read stays quiet.</summary>
+    internal static readonly TimeSpan StatusAnnounceInterval = TimeSpan.FromMinutes(10);
+
+    private DateTimeOffset? _lastStatusAnnouncement;
+
+    /// <summary>Says "sign-in needed" or "could not be read" through <see cref="LevelAnnounced"/> when the
+    /// tile has just changed into such a state: never for a hidden tile, never inside the throttle
+    /// window, and never for the quiet states (stale, no local data) or a state it already was in.</summary>
+    private void AnnounceStatus(ProviderStatus entered, DateTimeOffset now)
+    {
+        var key = entered switch
+        {
+            ProviderStatus.NotSignedIn => "A11y.Status.SignIn",
+            ProviderStatus.Failed or ProviderStatus.SourceUnavailable or ProviderStatus.Blocked => "A11y.Status.Error",
+            _ => null,
+        };
+        if (key is null || IsHidden)
+            return;
+        if (_lastStatusAnnouncement is { } last && now >= last && now - last < StatusAnnounceInterval)
+            return;
+
+        _lastStatusAnnouncement = now;
+        LevelAnnounced?.Invoke(LocalizationService.Instance.Format(key, HeaderDisplayName));
+    }
 
     private void AnnounceLevel(UsageRowViewModel row, string key) =>
         LevelAnnounced?.Invoke(LocalizationService.Instance.Format(
