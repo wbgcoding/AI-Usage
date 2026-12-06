@@ -2561,6 +2561,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             tile.ShowFiveHour = providerSettings.ShowFiveHour;
             tile.ShowWeekly = providerSettings.ShowWeekly;
             tile.ChartHidden = providerSettings.ChartHidden;
+            tile.DensityPin = ProviderSettings.NormalizeDensityPin(providerSettings.DensityPin);
             tile.AccountName = providerSettings.AccountName;
             tile.AttentionDisabled = providerSettings.AttentionDisabled;
             tile.UnusedEarlyEnabled = providerSettings.UnusedEarlyEnabled;

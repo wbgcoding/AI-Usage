@@ -52,7 +52,7 @@ public class SettingsIniTests
     [
         nameof(ProviderSettings.Visible), nameof(ProviderSettings.Order), nameof(ProviderSettings.AccountName),
         nameof(ProviderSettings.RefreshMinutes), nameof(ProviderSettings.ThresholdOverrides), nameof(ProviderSettings.ShowFiveHour),
-        nameof(ProviderSettings.ShowWeekly), nameof(ProviderSettings.ChartHidden), nameof(ProviderSettings.AttentionDisabled),
+        nameof(ProviderSettings.ShowWeekly), nameof(ProviderSettings.ChartHidden), nameof(ProviderSettings.DensityPin), nameof(ProviderSettings.AttentionDisabled),
         nameof(ProviderSettings.LocalOnly), nameof(ProviderSettings.ReadingOff), nameof(ProviderSettings.ShowInTrayPopup), nameof(ProviderSettings.HiddenWindows),
         nameof(ProviderSettings.NotificationsEnabled), nameof(ProviderSettings.NotifyOnResetEnabled), nameof(ProviderSettings.BarColorMode),
         nameof(ProviderSettings.UnusedEarlyEnabled), nameof(ProviderSettings.UnusedEarlyDays), nameof(ProviderSettings.NotifyWaitingEnabled),
@@ -101,6 +101,7 @@ public class SettingsIniTests
         ("account.codex", "refresh_minutes", "30"),
         ("account.codex", "hidden_windows", "Other"),
         ("account.codex", "chart", "off"),
+        ("account.codex", "density", "Mini"),
         ("account.codex", "threshold_5h", "70"),
         ("account.codex", "threshold_week", "off"),
         ("account.codex", "local_only", "on"),
@@ -161,6 +162,8 @@ public class SettingsIniTests
         Assert.Equal("Work", fresh.Providers["codex"].AccountName);
         Assert.Equal(30, fresh.Providers["codex"].RefreshMinutes);
         Assert.True(fresh.Providers["codex"].LocalOnly);
+        Assert.Equal("Mini", fresh.Providers["codex"].DensityPin);
+        Assert.Equal("", fresh.Providers["claude"].DensityPin);
         Assert.True(fresh.Providers["claude"].ReadingOff);
         Assert.True(fresh.Providers[AppSettings.DayGridTileId].Visible);
         var weeklyOff = Assert.Single(fresh.Providers["codex"].ThresholdOverrides, o => o.KindValue == WindowKind.Weekly);

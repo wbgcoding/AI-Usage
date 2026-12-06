@@ -564,6 +564,8 @@
   <data name="Tile.CheckStatus" xml:space="preserve"><value>查看 {0} 状态</value></data>
   <data name="Tile.NameTooltip" xml:space="preserve"><value>点击查看详情</value></data>
   <data name="Tile.Menu.HideChart" xml:space="preserve"><value>隐藏图表</value></data>
+  <data name="Tile.Menu.Density" xml:space="preserve"><value>此卡片的显示密度</value></data>
+  <data name="Tile.Menu.DensityLikeAll" xml:space="preserve"><value>与所有卡片相同</value></data>
   <data name="Tile.Menu.ShowChart" xml:space="preserve"><value>显示图表</value></data>
   <data name="Tile.CodexLocalHint" xml:space="preserve"><value>下次运行 Codex 时更新。如需实时数据,请在网页上登录。</value></data>
   <data name="Tile.CodexSignInWeb" xml:space="preserve"><value>在网页上登录</value></data>

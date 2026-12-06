@@ -10,6 +10,7 @@ namespace AiUsage.Tests;
 public class ContextMenuOrderTests
 {
     private static readonly XNamespace Presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+    private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
 
     private static string Src(params string[] parts) => Path.Combine([RepoRoot.Find(), "src", "AiUsage", .. parts]);
 
@@ -48,20 +49,43 @@ public class ContextMenuOrderTests
     }
 
     [Fact]
+    public void The_tile_menu_density_submenu_offers_like_all_full_and_small_with_the_current_pin_checked()
+    {
+        var document = XDocument.Load(Src("Views", "Controls", "ProviderTile.xaml"));
+        var submenu = document.Descendants(Presentation + "MenuItem")
+            .Single(m => (string?)m.Attribute(Xaml + "Name") == "DensityMenuItem");
+        Assert.Contains("Tile.Menu.Density", (string?)submenu.Attribute("Header"), StringComparison.Ordinal);
+
+        var entries = submenu.Elements(Presentation + "MenuItem")
+            .Select(m => ((string?)m.Attribute("CommandParameter"), (string?)m.Attribute("Command"), (string?)m.Attribute("IsChecked"), (string?)m.Attribute("Header")))
+            .ToList();
+
+        Assert.Equal(3, entries.Count);
+        Assert.All(entries, e => Assert.Equal("{Binding SetDensityPinCommand}", e.Item2));
+        Assert.Equal(["", "Full", "Mini"], entries.Select(e => e.Item1));
+        Assert.Equal(
+            ["{Binding IsDensityPinNone, Mode=OneWay}", "{Binding IsDensityPinFull, Mode=OneWay}", "{Binding IsDensityPinMini, Mode=OneWay}"],
+            entries.Select(e => e.Item3));
+        Assert.Contains("Tile.Menu.DensityLikeAll", entries[0].Item4, StringComparison.Ordinal);
+        Assert.Contains("Density.Full", entries[1].Item4, StringComparison.Ordinal);
+        Assert.Contains("Density.Mini", entries[2].Item4, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_tile_menu_puts_copy_details_before_the_chart_toggle()
     {
         var document = XDocument.Load(Src("Views", "Controls", "ProviderTile.xaml"));
         var menu = document.Descendants(Presentation + "ContextMenu").Single();
 
         var commands = menu.Elements(Presentation + "MenuItem")
-            .Select(item => (string?)item.Attribute("Command") ?? "(click)")
+            .Select(item => (string?)item.Attribute("Command") ?? (item.HasElements && item.Elements(Presentation + "MenuItem").Any() ? "(submenu)" : "(click)"))
             .ToList();
 
         Assert.Equal(
         [
             "{Binding RefreshCommand}", "{Binding OpenUsagePageCommand}", "{Binding OpenStatusPageCommand}",
             "{Binding ShowTokenStatsCommand}", "{Binding ToggleDetailsCommand}",
-            "{Binding CopyDetailsCommand}", "{Binding ToggleChartCommand}", "(click)",
+            "{Binding CopyDetailsCommand}", "{Binding ToggleChartCommand}", "(submenu)", "(click)",
             "{Binding HideCommand}", "{Binding SignOutCommand}",
         ], commands);
     }

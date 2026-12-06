@@ -579,6 +579,8 @@
   <data name="Tile.CheckStatus" xml:space="preserve"><value>Status van {0} controleren</value></data>
   <data name="Tile.NameTooltip" xml:space="preserve"><value>Klik voor details</value></data>
   <data name="Tile.Menu.HideChart" xml:space="preserve"><value>Grafiek verbergen</value></data>
+  <data name="Tile.Menu.Density" xml:space="preserve"><value>Dichtheid van deze tegel</value></data>
+  <data name="Tile.Menu.DensityLikeAll" xml:space="preserve"><value>Zoals alle tegels</value></data>
   <data name="Tile.Menu.ShowChart" xml:space="preserve"><value>Grafiek tonen</value></data>
   <data name="Tile.CodexLocalHint" xml:space="preserve"><value>Wordt bijgewerkt de volgende keer dat Codex draait. Log in op het web voor live waarden.</value></data>
   <data name="Tile.CodexSignInWeb" xml:space="preserve"><value>Inloggen op het web</value></data>

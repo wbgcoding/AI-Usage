@@ -701,6 +701,86 @@ public partial class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public void TheTileMenuDensityEntriesPinOneTileSaveItAndAskForAFreshLayout()
+    {
+        var settings = new AppSettings();
+        var providers = new List<IUsageProvider> { new TwoWindowFakeProvider("codex"), new TwoWindowFakeProvider("claude") };
+        var vm = new MainViewModel(new SettingsStore(TempDirectory()), settings, providers, new HistoryStore(TempDirectory(), () => Now));
+        vm.Tick(Now);
+        var claude = vm.Tiles.Single(t => t.ProviderId == "claude");
+        var codex = vm.Tiles.Single(t => t.ProviderId == "codex");
+        var refits = 0;
+        vm.TileLayoutChanged += (_, _) => refits++;
+        Assert.True(claude.IsDensityPinNone);
+
+        claude.SetDensityPinCommand.Execute("Mini");
+
+        Assert.Equal("Mini", claude.DensityPin);
+        Assert.True(claude.IsDensityPinMini);
+        Assert.False(claude.IsDensityPinNone);
+        Assert.Equal("Mini", settings.Providers["claude"].DensityPin);
+        Assert.Equal("", settings.Providers["codex"].DensityPin);
+        Assert.Equal("", codex.DensityPin);
+        Assert.Equal("Auto", settings.TileDensity);
+        Assert.Equal(1, refits);
+
+        claude.SetDensityPinCommand.Execute("Full");
+        Assert.True(claude.IsDensityPinFull);
+        Assert.Equal("Full", settings.Providers["claude"].DensityPin);
+
+        claude.SetDensityPinCommand.Execute("");
+        Assert.True(claude.IsDensityPinNone);
+        Assert.Equal("", settings.Providers["claude"].DensityPin);
+
+        claude.SetDensityPinCommand.Execute("nonsense");
+        Assert.Equal("", claude.DensityPin);
+        Assert.Equal(3, refits);
+    }
+
+    [Fact]
+    public void AStoredDensityPinComesBackOnTheTileAfterTheSettingsAreLoadedAgain()
+    {
+        var directory = TempDirectory();
+        var settings = new AppSettings();
+        using (var store = new SettingsStore(directory))
+        {
+            var vm = new MainViewModel(store, settings, new List<IUsageProvider> { new TwoWindowFakeProvider("claude") },
+                new HistoryStore(TempDirectory(), () => Now));
+            vm.Tiles.Single().SetDensityPinCommand.Execute("Mini");
+            store.SaveNow(settings);
+        }
+
+        using var reloadStore = new SettingsStore(directory);
+        var reloadedVm = new MainViewModel(reloadStore, reloadStore.Load(), new List<IUsageProvider> { new TwoWindowFakeProvider("claude") },
+            new HistoryStore(TempDirectory(), () => Now));
+
+        Assert.Equal("Mini", reloadedVm.Tiles.Single().DensityPin);
+    }
+
+    [Theory]
+    [InlineData("", TileDensity.Full, TileDensity.Full)]
+    [InlineData("", TileDensity.Mini, TileDensity.Mini)]
+    [InlineData("Mini", TileDensity.Full, TileDensity.Mini)]
+    [InlineData("Full", TileDensity.Mini, TileDensity.Full)]
+    [InlineData("Mini", TileDensity.Mini, TileDensity.Mini)]
+    public void AWindowStageNeverOverridesAPinnedTilesDensity(string pin, TileDensity stage, TileDensity expected)
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude") { DensityPin = pin };
+
+        Assert.Equal(expected, MainWindow.EffectiveDensity(tile, stage));
+    }
+
+    [Fact]
+    public void TheDayGridTileAlwaysFollowsTheWindowStage()
+    {
+        var grid = new DayGridTileViewModel(null);
+
+        Assert.Equal("", grid.DensityPin);
+        Assert.Equal(TileDensity.Mini, MainWindow.EffectiveDensity(grid, TileDensity.Mini));
+        Assert.Equal(TileDensity.Full, MainWindow.EffectiveDensity(grid, TileDensity.Full));
+    }
+
+    [Fact]
     public void SwitchingAChartOffIsSavedAndStillOffAfterTheSettingsAreLoadedAgain()
     {
         var directory = TempDirectory();

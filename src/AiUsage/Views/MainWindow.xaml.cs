@@ -990,7 +990,7 @@ public partial class MainWindow : Window, IDisposable
         }
 
         foreach (var tile in visibleTiles)
-            tile.Density = density;
+            tile.Density = EffectiveDensity(tile, density);
 
         // A tile that only just got its real size (the day grid right after it is shown) makes the
         // height measured above stale; one more pass settles it.
@@ -1025,12 +1025,19 @@ public partial class MainWindow : Window, IDisposable
     private List<ITileRow> VisibleRows() =>
         ViewModel.DisplayRows.Cast<ITileRow>().Where(row => !row.IsHidden).ToList();
 
-    /// <summary>The tile list's natural height with every visible tile at <paramref name="stage"/>.
-    /// Leaves the tiles at that stage; the caller sets the stage it actually wants afterwards.</summary>
+    /// <summary>The density a row really gets when the window-wide stage is <paramref name="stage"/>:
+    /// its own pin when the tile menu set one, else the stage. A pin never changes the stage itself,
+    /// so the stage selection measures pinned tiles at their pin and the window height counts them.</summary>
+    internal static TileDensity EffectiveDensity(ITileRow tile, TileDensity stage) =>
+        Enum.TryParse<TileDensity>(tile.DensityPin, out var pinned) && Enum.IsDefined(pinned) ? pinned : stage;
+
+    /// <summary>The tile list's natural height with every visible tile at <paramref name="stage"/>
+    /// (a pinned tile at its pin). Leaves the tiles at that stage; the caller sets the stage it
+    /// actually wants afterwards.</summary>
     private double MeasureContentAt(TileDensity stage, IReadOnlyList<ITileRow> visibleTiles)
     {
         foreach (var tile in visibleTiles)
-            tile.Density = stage;
+            tile.Density = EffectiveDensity(tile, stage);
         // A stage switch only invalidates the elements deep inside each tile; the tile list itself
         // still counts as measured and would hand back its old size. The layout pass settles those
         // first, so the measurement below sees the new stage.

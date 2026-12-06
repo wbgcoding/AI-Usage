@@ -188,6 +188,18 @@
                           Command="{Binding CopyDetailsCommand}"/>
                 <MenuItem Header="{Binding ChartMenuHeader}" Command="{Binding ToggleChartCommand}"
                           Visibility="{Binding ShowChartMenuItem, Converter={StaticResource BoolToVis}}"/>
+                <MenuItem x:Name="DensityMenuItem"
+                          Header="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.Menu.Density]}">
+                    <MenuItem x:Name="DensityLikeAllMenuItem" Command="{Binding SetDensityPinCommand}" CommandParameter=""
+                              IsChecked="{Binding IsDensityPinNone, Mode=OneWay}"
+                              Header="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.Menu.DensityLikeAll]}"/>
+                    <MenuItem x:Name="DensityFullMenuItem" Command="{Binding SetDensityPinCommand}" CommandParameter="Full"
+                              IsChecked="{Binding IsDensityPinFull, Mode=OneWay}"
+                              Header="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Density.Full]}"/>
+                    <MenuItem x:Name="DensityMiniMenuItem" Command="{Binding SetDensityPinCommand}" CommandParameter="Mini"
+                              IsChecked="{Binding IsDensityPinMini, Mode=OneWay}"
+                              Header="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Density.Mini]}"/>
+                </MenuItem>
                 <MenuItem x:Name="HelpMenuItem" Click="HelpMenuItem_Click"
                           Header="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.Menu.Help]}">
                     <MenuItem.Style>

@@ -17,6 +17,10 @@ public interface ITileRow
 
     TileDensity Density { get; set; }
 
+    /// <summary>The density this row keeps whatever the window-wide density is: "" (none), "Full" or
+    /// "Mini". The day grid never pins.</summary>
+    string DensityPin { get; }
+
     bool CanMoveUp { get; set; }
 
     bool CanMoveDown { get; set; }

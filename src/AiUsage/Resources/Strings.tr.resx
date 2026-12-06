@@ -564,6 +564,8 @@
   <data name="Tile.CheckStatus" xml:space="preserve"><value>{0} durumunu denetle</value></data>
   <data name="Tile.NameTooltip" xml:space="preserve"><value>Ayrıntılar için tıkla</value></data>
   <data name="Tile.Menu.HideChart" xml:space="preserve"><value>Grafiği gizle</value></data>
+  <data name="Tile.Menu.Density" xml:space="preserve"><value>Bu kutucuğun yoğunluğu</value></data>
+  <data name="Tile.Menu.DensityLikeAll" xml:space="preserve"><value>Tüm kutucuklar gibi</value></data>
   <data name="Tile.Menu.ShowChart" xml:space="preserve"><value>Grafiği göster</value></data>
   <data name="Tile.CodexLocalHint" xml:space="preserve"><value>Codex'in bir sonraki çalışışında güncellenir. Canlı değerler için web'de oturum aç.</value></data>
   <data name="Tile.CodexSignInWeb" xml:space="preserve"><value>Web'de oturum aç</value></data>

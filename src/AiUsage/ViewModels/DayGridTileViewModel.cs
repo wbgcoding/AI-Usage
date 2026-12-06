@@ -66,6 +66,9 @@ public sealed partial class DayGridTileViewModel : ObservableObject, ITileRow
     [NotifyPropertyChangedFor(nameof(ToggleVisibilityActionText))]
     private bool isHidden;
 
+    /// <summary>The day grid follows the window-wide density; it has no pin of its own.</summary>
+    public string DensityPin => "";
+
     [ObservableProperty]
     private bool canMoveUp = true;
 

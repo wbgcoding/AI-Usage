@@ -359,6 +359,29 @@ public class SettingsStoreTests : IDisposable
         Assert.Equal(new string('y', 24), reloadStore.Load().Providers["claude"].AccountName);
     }
 
+    [Theory]
+    [InlineData("Mini", "Mini")]
+    [InlineData("Full", "Full")]
+    [InlineData("mini", "Mini")]
+    [InlineData("", "")]
+    [InlineData("Tiny", "")]
+    [InlineData("0", "")]
+    public void ATileDensityPinLoadsAsFullMiniOrNoPin(string stored, string expected)
+    {
+        var directory = TempDirectory();
+        using var store = new SettingsStore(directory);
+        var settings = new AppSettings();
+        settings.Providers["claude"].DensityPin = stored;
+        store.SaveNow(settings);
+
+        using var reloadStore = new SettingsStore(directory);
+        var loaded = reloadStore.Load();
+
+        Assert.Equal(expected, loaded.Providers["claude"].DensityPin);
+        Assert.Equal("", loaded.Providers["codex"].DensityPin);
+        Assert.Equal("Auto", loaded.TileDensity); // a tile pin never touches the global setting
+    }
+
     [Fact]
     public void SaveNow_then_Load_round_trips_StatsSectionsCollapsed()
     {

@@ -579,6 +579,8 @@
   <data name="Tile.CheckStatus" xml:space="preserve"><value>Ver estado de {0}</value></data>
   <data name="Tile.NameTooltip" xml:space="preserve"><value>Clic para ver detalles</value></data>
   <data name="Tile.Menu.HideChart" xml:space="preserve"><value>Ocultar gráfico</value></data>
+  <data name="Tile.Menu.Density" xml:space="preserve"><value>Densidad de este mosaico</value></data>
+  <data name="Tile.Menu.DensityLikeAll" xml:space="preserve"><value>Como todos los mosaicos</value></data>
   <data name="Tile.Menu.ShowChart" xml:space="preserve"><value>Mostrar gráfico</value></data>
   <data name="Tile.CodexLocalHint" xml:space="preserve"><value>Se actualiza la próxima vez que se ejecute Codex. Para valores en vivo, inicia sesión en la web.</value></data>
   <data name="Tile.CodexSignInWeb" xml:space="preserve"><value>Iniciar sesión en la web</value></data>

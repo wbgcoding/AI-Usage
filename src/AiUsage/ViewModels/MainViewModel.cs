@@ -749,6 +749,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             ShowFiveHour = providerSettings?.ShowFiveHour ?? true,
             ShowWeekly = providerSettings?.ShowWeekly ?? true,
             ChartHidden = providerSettings?.ChartHidden ?? false,
+            DensityPin = ProviderSettings.NormalizeDensityPin(providerSettings?.DensityPin),
             AttentionDisabled = providerSettings?.AttentionDisabled ?? false,
             UnusedEarlyEnabled = providerSettings?.UnusedEarlyEnabled ?? true,
             UnusedEarlyDays = providerSettings?.UnusedEarlyDays ?? SettingsRanges.DefaultUnusedEarlyDays,
@@ -768,6 +769,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         tile.ShowFiveHourChanged += (_, value) => SetShowFiveHour(tile.ProviderId, value);
         tile.ShowWeeklyChanged += (_, value) => SetShowWeekly(tile.ProviderId, value);
         tile.ChartHiddenChanged += (_, value) => SetChartHidden(tile.ProviderId, value);
+        tile.DensityPinChanged += (_, value) => SetDensityPin(tile.ProviderId, value);
         tile.AccountNameChanged += (_, value) => SetAccountName(tile.ProviderId, value);
         tile.PlanChangeDismissed += (_, _) => SavePlanChangeDismissed();
         tile.RefreshMinutesChanged += (_, value) => SetRefreshMinutes(tile.ProviderId, value);
@@ -1798,6 +1800,13 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private void SetChartHidden(string providerId, bool value)
     {
         GetOrCreateProviderSettings(providerId).ChartHidden = value;
+        _settingsStore.RequestSave(_settings);
+        TileLayoutChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void SetDensityPin(string providerId, string value)
+    {
+        GetOrCreateProviderSettings(providerId).DensityPin = value;
         _settingsStore.RequestSave(_settings);
         TileLayoutChanged?.Invoke(this, EventArgs.Empty);
     }

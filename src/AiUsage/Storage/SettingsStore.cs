@@ -871,6 +871,7 @@ public sealed partial class SettingsStore : IDisposable
             provider.ThresholdOverrides = CleanThresholdOverrides(provider.ThresholdOverrides);
             provider.HiddenWindows ??= [];
             provider.AccountName = ProviderSettings.NormalizeAccountName(provider.AccountName);
+            provider.DensityPin = ProviderSettings.NormalizeDensityPin(provider.DensityPin);
             provider.RefreshMinutes = ProviderSettings.NormalizeRefreshMinutes(provider.RefreshMinutes);
             provider.UnusedEarlyDays = SettingsRanges.ClampUnusedEarlyDays(provider.UnusedEarlyDays);
         }

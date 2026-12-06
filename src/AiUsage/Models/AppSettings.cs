@@ -495,6 +495,19 @@ public sealed class ProviderSettings
     /// chart shows.</summary>
     public bool ChartHidden { get; set; }
 
+    /// <summary>The density this tile keeps whatever the window-wide density says: "" (follows the
+    /// window), "Full" or "Mini". Only the tile menu sets it; the global density setting never
+    /// changes. <see cref="Storage.SettingsStore"/> turns anything else into "" on load.</summary>
+    public string DensityPin { get; set; } = "";
+
+    /// <summary>The densities a tile can be pinned to (the names of the tile density values).</summary>
+    public static readonly IReadOnlyList<string> AllowedDensityPins = ["Full", "Mini"];
+
+    /// <summary>The canonical spelling of a density pin ("Full", "Mini"), or "" for no pin and for
+    /// anything that is not a density.</summary>
+    public static string NormalizeDensityPin(string? pin) =>
+        AllowedDensityPins.FirstOrDefault(name => string.Equals(name, pin?.Trim(), StringComparison.OrdinalIgnoreCase)) ?? "";
+
     /// <summary>Whether this tile never gets the "agent is waiting" mark. Default off: every
     /// provider that can be detected is marked.</summary>
     public bool AttentionDisabled { get; set; }

@@ -1013,6 +1013,33 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
 
     partial void OnChartHiddenChanged(bool value) => ChartHiddenChanged?.Invoke(this, value);
 
+    /// <summary>The density this tile keeps whatever the window-wide density says: "" (follows the
+    /// window), "Full" or "Mini". MainWindow measures and shows the tile at the pin when one is
+    /// set (<see cref="ITileRow.DensityPin"/>); the global density setting is never touched.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDensityPinNone))]
+    [NotifyPropertyChangedFor(nameof(IsDensityPinFull))]
+    [NotifyPropertyChangedFor(nameof(IsDensityPinMini))]
+    private string densityPin = "";
+
+    /// <summary>Which entry of the tile menu's density submenu carries the check mark.</summary>
+    public bool IsDensityPinNone => DensityPin.Length == 0;
+
+    public bool IsDensityPinFull => DensityPin == nameof(TileDensity.Full);
+
+    public bool IsDensityPinMini => DensityPin == nameof(TileDensity.Mini);
+
+    /// <summary>The tile menu's density entries: the parameter is "" (like all tiles), "Full" or
+    /// "Mini"; anything else counts as "".</summary>
+    [RelayCommand]
+    private void SetDensityPin(string? pin) => DensityPin = ProviderSettings.NormalizeDensityPin(pin);
+
+    /// <summary>Raised when the pin of this tile changed, so MainViewModel can persist it and ask the
+    /// window to measure again (same split as <see cref="ChartHiddenChanged"/>).</summary>
+    public event EventHandler<string>? DensityPinChanged;
+
+    partial void OnDensityPinChanged(string value) => DensityPinChanged?.Invoke(this, value);
+
     [ObservableProperty]
     private bool showFiveHour = true;
 
