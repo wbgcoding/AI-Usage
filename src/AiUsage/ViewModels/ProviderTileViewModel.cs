@@ -1854,7 +1854,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
             ShowKeptFailure(snapshot, now);
             // The notice line appearing is the news; the numbers on show keep the status as it was.
             if (!alreadyShowing && advanceSilenceClock)
-                AnnounceStatus(snapshot.Status, now);
+                AnnounceStatus(snapshot, now);
             return;
         }
 
@@ -1889,7 +1889,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         var statusBefore = Status;
         Status = snapshot.Status;
         if (hadSnapshot && advanceSilenceClock && snapshot.Status != statusBefore)
-            AnnounceStatus(snapshot.Status, now);
+            AnnounceStatus(snapshot, now);
         // A provider that read through a cheaper route this tick can still say what it learned about
         // its own browser session (see ProviderSnapshot.WebSessionSignedIn) - that wins over what the
         // shown snapshot's own status would otherwise imply, because it is the newer fact about the
@@ -2097,16 +2097,19 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
 
     /// <summary>Says "sign-in needed" or "could not be read" through <see cref="LevelAnnounced"/> when the
     /// tile has just changed into such a state: never for a hidden tile, never inside the throttle
-    /// window, and never for the quiet states (stale, no local data) or a state it already was in.</summary>
-    private void AnnounceStatus(ProviderStatus entered, DateTimeOffset now)
+    /// window, never for the quiet states (stale, no local data) or a state it already was in, and never
+    /// for a network failure while the offline banner already says so (<see cref="SuppressNetworkNotice"/>).</summary>
+    private void AnnounceStatus(ProviderSnapshot snapshot, DateTimeOffset now)
     {
-        var key = entered switch
+        var key = snapshot.Status switch
         {
             ProviderStatus.NotSignedIn => "A11y.Status.SignIn",
             ProviderStatus.Failed or ProviderStatus.SourceUnavailable or ProviderStatus.Blocked => "A11y.Status.Error",
             _ => null,
         };
         if (key is null || IsHidden)
+            return;
+        if (SuppressNetworkNotice && snapshot.Error?.Kind == FailureKind.Network)
             return;
         if (_lastStatusAnnouncement is { } last && now >= last && now - last < StatusAnnounceInterval)
             return;

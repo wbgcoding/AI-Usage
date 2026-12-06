@@ -136,6 +136,34 @@ public class LevelAnnouncementTests
         Assert.Empty(heard);
     }
 
+    private static ProviderSnapshot FailedWith(FailureKind kind) => new(
+        "claude", [], null, SourceKind.WebSession, Now, null, ProviderStatus.Failed,
+        new ProviderError("Status_Failed_Reason", Kind: kind));
+
+    [Fact]
+    public void ANetworkFailureWhileOfflineIsNotAnnouncedBecauseTheBannerSaysSo()
+    {
+        var (tile, heard) = TileWith(ProviderStatus.Ok);
+        tile.SuppressNetworkNotice = true;
+
+        tile.Apply(FailedWith(FailureKind.Network), Now.AddMinutes(1));
+
+        Assert.Empty(heard);
+    }
+
+    [Theory]
+    [InlineData(true, FailureKind.ServerError)]
+    [InlineData(false, FailureKind.Network)]
+    public void AnyOtherFailureIsStillAnnouncedWhileOfflineOrOnline(bool offline, FailureKind kind)
+    {
+        var (tile, heard) = TileWith(ProviderStatus.Ok);
+        tile.SuppressNetworkNotice = offline;
+
+        tile.Apply(FailedWith(kind), Now.AddMinutes(1));
+
+        Assert.Equal([LocalizationService.Instance.Format("A11y.Status.Error", "Claude")], heard);
+    }
+
     [Fact]
     public void AHiddenTileSaysNothingAboutItsStatus()
     {
