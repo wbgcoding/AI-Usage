@@ -18,6 +18,12 @@ public static class SettingsRanges
 
     public static int ClampRemoteRefreshMinutes(int minutes) => Math.Clamp(minutes, MinRemoteRefreshMinutes, MaxRemoteRefreshMinutes);
 
+    public const int MinUnusedEarlyDays = 1;
+    public const int MaxUnusedEarlyDays = 6;
+    public const int DefaultUnusedEarlyDays = 2;
+
+    public static int ClampUnusedEarlyDays(int days) => Math.Clamp(days, MinUnusedEarlyDays, MaxUnusedEarlyDays);
+
     public const double MinThresholdPercent = 50;
     public const double MaxThresholdPercent = 100;
 

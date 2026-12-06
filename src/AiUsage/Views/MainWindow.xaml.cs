@@ -220,7 +220,7 @@ public partial class MainWindow : Window, IDisposable
         TitleBarControl.SetWindowLayer(ViewModel.WindowLayer);
         ViewModel.NotificationRaised += ViewModel_NotificationRaised;
         ViewModel.ResetRaised += ViewModel_ResetRaised;
-        ViewModel.BeforeResetRaised += ViewModel_BeforeResetRaised;
+        ViewModel.UnusedQuotaRaised += ViewModel_UnusedQuotaRaised;
         ViewModel.ForecastRaised += ViewModel_ForecastRaised;
         ViewModel.LimitReachedRaised += ViewModel_LimitReachedRaised;
         ViewModel.SignInExpiredRaised += ViewModel_SignInExpiredRaised;
@@ -324,8 +324,8 @@ public partial class MainWindow : Window, IDisposable
         ShowUsageAlert(notification.ProviderId, notification.ProviderDisplayName, notification.Text());
 
     /// <summary>Same thread as <see cref="ViewModel_NotificationRaised"/>.</summary>
-    private void ViewModel_BeforeResetRaised(BeforeResetNotification notification) =>
-        ShowUsageAlert(notification.ProviderId, notification.ProviderDisplayName, notification.Text());
+    private void ViewModel_UnusedQuotaRaised(UnusedQuotaNotification notification) =>
+        ShowUsageAlert(notification.ProviderId, notification.ProviderDisplayName, notification.Text(DateTimeOffset.Now));
 
     /// <summary>Same thread as <see cref="ViewModel_NotificationRaised"/>.</summary>
     private void ViewModel_ForecastRaised(ForecastNotification notification) =>

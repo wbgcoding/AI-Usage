@@ -62,7 +62,7 @@ public static class SettingsIni
     /// without a complaint, and the next write leaves them out.</summary>
     private static readonly (string Section, string Name)[] RetiredKeys =
         [("general", "auto_install_updates"), ("stats", "weekly_csv"), ("stats", "weekly_csv_day"), ("stats", "weekly_csv_hour"), ("stats", "weekly_csv_folder"),
-         ("window", "attention_mark"), ("window", "attention_max_age_minutes")];
+         ("window", "attention_mark"), ("window", "attention_max_age_minutes"), ("notifications", "notify_before_reset")];
 
     private static readonly (string Name, Key[] Keys)[] Sections =
     [
@@ -142,8 +142,8 @@ public static class SettingsIni
                 (s, v) => SetThreshold(v, (p, e) => { s.DefaultThresholdOther = p ?? s.DefaultThresholdOther; s.DefaultThresholdOtherEnabled = e; })),
             new("notify_on_reset", "Tell when a full window is free again: on or off",
                 s => Flag(s.NotifyOnReset), (s, v) => SetFlag(v, x => s.NotifyOnReset = x)),
-            new("notify_before_reset", "Tell ten minutes before a window at 90 % or more resets: on or off",
-                s => Flag(s.NotifyBeforeReset), (s, v) => SetFlag(v, x => s.NotifyBeforeReset = x)),
+            new("notify_unused_quota", "Tell twelve hours before the weekly reset when at least 40 % is still unused: on or off",
+                s => Flag(s.NotifyUnusedQuota), (s, v) => SetFlag(v, x => s.NotifyUnusedQuota = x)),
             new("forecast_alert", "Warn when a window is about to fill up: on or off",
                 s => Flag(s.ForecastAlertEnabled), (s, v) => SetFlag(v, x => s.ForecastAlertEnabled = x)),
             new("forecast_lead_minutes", "Minutes of warning before it fills: " + string.Join(", ", AppSettings.ForecastLeadChoices),
@@ -208,6 +208,11 @@ public static class SettingsIni
             p => Flag(!p.ChartHidden), (p, _, v, _) => SetFlag(v, x => p.ChartHidden = !x)),
         new("attention_mark", _ => "Mark this tile when its agent waits for you: on or off",
             p => Flag(!p.AttentionDisabled), (p, _, v, _) => SetFlag(v, x => p.AttentionDisabled = !x)),
+        new("unused_early", _ => "Early notice a few days before the weekly reset when little will be used: on or off",
+            p => Flag(p.UnusedEarlyEnabled), (p, _, v, _) => SetFlag(v, x => p.UnusedEarlyEnabled = x)),
+        new("unused_early_days", _ => $"Days before the weekly reset for that notice: {SettingsRanges.MinUnusedEarlyDays} to {SettingsRanges.MaxUnusedEarlyDays}",
+            p => Number(p.UnusedEarlyDays),
+            (p, _, v, _) => SetInt(v, SettingsRanges.MinUnusedEarlyDays, SettingsRanges.MaxUnusedEarlyDays, x => p.UnusedEarlyDays = x)),
         new("tray_popup", _ => "Show this account in the tray popup: on or off",
             p => Flag(p.ShowInTrayPopup), (p, _, v, _) => SetFlag(v, x => p.ShowInTrayPopup = x)),
         new("bar_color", key => "Bar color by: " + string.Join(", ", BarColorModes.OfferedFor(ProviderRegistry.BaseProviderId(key))),

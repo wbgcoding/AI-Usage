@@ -727,9 +727,14 @@
   <data name="Tile.ConsoleExpired.SignIn" xml:space="preserve"><value>Yeniden oturum aç</value></data>
   <data name="Settings.TileTokenCost" xml:space="preserve"><value>Token yanında API değerini göster</value></data>
   <data name="Tip.Settings.TileTokenCost" xml:space="preserve"><value>Token sayısının yanında, bir pencerenin tokenlarının API fiyatlarıyla ne kadar tutacağını gösterir. Beş saatlik ve haftalık pencereler için tahmindir; maliyet tahmininin açık olması gerekir.</value></data>
-  <data name="Settings.NotifyBeforeReset" xml:space="preserve"><value>Sıfırlamadan hemen önce</value></data>
-  <data name="Tip.Settings.NotifyBeforeReset" xml:space="preserve"><value>Kullanım oranı %90 veya üzerindeyse kota sıfırlanmadan 10 dakika önce bildirim gönderir. Her sıfırlama için bir kez bildirir.</value></data>
-  <data name="Notify.BeforeReset" xml:space="preserve"><value>{0}: {1} {2} dk içinde sıfırlanacak</value></data>
+  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>Sıfırlamadan önce kullanılmayan kota</value></data>
+  <data name="Tip.Settings.NotifyUnusedQuota" xml:space="preserve"><value>Haftalık pencere sıfırlanmadan 12 saat önce, en az %40'ı hâlâ kullanılmamışsa haftada bir kez bildirir.</value></data>
+  <data name="Settings.UnusedEarly" xml:space="preserve"><value>Kullanılmayan kota için erken bildirim</value></data>
+  <data name="Tip.Settings.UnusedEarly" xml:space="preserve"><value>Bu hızla haftalık sıfırlamaya kadar en fazla %70 kullanacaksan, kotayı hâlâ kullanabilmen için sıfırlamadan birkaç gün önce bildirir. Gün sayısını sağlayıcı başına seçersin.</value></data>
+  <data name="Settings.UnusedEarlyDays.One" xml:space="preserve"><value>1 gün önce</value></data>
+  <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>{0} gün önce</value></data>
+  <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} {2} içinde sıfırlanacak ve %{3} hâlâ kullanılmadı</value></data>
+  <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} {2} içinde sıfırlanacak. Bu hızla o zamana kadar yalnızca yaklaşık %{3} kullanacaksın</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Plan değişti: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Gizle</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Ücretsiz kredi</value></data>

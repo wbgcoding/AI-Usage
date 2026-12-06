@@ -748,9 +748,14 @@
   <data name="Tile.ConsoleExpired.SignIn" xml:space="preserve"><value>Opnieuw aanmelden</value></data>
   <data name="Settings.TileTokenCost" xml:space="preserve"><value>API-waarde naast tokens tonen</value></data>
   <data name="Tip.Settings.TileTokenCost" xml:space="preserve"><value>Toont naast het aantal tokens wat de tokens van een venster zouden kosten tegen API-prijzen. Schatting voor vijfuurs- en weekvensters; de kostenschatting moet aan staan.</value></data>
-  <data name="Settings.NotifyBeforeReset" xml:space="preserve"><value>Vlak voor een reset</value></data>
-  <data name="Tip.Settings.NotifyBeforeReset" xml:space="preserve"><value>Meldt 10 minuten voordat een venster wordt gereset, alleen voor vensters op 90% of meer, één keer per reset.</value></data>
-  <data name="Notify.BeforeReset" xml:space="preserve"><value>{0}: {1} wordt over {2} min gereset</value></data>
+  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>Ongebruikt tegoed voor een reset</value></data>
+  <data name="Tip.Settings.NotifyUnusedQuota" xml:space="preserve"><value>Meldt 12 uur voordat het weekvenster wordt gereset als er nog minstens 40 % van ongebruikt is, één keer per week.</value></data>
+  <data name="Settings.UnusedEarly" xml:space="preserve"><value>Vroege melding over ongebruikt tegoed</value></data>
+  <data name="Tip.Settings.UnusedEarly" xml:space="preserve"><value>Meldt een paar dagen voor de wekelijkse reset als je in dit tempo naar verwachting hooguit 70 % gebruikt, zodat je het tegoed nog kunt benutten. Het aantal dagen kies je per aanbieder.</value></data>
+  <data name="Settings.UnusedEarlyDays.One" xml:space="preserve"><value>1 dag eerder</value></data>
+  <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>{0} dagen eerder</value></data>
+  <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} wordt over {2} gereset en {3} % is nog ongebruikt</value></data>
+  <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} wordt over {2} gereset. In dit tempo gebruik je tegen die tijd maar ongeveer {3} %</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Abonnement gewijzigd: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Verbergen</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Gratis tegoed</value></data>

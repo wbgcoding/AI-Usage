@@ -748,9 +748,14 @@
   <data name="Tile.ConsoleExpired.SignIn" xml:space="preserve"><value>Accedi di nuovo</value></data>
   <data name="Settings.TileTokenCost" xml:space="preserve"><value>Valore API accanto ai token</value></data>
   <data name="Tip.Settings.TileTokenCost" xml:space="preserve"><value>Mostra, accanto al numero di token, quanto costerebbero i token di una finestra ai prezzi API. Stima per le finestre da cinque ore e settimanali; la stima dei costi deve essere attiva.</value></data>
-  <data name="Settings.NotifyBeforeReset" xml:space="preserve"><value>Poco prima dell'azzeramento</value></data>
-  <data name="Tip.Settings.NotifyBeforeReset" xml:space="preserve"><value>Avvisa 10 minuti prima che una finestra si azzeri, solo per le finestre al 90% o più, una volta per azzeramento.</value></data>
-  <data name="Notify.BeforeReset" xml:space="preserve"><value>{0}: {1} si azzera tra {2} min</value></data>
+  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>Quota inutilizzata prima di un azzeramento</value></data>
+  <data name="Tip.Settings.NotifyUnusedQuota" xml:space="preserve"><value>Avvisa 12 ore prima dell'azzeramento della finestra settimanale se almeno il 40 % è ancora inutilizzato, una volta a settimana.</value></data>
+  <data name="Settings.UnusedEarly" xml:space="preserve"><value>Avviso anticipato sulla quota inutilizzata</value></data>
+  <data name="Tip.Settings.UnusedEarly" xml:space="preserve"><value>Avvisa alcuni giorni prima dell'azzeramento settimanale se, a questo ritmo, userai al massimo il 70 %, così puoi ancora sfruttare la quota. Il numero di giorni si sceglie per ogni provider.</value></data>
+  <data name="Settings.UnusedEarlyDays.One" xml:space="preserve"><value>1 giorno prima</value></data>
+  <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>{0} giorni prima</value></data>
+  <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} si azzera tra {2} e il {3} % è ancora inutilizzato</value></data>
+  <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} si azzera tra {2}. Di questo passo ne userai solo circa il {3} %</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Piano cambiato: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Nascondi</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Credito gratuito</value></data>

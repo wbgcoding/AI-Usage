@@ -673,6 +673,23 @@ public class SettingsStoreTests : IDisposable
         Assert.Equal(SettingsRanges.MinRemoteRefreshMinutes, settings.RemoteRefreshMinutes);
     }
 
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(-3, 1)]
+    [InlineData(4, 4)]
+    [InlineData(9, 6)]
+    public void Load_clamps_the_unused_early_days_of_every_account(int stored, int expected)
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(Path.Combine(directory, "settings.json"),
+            "{\"schemaVersion\":1,\"providers\":{\"claude\":{\"unusedEarlyDays\":" + stored + "}}}");
+        using var store = new SettingsStore(directory);
+
+        var settings = store.Load();
+
+        Assert.Equal(expected, settings.Providers["claude"].UnusedEarlyDays);
+    }
+
     [Fact]
     public void Validate_stored_AttentionMaxAgeMinutes_is_ignored()
     {

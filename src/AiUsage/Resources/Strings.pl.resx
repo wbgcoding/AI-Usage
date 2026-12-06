@@ -770,9 +770,14 @@
   <data name="Tile.ConsoleExpired.SignIn" xml:space="preserve"><value>Zaloguj się ponownie</value></data>
   <data name="Settings.TileTokenCost" xml:space="preserve"><value>Wartość API obok tokenów</value></data>
   <data name="Tip.Settings.TileTokenCost" xml:space="preserve"><value>Pokazuje obok liczby tokenów, ile kosztowałyby tokeny okna według cen API. Szacunek dla okien pięciogodzinnych i tygodniowych; wymaga włączonego szacowania kosztów.</value></data>
-  <data name="Settings.NotifyBeforeReset" xml:space="preserve"><value>Tuż przed zresetowaniem</value></data>
-  <data name="Tip.Settings.NotifyBeforeReset" xml:space="preserve"><value>Powiadamia na 10 minut przed zresetowaniem okna, tylko dla okien na poziomie 90% lub więcej, raz na reset.</value></data>
-  <data name="Notify.BeforeReset" xml:space="preserve"><value>{0}: {1} zresetuje się za {2} min</value></data>
+  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>Niewykorzystany limit przed resetem</value></data>
+  <data name="Tip.Settings.NotifyUnusedQuota" xml:space="preserve"><value>Powiadamia 12 godzin przed zresetowaniem okna tygodniowego, jeśli co najmniej 40 % nadal jest niewykorzystane, raz w tygodniu.</value></data>
+  <data name="Settings.UnusedEarly" xml:space="preserve"><value>Wczesne powiadomienie o niewykorzystanym limicie</value></data>
+  <data name="Tip.Settings.UnusedEarly" xml:space="preserve"><value>Powiadamia kilka dni przed tygodniowym resetem, jeśli w tym tempie wykorzystasz najwyżej 70 % limitu, żebyś jeszcze zdążył go użyć. Liczbę dni wybierasz osobno dla każdego dostawcy.</value></data>
+  <data name="Settings.UnusedEarlyDays.One" xml:space="preserve"><value>1 dzień wcześniej</value></data>
+  <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>{0} dni wcześniej</value></data>
+  <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} zresetuje się za {2}, a {3} % jest wciąż niewykorzystane</value></data>
+  <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} zresetuje się za {2}. W tym tempie do tego czasu wykorzystasz tylko około {3} %</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Plan zmieniony: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Ukryj</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Darmowe środki</value></data>

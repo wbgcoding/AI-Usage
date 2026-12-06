@@ -201,7 +201,11 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
 
     /// <summary>Writes the picker's labels in the current language; the default row names the global
     /// interval <paramref name="globalMinutes"/> it follows.</summary>
-    public void RefreshChoiceLabels(int globalMinutes) => EnsureRefreshChoices(globalMinutes);
+    public void RefreshChoiceLabels(int globalMinutes)
+    {
+        EnsureRefreshChoices(globalMinutes);
+        EnsureUnusedEarlyChoices();
+    }
 
     private int _labelledGlobalMinutes = SettingsRanges.MinRemoteRefreshMinutes;
 
@@ -892,6 +896,70 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         IsWaitingForUser = ComputeWaiting(_lastSnapshot);
     }
 
+    /// <summary>Whether this tile gets the early notice before its weekly reset (see
+    /// <see cref="ProviderSettings.UnusedEarlyEnabled"/>).</summary>
+    [ObservableProperty]
+    private bool unusedEarlyEnabled = true;
+
+    /// <summary>How many days before the weekly reset that notice may come, 1 to 6.</summary>
+    [ObservableProperty]
+    private int unusedEarlyDays = SettingsRanges.DefaultUnusedEarlyDays;
+
+    public event EventHandler<bool>? UnusedEarlyEnabledChanged;
+
+    public event EventHandler<int>? UnusedEarlyDaysChanged;
+
+    partial void OnUnusedEarlyEnabledChanged(bool value) => UnusedEarlyEnabledChanged?.Invoke(this, value);
+
+    partial void OnUnusedEarlyDaysChanged(int value)
+    {
+        var clamped = SettingsRanges.ClampUnusedEarlyDays(value);
+        if (clamped != value)
+        {
+            UnusedEarlyDays = clamped;
+            return;
+        }
+
+        Choice.Select(UnusedEarlyDaysChoices, clamped);
+        OnPropertyChanged(nameof(SelectedUnusedEarlyDaysChoice));
+        UnusedEarlyDaysChanged?.Invoke(this, clamped);
+    }
+
+    /// <summary>The days picker of the early notice: one row per day from 1 to 6.</summary>
+    public ObservableCollection<Choice<int>> UnusedEarlyDaysChoices { get; } = [];
+
+    public Choice<int>? SelectedUnusedEarlyDaysChoice
+    {
+        get => UnusedEarlyDaysChoices.FirstOrDefault(c => c.IsSelected);
+        set
+        {
+            if (value is not null)
+                UnusedEarlyDays = value.Value;
+        }
+    }
+
+    /// <summary>Whether this tile shows a weekly row, the only window the unused-quota notices watch.</summary>
+    public bool HasWeeklyWindow => Rows.Any(row => row.Kind == WindowKind.Weekly);
+
+    private static string UnusedEarlyDaysLabel(int days) => days == 1
+        ? LocalizationService.Instance["Settings.UnusedEarlyDays.One"]
+        : LocalizationService.Instance.Format("Settings.UnusedEarlyDays.Many", days);
+
+    /// <summary>Builds the day rows once and afterwards only rewrites their labels (a language switch).</summary>
+    private void EnsureUnusedEarlyChoices()
+    {
+        if (UnusedEarlyDaysChoices.Count == 0)
+        {
+            for (var days = SettingsRanges.MinUnusedEarlyDays; days <= SettingsRanges.MaxUnusedEarlyDays; days++)
+                UnusedEarlyDaysChoices.Add(Choice.WithFixedLabel(UnusedEarlyDaysLabel(days), days));
+            Choice.Select(UnusedEarlyDaysChoices, UnusedEarlyDays);
+            return;
+        }
+
+        foreach (var choice in UnusedEarlyDaysChoices)
+            choice.Label = UnusedEarlyDaysLabel(choice.Value);
+    }
+
     /// <summary>The inverse of <see cref="ChartHidden"/>, so the settings check box reads "show".</summary>
     public bool ChartShown
     {
@@ -1439,6 +1507,8 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         ProviderId = providerId;
         DisplayName = displayName;
         RealProviderId = realProviderId ?? providerId;
+        Rows.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasWeeklyWindow));
+        EnsureUnusedEarlyChoices();
     }
 
     [RelayCommand]

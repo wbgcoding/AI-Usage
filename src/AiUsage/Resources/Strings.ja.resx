@@ -727,9 +727,14 @@
   <data name="Tile.ConsoleExpired.SignIn" xml:space="preserve"><value>再サインイン</value></data>
   <data name="Settings.TileTokenCost" xml:space="preserve"><value>トークン横にAPI換算額を表示</value></data>
   <data name="Tip.Settings.TileTokenCost" xml:space="preserve"><value>トークン数の横に、API料金で換算した推定額を表示します。5時間枠と週間枠が対象です。コスト概算をオンにしてください。</value></data>
-  <data name="Settings.NotifyBeforeReset" xml:space="preserve"><value>リセット直前</value></data>
-  <data name="Tip.Settings.NotifyBeforeReset" xml:space="preserve"><value>ウィンドウがリセットされる10分前に通知します。90%以上のウィンドウのみが対象で、リセットごとに1回です。</value></data>
-  <data name="Notify.BeforeReset" xml:space="preserve"><value>{0}: {1} は{2}分後にリセットされます</value></data>
+  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>リセット前の未使用の枠</value></data>
+  <data name="Tip.Settings.NotifyUnusedQuota" xml:space="preserve"><value>週間ウィンドウのリセットの12時間前に、40%以上が未使用のまま残っていれば通知します。週に1回です。</value></data>
+  <data name="Settings.UnusedEarly" xml:space="preserve"><value>未使用の枠の事前通知</value></data>
+  <data name="Tip.Settings.UnusedEarly" xml:space="preserve"><value>週のリセットの数日前に、このペースだと使用量が70%以下になりそうなときに通知します。まだ枠を使い切れるようにするためです。日数はプロバイダーごとに選べます。</value></data>
+  <data name="Settings.UnusedEarlyDays.One" xml:space="preserve"><value>1日前</value></data>
+  <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>{0}日前</value></data>
+  <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} は{2}後にリセットされ、{3}% が未使用です</value></data>
+  <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} は{2}後にリセットされます。このペースだと、それまでに使うのは約{3}% だけです</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>プランが変わりました: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>非表示</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>無料クレジット</value></data>

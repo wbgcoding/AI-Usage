@@ -34,9 +34,11 @@ public class CountFormTests
     private static readonly Dictionary<string, string> NotACount = new()
     {
         ["About.UpdateAvailable"] = "{0} is a version number",
-        ["Notify.BeforeReset"] = "{1} is a window name followed by the verb",
+        ["Notify.UnusedQuota"] = "{1} is a window name followed by the verb",
+        ["Notify.UnusedQuotaEarly"] = "{1} is a window name followed by the verb",
         ["Settings.Backup.RestoreConfirm"] = "{0} is a folder path",
         ["Settings.DataFolder.Unreachable"] = "{0} is a folder path",
+        ["Settings.UnusedEarlyDays.Many"] = "the picker only offers 2 to 6, which is one plural form in every language",
         ["State.Failed.RateLimited.Head"] = "{0} is a provider name followed by the verb",
         ["State.Failed.Server.Head"] = "{0} is a provider name followed by the verb",
         ["State.Failed.Timeout.Head"] = "{0} is a provider name followed by the verb",

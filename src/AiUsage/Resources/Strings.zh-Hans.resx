@@ -727,9 +727,14 @@
   <data name="Tile.ConsoleExpired.SignIn" xml:space="preserve"><value>重新登录</value></data>
   <data name="Settings.TileTokenCost" xml:space="preserve"><value>令牌数旁显示 API 价值</value></data>
   <data name="Tip.Settings.TileTokenCost" xml:space="preserve"><value>在令牌数量旁显示按 API 价格估算的费用。适用于 5 小时和每周用量周期，需开启费用估算。</value></data>
-  <data name="Settings.NotifyBeforeReset" xml:space="preserve"><value>重置前不久</value></data>
-  <data name="Tip.Settings.NotifyBeforeReset" xml:space="preserve"><value>在窗口重置前 10 分钟通知,仅限用量达到 90% 或以上的窗口,每次重置只通知一次。</value></data>
-  <data name="Notify.BeforeReset" xml:space="preserve"><value>{0}:{1} 将在 {2} 分钟后重置</value></data>
+  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>重置前未用完的额度</value></data>
+  <data name="Tip.Settings.NotifyUnusedQuota" xml:space="preserve"><value>每周窗口重置前 12 小时,如果仍有至少 40% 未使用,则通知一次,每周一次。</value></data>
+  <data name="Settings.UnusedEarly" xml:space="preserve"><value>未用额度的提前通知</value></data>
+  <data name="Tip.Settings.UnusedEarly" xml:space="preserve"><value>如果按目前的速度,到每周重置时预计最多只会用掉 70%,则在重置前几天通知,让你还来得及用掉额度。天数可按服务商分别选择。</value></data>
+  <data name="Settings.UnusedEarlyDays.One" xml:space="preserve"><value>提前 1 天</value></data>
+  <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>提前 {0} 天</value></data>
+  <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}:{1} 将在 {2} 后重置,仍有 {3}% 未使用</value></data>
+  <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}:{1} 将在 {2} 后重置。按目前的速度,到那时你只会用掉约 {3}%</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>套餐已更改：{0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>隐藏</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>免费额度</value></data>

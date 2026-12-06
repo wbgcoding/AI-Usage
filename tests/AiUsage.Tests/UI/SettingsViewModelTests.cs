@@ -2206,6 +2206,22 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.True(tile.IsWaitingForUser);
     }
 
+    [Fact]
+    public void TheEarlyUnusedQuotaChoiceOfATilePersistsToItsAccount()
+    {
+        var (vm, settings) = Build();
+        var tile = vm.Main.Tiles.Single(t => t.ProviderId == "claude");
+        Assert.True(tile.UnusedEarlyEnabled);
+        Assert.Equal(2, tile.UnusedEarlyDays);
+
+        tile.SelectedUnusedEarlyDaysChoice = tile.UnusedEarlyDaysChoices.Single(c => c.Value == 5);
+        tile.UnusedEarlyEnabled = false;
+
+        Assert.Equal(5, settings.Providers["claude"].UnusedEarlyDays);
+        Assert.False(settings.Providers["claude"].UnusedEarlyEnabled);
+        Assert.Equal(5, tile.SelectedUnusedEarlyDaysChoice!.Value);
+    }
+
     /// <summary>The class handler App.xaml.cs registers on the tooltip-opening event delegates its
     /// whole decision to this one static method (see App.OnStartup) - proving the decision itself
     /// here does not need a live Application, which the test project has none of.</summary>

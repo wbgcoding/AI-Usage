@@ -29,7 +29,7 @@ public class SettingsIniTests
         nameof(AppSettings.QuietHoursEnabled), nameof(AppSettings.QuietHoursStart),
         nameof(AppSettings.QuietHoursEnd), nameof(AppSettings.AllDaysAllowed), nameof(AppSettings.QuietDays),
         nameof(AppSettings.HotkeyEnabled), nameof(AppSettings.Hotkey), nameof(AppSettings.ShowTileTokenCost),
-        nameof(AppSettings.NotifyBeforeReset), nameof(AppSettings.CheckForUpdates), nameof(AppSettings.SaveEnergyOnBattery),
+        nameof(AppSettings.NotifyUnusedQuota), nameof(AppSettings.CheckForUpdates), nameof(AppSettings.SaveEnergyOnBattery),
         nameof(AppSettings.Providers),
     ];
 
@@ -55,6 +55,7 @@ public class SettingsIniTests
         nameof(ProviderSettings.ShowWeekly), nameof(ProviderSettings.ChartHidden), nameof(ProviderSettings.AttentionDisabled),
         nameof(ProviderSettings.LocalOnly), nameof(ProviderSettings.ReadingOff), nameof(ProviderSettings.ShowInTrayPopup), nameof(ProviderSettings.HiddenWindows),
         nameof(ProviderSettings.NotificationsEnabled), nameof(ProviderSettings.NotifyOnResetEnabled), nameof(ProviderSettings.BarColorMode),
+        nameof(ProviderSettings.UnusedEarlyEnabled), nameof(ProviderSettings.UnusedEarlyDays),
     ];
 
     private static readonly string[] ProviderSettingsInternal =
@@ -83,6 +84,7 @@ public class SettingsIniTests
         ("notifications", "threshold_5h", "85"),
         ("notifications", "threshold_week", "off"),
         ("notifications", "threshold_other", "55"),
+        ("notifications", "notify_unused_quota", "off"),
         ("notifications", "quiet_hours", "on"),
         ("notifications", "quiet_from", "21:30"),
         ("notifications", "quiet_to", "06:15"),
@@ -104,6 +106,8 @@ public class SettingsIniTests
         ("account.claude", "reading", "off"),
         ("account.claude", "tray_popup", "off"),
         ("account.claude", "notifications", "off"),
+        ("account.claude", "unused_early", "off"),
+        ("account.claude", "unused_early_days", "4"),
         ("account.claude", "threshold_other", "95"),
     ];
 
@@ -217,6 +221,31 @@ public class SettingsIniTests
         var otherSection = section == "window" ? "general" : "window";
         var misplaced = SettingsIni.Write(settings).Replace($"[{otherSection}]\r\n", $"[{otherSection}]\r\n{line}\r\n", StringComparison.Ordinal);
         Assert.Single(SettingsIni.Parse(misplaced, settings));
+    }
+
+    [Fact]
+    public void The_old_before_reset_line_loads_without_an_error_and_is_ignored()
+    {
+        var settings = new AppSettings();
+
+        Assert.Empty(SettingsIni.Parse("[notifications]\r\nnotify_before_reset = on\r\n", settings));
+
+        Assert.True(settings.NotifyUnusedQuota);
+        Assert.DoesNotContain("notify_before_reset", SettingsIni.Write(settings));
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("7")]
+    [InlineData("many")]
+    public void An_unused_early_days_value_outside_one_to_six_is_refused_and_keeps_the_old_one(string value)
+    {
+        var settings = new AppSettings();
+
+        var errors = SettingsIni.Parse($"[account.claude]\r\nunused_early_days = {value}\r\n", settings);
+
+        Assert.Single(errors);
+        Assert.Equal(2, settings.Providers["claude"].UnusedEarlyDays);
     }
 
     [Fact]

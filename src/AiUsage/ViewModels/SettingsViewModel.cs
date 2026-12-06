@@ -520,7 +520,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private bool notifyOnReset;
 
     [ObservableProperty]
-    private bool notifyBeforeReset;
+    private bool notifyUnusedQuota;
 
     [ObservableProperty]
     private bool showTileTokenCost;
@@ -796,7 +796,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         defaultThresholdOther = settings.DefaultThresholdOther;
         defaultThresholdOtherEnabled = settings.DefaultThresholdOtherEnabled;
         notifyOnReset = settings.NotifyOnReset;
-        notifyBeforeReset = settings.NotifyBeforeReset;
+        notifyUnusedQuota = settings.NotifyUnusedQuota;
         showTileTokenCost = settings.ShowTileTokenCost;
         forecastAlertEnabled = settings.ForecastAlertEnabled;
         limitReachedAlertEnabled = settings.LimitReachedAlertEnabled;
@@ -1436,9 +1436,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _store.RequestSave(_settings);
     }
 
-    partial void OnNotifyBeforeResetChanged(bool value)
+    partial void OnNotifyUnusedQuotaChanged(bool value)
     {
-        _settings.NotifyBeforeReset = value;
+        _settings.NotifyUnusedQuota = value;
         _store.RequestSave(_settings);
     }
 
@@ -2413,7 +2413,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.DefaultThresholdOther = source.DefaultThresholdOther;
         _settings.DefaultThresholdOtherEnabled = source.DefaultThresholdOtherEnabled;
         _settings.NotifyOnReset = source.NotifyOnReset;
-        _settings.NotifyBeforeReset = source.NotifyBeforeReset;
+        _settings.NotifyUnusedQuota = source.NotifyUnusedQuota;
         _settings.ShowTileTokenCost = source.ShowTileTokenCost;
         _settings.ForecastAlertEnabled = source.ForecastAlertEnabled;
         _settings.ForecastLeadMinutes = source.ForecastLeadMinutes;
@@ -2474,6 +2474,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             tile.ChartHidden = providerSettings.ChartHidden;
             tile.AccountName = providerSettings.AccountName;
             tile.AttentionDisabled = providerSettings.AttentionDisabled;
+            tile.UnusedEarlyEnabled = providerSettings.UnusedEarlyEnabled;
+            tile.UnusedEarlyDays = providerSettings.UnusedEarlyDays;
             Main.ApplyLocalOnlyFromSettings(tile, providerSettings.LocalOnly);
             tile.ReadingOff = providerSettings.ReadingOff;
             tile.ShowInTrayPopup = providerSettings.ShowInTrayPopup;
@@ -2514,7 +2516,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         DefaultThresholdOther = _settings.DefaultThresholdOther;
         DefaultThresholdOtherEnabled = _settings.DefaultThresholdOtherEnabled;
         NotifyOnReset = _settings.NotifyOnReset;
-        NotifyBeforeReset = _settings.NotifyBeforeReset;
+        NotifyUnusedQuota = _settings.NotifyUnusedQuota;
         ShowTileTokenCost = _settings.ShowTileTokenCost;
         ForecastAlertEnabled = _settings.ForecastAlertEnabled;
         Choice.Select(ForecastLeadChoices, _settings.ForecastLeadMinutes);

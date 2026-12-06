@@ -748,9 +748,14 @@
   <data name="Tile.ConsoleExpired.SignIn" xml:space="preserve"><value>Entrar novamente</value></data>
   <data name="Settings.TileTokenCost" xml:space="preserve"><value>Valor da API junto aos tokens</value></data>
   <data name="Tip.Settings.TileTokenCost" xml:space="preserve"><value>Mostra, ao lado da contagem de tokens, quanto os tokens de uma janela custariam aos preços da API. Estimativa para janelas de cinco horas e semanais; a estimativa de custo precisa estar ativada.</value></data>
-  <data name="Settings.NotifyBeforeReset" xml:space="preserve"><value>Pouco antes da redefinição</value></data>
-  <data name="Tip.Settings.NotifyBeforeReset" xml:space="preserve"><value>Avisa 10 minutos antes de uma janela ser redefinida, só para janelas com 90% ou mais, uma vez por redefinição.</value></data>
-  <data name="Notify.BeforeReset" xml:space="preserve"><value>{0}: {1} será redefinido em {2} min</value></data>
+  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>Cota não usada antes de uma redefinição</value></data>
+  <data name="Tip.Settings.NotifyUnusedQuota" xml:space="preserve"><value>Avisa 12 horas antes de a janela semanal ser redefinida se pelo menos 40 % dela ainda estiver sem uso, uma vez por semana.</value></data>
+  <data name="Settings.UnusedEarly" xml:space="preserve"><value>Aviso antecipado de cota não usada</value></data>
+  <data name="Tip.Settings.UnusedEarly" xml:space="preserve"><value>Avisa alguns dias antes da redefinição semanal se, neste ritmo, você usar no máximo 70 % dela, para que ainda dê tempo de aproveitar a cota. O número de dias é escolhido por provedor.</value></data>
+  <data name="Settings.UnusedEarlyDays.One" xml:space="preserve"><value>1 dia antes</value></data>
+  <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>{0} dias antes</value></data>
+  <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} será redefinido em {2} e {3} % ainda não foi usado</value></data>
+  <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} será redefinido em {2}. Neste ritmo, você terá usado só cerca de {3} % até lá</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Plano alterado: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Ocultar</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Crédito gratuito</value></data>

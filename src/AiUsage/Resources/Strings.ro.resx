@@ -769,9 +769,14 @@
   <data name="Tile.ConsoleExpired.SignIn" xml:space="preserve"><value>Autentifică-te din nou</value></data>
   <data name="Settings.TileTokenCost" xml:space="preserve"><value>Valoarea API lângă tokeni</value></data>
   <data name="Tip.Settings.TileTokenCost" xml:space="preserve"><value>Arată lângă numărul de tokeni cât ar costa tokenii unei ferestre la prețurile API. Estimare pentru ferestrele de cinci ore și cele săptămânale; estimarea costurilor trebuie să fie activată.</value></data>
-  <data name="Settings.NotifyBeforeReset" xml:space="preserve"><value>Chiar înainte de resetare</value></data>
-  <data name="Tip.Settings.NotifyBeforeReset" xml:space="preserve"><value>Notifică cu 10 minute înainte de resetarea unei ferestre, doar pentru ferestrele la 90% sau mai mult, o dată la fiecare resetare.</value></data>
-  <data name="Notify.BeforeReset" xml:space="preserve"><value>{0}: {1} se resetează în {2} min</value></data>
+  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>Cotă nefolosită înainte de o resetare</value></data>
+  <data name="Tip.Settings.NotifyUnusedQuota" xml:space="preserve"><value>Anunță cu 12 ore înainte de resetarea ferestrei săptămânale dacă cel puțin 40 % din ea este încă nefolosit, o dată pe săptămână.</value></data>
+  <data name="Settings.UnusedEarly" xml:space="preserve"><value>Anunț timpuriu despre cota nefolosită</value></data>
+  <data name="Tip.Settings.UnusedEarly" xml:space="preserve"><value>Anunță cu câteva zile înainte de resetarea săptămânală dacă în acest ritm vei folosi cel mult 70 % din ea, ca să mai poți folosi cota. Numărul de zile se alege pentru fiecare furnizor.</value></data>
+  <data name="Settings.UnusedEarlyDays.One" xml:space="preserve"><value>cu 1 zi înainte</value></data>
+  <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>cu {0} zile înainte</value></data>
+  <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} se resetează în {2}, iar {3} % este încă nefolosit</value></data>
+  <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} se resetează în {2}. În acest ritm vei folosi până atunci doar aproximativ {3} %</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Plan schimbat: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Ascunde</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Credit gratuit</value></data>

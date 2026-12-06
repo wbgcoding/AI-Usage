@@ -872,6 +872,7 @@ public sealed partial class SettingsStore : IDisposable
             provider.HiddenWindows ??= [];
             provider.AccountName = ProviderSettings.NormalizeAccountName(provider.AccountName);
             provider.RefreshMinutes = ProviderSettings.NormalizeRefreshMinutes(provider.RefreshMinutes);
+            provider.UnusedEarlyDays = SettingsRanges.ClampUnusedEarlyDays(provider.UnusedEarlyDays);
         }
 
         // Keyed by account key; a mode the provider behind it does not offer reads back as Level.

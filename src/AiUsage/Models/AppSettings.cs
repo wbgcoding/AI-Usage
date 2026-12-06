@@ -262,9 +262,9 @@ public sealed class AppSettings
     /// tokens next to the token count. Default off; needs <see cref="ShowCostEstimate"/> too.</summary>
     public bool ShowTileTokenCost { get; set; }
 
-    /// <summary>Whether a window at 90 % or more is announced ten minutes before it resets, once per
-    /// reset. Default off; each tile's own notification switch still gates it.</summary>
-    public bool NotifyBeforeReset { get; set; }
+    /// <summary>Whether a weekly window that still has at least 40 % unused is announced twelve hours
+    /// before it resets, once per reset. Default on; each tile's own notification switch still gates it.</summary>
+    public bool NotifyUnusedQuota { get; set; } = true;
 
     /// <summary>Opt-out: the app ships as a file, not through a store, so this is the only way a
     /// user ever learns a newer version exists. See <see cref="Services.UpdateCheck"/> - the check
@@ -498,6 +498,14 @@ public sealed class ProviderSettings
     /// <summary>Whether this tile never gets the "agent is waiting" mark. Default off: every
     /// provider that can be detected is marked.</summary>
     public bool AttentionDisabled { get; set; }
+
+    /// <summary>Whether this account gets the early notice a few days before its weekly reset when it is
+    /// on track to use 70 % or less. Default on; independent of <see cref="AppSettings.NotifyUnusedQuota"/>,
+    /// the tile's own notification switch still gates it.</summary>
+    public bool UnusedEarlyEnabled { get; set; } = true;
+
+    /// <summary>How many days before the weekly reset the early notice may come (1 to 6, default 2).</summary>
+    public int UnusedEarlyDays { get; set; } = Services.SettingsRanges.DefaultUnusedEarlyDays;
 
     /// <summary>Whether this account reads only what a tool already holds on this machine and never
     /// opens or reads the app's own web session. Default off. Only offered for the primary account of

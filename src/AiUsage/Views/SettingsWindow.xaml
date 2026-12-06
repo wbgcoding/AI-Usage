@@ -663,12 +663,37 @@
                                   AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyOnReset]}">
                             <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyOnReset]}" TextWrapping="Wrap"/>
                         </CheckBox>
-                        <CheckBox Grid.Row="1" Grid.Column="0" IsChecked="{Binding NotifyBeforeReset}" Style="{StaticResource CheckBox.GapS}"
-                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotifyBeforeReset]}"
-                                  AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyBeforeReset]}">
-                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyBeforeReset]}" TextWrapping="Wrap"/>
+                        <CheckBox Grid.Row="1" Grid.Column="0" IsChecked="{Binding NotifyUnusedQuota}" Style="{StaticResource CheckBox.GapS}"
+                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotifyUnusedQuota]}"
+                                  AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyUnusedQuota]}">
+                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyUnusedQuota]}" TextWrapping="Wrap"/>
                         </CheckBox>
                     </Grid>
+
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.UnusedEarly]}" Style="{StaticResource FieldLabel}"
+                               ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.UnusedEarly]}"/>
+                    <ItemsControl ItemsSource="{Binding Main.Tiles}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,16,4"
+                                            Visibility="{Binding HasWeeklyWindow, Converter={StaticResource BoolToVis}}">
+                                    <CheckBox x:Name="EarlyBox" IsChecked="{Binding UnusedEarlyEnabled}" VerticalAlignment="Center"
+                                              ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.UnusedEarly]}"
+                                              AutomationProperties.Name="{Binding HeaderDisplayName}">
+                                        <TextBlock Text="{Binding HeaderDisplayName}" TextWrapping="Wrap"/>
+                                    </CheckBox>
+                                    <ComboBox ItemsSource="{Binding UnusedEarlyDaysChoices}" SelectedItem="{Binding SelectedUnusedEarlyDaysChoice, Mode=TwoWay}"
+                                              IsEnabled="{Binding IsChecked, ElementName=EarlyBox}"
+                                              ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.UnusedEarly]}"
+                                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.UnusedEarly]}"
+                                              VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
 
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AttentionPerProvider]}" Style="{StaticResource FieldLabel}"/>
                     <ItemsControl ItemsSource="{Binding Main.Tiles}">

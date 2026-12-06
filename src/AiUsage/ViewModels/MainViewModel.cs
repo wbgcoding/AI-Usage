@@ -750,6 +750,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             ShowWeekly = providerSettings?.ShowWeekly ?? true,
             ChartHidden = providerSettings?.ChartHidden ?? false,
             AttentionDisabled = providerSettings?.AttentionDisabled ?? false,
+            UnusedEarlyEnabled = providerSettings?.UnusedEarlyEnabled ?? true,
+            UnusedEarlyDays = providerSettings?.UnusedEarlyDays ?? SettingsRanges.DefaultUnusedEarlyDays,
             BarColorMode = providerSettings?.BarColorMode ?? BarColorModes.Level,
             ShowPaceMarker = _settings.ShowPaceMarker,
             ShowPaceBelowHint = _settings.ShowPaceBelowHint,
@@ -768,6 +770,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         tile.PlanChangeDismissed += (_, _) => SavePlanChangeDismissed();
         tile.RefreshMinutesChanged += (_, value) => SetRefreshMinutes(tile.ProviderId, value);
         tile.AttentionDisabledChanged += (_, value) => SetAttentionDisabled(tile.ProviderId, value);
+        tile.UnusedEarlyEnabledChanged += (_, value) => SetUnusedEarly(tile.ProviderId, enabled: value, days: null);
+        tile.UnusedEarlyDaysChanged += (_, value) => SetUnusedEarly(tile.ProviderId, enabled: null, days: value);
         tile.SetPlanChange(providerSettings?.PlanChange, DateTimeOffset.UtcNow);
         RegisterProvider(provider);
         if (provider is ClaudeProvider)
@@ -1168,7 +1172,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         CatchUpAfterNetworkHold();
         _scheduler.Tick(IsTileHidden, RefreshAttended, IsAccountNotRead, _lifetimeCts.Token);
         RefreshWindowTokens(now);
-        EvaluateBeforeReset(now);
+        EvaluateUnusedQuota(now);
         if (OrderedByUsage)
             ApplyTileOrder();
     }
@@ -1619,6 +1623,16 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private void SetAttentionDisabled(string providerId, bool value)
     {
         GetOrCreateProviderSettings(providerId).AttentionDisabled = value;
+        _settingsStore.RequestSave(_settings);
+    }
+
+    private void SetUnusedEarly(string providerId, bool? enabled, int? days)
+    {
+        var providerSettings = GetOrCreateProviderSettings(providerId);
+        if (enabled is { } on)
+            providerSettings.UnusedEarlyEnabled = on;
+        if (days is { } count)
+            providerSettings.UnusedEarlyDays = count;
         _settingsStore.RequestSave(_settings);
     }
 
