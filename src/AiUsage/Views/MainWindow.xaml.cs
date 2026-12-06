@@ -2024,12 +2024,18 @@ public partial class MainWindow : Window, IDisposable
         WindowActivation.TryActivate(_statsWindow.Activate);
     }
 
-    private StatsWindow CreateStatsWindow() => new StatsWindow(new StatsViewModel(new StatsStore(), history: ViewModel.HistoryStore, cost: ViewModel.Cost)
+    private StatsWindow CreateStatsWindow()
     {
-        ImportedMachineNames = () => _settings.ImportedMachines.Select(machine => machine.Name).ToList(),
-        QuotaHistoryAccounts = () => ViewModel.Tiles.Select(tile => tile.ProviderId).ToList(),
-        PlanOf = key => ViewModel.Tiles.FirstOrDefault(tile => tile.ProviderId == key)?.PlanText,
-    }, _settings, _settingsStore);
+        var window = new StatsWindow(new StatsViewModel(new StatsStore(), history: ViewModel.HistoryStore, cost: ViewModel.Cost)
+        {
+            ImportedMachineNames = () => _settings.ImportedMachines.Select(machine => machine.Name).ToList(),
+            QuotaHistoryAccounts = () => ViewModel.Tiles.Select(tile => tile.ProviderId).ToList(),
+            PlanOf = key => ViewModel.Tiles.FirstOrDefault(tile => tile.ProviderId == key)?.PlanText,
+        }, _settings, _settingsStore);
+        // A section hidden or shown from its heading: an open Settings window shows the switches as they are now.
+        window.HiddenSectionsChanged += (_, _) => _settingsViewModel?.ReloadStatsSections();
+        return window;
+    }
 
     private StatsWindow CreatePreparedStatsWindow()
     {

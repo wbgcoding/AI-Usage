@@ -537,6 +537,8 @@
   <data name="Stats.Layout.MoveDownKey" xml:space="preserve"><value>Alt+Jos</value></data>
   <data name="Stats.Layout.MoveKeys" xml:space="preserve"><value>Alt+Sus, Alt+Jos</value></data>
   <data name="Stats.Layout.Reset" xml:space="preserve"><value>Resetează aranjarea</value></data>
+  <data name="Stats.Layout.Hide" xml:space="preserve"><value>Ascunde secțiunea</value></data>
+  <data name="Stats.Layout.Hidden" xml:space="preserve"><value>Secțiuni ascunse</value></data>
   <data name="Tip.Stats.Layout.Reset" xml:space="preserve"><value>Pune fiecare secțiune înapoi la locul ei inițial.</value></data>
   <data name="Tip.Stats.Grouping" xml:space="preserve"><value>Stabilește după ce sunt grupate graficul și tabelul de mai jos.</value></data>
   <data name="Tip.Stats.Chart.PerDay" xml:space="preserve"><value>O coloană pe zi, împărțită pe furnizori.</value></data>

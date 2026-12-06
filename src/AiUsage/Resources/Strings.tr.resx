@@ -511,6 +511,8 @@
   <data name="Stats.Layout.MoveDownKey" xml:space="preserve"><value>Alt+Aşağı</value></data>
   <data name="Stats.Layout.MoveKeys" xml:space="preserve"><value>Alt+Yukarı, Alt+Aşağı</value></data>
   <data name="Stats.Layout.Reset" xml:space="preserve"><value>Düzeni sıfırla</value></data>
+  <data name="Stats.Layout.Hide" xml:space="preserve"><value>Bölümü gizle</value></data>
+  <data name="Stats.Layout.Hidden" xml:space="preserve"><value>Gizli bölümler</value></data>
   <data name="Tip.Stats.Layout.Reset" xml:space="preserve"><value>Her bölümü özgün yerine geri koyar.</value></data>
   <data name="Tip.Stats.Grouping" xml:space="preserve"><value>Grafiğin ve aşağıdaki tablonun neye göre gruplanacağını belirler.</value></data>
   <data name="Tip.Stats.Chart.PerDay" xml:space="preserve"><value>Gün başına bir sütun, sağlayıcılara göre bölünmüş.</value></data>

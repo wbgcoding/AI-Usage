@@ -511,6 +511,8 @@
   <data name="Stats.Layout.MoveDownKey" xml:space="preserve"><value>Alt+↓</value></data>
   <data name="Stats.Layout.MoveKeys" xml:space="preserve"><value>Alt+↑、Alt+↓</value></data>
   <data name="Stats.Layout.Reset" xml:space="preserve"><value>重置布局</value></data>
+  <data name="Stats.Layout.Hide" xml:space="preserve"><value>隐藏此部分</value></data>
+  <data name="Stats.Layout.Hidden" xml:space="preserve"><value>已隐藏的部分</value></data>
   <data name="Tip.Stats.Layout.Reset" xml:space="preserve"><value>把每个部分放回原来的位置。</value></data>
   <data name="Tip.Stats.Grouping" xml:space="preserve"><value>设置图表和下方表格按什么分组。</value></data>
   <data name="Tip.Stats.Chart.PerDay" xml:space="preserve"><value>每天一根柱子,按服务商拆分。</value></data>

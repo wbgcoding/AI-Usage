@@ -538,6 +538,8 @@
   <data name="Stats.Layout.MoveDownKey" xml:space="preserve"><value>Alt+Strzałka w dół</value></data>
   <data name="Stats.Layout.MoveKeys" xml:space="preserve"><value>Alt+Strzałka w górę, Alt+Strzałka w dół</value></data>
   <data name="Stats.Layout.Reset" xml:space="preserve"><value>Przywróć układ</value></data>
+  <data name="Stats.Layout.Hide" xml:space="preserve"><value>Ukryj sekcję</value></data>
+  <data name="Stats.Layout.Hidden" xml:space="preserve"><value>Ukryte sekcje</value></data>
   <data name="Tip.Stats.Layout.Reset" xml:space="preserve"><value>Przywraca każdą sekcję na pierwotne miejsce.</value></data>
   <data name="Tip.Stats.Grouping" xml:space="preserve"><value>Określa, według czego pogrupowane są wykres i tabela poniżej.</value></data>
   <data name="Tip.Stats.Chart.PerDay" xml:space="preserve"><value>Jedna kolumna na dzień, podzielona według dostawców.</value></data>

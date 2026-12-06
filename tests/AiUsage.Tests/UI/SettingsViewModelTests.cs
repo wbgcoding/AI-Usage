@@ -1368,6 +1368,20 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.Empty(settings.StatsSectionsCollapsed);
     }
 
+    [Fact]
+    public void ReloadStatsSections_reflects_a_change_made_in_the_stats_window()
+    {
+        var settings = new AppSettings();
+        var (vm, _) = Build(settings);
+        Assert.All(vm.StatsSections, section => Assert.True(section.IsShown));
+
+        // The statistics window hides a section from its heading and writes it to the same settings.
+        settings.StatsHiddenSections = ["limits"];
+        vm.ReloadStatsSections();
+
+        Assert.Equal(["limits"], vm.StatsSections.Where(section => !section.IsShown).Select(section => section.Key));
+    }
+
     private static List<string> RowIds(MainViewModel main) =>
         [.. main.DisplayRows.Select(row => row is ProviderTileViewModel tile ? tile.ProviderId : "daygrid")];
 

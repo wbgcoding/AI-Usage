@@ -1234,6 +1234,84 @@ public class StatsWindowTests
         });
     }
 
+    private const int HideItem = 3;
+    private const int HiddenItem = 4;
+
+    private static void ClickItem(MenuItem item) => item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+
+    [Fact]
+    public void Hide_section_from_its_menu_hides_and_stores_it()
+    {
+        var settings = new AppSettings();
+        RunInWindow(settings, (window, _) =>
+        {
+            var raised = 0;
+            window.HiddenSectionsChanged += (_, _) => raised++;
+            window.RefreshContextMenu(window.LimitsSection);
+            var hide = (MenuItem)window.SectionMenu(window.LimitsSection).Items[HideItem];
+
+            Assert.Equal(LocalizationService.Instance["Stats.Layout.Hide"], hide.Header);
+            Assert.True(hide.IsEnabled);
+            ClickItem(hide);
+
+            Assert.Equal(Visibility.Collapsed, window.LimitsSection.Visibility);
+            Assert.Equal(["limits"], settings.StatsHiddenSections);
+            Assert.Equal(1, raised);
+        }, withStore: true);
+    }
+
+    [Fact]
+    public void Hidden_sections_submenu_shows_it_again()
+    {
+        var settings = new AppSettings();
+        RunInWindow(settings, (window, _) =>
+        {
+            var submenu = (MenuItem)window.SectionMenu(window.ProviderSection).Items[HiddenItem];
+            window.RefreshContextMenu(window.ProviderSection);
+            Assert.False(submenu.IsEnabled);
+
+            var raised = 0;
+            window.HiddenSectionsChanged += (_, _) => raised++;
+            settings.StatsHiddenSections = ["limits", "projects"];
+            window.ApplyDisplaySettings();
+            window.RefreshContextMenu(window.ProviderSection);
+
+            Assert.True(submenu.IsEnabled);
+            Assert.Equal(
+                [LocalizationService.Instance["Stats.Limits"], LocalizationService.Instance["Stats.Chart.TopProjects"]],
+                submenu.Items.Cast<MenuItem>().Select(item => (string)item.Header));
+
+            ClickItem((MenuItem)submenu.Items[0]);
+
+            Assert.Equal(Visibility.Visible, window.LimitsSection.Visibility);
+            Assert.Equal(Visibility.Collapsed, window.ProjectsSection.Visibility);
+            Assert.Equal(["projects"], settings.StatsHiddenSections);
+            Assert.Equal(1, raised);
+            window.RefreshContextMenu(window.ProviderSection);
+            Assert.Single(submenu.Items);
+        }, withStore: true);
+    }
+
+    [Fact]
+    public void Hide_is_disabled_for_the_last_visible_section()
+    {
+        // Every section but the figures is switched off in the settings.
+        var settings = new AppSettings
+        {
+            StatsHiddenSections = [.. StatsDisplayChoices.Sections.Select(section => section.Key).Where(key => key != "figures")],
+        };
+        RunInWindow(settings, (window, _) =>
+        {
+            window.RefreshContextMenu(window.FiguresSection);
+            var hide = (MenuItem)window.SectionMenu(window.FiguresSection).Items[HideItem];
+
+            Assert.False(hide.IsEnabled);
+            window.HideSection(window.FiguresSection);
+            Assert.Equal(Visibility.Visible, window.FiguresSection.Visibility);
+            Assert.DoesNotContain("figures", settings.StatsHiddenSections);
+        }, withStore: true);
+    }
+
     [Fact]
     public void Every_open_writes_one_log_line_with_total_data_and_layout_time()
     {

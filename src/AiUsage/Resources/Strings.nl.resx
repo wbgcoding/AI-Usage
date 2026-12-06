@@ -524,6 +524,8 @@
   <data name="Stats.Layout.MoveDownKey" xml:space="preserve"><value>Alt+Omlaag</value></data>
   <data name="Stats.Layout.MoveKeys" xml:space="preserve"><value>Alt+Omhoog, Alt+Omlaag</value></data>
   <data name="Stats.Layout.Reset" xml:space="preserve"><value>Indeling resetten</value></data>
+  <data name="Stats.Layout.Hide" xml:space="preserve"><value>Sectie verbergen</value></data>
+  <data name="Stats.Layout.Hidden" xml:space="preserve"><value>Verborgen secties</value></data>
   <data name="Tip.Stats.Layout.Reset" xml:space="preserve"><value>Zet elk onderdeel terug op zijn oorspronkelijke plek.</value></data>
   <data name="Tip.Stats.Grouping" xml:space="preserve"><value>Bepaalt waarop de grafiek en de tabel hieronder worden gegroepeerd.</value></data>
   <data name="Tip.Stats.Chart.PerDay" xml:space="preserve"><value>Eén kolom per dag, gesplitst per aanbieder.</value></data>

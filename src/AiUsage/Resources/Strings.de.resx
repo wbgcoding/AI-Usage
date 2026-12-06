@@ -523,6 +523,8 @@
   <data name="Stats.Layout.MoveDownKey" xml:space="preserve"><value>Alt+Pfeil runter</value></data>
   <data name="Stats.Layout.MoveKeys" xml:space="preserve"><value>Alt+Pfeil hoch, Alt+Pfeil runter</value></data>
   <data name="Stats.Layout.Reset" xml:space="preserve"><value>Anordnung zurücksetzen</value></data>
+  <data name="Stats.Layout.Hide" xml:space="preserve"><value>Abschnitt ausblenden</value></data>
+  <data name="Stats.Layout.Hidden" xml:space="preserve"><value>Ausgeblendete Abschnitte</value></data>
   <data name="Tip.Stats.Layout.Reset" xml:space="preserve"><value>Stellt alle Abschnitte wieder an ihren ursprünglichen Platz.</value></data>
   <data name="Tip.Stats.Grouping" xml:space="preserve"><value>Legt fest, wonach Diagramm und Tabelle darunter gruppiert werden.</value></data>
   <data name="Tip.Stats.Chart.PerDay" xml:space="preserve"><value>Eine Säule je Tag, aufgeteilt nach Anbieter.</value></data>

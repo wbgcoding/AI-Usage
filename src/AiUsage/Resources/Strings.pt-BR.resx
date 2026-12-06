@@ -524,6 +524,8 @@
   <data name="Stats.Layout.MoveDownKey" xml:space="preserve"><value>Alt+Baixo</value></data>
   <data name="Stats.Layout.MoveKeys" xml:space="preserve"><value>Alt+Cima, Alt+Baixo</value></data>
   <data name="Stats.Layout.Reset" xml:space="preserve"><value>Redefinir layout</value></data>
+  <data name="Stats.Layout.Hide" xml:space="preserve"><value>Ocultar seção</value></data>
+  <data name="Stats.Layout.Hidden" xml:space="preserve"><value>Seções ocultas</value></data>
   <data name="Tip.Stats.Layout.Reset" xml:space="preserve"><value>Coloca cada seção de volta no lugar original.</value></data>
   <data name="Tip.Stats.Grouping" xml:space="preserve"><value>Define pelo que o gráfico e a tabela abaixo são agrupados.</value></data>
   <data name="Tip.Stats.Chart.PerDay" xml:space="preserve"><value>Uma coluna por dia, dividida por provedor.</value></data>

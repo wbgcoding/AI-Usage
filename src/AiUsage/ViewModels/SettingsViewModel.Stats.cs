@@ -211,6 +211,9 @@ public sealed partial class SettingsViewModel
         }
     }
 
+    /// <summary>Shows the section switches as the statistics window left them (a section hidden or shown from its heading).</summary>
+    internal void ReloadStatsSections() => RebuildStatsSections();
+
     private void RebuildStatsSections()
     {
         var hidden = StatsDisplayChoices.NormalizeHiddenSections(_settings.StatsHiddenSections);

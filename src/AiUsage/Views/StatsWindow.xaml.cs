@@ -265,7 +265,10 @@ public partial class StatsWindow : Window
             down.Click += (_, _) => MoveSection(section, up: false);
             var reset = new MenuItem();
             reset.Click += (_, _) => CommitLayout(StatsLayout.Default());
-            var menu = new ContextMenu { Items = { up, down, reset } };
+            var hide = new MenuItem();
+            hide.Click += (_, _) => HideSection(section);
+            var hidden = new MenuItem();
+            var menu = new ContextMenu { Items = { up, down, reset, hide, hidden } };
             _sectionMenus[section] = menu;
             button.ContextMenu = menu;
             button.ContextMenuOpening += (_, _) => RefreshContextMenu(section);
@@ -305,6 +308,64 @@ public partial class StatsWindow : Window
         down.IsEnabled = !StatsLayout.AreEqual(StatsLayout.MoveDown(current, section.SectionKey, visible), current);
         reset.Header = localization["Stats.Layout.Reset"];
         reset.IsEnabled = !StatsLayout.IsDefault(current);
+
+        // Never hide the last visible section: nothing would be left to bring the others back from.
+        var hide = (MenuItem)_sectionMenus[section].Items[3];
+        hide.Header = localization["Stats.Layout.Hide"];
+        hide.IsEnabled = _settings is not null && visible.Count > 1 && visible.Contains(section.SectionKey);
+        RefreshHiddenSectionsMenu((MenuItem)_sectionMenus[section].Items[4], localization);
+    }
+
+    /// <summary>Fills the "Hidden sections" submenu with one entry per hidden section; empty, it is disabled.</summary>
+    private void RefreshHiddenSectionsMenu(MenuItem submenu, LocalizationService localization)
+    {
+        submenu.Header = localization["Stats.Layout.Hidden"];
+        submenu.Items.Clear();
+        var hidden = StatsDisplayChoices.NormalizeHiddenSections(_settings?.StatsHiddenSections);
+        foreach (var (key, titleKey) in StatsDisplayChoices.Sections.Where(section => hidden.Contains(section.Key)))
+        {
+            var entry = new MenuItem { Header = localization[titleKey] };
+            entry.Click += (_, _) => ShowSection(key);
+            submenu.Items.Add(entry);
+        }
+
+        submenu.IsEnabled = submenu.Items.Count > 0;
+    }
+
+    /// <summary>Raised after a section was hidden or shown from its heading, so an open Settings window shows the right switches.</summary>
+    internal event EventHandler? HiddenSectionsChanged;
+
+    /// <summary>Hides a section from its heading menu (never the last visible one) and remembers it.</summary>
+    internal void HideSection(Controls.CollapsibleSection section)
+    {
+        if (_settings is null || VisibleSectionKeys().Count <= 1)
+            return;
+
+        var hidden = StatsDisplayChoices.NormalizeHiddenSections(_settings.StatsHiddenSections);
+        if (hidden.Contains(section.SectionKey))
+            return;
+
+        hidden.Add(section.SectionKey);
+        CommitHiddenSections(hidden);
+    }
+
+    /// <summary>Shows a hidden section again from the "Hidden sections" submenu.</summary>
+    internal void ShowSection(string sectionKey)
+    {
+        if (_settings is null)
+            return;
+
+        var hidden = StatsDisplayChoices.NormalizeHiddenSections(_settings.StatsHiddenSections);
+        if (hidden.Remove(sectionKey))
+            CommitHiddenSections(hidden);
+    }
+
+    private void CommitHiddenSections(List<string> hidden)
+    {
+        _settings!.StatsHiddenSections = hidden;
+        _settingsStore?.RequestSave(_settings);
+        ApplySectionVisibility();
+        HiddenSectionsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Keys of the sections currently shown; a move steps over the others.</summary>
