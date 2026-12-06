@@ -337,6 +337,12 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>niciodată</value></data>
   <data name="Settings.On" xml:space="preserve"><value>Activat</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>Liber din nou după avertisment</value></data>
+  <data name="Settings.NotifyPreset" xml:space="preserve"><value>Presetare</value></data>
+  <data name="Tip.Settings.NotifyPreset" xml:space="preserve"><value>Setează dintr-o dată comutatoarele de notificare de mai jos. Dacă apoi schimbi unul singur, aici apare Personalizat.</value></data>
+  <data name="Settings.NotifyPreset.Essentials" xml:space="preserve"><value>Doar esențialul</value></data>
+  <data name="Settings.NotifyPreset.Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Settings.NotifyPreset.All" xml:space="preserve"><value>Tot</value></data>
+  <data name="Settings.NotifyPreset.Custom" xml:space="preserve"><value>Personalizat</value></data>
   <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>Toate ferestrele</value></data>
   <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Notificări</value></data>
   <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Notifică la resetare</value></data>

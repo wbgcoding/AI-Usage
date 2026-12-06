@@ -325,6 +325,12 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>hiç</value></data>
   <data name="Settings.On" xml:space="preserve"><value>Açık</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>Uyarıdan sonra yeniden boşaldı</value></data>
+  <data name="Settings.NotifyPreset" xml:space="preserve"><value>Hazır ayar</value></data>
+  <data name="Tip.Settings.NotifyPreset" xml:space="preserve"><value>Aşağıdaki bildirim anahtarlarını tek seferde ayarlar. Sonra tek bir anahtarı değiştirirsen burada Özel görünür.</value></data>
+  <data name="Settings.NotifyPreset.Essentials" xml:space="preserve"><value>Yalnızca gerekli olanlar</value></data>
+  <data name="Settings.NotifyPreset.Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Settings.NotifyPreset.All" xml:space="preserve"><value>Hepsi</value></data>
+  <data name="Settings.NotifyPreset.Custom" xml:space="preserve"><value>Özel</value></data>
   <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>Tüm pencereler</value></data>
   <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Bildirimler</value></data>
   <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Sıfırlanınca bildir</value></data>

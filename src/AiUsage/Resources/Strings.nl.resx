@@ -331,6 +331,12 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>nooit</value></data>
   <data name="Settings.On" xml:space="preserve"><value>Aan</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>Weer vrij na een waarschuwing</value></data>
+  <data name="Settings.NotifyPreset" xml:space="preserve"><value>Voorinstelling</value></data>
+  <data name="Tip.Settings.NotifyPreset" xml:space="preserve"><value>Zet de meldingsschakelaars hieronder in één keer. Wijzig je daarna één schakelaar, dan staat hier Eigen keuze.</value></data>
+  <data name="Settings.NotifyPreset.Essentials" xml:space="preserve"><value>Alleen het hoogstnodige</value></data>
+  <data name="Settings.NotifyPreset.Normal" xml:space="preserve"><value>Normaal</value></data>
+  <data name="Settings.NotifyPreset.All" xml:space="preserve"><value>Alles</value></data>
+  <data name="Settings.NotifyPreset.Custom" xml:space="preserve"><value>Eigen keuze</value></data>
   <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>Alle vensters</value></data>
   <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Meldingen</value></data>
   <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Melden bij reset</value></data>

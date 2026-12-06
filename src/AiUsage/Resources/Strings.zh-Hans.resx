@@ -325,6 +325,12 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>从未</value></data>
   <data name="Settings.On" xml:space="preserve"><value>开</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>警告后额度恢复时通知</value></data>
+  <data name="Settings.NotifyPreset" xml:space="preserve"><value>预设</value></data>
+  <data name="Tip.Settings.NotifyPreset" xml:space="preserve"><value>一次性设置下方的通知开关。之后只改动其中一个开关时,这里会显示自定义。</value></data>
+  <data name="Settings.NotifyPreset.Essentials" xml:space="preserve"><value>仅最重要的</value></data>
+  <data name="Settings.NotifyPreset.Normal" xml:space="preserve"><value>标准</value></data>
+  <data name="Settings.NotifyPreset.All" xml:space="preserve"><value>全部</value></data>
+  <data name="Settings.NotifyPreset.Custom" xml:space="preserve"><value>自定义</value></data>
   <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>所有窗口</value></data>
   <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>通知</value></data>
   <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>重置时通知</value></data>

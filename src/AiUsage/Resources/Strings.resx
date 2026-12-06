@@ -331,6 +331,12 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>never</value></data>
   <data name="Settings.On" xml:space="preserve"><value>On</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>Free again after a warning</value></data>
+  <data name="Settings.NotifyPreset" xml:space="preserve"><value>Preset</value></data>
+  <data name="Tip.Settings.NotifyPreset" xml:space="preserve"><value>Sets all the notification switches below together. Changing a single switch afterwards shows Custom.</value></data>
+  <data name="Settings.NotifyPreset.Essentials" xml:space="preserve"><value>Only the essentials</value></data>
+  <data name="Settings.NotifyPreset.Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Settings.NotifyPreset.All" xml:space="preserve"><value>Everything</value></data>
+  <data name="Settings.NotifyPreset.Custom" xml:space="preserve"><value>Custom</value></data>
   <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>All windows</value></data>
   <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Notify on reset</value></data>

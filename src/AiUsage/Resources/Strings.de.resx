@@ -330,6 +330,12 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>noch nie</value></data>
   <data name="Settings.On" xml:space="preserve"><value>Ein</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>Wieder frei nach einer Warnung</value></data>
+  <data name="Settings.NotifyPreset" xml:space="preserve"><value>Voreinstellung</value></data>
+  <data name="Tip.Settings.NotifyPreset" xml:space="preserve"><value>Setzt die Meldeschalter darunter auf einmal. Ändert man danach einen einzelnen Schalter, steht hier Eigene Auswahl.</value></data>
+  <data name="Settings.NotifyPreset.Essentials" xml:space="preserve"><value>Nur das Wichtigste</value></data>
+  <data name="Settings.NotifyPreset.Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Settings.NotifyPreset.All" xml:space="preserve"><value>Alles</value></data>
+  <data name="Settings.NotifyPreset.Custom" xml:space="preserve"><value>Eigene Auswahl</value></data>
   <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>Alle Fenster</value></data>
   <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Meldungen</value></data>
   <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Bei Reset melden</value></data>

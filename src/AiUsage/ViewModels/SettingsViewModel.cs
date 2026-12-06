@@ -223,6 +223,83 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(SelectedFreshnessChoice));
     }
 
+    /// <summary>The preset row at the top of the notification settings: Essentials, Normal and Everything,
+    /// plus "Custom" while the switches match none of them (see <see cref="NotificationPresets"/>).</summary>
+    public ObservableCollection<Choice<NotificationPreset>> NotifyPresetChoices { get; } =
+    [
+        new("Settings.NotifyPreset.Essentials", NotificationPreset.Essentials),
+        new("Settings.NotifyPreset.Normal", NotificationPreset.Normal),
+        new("Settings.NotifyPreset.All", NotificationPreset.All),
+    ];
+
+    private bool _applyingNotifyPreset;
+
+    /// <summary>Same shape as <see cref="SelectedLayoutChoice"/>, for the preset ComboBox. Picking a preset
+    /// sets the covered switches; picking "Custom" (only shown while it is the state) does nothing.</summary>
+    public Choice<NotificationPreset>? SelectedNotifyPreset
+    {
+        get => NotifyPresetChoices.FirstOrDefault(c => c.IsSelected);
+        set
+        {
+            if (value is not null && value.Value != NotificationPreset.Custom && value.Value != NotificationPresets.Detect(_settings))
+                ApplyNotifyPreset(value.Value);
+        }
+    }
+
+    /// <summary>Applies the preset to the settings, then pushes every covered switch through its own
+    /// setter (the view model's property or the tile's), so each one saves and reaches the running
+    /// notification checks like a click on it would. The ComboBox is refreshed once at the end.</summary>
+    private void ApplyNotifyPreset(NotificationPreset preset)
+    {
+        _applyingNotifyPreset = true;
+        try
+        {
+            foreach (var tile in Main.Tiles)
+            {
+                if (!_settings.Providers.ContainsKey(tile.ProviderId))
+                    _settings.Providers[tile.ProviderId] = new ProviderSettings();
+            }
+
+            NotificationPresets.Apply(preset, _settings);
+            LimitReachedAlertEnabled = _settings.LimitReachedAlertEnabled;
+            ForecastAlertEnabled = _settings.ForecastAlertEnabled;
+            NotifyOnReset = _settings.NotifyOnReset;
+            NotifyUnusedQuota = _settings.NotifyUnusedQuota;
+            foreach (var tile in Main.Tiles)
+            {
+                var providerSettings = _settings.Providers[tile.ProviderId];
+                tile.UnusedEarlyEnabled = providerSettings.UnusedEarlyEnabled;
+                tile.NotifyWaitingEnabled = providerSettings.NotifyWaitingEnabled;
+                tile.NotifyUnusualUsage = providerSettings.NotifyUnusualUsage;
+            }
+        }
+        finally
+        {
+            _applyingNotifyPreset = false;
+        }
+
+        _store.RequestSave(_settings);
+        RefreshNotifyPreset();
+    }
+
+    /// <summary>Re-reads which preset the switches match and selects it; "Custom" has a row only while it
+    /// is the state, so it never shows as a choice to pick. Does nothing while a preset is being applied.</summary>
+    private void RefreshNotifyPreset()
+    {
+        if (_applyingNotifyPreset)
+            return;
+
+        var detected = NotificationPresets.Detect(_settings);
+        var custom = NotifyPresetChoices.FirstOrDefault(c => c.Value == NotificationPreset.Custom);
+        if (detected == NotificationPreset.Custom && custom is null)
+            NotifyPresetChoices.Add(new Choice<NotificationPreset>("Settings.NotifyPreset.Custom", NotificationPreset.Custom));
+        else if (detected != NotificationPreset.Custom && custom is not null)
+            NotifyPresetChoices.Remove(custom);
+
+        Choice.Select(NotifyPresetChoices, detected);
+        OnPropertyChanged(nameof(SelectedNotifyPreset));
+    }
+
     /// <summary>The "warning lead time" picker under the forecast check box: one row per <see
     /// cref="AppSettings.ForecastLeadChoices"/> value, labelled in minutes or whole hours.</summary>
     public ObservableCollection<Choice<int>> ForecastLeadChoices { get; } = [];
@@ -850,6 +927,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         RebuildProviderRows();
         // An account added or removed while this window is open gets or loses its rows right away.
         Main.Tiles.CollectionChanged += OnTilesChanged;
+        RefreshNotifyPreset();
 
         RebuildChartRangeChoices();
         InitializeStatsPage();
@@ -896,6 +974,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         if (e.PropertyName == nameof(ProviderTileViewModel.ShowInTrayPopup))
             RaiseTrayPopupSummary();
+        if (e.PropertyName is nameof(ProviderTileViewModel.UnusedEarlyEnabled) or nameof(ProviderTileViewModel.NotifyWaitingEnabled)
+            or nameof(ProviderTileViewModel.NotifyUnusualUsage))
+            RefreshNotifyPreset();
         if (sender is not ProviderTileViewModel tile || e.PropertyName != nameof(ProviderTileViewModel.AccountChoiceText))
             return;
         foreach (var choice in AgentChoices)
@@ -915,6 +996,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             return;
 
         RebuildProviderRows();
+        RefreshNotifyPreset();
     }
 
     /// <summary>Lists the own thresholds from the live settings: one row per stored own threshold, plus
@@ -1191,6 +1273,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             choice.RefreshLabel();
         foreach (var choice in TileOrderChoices)
             choice.RefreshLabel();
+        foreach (var choice in NotifyPresetChoices)
+            choice.RefreshLabel();
         foreach (var choice in CostCurrencyChoices)
             choice.RefreshLabel();
         foreach (var choice in FreshnessChoices)
@@ -1434,12 +1518,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         _settings.NotifyOnReset = value;
         _store.RequestSave(_settings);
+        RefreshNotifyPreset();
     }
 
     partial void OnNotifyUnusedQuotaChanged(bool value)
     {
         _settings.NotifyUnusedQuota = value;
         _store.RequestSave(_settings);
+        RefreshNotifyPreset();
     }
 
     partial void OnShowTileTokenCostChanged(bool value)
@@ -1453,12 +1539,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         _settings.ForecastAlertEnabled = value;
         _store.RequestSave(_settings);
+        RefreshNotifyPreset();
     }
 
     partial void OnLimitReachedAlertEnabledChanged(bool value)
     {
         _settings.LimitReachedAlertEnabled = value;
         _store.RequestSave(_settings);
+        RefreshNotifyPreset();
     }
 
     partial void OnSaveEnergyOnBatteryChanged(bool value)

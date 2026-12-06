@@ -2234,6 +2234,72 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void SelectingTheEverythingPresetSwitchesOnTheSupportedNoticesOfEveryTileAndSaves()
+    {
+        var (vm, settings) = Build();
+        Assert.Equal(NotificationPreset.Normal, vm.SelectedNotifyPreset!.Value);
+        Assert.DoesNotContain(vm.NotifyPresetChoices, c => c.Value == NotificationPreset.Custom);
+
+        vm.SelectedNotifyPreset = vm.NotifyPresetChoices.Single(c => c.Value == NotificationPreset.All);
+
+        Assert.Equal(NotificationPreset.All, vm.SelectedNotifyPreset!.Value);
+        Assert.True(vm.NotifyOnReset);
+        Assert.True(vm.NotifyUnusedQuota);
+        foreach (var tile in vm.Main.Tiles)
+        {
+            Assert.True(tile.UnusedEarlyEnabled);
+            Assert.Equal(tile.SupportsAttention, tile.NotifyWaitingEnabled);
+            Assert.Equal(tile.SupportsUnusualUsage, tile.NotifyUnusualUsage);
+            Assert.Equal(tile.SupportsAttention, settings.Providers[tile.ProviderId].NotifyWaitingEnabled);
+            Assert.Equal(tile.SupportsUnusualUsage, settings.Providers[tile.ProviderId].NotifyUnusualUsage);
+        }
+
+        Assert.Contains(vm.Main.Tiles, t => t.NotifyWaitingEnabled);
+        Assert.Contains(vm.Main.Tiles, t => !t.SupportsAttention);
+    }
+
+    [Fact]
+    public void SelectingEssentialsSwitchesTheOptionalNoticesOffAndAChangedSwitchShowsCustom()
+    {
+        var (vm, settings) = Build();
+
+        vm.SelectedNotifyPreset = vm.NotifyPresetChoices.Single(c => c.Value == NotificationPreset.Essentials);
+
+        Assert.Equal(NotificationPreset.Essentials, vm.SelectedNotifyPreset!.Value);
+        Assert.False(settings.NotifyOnReset);
+        Assert.False(settings.NotifyUnusedQuota);
+        Assert.All(vm.Main.Tiles, t => Assert.False(t.UnusedEarlyEnabled));
+
+        vm.NotifyOnReset = true;
+
+        Assert.Equal(NotificationPreset.Custom, vm.SelectedNotifyPreset!.Value);
+        Assert.Contains(vm.NotifyPresetChoices, c => c.Value == NotificationPreset.Custom);
+
+        vm.Main.Tiles.First().UnusedEarlyEnabled = true;
+        vm.NotifyOnReset = false;
+        foreach (var tile in vm.Main.Tiles)
+            tile.UnusedEarlyEnabled = false;
+
+        Assert.Equal(NotificationPreset.Essentials, vm.SelectedNotifyPreset!.Value);
+        Assert.DoesNotContain(vm.NotifyPresetChoices, c => c.Value == NotificationPreset.Custom);
+    }
+
+    [Fact]
+    public void ATileSwitchChangedByHandShowsCustomInThePresetRow()
+    {
+        var (vm, _) = Build();
+
+        vm.Main.Tiles.Single(t => t.ProviderId == "claude").NotifyUnusualUsage = true;
+
+        Assert.Equal(NotificationPreset.Custom, vm.SelectedNotifyPreset!.Value);
+
+        vm.SelectedNotifyPreset = vm.NotifyPresetChoices.Single(c => c.Value == NotificationPreset.Normal);
+
+        Assert.Equal(NotificationPreset.Normal, vm.SelectedNotifyPreset!.Value);
+        Assert.False(vm.Main.Tiles.Single(t => t.ProviderId == "claude").NotifyUnusualUsage);
+    }
+
+    [Fact]
     public void TheEarlyUnusedQuotaChoiceOfATilePersistsToItsAccount()
     {
         var (vm, settings) = Build();

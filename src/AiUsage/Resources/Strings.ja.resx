@@ -325,6 +325,12 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>なし</value></data>
   <data name="Settings.On" xml:space="preserve"><value>オン</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>警告後に再び使えるようになったら</value></data>
+  <data name="Settings.NotifyPreset" xml:space="preserve"><value>プリセット</value></data>
+  <data name="Tip.Settings.NotifyPreset" xml:space="preserve"><value>下の通知スイッチをまとめて設定します。その後スイッチを1つ変えると、ここはカスタムになります。</value></data>
+  <data name="Settings.NotifyPreset.Essentials" xml:space="preserve"><value>必要最小限のみ</value></data>
+  <data name="Settings.NotifyPreset.Normal" xml:space="preserve"><value>標準</value></data>
+  <data name="Settings.NotifyPreset.All" xml:space="preserve"><value>すべて</value></data>
+  <data name="Settings.NotifyPreset.Custom" xml:space="preserve"><value>カスタム</value></data>
   <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>すべての枠</value></data>
   <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>通知</value></data>
   <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>リセット時に通知</value></data>

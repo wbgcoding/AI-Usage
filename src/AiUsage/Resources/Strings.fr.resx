@@ -331,6 +331,12 @@
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>jamais</value></data>
   <data name="Settings.On" xml:space="preserve"><value>Activé</value></data>
   <data name="Settings.NotifyOnReset" xml:space="preserve"><value>De nouveau libre après avertissement</value></data>
+  <data name="Settings.NotifyPreset" xml:space="preserve"><value>Préréglage</value></data>
+  <data name="Tip.Settings.NotifyPreset" xml:space="preserve"><value>Règle d'un coup les options de notification ci-dessous. Si tu en modifies une seule ensuite, « Personnalisé » s'affiche ici.</value></data>
+  <data name="Settings.NotifyPreset.Essentials" xml:space="preserve"><value>Seulement l'essentiel</value></data>
+  <data name="Settings.NotifyPreset.Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Settings.NotifyPreset.All" xml:space="preserve"><value>Tout</value></data>
+  <data name="Settings.NotifyPreset.Custom" xml:space="preserve"><value>Personnalisé</value></data>
   <data name="Settings.Threshold.AllWindows" xml:space="preserve"><value>Toutes les fenêtres</value></data>
   <data name="Settings.Threshold.Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Settings.Threshold.NotifyOnReset" xml:space="preserve"><value>Prévenir à la libération</value></data>

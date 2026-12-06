@@ -566,6 +566,13 @@
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Section.Notifications]}" Style="{StaticResource CardHeading}"/>
 
+                    <!-- Sets the switches below at once; shows "Custom" while they match none of the presets. -->
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyPreset]}" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox ItemsSource="{Binding NotifyPresetChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotifyPreset]}"
+                              SelectedItem="{Binding SelectedNotifyPreset, Mode=TwoWay}"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyPreset]}"
+                              HorizontalAlignment="Stretch" Margin="0,0,0,8"/>
+
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
