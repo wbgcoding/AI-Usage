@@ -1,4 +1,5 @@
 using System.Globalization;
+using AiUsage.Models;
 using AiUsage.Services;
 using AiUsage.Stats.Pricing;
 
@@ -19,10 +20,16 @@ internal sealed class StatsCostView(CostService? service)
     /// <summary>True when cost figures are shown at all.</summary>
     public bool Active => _service is not null;
 
+    /// <summary>The currency the figures show in (the dollar when the estimate is off or no rate is known).</summary>
+    public CostCurrency Shown => _service?.Shown ?? CostCurrency.Usd;
+
     /// <summary>True when the figures show in euros; then <see cref="UsdPerEur"/> holds the rate.</summary>
     public bool Euro => _service?.Euro == true;
 
     public double? UsdPerEur => _service?.UsdPerEur;
+
+    /// <summary>Units of the shown currency per euro, or null when the figures show in dollars.</summary>
+    public double? PerEur => _service?.PerEur;
 
     public CostSummary Sum(IEnumerable<StatsRecord> records) => _service?.Sum(records) ?? CostSummary.Empty;
 

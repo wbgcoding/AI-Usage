@@ -508,7 +508,7 @@ internal static class Program
         ComposeWithCaptions([[(window, "The token usage window, every section")]], Path.Combine(outputDirectory, "token-usage.png"));
     }
 
-    /// <summary>A cost service on a fixed, seeded price list and euro rate that never touches the network, so
+    /// <summary>A cost service on a fixed, seeded price list and exchange rates that never touches the network, so
     /// the shots always show the cost figures.</summary>
     private static CostService BuildFixedCostService(string dataDirectory)
     {
@@ -537,8 +537,8 @@ internal static class Program
             $"\"{p.Model}\":{{\"input\":{N(p.In)},\"output\":{N(p.Out)},\"cacheRead\":{N(p.Read)}"
             + (p.Create > 0 ? $",\"cacheCreation\":{N(p.Create)}" : "") + "}"));
         File.WriteAllText(Path.Combine(cacheDirectory, "model-prices.json"), $"{{\"fetchedAt\":\"{stamp}\",\"models\":{{{models}}}}}");
-        // usdPerEur: about 0.92 euro per dollar.
-        File.WriteAllText(Path.Combine(cacheDirectory, "eur-rate.json"), $"{{\"usdPerEur\":{N(1 / 0.92)},\"fetchedAt\":\"{stamp}\"}}");
+        // Rates per euro: about 0.92 euro per dollar.
+        File.WriteAllText(Path.Combine(cacheDirectory, "ecb-rates.json"), $"{{\"rates\":{{\"USD\":{N(1 / 0.92)}}},\"fetchedAt\":\"{stamp}\"}}");
         return new CostService(() => true, () => CostCurrency.Usd, cacheDirectory, networkAllowed: () => false);
     }
 

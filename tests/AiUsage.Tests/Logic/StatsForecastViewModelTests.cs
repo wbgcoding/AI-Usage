@@ -829,4 +829,33 @@ public class StatsForecastViewModelTests
             Assert.False(window.HasApi);
         });
     }
+
+    [Fact]
+    public void In_pounds_the_dollar_price_converts_through_the_euro_with_vat()
+    {
+        var forecast = Forecast(Window(Total(172_000)), api: 4832, plan: 100, plans: "Max");
+        var service = Prices(currency: CostCurrency.Gbp);
+        service.Rate.Set(new Dictionary<string, double> { ["USD"] = 1.2, ["GBP"] = 0.85 }, DateTimeOffset.UtcNow, persist: false);
+        var month = Assert.IsType<StatsForecastMonthViewModel>(
+            StatsViewModel.BuildForecastProvider(forecast, new StatsCostView(service), Loc).Month);
+
+        // 100 dollars net are 83.33 euros net, 99.17 euros with 19 % VAT, 84.29 pounds.
+        Assert.Contains(84.29.ToString("0.00", CultureInfo.CurrentCulture), month.PlanText);
+        Assert.Contains("£", month.PlanText);
+        Assert.Contains(Loc["Tip.Stats.Forecast.PlanPriceConverted"], month.PlanToolTip);
+        Assert.Equal((4832 / 100.0).ToString("0.0", CultureInfo.CurrentCulture) + "×", month.RatioText);
+    }
+
+    [Fact]
+    public void Without_the_rate_of_the_chosen_currency_the_plan_shows_in_dollars()
+    {
+        var forecast = Forecast(Window(Total(172_000)), api: 4832, plan: 100, plans: "Max");
+        var service = Prices(currency: CostCurrency.Gbp);
+        service.Rate.Set(1.2, DateTimeOffset.UtcNow, persist: false);
+        var month = Assert.IsType<StatsForecastMonthViewModel>(
+            StatsViewModel.BuildForecastProvider(forecast, new StatsCostView(service), Loc).Month);
+
+        Assert.Contains("$", month.PlanText);
+        Assert.DoesNotContain("£", month.PlanText);
+    }
 }

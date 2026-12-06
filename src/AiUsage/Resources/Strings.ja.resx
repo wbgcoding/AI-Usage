@@ -472,7 +472,7 @@
   <data name="Tip.Stats.Forecast.PlanPriceTaxIncluded" xml:space="preserve"><value>付加価値税込み</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceNetGross" xml:space="preserve"><value>税抜 {0}、ドイツの付加価値税 19 % 込み {1}</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceSource" xml:space="preserve"><value>出典: {0}、確認日 {1}</value></data>
-  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>提供元の公式ページの月額料金です。カードはユーロをドイツの付加価値税 19 % 込み、ドルを表示どおりに示します。API 値に税が含まれないため、倍率は税抜で比較します。他国、年払い、キャンペーンでは異なります。</value></data>
+  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>提供元の公式ページの月額料金です。カードはユーロをドイツの付加価値税 19 % 込みで、他の通貨をそこから換算して、ドルを表示どおりに示します。API 値に税が含まれないため、倍率は税抜で比較します。他国、年払い、キャンペーンでは異なります。</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceConverted" xml:space="preserve"><value>その日の ECB レートで換算しています。</value></data>
   <data name="Stats.Forecast.RatioCaption" xml:space="preserve"><value>プランの価値</value></data>
   <data name="Stats.Forecast.AllModels" xml:space="preserve"><value>全モデル合計</value></data>
@@ -635,7 +635,14 @@
   <data name="Settings.CostCurrency.Usd" xml:space="preserve"><value>米ドル</value></data>
   <data name="Settings.CostCurrency.Eur" xml:space="preserve"><value>ユーロ</value></data>
   <data name="Settings.CostCurrency.Auto" xml:space="preserve"><value>自動(システムの地域)</value></data>
-  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>価格は米ドルです。ユーロの場合は、欧州中央銀行の毎日の参考レートで換算します。</value></data>
+  <data name="Settings.CostCurrency.Gbp" xml:space="preserve"><value>英ポンド</value></data>
+  <data name="Settings.CostCurrency.Jpy" xml:space="preserve"><value>日本円</value></data>
+  <data name="Settings.CostCurrency.Cny" xml:space="preserve"><value>中国人民元</value></data>
+  <data name="Settings.CostCurrency.Pln" xml:space="preserve"><value>ポーランド ズロチ</value></data>
+  <data name="Settings.CostCurrency.Try" xml:space="preserve"><value>トルコ リラ</value></data>
+  <data name="Settings.CostCurrency.Brl" xml:space="preserve"><value>ブラジル レアル</value></data>
+  <data name="Settings.CostCurrency.Ron" xml:space="preserve"><value>ルーマニア レウ</value></data>
+  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>価格は米ドルです。他の通貨の場合は、欧州中央銀行の毎日の参考レートで換算します。</value></data>
   <data name="A11y.Level.Warn" xml:space="preserve"><value>{0}、{1}: {2}%、残りわずか</value></data>
   <data name="A11y.Level.Critical" xml:space="preserve"><value>{0}、{1}: {2}%、上限間近</value></data>
   <data name="A11y.Level.Full" xml:space="preserve"><value>{0}、{1}: 上限に到達</value></data>

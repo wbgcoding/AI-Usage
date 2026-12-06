@@ -383,34 +383,36 @@ public sealed partial class StatsViewModel
             return null;
 
         // The plan price in the shown currency: in euros what a German customer pays (with VAT), in
-        // dollars the advertised dollar price; a price in the other currency is converted at the day's
-        // rate. The ratio compares net with net, as the API value carries no VAT either.
+        // dollars the advertised dollar price, in any other currency the euro figure converted; a price
+        // in another currency is converted at the day's rate. The ratio compares net with net, as the
+        // API value carries no VAT either.
         var planText = "";
         var planTip = "";
         string ratio = "";
         var rate = cost.UsdPerEur;
-        var euro = cost.Euro;
+        var currency = cost.Shown;
+        var symbol = CostCurrencies.Symbol(currency);
+        var whole = CostCurrencies.Decimals(currency) == 0;
         if (forecast.PlanPrices is { Count: > 0 } prices
-            && prices.All(price => ShownNet(price, euro, rate) is not null))
+            && prices.All(price => ShownNet(price, cost) is not null))
         {
-            var symbol = euro ? "€" : "$";
-            var shown = ShownPrice(prices, euro, rate)!.Value;
-            planText = $"{string.Join(" + ", prices.Select(price => price.Plan))} {PlanPriceText(shown, symbol)}";
+            var shown = ShownPrice(prices, cost)!.Value;
+            planText = $"{string.Join(" + ", prices.Select(price => price.Plan))} {PlanPriceText(shown, symbol, whole)}";
 
             var lines = new List<string>();
             foreach (var price in prices.DistinctBy(price => price.Plan))
             {
-                var net = ShownNet(price, euro, rate)!.Value;
+                var net = ShownNet(price, cost)!.Value;
                 lines.Add(loc.Format("Tip.Stats.Forecast.PlanPriceAdvertised", price.Plan,
                     PlanPriceText(price.Amount, price.IsEuro ? "€" : "$"),
                     loc[price.IncludesVat ? "Tip.Stats.Forecast.PlanPriceTaxIncluded" : "Tip.Stats.Forecast.PlanPriceTaxExcluded"]));
                 lines.Add(loc.Format("Tip.Stats.Forecast.PlanPriceNetGross",
-                    PlanPriceText(net, symbol), PlanPriceText(net * (1 + PlanPrice.GermanVat), symbol)));
+                    PlanPriceText(net, symbol, whole), PlanPriceText(net * (1 + PlanPrice.GermanVat), symbol, whole)));
                 lines.Add(loc.Format("Tip.Stats.Forecast.PlanPriceSource", price.Source, price.CheckedOn.ToString("d", CultureInfo.CurrentCulture)));
             }
 
             lines.Add(loc["Tip.Stats.Forecast.PlanPriceNote"]);
-            if (prices.Any(price => price.IsEuro != euro))
+            if (prices.Any(price => (price.IsEuro ? CostCurrency.Eur : CostCurrency.Usd) != currency))
                 lines.Add(loc["Tip.Stats.Forecast.PlanPriceConverted"]);
             planTip = string.Join('\n', lines);
 
@@ -424,10 +426,10 @@ public sealed partial class StatsViewModel
         var current = forecast.IsCurrent ? null : other;
         if (current is { PlanPrices: { Count: > 0 } currentPrices, Plan.Length: > 0 }
             && forecast.PlanPrices is { Count: > 0 } oldPrices
-            && ShownPrice(currentPrices, euro, rate) is { } currentShown && ShownPrice(oldPrices, euro, rate) is { } oldShown
+            && ShownPrice(currentPrices, cost) is { } currentShown && ShownPrice(oldPrices, cost) is { } oldShown
             && Math.Abs(currentShown - oldShown) >= 0.005)
         {
-            var difference = PlanPriceText(Math.Abs(currentShown - oldShown), euro ? "€" : "$");
+            var difference = PlanPriceText(Math.Abs(currentShown - oldShown), symbol, whole);
             priceDiff = loc.Format(currentShown > oldShown ? "Stats.Forecast.PriceMore" : "Stats.Forecast.PriceLess", current.Plan, difference);
         }
 
@@ -437,35 +439,42 @@ public sealed partial class StatsViewModel
             loc["Tip.Stats.Forecast.Month"] + "\n" + rangeNote, brush, priceDiff, compareText);
     }
 
-    /// <summary>The summed monthly price of the plans as the card shows it (with VAT in euros), or null when a rate is missing.</summary>
-    private static double? ShownPrice(IReadOnlyList<PlanPrice> prices, bool euro, double? usdPerEur)
+    /// <summary>The summed monthly price of the plans as the card shows it (with VAT in euros and the currencies
+    /// converted from the euro, as advertised in dollars), or null when a rate is missing.</summary>
+    private static double? ShownPrice(IReadOnlyList<PlanPrice> prices, StatsCostView cost)
     {
-        if (prices.Any(price => ShownNet(price, euro, usdPerEur) is null))
+        if (prices.Any(price => ShownNet(price, cost) is null))
             return null;
 
-        return prices.Sum(price => euro
-            ? ShownNet(price, euro, usdPerEur)!.Value * (1 + PlanPrice.GermanVat)
-            : price.IsEuro ? ShownNet(price, euro, usdPerEur)!.Value : price.Amount);
+        return prices.Sum(price => cost.Shown != CostCurrency.Usd
+            ? ShownNet(price, cost)!.Value * (1 + PlanPrice.GermanVat)
+            : price.IsEuro ? ShownNet(price, cost)!.Value : price.Amount);
     }
 
-    /// <summary>A plan's price without VAT in the shown currency, or null when it needs a rate and none is known.</summary>
-    private static double? ShownNet(PlanPrice price, bool euro, double? usdPerEur)
+    /// <summary>A plan's price without VAT in the shown currency (other currencies through the euro), or null
+    /// when it needs a rate and none is known.</summary>
+    private static double? ShownNet(PlanPrice price, StatsCostView cost)
     {
-        if (price.IsEuro == euro)
-            return price.Net;
+        var usdPerEur = cost.UsdPerEur;
+        if (cost.Shown == CostCurrency.Usd)
+            return !price.IsEuro ? price.Net : usdPerEur is > 0 ? price.Net * usdPerEur.Value : null;
 
-        if (usdPerEur is not > 0)
+        if (cost.PerEur is not > 0)
             return null;
 
-        return euro ? price.Net / usdPerEur.Value : price.Net * usdPerEur.Value;
+        if (price.IsEuro)
+            return price.Net * cost.PerEur.Value;
+
+        return usdPerEur is > 0 ? price.Net / usdPerEur.Value * cost.PerEur.Value : null;
     }
 
-    /// <summary>A list price as it is published: whole amounts without cents, else with two decimals.</summary>
-    internal static string PlanPriceText(double amount, string symbol)
+    /// <summary>A list price as it is published: whole amounts without cents, else with two decimals
+    /// (<paramref name="whole"/>: a currency without decimals, always whole).</summary>
+    internal static string PlanPriceText(double amount, string symbol, bool whole = false)
     {
         var numbers = (NumberFormatInfo)CultureInfo.CurrentCulture.NumberFormat.Clone();
         numbers.CurrencySymbol = symbol;
-        return amount.ToString(Math.Abs(amount - Math.Floor(amount + 0.5)) < 0.005 ? "C0" : "C2", numbers).Replace(' ', '\u00a0');
+        return amount.ToString(whole || Math.Abs(amount - Math.Floor(amount + 0.5)) < 0.005 ? "C0" : "C2", numbers).Replace(' ', '\u00a0');
     }
 
     /// <summary>A dollar amount in the cost currency without the estimate tilde (the texts carry their own "≈"); empty when costs are off.</summary>

@@ -22,7 +22,7 @@ public class CostEstimateTests
     private const string EcbXml = """
     <?xml version="1.0" encoding="UTF-8"?>
     <gesmes:Envelope xmlns:gesmes="http://www.gribuniter.org/2002-08-01" xmlns="http://www.ecb.int/vocabulary/2002-08-01/eurofxref">
-      <Cube><Cube time="2026-10-16"><Cube currency="USD" rate="1.25"/><Cube currency="JPY" rate="180.1"/></Cube></Cube>
+      <Cube><Cube time="2026-10-16"><Cube currency="USD" rate="1.25"/><Cube currency="JPY" rate="180.1"/><Cube currency="GBP" rate="0.85"/></Cube></Cube>
     </gesmes:Envelope>
     """;
 
@@ -209,9 +209,9 @@ public class CostEstimateTests
     }
 
     [Fact]
-    public void ParseEcb_reads_the_dollar_rate_and_rejects_everything_else()
+    public void ParseEcb_reads_the_rates_and_rejects_everything_else()
     {
-        Assert.Equal(1.25, EurRate.ParseEcb(EcbXml));
+        Assert.Equal(1.25, EurRate.ParseEcb(EcbXml)!["USD"]);
         Assert.Null(EurRate.ParseEcb("not xml"));
         Assert.Null(EurRate.ParseEcb(EcbXml.Replace("rate=\"1.25\"", "rate=\"0\"")));
         Assert.Null(EurRate.ParseEcb(EcbXml.Replace("rate=\"1.25\"", "rate=\"9999\"")));
@@ -495,5 +495,93 @@ public class CostEstimateTests
         Assert.Equal(CostCurrency.Usd, parsed.CostCurrency);
         Assert.True(parsed.ShowCostEstimate);
         Assert.Equal(CostCurrency.Auto, System.Text.Json.JsonSerializer.Deserialize<AppSettings>("""{ "CostCurrency": "auto" }""")!.CostCurrency);
+    }
+
+    private const string FullEcbXml = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <gesmes:Envelope xmlns:gesmes="http://www.gribuniter.org/2002-08-01" xmlns="http://www.ecb.int/vocabulary/2002-08-01/eurofxref">
+      <Cube><Cube time="2026-12-04">
+        <Cube currency="USD" rate="1.25"/><Cube currency="JPY" rate="180.1"/><Cube currency="CZK" rate="24.3"/>
+        <Cube currency="GBP" rate="0.85"/><Cube currency="CNY" rate="9.1"/><Cube currency="PLN" rate="4.3"/>
+        <Cube currency="TRY" rate="52.5"/><Cube currency="BRL" rate="6.9"/><Cube currency="RON" rate="5.08"/>
+      </Cube></Cube>
+    </gesmes:Envelope>
+    """;
+
+    [Fact]
+    public void Ecb_file_parses_all_eight_rates()
+    {
+        var rates = EurRate.ParseEcb(FullEcbXml)!;
+
+        Assert.Equal(8, rates.Count);
+        Assert.Equal(1.25, rates["USD"]);
+        Assert.Equal(0.85, rates["GBP"]);
+        Assert.Equal(180.1, rates["JPY"]);
+        Assert.Equal(9.1, rates["CNY"]);
+        Assert.Equal(4.3, rates["PLN"]);
+        Assert.Equal(52.5, rates["TRY"]);
+        Assert.Equal(6.9, rates["BRL"]);
+        Assert.Equal(5.08, rates["RON"]);
+        Assert.DoesNotContain("CZK", rates.Keys);
+    }
+
+    [Fact]
+    public void A_rate_outside_its_range_is_dropped()
+    {
+        var rates = EurRate.ParseEcb(FullEcbXml.Replace("rate=\"0.85\"", "rate=\"85\"").Replace("rate=\"4.3\"", "rate=\"0\""))!;
+
+        Assert.DoesNotContain("GBP", rates.Keys);
+        Assert.DoesNotContain("PLN", rates.Keys);
+        Assert.Equal(6, rates.Count);
+        Assert.Equal(1.25, rates["USD"]);
+    }
+
+    [Fact]
+    public void Conversion_goes_through_the_euro()
+    {
+        var en = CultureInfo.GetCultureInfo("en-US");
+
+        // 2.50 dollars at 1.25 dollars per euro is 2 euros; at 0.85 pounds per euro that is 1.70 pounds.
+        Assert.Equal("~£1.70", CostFormatter.Format(2.5, CostCurrency.Gbp, 1.25, en, perEur: 0.85));
+        Assert.Equal("~¥360", CostFormatter.Format(2.5, CostCurrency.Jpy, 1.25, en, perEur: 180.1));
+        Assert.Equal("~€2.00", CostFormatter.Format(2.5, CostCurrency.Eur, 1.25, en));
+        // Without the currency's own rate (or the dollar rate) the dollar figure shows.
+        Assert.Equal("~$2.50", CostFormatter.Format(2.5, CostCurrency.Gbp, 1.25, en));
+        Assert.Equal("~$2.50", CostFormatter.Format(2.5, CostCurrency.Gbp, null, en, perEur: 0.85));
+    }
+
+    [Fact]
+    public void The_rate_cache_keeps_every_currency_and_ignores_the_old_file()
+    {
+        var directory = TempDirectory();
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(Path.Combine(directory, "eur-rate.json"), "{\"usdPerEur\":1.25,\"fetchedAt\":\"2026-12-04T08:00:00.0000000+00:00\"}");
+        var old = new EurRate(() => directory);
+        old.Load();
+        Assert.Null(old.UsdPerEur);
+
+        var at = new DateTimeOffset(2026, 12, 4, 8, 0, 0, TimeSpan.Zero);
+        new EurRate(() => directory).Set(EurRate.ParseEcb(FullEcbXml)!, at);
+
+        var read = new EurRate(() => directory);
+        read.Load();
+        Assert.Equal(1.25, read.UsdPerEur);
+        Assert.Equal(0.85, read.PerEur("GBP"));
+        Assert.Equal(1, read.PerEur("EUR"));
+        Assert.Null(read.PerEur("CHF"));
+    }
+
+    [Fact]
+    public async Task Another_currency_than_the_dollar_fetches_the_rates_and_shows_in_it()
+    {
+        var handler = new FakeHandler(uri => uri.Host == "www.ecb.europa.eu" ? Ok(FullEcbXml) : ForUrl(uri));
+        var service = Service(handler, TempDirectory(), CostCurrency.Gbp);
+        await service.RefreshAsync();
+
+        Assert.Contains(handler.Requests, uri => uri.Host == "www.ecb.europa.eu");
+        Assert.Equal(0.85, service.Rate.PerEur("GBP"));
+        var records = new[] { Row("claude-sonnet-4-5", 1_000_000, 0) };
+        Assert.Equal("~£2.04", service.Text(records));
+        Assert.Equal(("3", "2.04", "GBP"), service.ExportFigures(service.Sum(records)));
     }
 }

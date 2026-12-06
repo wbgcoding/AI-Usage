@@ -472,7 +472,7 @@
   <data name="Tip.Stats.Forecast.PlanPriceTaxIncluded" xml:space="preserve"><value>含增值税</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceNetGross" xml:space="preserve"><value>净价 {0}，含德国 19 % 增值税 {1}</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceSource" xml:space="preserve"><value>来源：{0}，核对于 {1}</value></data>
-  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>来自提供商自己页面的月费。卡片以含德国 19 % 增值税的欧元或按标价的美元显示；由于 API 价值不含税，倍数按不含税比较。其他国家、按年付费和促销会有差异。</value></data>
+  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>来自提供商自己页面的月费。卡片以含德国 19 % 增值税的欧元、由此换算的其他货币或按标价的美元显示；由于 API 价值不含税，倍数按不含税比较。其他国家、按年付费和促销会有差异。</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceConverted" xml:space="preserve"><value>按当日欧洲央行汇率换算。</value></data>
   <data name="Stats.Forecast.RatioCaption" xml:space="preserve"><value>你的套餐的价值</value></data>
   <data name="Stats.Forecast.AllModels" xml:space="preserve"><value>所有模型合计</value></data>
@@ -635,7 +635,14 @@
   <data name="Settings.CostCurrency.Usd" xml:space="preserve"><value>美元</value></data>
   <data name="Settings.CostCurrency.Eur" xml:space="preserve"><value>欧元</value></data>
   <data name="Settings.CostCurrency.Auto" xml:space="preserve"><value>自动(系统区域)</value></data>
-  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>价格以美元计。选择欧元时,应用按欧洲央行每日参考汇率换算。</value></data>
+  <data name="Settings.CostCurrency.Gbp" xml:space="preserve"><value>英镑</value></data>
+  <data name="Settings.CostCurrency.Jpy" xml:space="preserve"><value>日元</value></data>
+  <data name="Settings.CostCurrency.Cny" xml:space="preserve"><value>人民币</value></data>
+  <data name="Settings.CostCurrency.Pln" xml:space="preserve"><value>波兰兹罗提</value></data>
+  <data name="Settings.CostCurrency.Try" xml:space="preserve"><value>土耳其里拉</value></data>
+  <data name="Settings.CostCurrency.Brl" xml:space="preserve"><value>巴西雷亚尔</value></data>
+  <data name="Settings.CostCurrency.Ron" xml:space="preserve"><value>罗马尼亚列伊</value></data>
+  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>价格以美元计。选择其他货币时,应用按欧洲央行每日参考汇率换算。</value></data>
   <data name="A11y.Level.Warn" xml:space="preserve"><value>{0},{1}:{2}%,即将用尽</value></data>
   <data name="A11y.Level.Critical" xml:space="preserve"><value>{0},{1}:{2}%,接近上限</value></data>
   <data name="A11y.Level.Full" xml:space="preserve"><value>{0},{1}:已达上限</value></data>

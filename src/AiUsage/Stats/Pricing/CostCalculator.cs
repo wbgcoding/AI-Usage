@@ -93,38 +93,52 @@ public static class CostCalculator
 /// <summary>Turns a dollar figure into the text shown next to the tokens.</summary>
 public static class CostFormatter
 {
-    /// <summary>The currency in effect: euro when asked for, or on <see cref="CostCurrency.Auto"/> when
-    /// the region's currency is the euro. Never returns <see cref="CostCurrency.Auto"/>.</summary>
+    /// <summary>The currency in effect: the chosen one, or on <see cref="CostCurrency.Auto"/> the region's
+    /// currency when it is one of the listed ones, else the dollar. Never returns <see cref="CostCurrency.Auto"/>.</summary>
     public static CostCurrency Effective(CostCurrency setting, RegionInfo region) => setting switch
     {
-        CostCurrency.Eur => CostCurrency.Eur,
-        CostCurrency.Auto when string.Equals(region.ISOCurrencySymbol, "EUR", StringComparison.OrdinalIgnoreCase) => CostCurrency.Eur,
-        _ => CostCurrency.Usd,
+        CostCurrency.Auto => CostCurrencies.FromIso(region.ISOCurrencySymbol) ?? CostCurrency.Usd,
+        _ => setting,
     };
+
+    /// <summary>The amount in the shown currency and which currency that is: dollars stay as they are,
+    /// every other currency goes through the euro (dollars divided by <paramref name="usdPerEur"/>, times
+    /// <paramref name="perEur"/>, the units of the shown currency per euro; the euro needs no second rate).
+    /// A missing rate gives the dollar figure.</summary>
+    public static (CostCurrency Currency, double Value) Convert(double usd, CostCurrency effective, double? usdPerEur, double? perEur = null)
+    {
+        if (effective is CostCurrency.Usd or CostCurrency.Auto || usdPerEur is not > 0)
+            return (CostCurrency.Usd, usd);
+
+        var rate = effective == CostCurrency.Eur ? 1 : perEur;
+        return rate is > 0 ? (effective, usd / usdPerEur.Value * rate.Value) : (CostCurrency.Usd, usd);
+    }
 
     /// <summary>"~12,34 $" or "~12,34 €" in the currency format of <paramref name="culture"/> (position
     /// and separators of that culture, the symbol of the shown currency); exactly 0 (free models) shows
-    /// as 0, anything under a cent as the cent, a hundred or more without cents. Euro needs <paramref name="usdPerEur"/>; without a rate the dollar figure shows.</summary>
-    public static string Format(double usd, CostCurrency effective, double? usdPerEur, CultureInfo culture)
+    /// as 0, anything under the smallest unit as that unit (a cent; a yen), a hundred or more without
+    /// decimals. Another currency than the dollar needs <paramref name="usdPerEur"/> and <paramref name="perEur"/>
+    /// (units of that currency per euro; the euro needs only the first); without a rate the dollar figure shows.</summary>
+    public static string Format(double usd, CostCurrency effective, double? usdPerEur, CultureInfo culture, double? perEur = null)
     {
-        var euro = effective == CostCurrency.Eur && usdPerEur is > 0;
-        var value = euro ? usd / usdPerEur!.Value : usd;
+        var (currency, value) = Convert(usd, effective, usdPerEur, perEur);
         var numbers = (NumberFormatInfo)culture.NumberFormat.Clone();
-        numbers.CurrencySymbol = euro ? "€" : "$";
+        numbers.CurrencySymbol = CostCurrencies.Symbol(currency);
         // Cents on an estimate of a hundred or more are noise and only widen the figure.
-        var shown = value <= 0 ? 0 : Math.Max(value, 0.01);
-        var format = shown >= 99.995 ? "C0" : "C2";
+        var whole = CostCurrencies.Decimals(currency) == 0;
+        var shown = value <= 0 ? 0 : Math.Max(value, whole ? 1 : 0.01);
+        var format = whole || shown >= 99.995 ? "C0" : "C2";
         // A no-break space keeps the figure and its symbol on one line.
-        return "~" + shown.ToString(format, numbers).Replace(' ', ' ');
+        return "~" + shown.ToString(format, numbers).Replace(' ', '\u00a0');
     }
 
     /// <summary>The figure for a summary: the priced part, with a trailing <c>*</c> when some models
     /// have no price; "?*" when none has.</summary>
-    public static string Format(CostSummary summary, CostCurrency effective, double? usdPerEur, CultureInfo culture)
+    public static string Format(CostSummary summary, CostCurrency effective, double? usdPerEur, CultureInfo culture, double? perEur = null)
     {
         if (!summary.AnyPriced)
             return summary.HasUnpriced ? "?*" : "";
-        var text = Format(summary.Usd, effective, usdPerEur, culture);
+        var text = Format(summary.Usd, effective, usdPerEur, culture, perEur);
         return summary.HasUnpriced ? text + "*" : text;
     }
 }

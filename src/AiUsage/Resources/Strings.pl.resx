@@ -490,7 +490,7 @@
   <data name="Tip.Stats.Forecast.PlanPriceTaxIncluded" xml:space="preserve"><value>z VAT</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceNetGross" xml:space="preserve"><value>Netto {0}, brutto z 19 % niemieckiego VAT {1}</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceSource" xml:space="preserve"><value>Źródło: {0}, sprawdzono {1}</value></data>
-  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>Cena miesięczna ze strony dostawcy. Karta pokazuje euro z 19 % niemieckiego VAT, a dolary tak, jak są reklamowane; stosunek liczony jest bez VAT, bo wartość API go nie zawiera. Inne kraje, rozliczenie roczne i promocje się różnią.</value></data>
+  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>Cena miesięczna ze strony dostawcy. Karta pokazuje euro z 19 % niemieckiego VAT, inne waluty przeliczone z tej kwoty, a dolary tak, jak są reklamowane; stosunek liczony jest bez VAT, bo wartość API go nie zawiera. Inne kraje, rozliczenie roczne i promocje się różnią.</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceConverted" xml:space="preserve"><value>Przeliczono po dziennym kursie EBC.</value></data>
   <data name="Stats.Forecast.RatioCaption" xml:space="preserve"><value>wartość Twojego abonamentu</value></data>
   <data name="Stats.Forecast.AllModels" xml:space="preserve"><value>Wszystkie modele razem</value></data>
@@ -670,7 +670,14 @@
   <data name="Settings.CostCurrency.Usd" xml:space="preserve"><value>Dolar amerykański</value></data>
   <data name="Settings.CostCurrency.Eur" xml:space="preserve"><value>Euro</value></data>
   <data name="Settings.CostCurrency.Auto" xml:space="preserve"><value>Automatycznie (region systemu)</value></data>
-  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>Ceny są w dolarach amerykańskich. Dla euro aplikacja przelicza według dziennego kursu referencyjnego Europejskiego Banku Centralnego.</value></data>
+  <data name="Settings.CostCurrency.Gbp" xml:space="preserve"><value>Funt brytyjski</value></data>
+  <data name="Settings.CostCurrency.Jpy" xml:space="preserve"><value>Jen japoński</value></data>
+  <data name="Settings.CostCurrency.Cny" xml:space="preserve"><value>Juan chiński</value></data>
+  <data name="Settings.CostCurrency.Pln" xml:space="preserve"><value>Złoty polski</value></data>
+  <data name="Settings.CostCurrency.Try" xml:space="preserve"><value>Lira turecka</value></data>
+  <data name="Settings.CostCurrency.Brl" xml:space="preserve"><value>Real brazylijski</value></data>
+  <data name="Settings.CostCurrency.Ron" xml:space="preserve"><value>Lej rumuński</value></data>
+  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>Ceny są w dolarach amerykańskich. Dla innych walut aplikacja przelicza według dziennych kursów referencyjnych Europejskiego Banku Centralnego.</value></data>
   <data name="A11y.Level.Warn" xml:space="preserve"><value>{0}, {1}: {2}%, kończy się</value></data>
   <data name="A11y.Level.Critical" xml:space="preserve"><value>{0}, {1}: {2}%, limit prawie osiągnięty</value></data>
   <data name="A11y.Level.Full" xml:space="preserve"><value>{0}, {1}: limit osiągnięty</value></data>

@@ -472,7 +472,7 @@
   <data name="Tip.Stats.Forecast.PlanPriceTaxIncluded" xml:space="preserve"><value>KDV dahil</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceNetGross" xml:space="preserve"><value>Net {0}, Almanya’nın %19 KDV’siyle brüt {1}</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceSource" xml:space="preserve"><value>Kaynak: {0}, kontrol tarihi {1}</value></data>
-  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>Sağlayıcının kendi sayfasındaki aylık fiyat. Kart euroyu Almanya’nın %19 KDV’siyle, doları ilan edildiği gibi gösterir; API değeri KDV içermediği için oran KDV’siz karşılaştırır. Diğer ülkeler, yıllık ödeme ve kampanyalar farklıdır.</value></data>
+  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>Sağlayıcının kendi sayfasındaki aylık fiyat. Kart euroyu Almanya’nın %19 KDV’siyle, diğer para birimlerini bundan çevirerek ve doları ilan edildiği gibi gösterir; API değeri KDV içermediği için oran KDV’siz karşılaştırır. Diğer ülkeler, yıllık ödeme ve kampanyalar farklıdır.</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceConverted" xml:space="preserve"><value>Günün ECB kuruyla çevrildi.</value></data>
   <data name="Stats.Forecast.RatioCaption" xml:space="preserve"><value>aboneliğinin değeri</value></data>
   <data name="Stats.Forecast.AllModels" xml:space="preserve"><value>Tüm modeller birlikte</value></data>
@@ -635,7 +635,14 @@
   <data name="Settings.CostCurrency.Usd" xml:space="preserve"><value>ABD doları</value></data>
   <data name="Settings.CostCurrency.Eur" xml:space="preserve"><value>Euro</value></data>
   <data name="Settings.CostCurrency.Auto" xml:space="preserve"><value>Otomatik (sistem bölgesi)</value></data>
-  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>Fiyatlar ABD dolarıyla. Euro için uygulama, Avrupa Merkez Bankası'nın günlük referans kuruyla çevirir.</value></data>
+  <data name="Settings.CostCurrency.Gbp" xml:space="preserve"><value>İngiliz sterlini</value></data>
+  <data name="Settings.CostCurrency.Jpy" xml:space="preserve"><value>Japon yeni</value></data>
+  <data name="Settings.CostCurrency.Cny" xml:space="preserve"><value>Çin yuanı</value></data>
+  <data name="Settings.CostCurrency.Pln" xml:space="preserve"><value>Polonya zlotisi</value></data>
+  <data name="Settings.CostCurrency.Try" xml:space="preserve"><value>Türk lirası</value></data>
+  <data name="Settings.CostCurrency.Brl" xml:space="preserve"><value>Brezilya reali</value></data>
+  <data name="Settings.CostCurrency.Ron" xml:space="preserve"><value>Rumen leyi</value></data>
+  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>Fiyatlar ABD dolarıyla. Diğer para birimleri için uygulama, Avrupa Merkez Bankası'nın günlük referans kurlarıyla çevirir.</value></data>
   <data name="A11y.Level.Warn" xml:space="preserve"><value>{0}, {1}: %{2}, azalıyor</value></data>
   <data name="A11y.Level.Critical" xml:space="preserve"><value>{0}, {1}: %{2}, sınıra neredeyse ulaşıldı</value></data>
   <data name="A11y.Level.Full" xml:space="preserve"><value>{0}, {1}: sınıra ulaşıldı</value></data>

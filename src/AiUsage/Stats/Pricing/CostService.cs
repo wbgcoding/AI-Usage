@@ -68,7 +68,7 @@ internal static class PriceDownloader
 
 /// <summary>
 /// What the statistics window asks for the cost estimate: the figure for a set of rows, the tooltip
-/// lines around it, and the background refresh of the price list and the euro rate. Everything is off
+/// lines around it, and the background refresh of the price list and the exchange rates. Everything is off
 /// when the setting is off: no download, no text.
 /// </summary>
 public sealed class CostService
@@ -153,7 +153,7 @@ public sealed class CostService
 
     /// <summary>The text for a cost figure: empty when off or nothing to say.</summary>
     public string Text(CostSummary summary) =>
-        Enabled ? CostFormatter.Format(summary, EffectiveCurrency, Rate.UsdPerEur, _culture()) : "";
+        Enabled ? CostFormatter.Format(summary, EffectiveCurrency, Rate.UsdPerEur, _culture(), Rate.PerEur(CostCurrencies.Iso(EffectiveCurrency))) : "";
 
     public string Text(IEnumerable<StatsRecord> records) => Text(Sum(records));
 
@@ -161,7 +161,7 @@ public sealed class CostService
     /// mark; empty when off or nothing is priced. The tooltip names what was left out.</summary>
     public string Label(CostSummary summary) =>
         Enabled && summary.AnyPriced
-            ? CostFormatter.Format(summary.Usd, EffectiveCurrency, Rate.UsdPerEur, _culture())
+            ? CostFormatter.Format(summary.Usd, EffectiveCurrency, Rate.UsdPerEur, _culture(), Rate.PerEur(CostCurrencies.Iso(EffectiveCurrency)))
             : "";
 
     /// <summary>The "no price known for ..." tooltip line, or null when every model is priced.</summary>
@@ -184,30 +184,29 @@ public sealed class CostService
     public static string UsdForExport(CostSummary summary) =>
         summary.AnyPriced ? summary.Usd.ToString("0.######", CultureInfo.InvariantCulture) : "";
 
-    /// <summary>The cost for the export: dollars, the same amount in the shown currency (a euro figure needs
-    /// the rate, else the dollars show) and that currency's code. All empty when no price is known.</summary>
+    /// <summary>The cost for the export: dollars, the same amount in the shown currency (another currency needs
+    /// its rates, else the dollars show) and that currency's ISO code. All empty when no price is known.</summary>
     public (string Usd, string Cost, string Currency) ExportFigures(CostSummary summary) =>
-        ExportFigures(summary, EffectiveCurrency, Rate.UsdPerEur);
+        ExportFigures(summary, EffectiveCurrency, Rate.UsdPerEur, Rate.PerEur(CostCurrencies.Iso(EffectiveCurrency)));
 
-    internal static (string Usd, string Cost, string Currency) ExportFigures(CostSummary summary, CostCurrency currency, double? usdPerEur)
+    internal static (string Usd, string Cost, string Currency) ExportFigures(CostSummary summary, CostCurrency currency, double? usdPerEur, double? perEur = null)
     {
         if (!summary.AnyPriced)
             return ("", "", "");
 
-        var euro = currency == CostCurrency.Eur && usdPerEur is > 0;
-        var shown = euro ? summary.Usd / usdPerEur!.Value : summary.Usd;
-        return (UsdForExport(summary), shown.ToString("0.######", CultureInfo.InvariantCulture), euro ? "EUR" : "USD");
+        var (shownCurrency, shown) = CostFormatter.Convert(summary.Usd, currency, usdPerEur, perEur);
+        return (UsdForExport(summary), shown.ToString("0.######", CultureInfo.InvariantCulture), CostCurrencies.Iso(shownCurrency));
     }
 
     /// <summary>The inputs of the figures as they are now; null when the estimate is off or no prices
     /// are loaded. Call it on the thread that owns the settings, then hand it to background work.</summary>
     internal CostSnapshot? Snapshot() =>
         Enabled && !Prices.IsEmpty
-            ? new CostSnapshot(Prices.Snapshot(), EffectiveCurrency, Rate.UsdPerEur, _culture())
+            ? new CostSnapshot(Prices.Snapshot(), EffectiveCurrency, Rate.UsdPerEur, _culture(), Rate.PerEur(CostCurrencies.Iso(EffectiveCurrency)))
             : null;
 
     /// <summary>Called after the switch or the currency changed: open statistics redraw, then whatever
-    /// is now needed (the rate after a change to euro) is loaded in the background.</summary>
+    /// is now needed (the rate after a change to another currency) is loaded in the background.</summary>
     internal void NotifySettingsChanged()
     {
         Changed?.Invoke();
@@ -215,7 +214,7 @@ public sealed class CostService
             _ = RefreshAsync();
     }
 
-    /// <summary>Loads what is stale: the price list, and the euro rate when euro is shown. Does nothing
+    /// <summary>Loads what is stale: the price list, and the exchange rates when another currency than the dollar is shown. Does nothing
     /// when the estimate is off or the network is held back. A failed download keeps the old cache and
     /// is tried again after an hour. Safe to call often.</summary>
     public async Task RefreshAsync(CancellationToken ct = default)
@@ -268,20 +267,20 @@ public sealed class CostService
             }
         }
 
-        if (EffectiveCurrency == CostCurrency.Eur && Rate.IsStale(now) && RetryDue(now, _rateAttempt))
+        if (EffectiveCurrency != CostCurrency.Usd && Rate.IsStale(now) && RetryDue(now, _rateAttempt))
         {
             _rateAttempt = now;
             var xml = await PriceDownloader.FetchTextAsync(
                 PriceDownloader.RateUrl, PriceDownloader.RateHost, PriceDownloader.RateMaxBytes, _cacheDirectory, ct, _handler);
-            if (xml is not null && EurRate.ParseEcb(xml) is { } rate)
+            if (xml is not null && EurRate.ParseEcb(xml) is { } rates)
             {
-                Rate.Set(rate, now);
+                Rate.Set(rates, now);
                 _rateAttempt = DateTimeOffset.MinValue;
                 changed = true;
             }
             else if (xml is not null)
             {
-                LogService.Shared.Log("WARN", "The downloaded euro rate file held no usable rate; the earlier one stays.");
+                LogService.Shared.Log("WARN", "The downloaded exchange rate file held no usable rate; the earlier one stays.");
             }
         }
 

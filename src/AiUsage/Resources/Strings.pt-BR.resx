@@ -480,7 +480,7 @@
   <data name="Tip.Stats.Forecast.PlanPriceTaxIncluded" xml:space="preserve"><value>com IVA</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceNetGross" xml:space="preserve"><value>Líquido {0}, bruto com 19 % de IVA alemão {1}</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceSource" xml:space="preserve"><value>Fonte: {0}, verificado em {1}</value></data>
-  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>Preço mensal da página do próprio provedor. O cartão mostra euros com 19 % de IVA alemão e dólares como anunciados; a proporção compara sem IVA, pois o valor da API não o inclui. Outros países, cobrança anual e promoções variam.</value></data>
+  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>Preço mensal da página do próprio provedor. O cartão mostra euros com 19 % de IVA alemão, outras moedas convertidas a partir dele e dólares como anunciados; a proporção compara sem IVA, pois o valor da API não o inclui. Outros países, cobrança anual e promoções variam.</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceConverted" xml:space="preserve"><value>Convertido pela cotação do BCE do dia.</value></data>
   <data name="Stats.Forecast.RatioCaption" xml:space="preserve"><value>valor do seu plano</value></data>
   <data name="Stats.Forecast.AllModels" xml:space="preserve"><value>Todos os modelos juntos</value></data>
@@ -652,7 +652,14 @@
   <data name="Settings.CostCurrency.Usd" xml:space="preserve"><value>Dólar americano</value></data>
   <data name="Settings.CostCurrency.Eur" xml:space="preserve"><value>Euro</value></data>
   <data name="Settings.CostCurrency.Auto" xml:space="preserve"><value>Automática (região do sistema)</value></data>
-  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>Os preços estão em dólares americanos. Para euro, o app converte com a taxa de referência diária do Banco Central Europeu.</value></data>
+  <data name="Settings.CostCurrency.Gbp" xml:space="preserve"><value>Libra esterlina</value></data>
+  <data name="Settings.CostCurrency.Jpy" xml:space="preserve"><value>Iene japonês</value></data>
+  <data name="Settings.CostCurrency.Cny" xml:space="preserve"><value>Yuan chinês</value></data>
+  <data name="Settings.CostCurrency.Pln" xml:space="preserve"><value>Zloty polonês</value></data>
+  <data name="Settings.CostCurrency.Try" xml:space="preserve"><value>Lira turca</value></data>
+  <data name="Settings.CostCurrency.Brl" xml:space="preserve"><value>Real brasileiro</value></data>
+  <data name="Settings.CostCurrency.Ron" xml:space="preserve"><value>Leu romeno</value></data>
+  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>Os preços estão em dólares americanos. Para outras moedas, o app converte com as taxas de referência diárias do Banco Central Europeu.</value></data>
   <data name="A11y.Level.Warn" xml:space="preserve"><value>{0}, {1}: {2}%, quase acabando</value></data>
   <data name="A11y.Level.Critical" xml:space="preserve"><value>{0}, {1}: {2}%, limite quase atingido</value></data>
   <data name="A11y.Level.Full" xml:space="preserve"><value>{0}, {1}: limite atingido</value></data>

@@ -703,9 +703,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<Choice<CostCurrency>> CostCurrencyChoices { get; } =
     [
+        new("Settings.CostCurrency.Auto", CostCurrency.Auto),
         new("Settings.CostCurrency.Usd", CostCurrency.Usd),
         new("Settings.CostCurrency.Eur", CostCurrency.Eur),
-        new("Settings.CostCurrency.Auto", CostCurrency.Auto),
+        new("Settings.CostCurrency.Brl", CostCurrency.Brl),
+        new("Settings.CostCurrency.Cny", CostCurrency.Cny),
+        new("Settings.CostCurrency.Gbp", CostCurrency.Gbp),
+        new("Settings.CostCurrency.Jpy", CostCurrency.Jpy),
+        new("Settings.CostCurrency.Pln", CostCurrency.Pln),
+        new("Settings.CostCurrency.Ron", CostCurrency.Ron),
+        new("Settings.CostCurrency.Try", CostCurrency.Try),
     ];
 
     /// <summary>Same shape as <see cref="SelectedTileOrderChoice"/>, for the cost currency ComboBox.</summary>

@@ -479,7 +479,7 @@
   <data name="Tip.Stats.Forecast.PlanPriceTaxIncluded" xml:space="preserve"><value>inkl. MwSt.</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceNetGross" xml:space="preserve"><value>Netto {0}, brutto mit 19 % MwSt. {1}</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceSource" xml:space="preserve"><value>Quelle: {0}, Stand {1}</value></data>
-  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>Monatspreis von der Seite des Anbieters. Die Karte zeigt Euro mit 19 % MwSt. und Dollar wie beworben; das Verhältnis rechnet ohne MwSt., weil auch der API-Wert keine enthält. Andere Länder, Jahresabos und Aktionen weichen ab.</value></data>
+  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>Monatspreis von der Seite des Anbieters. Die Karte zeigt Euro mit 19 % MwSt., andere Währungen davon umgerechnet, und Dollar wie beworben; das Verhältnis rechnet ohne MwSt., weil auch der API-Wert keine enthält. Andere Länder, Jahresabos und Aktionen weichen ab.</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceConverted" xml:space="preserve"><value>Umgerechnet zum EZB-Tageskurs.</value></data>
   <data name="Stats.Forecast.RatioCaption" xml:space="preserve"><value>Wert deines Abos</value></data>
   <data name="Stats.Forecast.AllModels" xml:space="preserve"><value>Alle Modelle zusammen</value></data>
@@ -651,7 +651,14 @@
   <data name="Settings.CostCurrency.Usd" xml:space="preserve"><value>US-Dollar</value></data>
   <data name="Settings.CostCurrency.Eur" xml:space="preserve"><value>Euro</value></data>
   <data name="Settings.CostCurrency.Auto" xml:space="preserve"><value>Automatisch (Systemregion)</value></data>
-  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>Die Preise sind in US-Dollar. Bei Euro rechnet die App mit dem täglichen Referenzkurs der Europäischen Zentralbank um.</value></data>
+  <data name="Settings.CostCurrency.Gbp" xml:space="preserve"><value>Britisches Pfund</value></data>
+  <data name="Settings.CostCurrency.Jpy" xml:space="preserve"><value>Japanischer Yen</value></data>
+  <data name="Settings.CostCurrency.Cny" xml:space="preserve"><value>Chinesischer Yuan</value></data>
+  <data name="Settings.CostCurrency.Pln" xml:space="preserve"><value>Polnischer Złoty</value></data>
+  <data name="Settings.CostCurrency.Try" xml:space="preserve"><value>Türkische Lira</value></data>
+  <data name="Settings.CostCurrency.Brl" xml:space="preserve"><value>Brasilianischer Real</value></data>
+  <data name="Settings.CostCurrency.Ron" xml:space="preserve"><value>Rumänischer Leu</value></data>
+  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>Die Preise sind in US-Dollar. Für andere Währungen rechnet die App mit den täglichen Referenzkursen der Europäischen Zentralbank um.</value></data>
   <data name="A11y.Level.Warn" xml:space="preserve"><value>{0}, {1}: {2} %, wird knapp</value></data>
   <data name="A11y.Level.Critical" xml:space="preserve"><value>{0}, {1}: {2} %, Limit fast erreicht</value></data>
   <data name="A11y.Level.Full" xml:space="preserve"><value>{0}, {1}: Limit erreicht</value></data>

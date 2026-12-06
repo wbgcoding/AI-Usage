@@ -125,8 +125,8 @@ public sealed class AppSettings
     /// before the setting existed.</summary>
     public bool ShowCostEstimate { get; set; } = true;
 
-    /// <summary>The currency of that estimate. Prices are in US dollars; euro converts with the daily
-    /// reference rate, automatic picks euro when the system region uses it.</summary>
+    /// <summary>The currency of that estimate. Prices are in US dollars; every other currency converts with
+    /// the daily reference rates, automatic picks the system region's currency when it is a listed one.</summary>
     public CostCurrency CostCurrency { get; set; } = CostCurrency.Auto;
 
     /// <summary>Whether hovering a control shows its explanatory tooltip anywhere in the program -

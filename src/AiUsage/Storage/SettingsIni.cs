@@ -169,7 +169,7 @@ public static class SettingsIni
         [
             new("cost_estimate", "Show what the tokens would cost at API list prices: on or off",
                 s => Flag(s.ShowCostEstimate), (s, v) => SetFlag(v, x => s.ShowCostEstimate = x)),
-            new("currency", "Currency of that estimate: " + string.Join(", ", Enum.GetNames<CostCurrency>()) + " (euro when the region uses it)",
+            new("currency", "Cost currency: " + string.Join(", ", Enum.GetNames<CostCurrency>()) + " (Auto = the region's)",
                 s => s.CostCurrency.ToString(), (s, v) => SetChoice(v, Enum.GetNames<CostCurrency>(), x => s.CostCurrency = Enum.Parse<CostCurrency>(x))),
             new("open_range", "Token window opens on: Last (as left), " + string.Join(", ", StatsDisplayChoices.OpenRanges),
                 s => s.StatsOpenRange.Length == 0 ? "Last" : s.StatsOpenRange,

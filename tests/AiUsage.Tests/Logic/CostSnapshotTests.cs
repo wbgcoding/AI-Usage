@@ -182,4 +182,25 @@ public class CostSnapshotTests
         Assert.Contains("1.234", text);
         Assert.Contains("$", text);
     }
+
+    [Fact]
+    public void Export_figures_write_the_iso_code_of_the_shown_currency()
+    {
+        var summary = new CostSummary(3, true, []);
+
+        Assert.Equal(("3", "2.04", "GBP"), new CostSnapshot(Prices(), CostCurrency.Gbp, 1.25, En, 0.85).ExportFigures(summary));
+        Assert.Equal(("3", "432.24", "JPY"), new CostSnapshot(Prices(), CostCurrency.Jpy, 1.25, En, 180.1).ExportFigures(summary));
+        // A rate that is missing falls back to dollars, and says so.
+        Assert.Equal(("3", "3", "USD"), new CostSnapshot(Prices(), CostCurrency.Gbp, 1.25, En).ExportFigures(summary));
+    }
+
+    [Fact]
+    public void The_shown_currency_needs_its_rates()
+    {
+        Assert.Equal(CostCurrency.Gbp, new CostSnapshot(Prices(), CostCurrency.Gbp, 1.25, En, 0.85).Shown);
+        Assert.Equal(CostCurrency.Usd, new CostSnapshot(Prices(), CostCurrency.Gbp, 1.25, En).Shown);
+        Assert.Equal(CostCurrency.Eur, new CostSnapshot(Prices(), CostCurrency.Eur, 1.25, En).Shown);
+        Assert.Equal(1, new CostSnapshot(Prices(), CostCurrency.Eur, 1.25, En).PerEur);
+        Assert.Null(Snapshot().PerEur);
+    }
 }

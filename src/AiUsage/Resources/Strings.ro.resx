@@ -489,7 +489,7 @@
   <data name="Tip.Stats.Forecast.PlanPriceTaxIncluded" xml:space="preserve"><value>cu TVA</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceNetGross" xml:space="preserve"><value>Net {0}, brut cu TVA german de 19 % {1}</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceSource" xml:space="preserve"><value>Sursa: {0}, verificat la {1}</value></data>
-  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>Preț lunar de pe pagina furnizorului. Cardul arată euro cu TVA german de 19 % și dolari așa cum sunt afișați; raportul compară fără TVA, deoarece valoarea API nu îl conține. Alte țări, facturarea anuală și promoțiile diferă.</value></data>
+  <data name="Tip.Stats.Forecast.PlanPriceNote" xml:space="preserve"><value>Preț lunar de pe pagina furnizorului. Cardul arată euro cu TVA german de 19 %, alte monede convertite de aici și dolari așa cum sunt afișați; raportul compară fără TVA, deoarece valoarea API nu îl conține. Alte țări, facturarea anuală și promoțiile diferă.</value></data>
   <data name="Tip.Stats.Forecast.PlanPriceConverted" xml:space="preserve"><value>Convertit la cursul BCE al zilei.</value></data>
   <data name="Stats.Forecast.RatioCaption" xml:space="preserve"><value>valoarea abonamentului tău</value></data>
   <data name="Stats.Forecast.AllModels" xml:space="preserve"><value>Toate modelele împreună</value></data>
@@ -669,7 +669,14 @@
   <data name="Settings.CostCurrency.Usd" xml:space="preserve"><value>Dolar american</value></data>
   <data name="Settings.CostCurrency.Eur" xml:space="preserve"><value>Euro</value></data>
   <data name="Settings.CostCurrency.Auto" xml:space="preserve"><value>Automat (regiunea sistemului)</value></data>
-  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>Prețurile sunt în dolari americani. Pentru euro, aplicația convertește cu cursul de referință zilnic al Băncii Centrale Europene.</value></data>
+  <data name="Settings.CostCurrency.Gbp" xml:space="preserve"><value>Liră sterlină</value></data>
+  <data name="Settings.CostCurrency.Jpy" xml:space="preserve"><value>Yen japonez</value></data>
+  <data name="Settings.CostCurrency.Cny" xml:space="preserve"><value>Yuan chinezesc</value></data>
+  <data name="Settings.CostCurrency.Pln" xml:space="preserve"><value>Zlot polonez</value></data>
+  <data name="Settings.CostCurrency.Try" xml:space="preserve"><value>Liră turcească</value></data>
+  <data name="Settings.CostCurrency.Brl" xml:space="preserve"><value>Real brazilian</value></data>
+  <data name="Settings.CostCurrency.Ron" xml:space="preserve"><value>Leu românesc</value></data>
+  <data name="Tip.Settings.CostCurrency" xml:space="preserve"><value>Prețurile sunt în dolari americani. Pentru alte monede, aplicația convertește cu cursurile de referință zilnice ale Băncii Centrale Europene.</value></data>
   <data name="A11y.Level.Warn" xml:space="preserve"><value>{0}, {1}: {2}%, aproape epuizat</value></data>
   <data name="A11y.Level.Critical" xml:space="preserve"><value>{0}, {1}: {2}%, limita este aproape atinsă</value></data>
   <data name="A11y.Level.Full" xml:space="preserve"><value>{0}, {1}: limită atinsă</value></data>

@@ -69,8 +69,8 @@ history.
   disconnects AI-Usage.
 - **Stays on your machine.** Settings, history and index live in `%APPDATA%\AI-Usage\`, browser
   profiles in `%LOCALAPPDATA%\AI-Usage\webview\`. No telemetry. Beyond the usage pages it only
-  checks for updates and, while the cost estimate is on, downloads a public price list and the euro
-  rate once a day.
+  checks for updates and, while the cost estimate is on, downloads a public price list and the ECB exchange rates
+  once a day.
 
 ## Features
 
