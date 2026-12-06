@@ -355,7 +355,7 @@
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>et</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>Heure sur 24 h, p. ex. 22:00</value></data>
-  <data name="Settings.LevelExplainer" xml:space="preserve"><value>La barre devient jaune au-dessus de {0} et rouge au-dessus de {1}. La notification par défaut correspond au rouge.</value></data>
+  <data name="Settings.LevelExplainer" xml:space="preserve"><value>La barre devient rouge à ta valeur de notification et jaune 25 points avant. Tant que tu ne changes aucune valeur, elle reste jaune au-dessus de {0} et rouge au-dessus de {1}.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Se déconnecter</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Démarrer avec Windows</value></data>
   <data name="Settings.AutostartRefused" xml:space="preserve"><value>Windows a refusé de modifier l'entrée de démarrage automatique.</value></data>

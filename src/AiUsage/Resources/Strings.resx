@@ -355,7 +355,7 @@
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>and</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>24-hour time, e.g. 22:00</value></data>
-  <data name="Settings.LevelExplainer" xml:space="preserve"><value>The bar turns yellow above {0} and red above {1}. The default notification matches red.</value></data>
+  <data name="Settings.LevelExplainer" xml:space="preserve"><value>The bar turns red at your notification value and yellow 25 points before it. Until you change a value, it stays yellow above {0} and red above {1}.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="Settings.AutostartRefused" xml:space="preserve"><value>Windows refused to change the autostart entry.</value></data>

@@ -354,7 +354,7 @@
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>und</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>24-Stunden-Format, z. B. 22:00</value></data>
-  <data name="Settings.LevelExplainer" xml:space="preserve"><value>Der Balken wird über {0} gelb und über {1} rot. Die Vorgabe für die Meldung entspricht Rot.</value></data>
+  <data name="Settings.LevelExplainer" xml:space="preserve"><value>Der Balken wird bei deinem Meldewert rot und 25 Punkte davor gelb. Solange du keinen Wert änderst, wird er ab {0} gelb und ab {1} rot.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Abmelden</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Mit Windows starten</value></data>
   <data name="Settings.AutostartRefused" xml:space="preserve"><value>Windows hat die Änderung des Autostart-Eintrags abgelehnt.</value></data>

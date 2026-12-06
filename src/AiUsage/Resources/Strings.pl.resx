@@ -362,7 +362,7 @@
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>a</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>Godzina w formacie 24-godzinnym, np. 22:00</value></data>
-  <data name="Settings.LevelExplainer" xml:space="preserve"><value>Pasek robi się żółty powyżej {0} i czerwony powyżej {1}. Domyślne powiadomienie odpowiada kolorowi czerwonemu.</value></data>
+  <data name="Settings.LevelExplainer" xml:space="preserve"><value>Pasek robi się czerwony przy Twojej wartości powiadomienia i żółty 25 punktów wcześniej. Dopóki nie zmienisz żadnej wartości, jest żółty powyżej {0} i czerwony powyżej {1}.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Wyloguj</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Uruchamiaj z Windows</value></data>
   <data name="Settings.AutostartRefused" xml:space="preserve"><value>Windows odmówił zmiany wpisu autostartu.</value></data>

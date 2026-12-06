@@ -591,12 +591,12 @@ public partial class SettingsViewModelTests : IDisposable
         {
             LocalizationService.Instance.SetLanguage("en");
             Assert.Equal(
-                "The bar turns yellow above 60% and red above 85%. The default notification matches red.",
+                "The bar turns red at your notification value and yellow 25 points before it. Until you change a value, it stays yellow above 60% and red above 85%.",
                 vm.LevelExplainerText);
 
             LocalizationService.Instance.SetLanguage("de");
             Assert.Equal(
-                "Der Balken wird über 60 % gelb und über 85 % rot. Die Vorgabe für die Meldung entspricht Rot.",
+                "Der Balken wird bei deinem Meldewert rot und 25 Punkte davor gelb. Solange du keinen Wert änderst, wird er ab 60 % gelb und ab 85 % rot.",
                 vm.LevelExplainerText);
         }
         finally

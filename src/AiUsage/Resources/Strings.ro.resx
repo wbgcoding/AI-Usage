@@ -361,7 +361,7 @@
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>și</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>Oră în format de 24 de ore, de ex. 22:00</value></data>
-  <data name="Settings.LevelExplainer" xml:space="preserve"><value>Bara devine galbenă peste {0} și roșie peste {1}. Notificarea implicită corespunde roșului.</value></data>
+  <data name="Settings.LevelExplainer" xml:space="preserve"><value>Bara devine roșie la valoarea ta de notificare și galbenă cu 25 de puncte înainte. Cât timp nu schimbi nicio valoare, rămâne galbenă peste {0} și roșie peste {1}.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Deconectare</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Pornește cu Windows</value></data>
   <data name="Settings.AutostartRefused" xml:space="preserve"><value>Windows a refuzat modificarea intrării de pornire automată.</value></data>

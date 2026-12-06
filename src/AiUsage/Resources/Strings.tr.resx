@@ -349,7 +349,7 @@
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>ile</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>24 saatlik biçim, örn. 22:00</value></data>
-  <data name="Settings.LevelExplainer" xml:space="preserve"><value>Çubuk {0} üzerinde sarıya, {1} üzerinde kırmızıya döner. Varsayılan bildirim kırmızıya denk gelir.</value></data>
+  <data name="Settings.LevelExplainer" xml:space="preserve"><value>Çubuk, bildirim değerinde kırmızıya, ondan 25 puan önce sarıya döner. Hiçbir değeri değiştirmediğin sürece {0} üzerinde sarı, {1} üzerinde kırmızı kalır.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Oturumu kapat</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Windows ile başlat</value></data>
   <data name="Settings.AutostartRefused" xml:space="preserve"><value>Windows otomatik başlatma kaydının değiştirilmesini reddetti.</value></data>

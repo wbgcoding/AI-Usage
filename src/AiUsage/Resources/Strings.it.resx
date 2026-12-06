@@ -355,7 +355,7 @@
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>e le</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>Ora nel formato 24 ore, ad es. 22:00</value></data>
-  <data name="Settings.LevelExplainer" xml:space="preserve"><value>La barra diventa gialla sopra {0} e rossa sopra {1}. La notifica predefinita coincide con il rosso.</value></data>
+  <data name="Settings.LevelExplainer" xml:space="preserve"><value>La barra diventa rossa al tuo valore di notifica e gialla 25 punti prima. Finché non cambi nessun valore, resta gialla sopra {0} e rossa sopra {1}.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Esci</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Avvia con Windows</value></data>
   <data name="Settings.AutostartRefused" xml:space="preserve"><value>Windows ha rifiutato di modificare la voce di avvio automatico.</value></data>

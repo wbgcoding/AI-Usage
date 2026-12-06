@@ -355,7 +355,7 @@
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>en</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>24-uursnotatie, bijv. 22:00</value></data>
-  <data name="Settings.LevelExplainer" xml:space="preserve"><value>De balk wordt geel boven {0} en rood boven {1}. De standaardmelding komt overeen met rood.</value></data>
+  <data name="Settings.LevelExplainer" xml:space="preserve"><value>De balk wordt rood bij je meldwaarde en geel 25 punten daarvoor. Zolang je geen waarde wijzigt, blijft hij geel boven {0} en rood boven {1}.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Uitloggen</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Met Windows starten</value></data>
   <data name="Settings.AutostartRefused" xml:space="preserve"><value>Windows weigerde het opstartitem te wijzigen.</value></data>

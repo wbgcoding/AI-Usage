@@ -476,7 +476,7 @@ public partial class UsageRowViewModel : ObservableObject
         _allowance = window.Allowance;
         PacePercent = ComputePacePercent(now);
         UsedPercent = window.UsedPercent;
-        Level = Classify(window.UsedPercent);
+        Level = Classify(window.UsedPercent, thresholdPercent, Kind);
         CountdownText = ComputeCountdownText(now);
         ClockText = ComputeClockText(now);
         TokenCount = window.Tokens?.TotalTokens;
@@ -580,7 +580,7 @@ public partial class UsageRowViewModel : ObservableObject
         _allowance = window.Allowance;
         PacePercent = ComputePacePercent(now);
         UsedPercent = window.UsedPercent;
-        Level = Classify(window.UsedPercent);
+        Level = Classify(window.UsedPercent, thresholdPercent, Kind);
         CountdownText = ComputeCountdownText(now);
         ClockText = ComputeClockText(now);
         TokenCount = window.Tokens?.TotalTokens;
@@ -597,19 +597,21 @@ public partial class UsageRowViewModel : ObservableObject
         OnPropertyChanged(nameof(PacePercent));
         OnPropertyChanged(nameof(PaceText));
         OnPropertyChanged(nameof(BarTooltipText));
-        return AnnouncementKeyFor(previousPercent, window.UsedPercent);
+        return AnnouncementKeyFor(previousPercent, window.UsedPercent, thresholdPercent, Kind);
     }
 
     /// <summary>What a screen reader should hear when a window moves from <paramref name="previousPercent"/>
     /// to <paramref name="percent"/>: the resource key of the text for a rise into yellow, red or full,
     /// null for anything else (no change, a fall, a rise inside one level).</summary>
-    internal static string? AnnouncementKeyFor(double previousPercent, double percent)
+    internal static string? AnnouncementKeyFor(
+        double previousPercent, double percent, double? thresholdPercent = null, WindowKind kind = WindowKind.FiveHour)
     {
         if (percent >= LimitReachedPercent && previousPercent < LimitReachedPercent)
             return "A11y.Level.Full";
 
-        var before = Classify(previousPercent);
-        var after = Classify(percent);
+        // Both with the current threshold: a changed notification value alone never announces a rise.
+        var before = Classify(previousPercent, thresholdPercent, kind);
+        var after = Classify(percent, thresholdPercent, kind);
         if (after <= before)
             return null;
 
@@ -623,11 +625,35 @@ public partial class UsageRowViewModel : ObservableObject
 
     public const double CritFrom = 85;
 
-    /// <summary>0-60% Ok, &gt;60-85% Warn, &gt;85-100% Crit.</summary>
+    /// <summary>The yellow band opens this many points before the notification value.</summary>
+    public const double WarnBeforeThreshold = 25;
+
+    /// <summary>0-60% Ok, &gt;60-85% Warn, &gt;85-100% Crit. The chart dots use this fixed scale.</summary>
     public static UsageLevel Classify(double usedPercent) => usedPercent switch
     {
         <= WarnFrom => UsageLevel.Ok,
         <= CritFrom => UsageLevel.Warn,
         _ => UsageLevel.Crit,
     };
+
+    /// <summary>The bar's level. Without an own notification value, or while it still equals the built-in
+    /// default for this kind of window (85 for the five-hour window, 75 for the others), the fixed 60/85
+    /// scale of <see cref="Classify(double)"/> applies. With an own value the bar turns red from it
+    /// and yellow <see cref="WarnBeforeThreshold"/> points before it (from 0 at the lowest; an unused window stays Ok).</summary>
+    public static UsageLevel Classify(double usedPercent, double? thresholdPercent, WindowKind kind)
+    {
+        if (thresholdPercent is not { } threshold || threshold == DefaultThresholdFor(kind))
+            return Classify(usedPercent);
+
+        var warnFrom = Math.Max(0, threshold - WarnBeforeThreshold);
+        return usedPercent switch
+        {
+            _ when usedPercent >= threshold => UsageLevel.Crit,
+            _ when usedPercent >= warnFrom && usedPercent > 0 => UsageLevel.Warn,
+            _ => UsageLevel.Ok,
+        };
+    }
+
+    private static double DefaultThresholdFor(WindowKind kind) =>
+        kind == WindowKind.FiveHour ? AppSettings.DefaultThresholdPercent : AppSettings.DefaultThresholdWeeklyPercent;
 }

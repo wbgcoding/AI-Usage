@@ -722,10 +722,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// screen reader otherwise announces as a bare "On".</summary>
     public string DefaultThresholdEnabledFullLabel => LocalizationService.Instance.Format("Format.LabelValue", DefaultThresholdLabelText, LocalizationService.Instance["Settings.On"]);
 
-    /// <summary>Names the two real colour boundaries <see cref="UsageRowViewModel.Classify"/> uses -
-    /// shown as a grey line under the threshold slider so "yellow"/"red" is never a claim the numbers on
-    /// screen could silently drift from. Reads only static/const data (the two boundaries never
-    /// change at runtime) but must stay an instance member - XAML's <c>{Binding LevelExplainerText}</c>
+    /// <summary>Explains both colour modes of the bar - an own notification value turns it red there and
+    /// yellow 25 points before, and the two fixed boundaries <see cref="UsageRowViewModel.Classify(double)"/>
+    /// uses apply until then. Shown as a grey line under the threshold slider so "yellow"/"red" is never a
+    /// claim the numbers on screen could silently drift from. Reads only static/const data (the two
+    /// default boundaries never change at runtime) but must stay an instance member - XAML's <c>{Binding LevelExplainerText}</c>
     /// resolves against this view model's own instance, not a static member.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static",
         Justification = "Bound from XAML against this instance; the underlying values are const, not per-instance.")]

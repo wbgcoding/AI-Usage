@@ -498,6 +498,92 @@ public class UsageRowViewModelTests
         }
     }
 
+    private static UsageRowViewModel RowAt(double percent, double? threshold, WindowKind kind = WindowKind.FiveHour)
+    {
+        var window = new UsageWindow(
+            kind == WindowKind.FiveHour ? "Window_FiveHour" : "Window_Weekly", kind, percent,
+            resetsAt: null, windowMinutes: kind == WindowKind.FiveHour ? 300 : 10080);
+        return new UsageRowViewModel(window, Now, TileDensity.Full, threshold);
+    }
+
+    [Theory]
+    [InlineData(WindowKind.FiveHour, 85.0, 60.0, UsageLevel.Ok)]
+    [InlineData(WindowKind.FiveHour, 85.0, 60.1, UsageLevel.Warn)]
+    [InlineData(WindowKind.FiveHour, 85.0, 85.0, UsageLevel.Warn)]
+    [InlineData(WindowKind.FiveHour, 85.0, 85.1, UsageLevel.Crit)]
+    [InlineData(WindowKind.Weekly, 75.0, 70.0, UsageLevel.Warn)]
+    [InlineData(WindowKind.Weekly, 75.0, 80.0, UsageLevel.Warn)]
+    [InlineData(WindowKind.Other, 75.0, 90.0, UsageLevel.Crit)]
+    public void The_built_in_default_threshold_keeps_the_fixed_60_85_levels(WindowKind kind, double threshold, double percent, UsageLevel expected)
+    {
+        Assert.Equal(expected, RowAt(percent, threshold, kind).Level);
+    }
+
+    [Theory]
+    [InlineData(WindowKind.FiveHour, 90.0, 64.9, UsageLevel.Ok)]
+    [InlineData(WindowKind.FiveHour, 90.0, 65.0, UsageLevel.Warn)]
+    [InlineData(WindowKind.FiveHour, 90.0, 89.9, UsageLevel.Warn)]
+    [InlineData(WindowKind.FiveHour, 90.0, 90.0, UsageLevel.Crit)]
+    [InlineData(WindowKind.Weekly, 50.0, 24.9, UsageLevel.Ok)]
+    [InlineData(WindowKind.Weekly, 50.0, 25.0, UsageLevel.Warn)]
+    [InlineData(WindowKind.Weekly, 50.0, 50.0, UsageLevel.Crit)]
+    [InlineData(WindowKind.FiveHour, 20.0, 0.0, UsageLevel.Ok)]
+    [InlineData(WindowKind.FiveHour, 20.0, 5.0, UsageLevel.Warn)]
+    [InlineData(WindowKind.FiveHour, 20.0, 20.0, UsageLevel.Crit)]
+    public void An_own_threshold_turns_the_bar_red_there_and_yellow_25_points_before(WindowKind kind, double threshold, double percent, UsageLevel expected)
+    {
+        Assert.Equal(expected, RowAt(percent, threshold, kind).Level);
+    }
+
+    [Fact]
+    public void No_threshold_keeps_the_old_levels()
+    {
+        Assert.Equal(UsageLevel.Ok, RowAt(60, null).Level);
+        Assert.Equal(UsageLevel.Warn, RowAt(70, null).Level);
+        Assert.Equal(UsageLevel.Crit, RowAt(90, null).Level);
+    }
+
+    [Fact]
+    public void The_five_hour_default_is_not_the_weekly_one()
+    {
+        // 75 is the built-in value for the week but an own value for the five-hour window.
+        Assert.Equal(UsageLevel.Warn, RowAt(70, 75, WindowKind.Weekly).Level);
+        Assert.Equal(UsageLevel.Warn, RowAt(70, 75, WindowKind.FiveHour).Level);
+        Assert.Equal(UsageLevel.Crit, RowAt(80, 75, WindowKind.FiveHour).Level);
+        Assert.Equal(UsageLevel.Warn, RowAt(80, 75, WindowKind.Weekly).Level);
+    }
+
+    [Fact]
+    public void Changing_the_threshold_relevels_the_row_and_its_texts()
+    {
+        var row = RowAt(70, 90);
+        Assert.Equal(UsageLevel.Warn, row.Level);
+        var changed = new List<string?>();
+        row.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        var window = new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 70, resetsAt: null, windowMinutes: 300);
+
+        row.Update(window, Now, TileDensity.Full, 60);
+
+        Assert.Equal(UsageLevel.Crit, row.Level);
+        Assert.Contains(nameof(UsageRowViewModel.LevelName), changed);
+        Assert.Contains(nameof(UsageRowViewModel.BarAccessibleName), changed);
+
+        row.Update(window, Now, TileDensity.Full, null);
+        Assert.Equal(UsageLevel.Warn, row.Level);
+    }
+
+    [Fact]
+    public void A_changed_threshold_alone_announces_nothing_and_a_rise_uses_the_own_levels()
+    {
+        var row = RowAt(70, 90);
+        var same = new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 70, resetsAt: null, windowMinutes: 300);
+        Assert.Null(row.Update(same, Now, TileDensity.Full, 60));
+
+        var risen = new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 66, resetsAt: null, windowMinutes: 300);
+        var low = RowAt(30, 90);
+        Assert.Equal("A11y.Level.Warn", low.Update(risen, Now, TileDensity.Full, 90));
+    }
+
     [Fact]
     public void Classify_turns_Warn_only_strictly_above_WarnFrom()
     {

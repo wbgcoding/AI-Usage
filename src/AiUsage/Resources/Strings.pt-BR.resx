@@ -355,7 +355,7 @@
   <data name="Settings.QuietHoursAnd" xml:space="preserve"><value>e</value></data>
   <data name="Settings.QuietHoursEnd" xml:space="preserve"><value></value></data>
   <data name="Settings.QuietHours.Format" xml:space="preserve"><value>Hora no formato de 24 horas, p. ex. 22:00</value></data>
-  <data name="Settings.LevelExplainer" xml:space="preserve"><value>A barra fica amarela acima de {0} e vermelha acima de {1}. O aviso padrão coincide com o vermelho.</value></data>
+  <data name="Settings.LevelExplainer" xml:space="preserve"><value>A barra fica vermelha no seu valor de aviso e amarela 25 pontos antes. Enquanto você não mudar nenhum valor, ela fica amarela acima de {0} e vermelha acima de {1}.</value></data>
   <data name="Settings.SignOut" xml:space="preserve"><value>Sair</value></data>
   <data name="Settings.Autostart" xml:space="preserve"><value>Iniciar com o Windows</value></data>
   <data name="Settings.AutostartRefused" xml:space="preserve"><value>O Windows recusou alterar a entrada de inicialização automática.</value></data>
