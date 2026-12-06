@@ -117,6 +117,81 @@ public class UpdateNoticeTests
     }
 
     [Fact]
+    public async Task AForcedCheckIgnoresTheDailyGateAndRecordsTheTag()
+    {
+        var now = new DateTimeOffset(2026, 12, 6, 10, 0, 0, TimeSpan.Zero);
+        var settings = new AppSettings { LastUpdateCheckUtc = now.AddMinutes(-5) };
+        var fetches = 0;
+        var update = new UpdateNoticeViewModel(settings, _ => { })
+        {
+            Now = () => now,
+            FetchLatestRelease = _ => { fetches++; return Task.FromResult<UpdateCheck.Release?>(Newer()); },
+        };
+
+        // The daily check is held off by the five minute old stamp, the forced one is not.
+        Assert.Null(await update.CheckAsync(CancellationToken.None));
+        Assert.Equal(0, fetches);
+
+        var release = await update.CheckNowAsync(CancellationToken.None);
+
+        Assert.NotNull(release);
+        Assert.Equal(1, fetches);
+        Assert.Equal("v9.0.0", settings.KnownLatestTag);
+        Assert.Equal("9.0.0", update.AvailableVersion);
+        Assert.Equal(now, settings.LastUpdateCheckUtc);
+    }
+
+    [Fact]
+    public async Task AForcedCheckFetchesNothingWhileUpdateChecksAreOffOrTheNetworkIsHeldBack()
+    {
+        var fetches = 0;
+        Task<UpdateCheck.Release?> Fetch(CancellationToken _) { fetches++; return Task.FromResult<UpdateCheck.Release?>(Newer()); }
+        var off = new UpdateNoticeViewModel(new AppSettings { CheckForUpdates = false }, _ => { }) { FetchLatestRelease = Fetch };
+        var held = new UpdateNoticeViewModel(new AppSettings(), _ => { }) { FetchLatestRelease = Fetch, NetworkAllowed = () => false };
+
+        Assert.Null(await off.CheckNowAsync(CancellationToken.None));
+        Assert.Null(await held.CheckNowAsync(CancellationToken.None));
+
+        Assert.Equal(0, fetches);
+        Assert.False(off.HasUpdate);
+        Assert.False(held.HasUpdate);
+    }
+
+    [Fact]
+    public async Task ForcedChecksAreLimitedToOneEveryFifteenMinutesAndTheStoredResultStays()
+    {
+        var now = new DateTimeOffset(2026, 12, 6, 10, 0, 0, TimeSpan.Zero);
+        var fetches = 0;
+        var update = new UpdateNoticeViewModel(new AppSettings(), _ => { })
+        {
+            Now = () => now,
+            FetchLatestRelease = _ => { fetches++; return Task.FromResult<UpdateCheck.Release?>(Newer()); },
+        };
+
+        await update.CheckNowAsync(CancellationToken.None);
+        now = now.AddMinutes(14);
+        Assert.Null(await update.CheckNowAsync(CancellationToken.None));
+        Assert.Equal(1, fetches);
+        Assert.Equal("9.0.0", update.AvailableVersion);
+
+        now = now.AddMinutes(2);
+        Assert.NotNull(await update.CheckNowAsync(CancellationToken.None));
+        Assert.Equal(2, fetches);
+    }
+
+    [Fact]
+    public async Task AForcedCheckThatCannotReachTheFeedKeepsWhatWasKnown()
+    {
+        var settings = new AppSettings { KnownLatestTag = "v9.0.0", KnownLatestUrl = Page };
+        var update = new UpdateNoticeViewModel(settings, _ => { }) { FetchLatestRelease = _ => Task.FromResult<UpdateCheck.Release?>(null) };
+
+        Assert.Null(await update.CheckNowAsync(CancellationToken.None));
+
+        Assert.Equal("9.0.0", update.AvailableVersion);
+        Assert.Equal("v9.0.0", settings.KnownLatestTag);
+    }
+
+    [Fact]
     public async Task InstallingReadsTheNewestReleaseAndHandsAVerifiedFileOver()
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);

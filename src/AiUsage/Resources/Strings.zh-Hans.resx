@@ -735,7 +735,9 @@
   <data name="Stats.Indexing.Progress" xml:space="preserve"><value>正在读取会话日志：{0}/{1} 个文件</value></data>
   <data name="Settings.Backup.Preview" xml:space="preserve"><value>备份时间：{0}。包含 {3} 个账号从 {1} 至 {2} 的额度历史。</value></data>
   <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>备份时间：{0}。没有额度历史。</value></data>
-  <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>服务商做了更改,数值可能不完整。</value></data>
+  <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>服务提供方有所变动，数值可能不完整。修复正在进行中。</value></data>
+  <data name="Tile.ReadChange.UpdateAvailable" xml:space="preserve"><value>服务提供方有所变动。版本 {0} 已修复此问题。</value></data>
+  <data name="Tile.ReadChange.Install" xml:space="preserve"><value>安装更新</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>打开日志</value></data>
   <data name="Tile.ApiCredit.Label" xml:space="preserve"><value>API 余额</value></data>
   <data name="Tile.ApiCredit.Free" xml:space="preserve"><value>其中免费：{0}</value></data>

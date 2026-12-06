@@ -138,6 +138,7 @@ public partial class MainWindow : Window, IDisposable
         // hook instead, the same pair of calls a provider's own toggle reaches through HiddenCount.
         ViewModel.DayGridTile.PropertyChanged += DayGridTile_PropertyChanged;
         ViewModel.Update.RequestExit = ShutdownFromTray;
+        ViewModel.InstallUpdateRequested += async (_, _) => await UpdateDialogs.InstallAsync(this, ViewModel.Update);
         ViewModel.NetworkResumed += async () => await CheckForUpdateAsync();
         StartUpdateChecks();
         // Opens (or focuses) the statistics window on the clicked day - reuses the exact same window

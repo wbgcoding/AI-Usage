@@ -106,6 +106,39 @@ public sealed partial class UpdateNoticeViewModel : ObservableObject
         return release;
     }
 
+    /// <summary>The least time between two forced checks (<see cref="CheckNowAsync"/>) in one session.</summary>
+    internal static readonly TimeSpan MinForcedCheckInterval = TimeSpan.FromMinutes(15);
+
+    private DateTimeOffset? _lastForcedCheck;
+
+    /// <summary>Looks for a newer release right now, ignoring the daily gate: a provider that changed its
+    /// pages is the reason, and the fix may already be out. Still nothing is fetched while the update
+    /// check is off or the network is held back, and at most one forced check runs per
+    /// <see cref="MinForcedCheckInterval"/>; a call inside that window reuses the stored result.
+    /// Returns the release the feed answered with, null when nothing was fetched or the fetch failed.</summary>
+    public async Task<UpdateCheck.Release?> CheckNowAsync(CancellationToken ct)
+    {
+        var now = Now();
+        if (!_settings.CheckForUpdates || !NetworkAllowed()
+            || _lastForcedCheck is { } last && now >= last && now - last < MinForcedCheckInterval)
+            return null;
+
+        _lastForcedCheck = now;
+        var release = await FetchLatestRelease(ct);
+        // A check cut short by closing the window says nothing about the release page.
+        if (ct.IsCancellationRequested)
+            return null;
+
+        if (release is not null)
+        {
+            _settings.LastUpdateCheckUtc = now;
+            Record(release);
+        }
+
+        Refresh();
+        return release;
+    }
+
     /// <summary>Re-reads the newest release and installs it when it is newer. The caller shows a
     /// dialog for anything but <see cref="UpdateOutcome.Started"/>.</summary>
     public async Task<UpdateInstallResult> InstallAsync(CancellationToken ct)

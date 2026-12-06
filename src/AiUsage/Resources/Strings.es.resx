@@ -756,7 +756,9 @@
   <data name="Settings.Backup.Preview" xml:space="preserve"><value>Copia del {0}. Historial de cuota del {1} al {2} de {3} cuentas.</value></data>
   <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>Copia del {0}. Historial de cuota del {1} al {2} de {3} cuenta.</value></data>
   <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>Copia del {0}. Sin historial de cuota.</value></data>
-  <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>El proveedor cambió algo; los valores pueden estar incompletos.</value></data>
+  <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>El proveedor cambió algo; los valores pueden estar incompletos. Hay una corrección en curso.</value></data>
+  <data name="Tile.ReadChange.UpdateAvailable" xml:space="preserve"><value>El proveedor cambió algo. La versión {0} lo corrige.</value></data>
+  <data name="Tile.ReadChange.Install" xml:space="preserve"><value>Instalar actualización</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>Abrir registro</value></data>
   <data name="Tile.ApiCredit.Label" xml:space="preserve"><value>Saldo de API</value></data>
   <data name="Tile.ApiCredit.Free" xml:space="preserve"><value>gratuito: {0}</value></data>

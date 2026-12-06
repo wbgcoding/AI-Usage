@@ -66,6 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A failed read no longer shows a status number in its message; the number is still in "Copy details".
 - "Shortly before a reset" is now "Unused quota before a reset" and on by default: 12 hours before the weekly window resets it tells you when at least 40 % is still unused. A new early notice a few days before the reset (2 by default, 1 to 6 per provider in Settings > Notifications) comes when you are on track to use 70 % or less of the week.
 - The button for hiding and ordering providers in the title bar now shows an eye instead of sliders, crossed out while a provider is hidden.
+- When a provider changes something and the values may be incomplete, the tile now looks for an update at once and offers "Install update", or says a fix is in progress; the log opens from the tile details.
 
 ### Removed
 - The window opacity setting is gone: the widget is always fully opaque. The click-through overlay keeps its own fixed transparency.

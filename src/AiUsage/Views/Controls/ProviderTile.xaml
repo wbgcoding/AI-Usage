@@ -416,11 +416,16 @@
                         <controls:UsageBar DataContext="{Binding ApiGrantRow}" AutomationProperties.AutomationId="ApiGrantRow"/>
                     </Border>
 
-                    <!-- The provider's answer changed shape: values may be incomplete, with the log one click away. -->
-                    <TextBlock FontFamily="{DynamicResource Font.Ui}" FontSize="{StaticResource Font.Size.Small}"
-                               Margin="0,4,0,8" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap"
-                               AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.ReadChange.Notice]}"
-                               Visibility="{Binding ShowReadChangeNotice, Converter={StaticResource BoolToVis}}"><Run Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.ReadChange.Notice], Mode=OneWay}"/> <Hyperlink Command="{Binding OpenLogCommand}" Foreground="{DynamicResource Accent}"><Run Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.ReadChange.OpenLog], Mode=OneWay}"/></Hyperlink></TextBlock>
+                    <!-- The provider's answer changed shape: values may be incomplete; the line names the fix (an update, else "in progress"). The log sits in the details. -->
+                    <StackPanel Margin="0,4,0,8" Visibility="{Binding ShowReadChangeNotice, Converter={StaticResource BoolToVis}}">
+                        <TextBlock FontFamily="{DynamicResource Font.Ui}" FontSize="{StaticResource Font.Size.Small}"
+                                   Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap"
+                                   Text="{Binding ReadChangeText}"
+                                   AutomationProperties.Name="{Binding ReadChangeText}"/>
+                        <TextBlock FontFamily="{DynamicResource Font.Ui}" FontSize="{StaticResource Font.Size.Small}"
+                                   Margin="0,2,0,0" TextWrapping="Wrap"
+                                   Visibility="{Binding ShowReadChangeInstall, Converter={StaticResource BoolToVis}}"><Hyperlink Command="{Binding InstallUpdateCommand}" Foreground="{DynamicResource Accent}"><Run Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.ReadChange.Install], Mode=OneWay}"/></Hyperlink></TextBlock>
+                    </StackPanel>
 
                     <!-- The Console sign-in for the API balance has expired: named here with its sign-in one click away. -->
                     <TextBlock FontFamily="{DynamicResource Font.Ui}" FontSize="{StaticResource Font.Size.Small}"
@@ -522,6 +527,7 @@
                 <StackPanel Grid.Row="1" Margin="0,8,0,0" Visibility="{Binding HasDiagnostics, Converter={StaticResource BoolToVis}}">
                     <StackPanel Visibility="{Binding DetailsExpanded, Converter={StaticResource BoolToVis}}">
                         <TextBox Text="{Binding DiagnosticsText, Mode=OneWay}" IsReadOnly="True"
+                                 Visibility="{Binding HasDiagnosticLines, Converter={StaticResource BoolToVis}}"
                                  AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.Details]}"
                                  TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Small}" MaxHeight="120"
                                  VerticalScrollBarVisibility="Auto" Background="Transparent"
@@ -529,7 +535,12 @@
                                  Foreground="{DynamicResource Text.Secondary}"/>
                         <Button Command="{Binding CopyDetailsCommand}" Style="{StaticResource AiUsageButton}"
                                 HorizontalAlignment="Left" Margin="0,8,0,0"
+                                Visibility="{Binding HasDiagnosticLines, Converter={StaticResource BoolToVis}}"
                                 Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.CopyDetails]}"/>
+                        <!-- The log of the changed provider answer, one click away. -->
+                        <TextBlock FontFamily="{DynamicResource Font.Ui}" FontSize="{StaticResource Font.Size.Small}"
+                                   Margin="0,8,0,0" Foreground="{DynamicResource Text.Secondary}"
+                                   Visibility="{Binding ShowReadChangeNotice, Converter={StaticResource BoolToVis}}"><Hyperlink Command="{Binding OpenLogCommand}" Foreground="{DynamicResource Accent}"><Run Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.ReadChange.OpenLog], Mode=OneWay}"/></Hyperlink></TextBlock>
                     </StackPanel>
                 </StackPanel>
             </Grid>

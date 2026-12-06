@@ -625,14 +625,74 @@ public class ProviderTileViewModelTests
     }
 
     [Fact]
-    public void The_notice_line_is_wired_to_its_texts_and_the_log_command_in_the_tile()
+    public void The_notice_line_is_wired_to_its_text_and_the_install_link_and_the_log_sits_in_the_details()
     {
         var text = File.ReadAllText(ProviderTileXamlPath());
+        const string logCommand = "Command=\"{Binding OpenLogCommand}\"";
 
         Assert.Contains("ShowReadChangeNotice", text);
-        Assert.Contains("Tile.ReadChange.Notice", text);
-        Assert.Contains("Command=\"{Binding OpenLogCommand}\"", text);
+        Assert.Contains("Binding ReadChangeText", text);
+        Assert.Contains("Command=\"{Binding InstallUpdateCommand}\"", text);
         Assert.NotNull(typeof(ProviderTileViewModel).GetProperty(nameof(ProviderTileViewModel.OpenLogCommand)));
+
+        // The log link is no longer part of the notice line: it follows the details panel's copy button.
+        var details = text.IndexOf("CopyDetailsCommand", StringComparison.Ordinal);
+        var logLink = text.IndexOf(logCommand, StringComparison.Ordinal);
+        Assert.True(details > 0 && logLink > details, "The log link belongs to the details panel.");
+        Assert.Equal(logLink, text.LastIndexOf(logCommand, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_changed_read_says_a_fix_is_in_progress_until_an_update_is_known()
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        tile.Apply(Snapshot(ProviderStatus.Ok, 10) with { ReadChanged = true }, Now);
+
+        Assert.True(tile.ShowReadChangeNotice);
+        Assert.False(tile.ShowReadChangeInstall);
+        Assert.Equal(LocalizationService.Instance["Tile.ReadChange.Notice"], tile.ReadChangeText);
+
+        tile.ReadChangeFixVersion = "9.0.0";
+
+        Assert.True(tile.ShowReadChangeInstall);
+        Assert.Equal(LocalizationService.Instance.Format("Tile.ReadChange.UpdateAvailable", "9.0.0"), tile.ReadChangeText);
+
+        tile.ReadChangeFixVersion = null;
+
+        Assert.False(tile.ShowReadChangeInstall);
+        Assert.Equal(LocalizationService.Instance["Tile.ReadChange.Notice"], tile.ReadChangeText);
+    }
+
+    [Fact]
+    public void The_install_link_needs_the_notice_and_the_command_raises_the_request()
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude") { ReadChangeFixVersion = "9.0.0" };
+        var raised = 0;
+        tile.InstallUpdateRequested += (_, _) => raised++;
+
+        Assert.False(tile.ShowReadChangeInstall);
+
+        tile.Apply(Snapshot(ProviderStatus.Ok, 10) with { ReadChanged = true }, Now);
+        Assert.True(tile.ShowReadChangeInstall);
+        tile.InstallUpdateCommand.Execute(null);
+        Assert.Equal(1, raised);
+
+        tile.Apply(Snapshot(ProviderStatus.Ok, 12), Now);
+        Assert.False(tile.ShowReadChangeInstall);
+    }
+
+    [Fact]
+    public void A_changed_read_opens_the_details_for_the_log_link_even_without_diagnostic_lines()
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        tile.Apply(Snapshot(ProviderStatus.Ok, 10), Now);
+        Assert.False(tile.HasDiagnostics);
+
+        tile.Apply(Snapshot(ProviderStatus.Ok, 10) with { ReadChanged = true }, Now);
+
+        Assert.True(tile.HasDiagnostics);
+        Assert.False(tile.HasDiagnosticLines);
+        Assert.True(tile.ToggleDetailsCommand.CanExecute(null));
     }
 
     private static ProviderSnapshot Snapshot(ProviderStatus status, double percent = 0, ProviderError? error = null, SourceKind sourceKind = SourceKind.LocalFile) =>

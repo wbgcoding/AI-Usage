@@ -470,6 +470,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     [NotifyPropertyChangedFor(nameof(ShowRows))]
     [NotifyPropertyChangedFor(nameof(ShowPlanChangeNotice))]
     [NotifyPropertyChangedFor(nameof(ShowReadChangeNotice))]
+    [NotifyPropertyChangedFor(nameof(ShowReadChangeInstall))]
     [NotifyPropertyChangedFor(nameof(ShowApiCredit))]
     [NotifyPropertyChangedFor(nameof(ShowConsoleExpiredNotice))]
     [NotifyPropertyChangedFor(nameof(ShowApiGrant))]
@@ -544,11 +545,44 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// <see cref="ProviderSnapshot.ReadChanged"/>). Kept across a held-over answer, which parsed nothing.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowReadChangeNotice))]
+    [NotifyPropertyChangedFor(nameof(ShowReadChangeInstall))]
     private bool readChanged;
+
+    partial void OnReadChangedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(HasDiagnostics));
+        OnPropertyChanged(nameof(NameTooltipText));
+        if (!HasDiagnostics)
+            DetailsExpanded = false;
+        ToggleDetailsCommand.NotifyCanExecuteChanged();
+    }
 
     /// <summary>The small line under the windows saying the values may be incomplete; Full and Compact
     /// only, and only while numbers are on show.</summary>
     public bool ShowReadChangeNotice => ReadChanged && ShowRows;
+
+    /// <summary>The version of a newer release the app knows of (set by MainViewModel from the update
+    /// notice), null while there is none: the read-change line then offers it as the fix.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowReadChangeInstall))]
+    [NotifyPropertyChangedFor(nameof(ReadChangeText))]
+    private string? readChangeFixVersion;
+
+    /// <summary>The read-change line: names the release that fixes it, else says a fix is in progress
+    /// (also while the update check runs or when it could not reach the feed).</summary>
+    public string ReadChangeText => ReadChangeFixVersion is { } version
+        ? LocalizationService.Instance.Format("Tile.ReadChange.UpdateAvailable", version)
+        : LocalizationService.Instance["Tile.ReadChange.Notice"];
+
+    /// <summary>Whether the read-change line carries the "Install update" link.</summary>
+    public bool ShowReadChangeInstall => ShowReadChangeNotice && ReadChangeFixVersion is not null;
+
+    /// <summary>Raised by the read-change line's "Install update" link; the main window answers it by
+    /// the same path as the update bar's button.</summary>
+    public event EventHandler? InstallUpdateRequested;
+
+    [RelayCommand]
+    private void InstallUpdate() => InstallUpdateRequested?.Invoke(this, EventArgs.Empty);
 
     // The Claude Console balance last read for this account; null until one was read.
     private ClaudeApiCredit? _apiCredit;
@@ -850,6 +884,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     [NotifyPropertyChangedFor(nameof(ShowRows))]
     [NotifyPropertyChangedFor(nameof(ShowPlanChangeNotice))]
     [NotifyPropertyChangedFor(nameof(ShowReadChangeNotice))]
+    [NotifyPropertyChangedFor(nameof(ShowReadChangeInstall))]
     [NotifyPropertyChangedFor(nameof(ShowApiCredit))]
     [NotifyPropertyChangedFor(nameof(ShowApiGrant))]
     [NotifyPropertyChangedFor(nameof(ShowConsoleExpiredNotice))]
@@ -1401,7 +1436,12 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// "I see no data and nothing tells me why". Empty whenever there is nothing to explain.</summary>
     public ObservableCollection<string> Diagnostics { get; } = [];
 
-    public bool HasDiagnostics => Diagnostics.Count > 0;
+    /// <summary>Whether the tile has details to open: diagnostic lines, or a changed provider answer
+    /// whose log the details panel links to.</summary>
+    public bool HasDiagnostics => Diagnostics.Count > 0 || ReadChanged;
+
+    /// <summary>Whether there are diagnostic lines to list (the details panel can open for the log link alone).</summary>
+    public bool HasDiagnosticLines => Diagnostics.Count > 0;
 
     public string DiagnosticsText => string.Join(Environment.NewLine, Diagnostics);
 
@@ -1700,7 +1740,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
             OpenInBrowser(uri);
     }
 
-    /// <summary>Opens the current log file next to the read-change hint, best-effort.</summary>
+    /// <summary>Opens the current log file from the details panel's read-change link, best-effort.</summary>
     [RelayCommand]
     private static void OpenLog() => ShellOpen.TryOpen(LogService.Shared.CurrentFile);
 
@@ -1731,6 +1771,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     public void RefreshLocalizedText()
     {
         OnPropertyChanged(nameof(ActiveAccountToolTip));
+        OnPropertyChanged(nameof(ReadChangeText));
         var keptFailure = _keptFailure;
         // The balance can have changed since that snapshot (a balance read or a Console sign-out in
         // between): the re-apply must not bring the snapshot's older balance back.
@@ -1889,9 +1930,10 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         // The number never shows in the visible reason; "Copy details" still carries it.
         if (snapshot.Error?.HttpStatus is { } httpStatus)
             Diagnostics.Add(LocalizationService.Instance.Format("State.Failed.Status.Line", httpStatus));
-        if (Diagnostics.Count == 0)
+        if (!HasDiagnostics)
             DetailsExpanded = false;
         OnPropertyChanged(nameof(HasDiagnostics));
+        OnPropertyChanged(nameof(HasDiagnosticLines));
         OnPropertyChanged(nameof(NameTooltipText));
         ToggleDetailsCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(DiagnosticsText));

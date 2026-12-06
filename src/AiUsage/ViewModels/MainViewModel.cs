@@ -740,6 +740,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
             log: line => (_logService ?? LogService.Shared).LogError(line));
         _scheduler.SetSaveEnergyOnBattery(settings.SaveEnergyOnBattery);
         Update.NetworkAllowed = () => !_scheduler.NetworkIsOff();
+        Update.PropertyChanged += (_, e) => OnUpdateNoticeChanged(e.PropertyName);
         _scheduler.SnapshotReady += OnSnapshotReady;
         _scheduler.FetchStarted += OnFetchStarted;
         _scheduler.FetchEnded += OnFetchEnded;
@@ -826,6 +827,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
         tile.RefreshChoiceLabels(_settings.RemoteRefreshMinutes);
         tile.HideRequested += (_, _) => ToggleHidden(tile.ProviderId);
         tile.RefreshRequested += (_, _) => RefreshProvider(tile.ProviderId);
+        tile.InstallUpdateRequested += (_, _) => InstallUpdateRequested?.Invoke(this, EventArgs.Empty);
+        tile.ReadChangeFixVersion = Update.AvailableVersion;
         tile.TokenStatsRequested += (_, _) => TokenStatsRequested?.Invoke(this, tile.RealProviderId);
         tile.ShowFiveHourChanged += (_, value) => SetShowFiveHour(tile.ProviderId, value);
         tile.ShowWeeklyChanged += (_, value) => SetShowWeekly(tile.ProviderId, value);
@@ -857,6 +860,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
         {
             if (e.PropertyName == nameof(ProviderTileViewModel.IsFetching))
                 OnPropertyChanged(nameof(IsAnyFetching));
+            else if (e.PropertyName == nameof(ProviderTileViewModel.ReadChanged) && tile.ReadChanged)
+                CheckForFixAfterReadChange();
             else if (e.PropertyName == nameof(ProviderTileViewModel.HeaderDisplayName) && Tiles.Contains(tile))
                 RebuildTrayProviderChoices();
             else if (e.PropertyName == nameof(ProviderTileViewModel.KnownWindowKinds) && Tiles.Contains(tile))

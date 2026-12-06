@@ -755,7 +755,9 @@
   <data name="Settings.Backup.Preview" xml:space="preserve"><value>Sicherung vom {0}. Kontingentverlauf von {1} bis {2} für {3} Konten.</value></data>
   <data name="Settings.Backup.Preview.One" xml:space="preserve"><value>Sicherung vom {0}. Kontingentverlauf von {1} bis {2} für {3} Konto.</value></data>
   <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>Sicherung vom {0}. Ohne Kontingentverlauf.</value></data>
-  <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>Der Anbieter hat etwas geändert, Werte evtl. unvollständig.</value></data>
+  <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>Der Anbieter hat etwas geändert, Werte können unvollständig sein. Eine Korrektur ist in Arbeit.</value></data>
+  <data name="Tile.ReadChange.UpdateAvailable" xml:space="preserve"><value>Der Anbieter hat etwas geändert. Version {0} behebt das.</value></data>
+  <data name="Tile.ReadChange.Install" xml:space="preserve"><value>Update installieren</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>Protokoll öffnen</value></data>
   <data name="Tile.ApiCredit.Label" xml:space="preserve"><value>API-Guthaben</value></data>
   <data name="Tile.ApiCredit.Free" xml:space="preserve"><value>davon gratis: {0}</value></data>
