@@ -866,6 +866,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     [NotifyPropertyChangedFor(nameof(ShowMiniHeadline))]
     [NotifyPropertyChangedFor(nameof(ShowLastUpdated))]
     [NotifyPropertyChangedFor(nameof(ShowHeaderSignIn))]
+    [NotifyPropertyChangedFor(nameof(ShowActiveMarker))]
     private TileDensity density = TileDensity.Full;
 
     [ObservableProperty]
@@ -1713,8 +1714,23 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// <c>advanceSilenceClock: false</c>: re-applying the same snapshot must not look like a fresh
     /// one arrived, or a language switch alone would push <see cref="LastSuccessOrStart"/> - and with
     /// it the 24h <see cref="IsSilent"/> proof - a full day into the future with no fetch involved.</summary>
+    /// <summary>True on the one Claude tile whose account is the one Claude Code is signed in with on
+    /// this PC; only set while more than one Claude account is set up (see
+    /// <c>MainViewModel.ApplyActiveAccountMarkers</c>).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowActiveMarker))]
+    [NotifyPropertyChangedFor(nameof(ActiveAccountToolTip))]
+    private bool isActiveAccount;
+
+    /// <summary>The "Active" marker beside the name: not in the one-line Mini tile, which has no header.</summary>
+    public bool ShowActiveMarker => IsActiveAccount && !IsMini;
+
+    /// <summary>Says what the marker means; the tool is named, never the account (the tile shows that).</summary>
+    public string ActiveAccountToolTip => IsActiveAccount ? LocalizationService.Instance.Format("Tile.ActiveAccount.Tip", "Claude Code") : "";
+
     public void RefreshLocalizedText()
     {
+        OnPropertyChanged(nameof(ActiveAccountToolTip));
         var keptFailure = _keptFailure;
         // The balance can have changed since that snapshot (a balance read or a Console sign-out in
         // between): the re-apply must not bring the snapshot's older balance back.

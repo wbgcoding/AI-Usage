@@ -755,6 +755,8 @@
   <data name="Tile.ApiCredit.Free" xml:space="preserve"><value>dont gratuit : {0}</value></data>
   <data name="Tile.ApiCredit.Bought" xml:space="preserve"><value>dont acheté : {0}</value></data>
   <data name="Tile.HeaderCredit" xml:space="preserve"><value>Solde API {0}</value></data>
+  <data name="Tile.ActiveAccount" xml:space="preserve"><value>Actif</value></data>
+  <data name="Tile.ActiveAccount.Tip" xml:space="preserve"><value>{0} est connecté avec ce compte sur ce PC.</value></data>
   <data name="Tile.ApiCredit.Expired" xml:space="preserve"><value>Session Console expirée</value></data>
   <data name="Tile.ApiCredit.ExpiredHint" xml:space="preserve"><value>La session Claude Console a expiré, le solde n'est donc plus lu. Reconnectez-vous dans les Paramètres, sous Claude Console (crédit API).</value></data>
   <data name="Tile.ConsoleExpired.Notice" xml:space="preserve"><value>La connexion à Console a expiré, le solde API n'est pas lu.</value></data>

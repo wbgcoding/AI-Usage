@@ -734,6 +734,8 @@
   <data name="Tile.ApiCredit.Free" xml:space="preserve"><value>うち無料分: {0}</value></data>
   <data name="Tile.ApiCredit.Bought" xml:space="preserve"><value>うち購入分: {0}</value></data>
   <data name="Tile.HeaderCredit" xml:space="preserve"><value>APIの残高 {0}</value></data>
+  <data name="Tile.ActiveAccount" xml:space="preserve"><value>使用中</value></data>
+  <data name="Tile.ActiveAccount.Tip" xml:space="preserve"><value>このPCの{0}は、このアカウントでサインインしています。</value></data>
   <data name="Tile.ApiCredit.Expired" xml:space="preserve"><value>Consoleのサインインが期限切れ</value></data>
   <data name="Tile.ApiCredit.ExpiredHint" xml:space="preserve"><value>Claude Consoleのサインインの期限が切れたため、残高は読み取られません。設定の「Claude Console(APIクレジット)」で再度サインインしてください。</value></data>
   <data name="Tile.ConsoleExpired.Notice" xml:space="preserve"><value>Consoleのサインインが期限切れのため、API残高を読み取れません。</value></data>

@@ -34,6 +34,7 @@ public class CountFormTests
     private static readonly Dictionary<string, string> NotACount = new()
     {
         ["About.UpdateAvailable"] = "{0} is a version number",
+        ["Tile.ActiveAccount.Tip"] = "{0} is the name of the tool",
         ["Notify.UnusedQuota"] = "{1} is a window name followed by the verb",
         ["Notify.UnusedQuotaEarly"] = "{1} is a window name followed by the verb",
         ["Notify.UnusualUsage"] = "{1} is a multiplier (rounded down), the same wording in every language",

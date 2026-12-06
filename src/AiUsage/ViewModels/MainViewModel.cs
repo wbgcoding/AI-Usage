@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using AiUsage.Models;
 using AiUsage.Providers;
+using AiUsage.Providers.LocalLogin;
 using AiUsage.Services;
 using AiUsage.Stats;
 using AiUsage.Stats.Pricing;
@@ -653,6 +654,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         RebuildTrayProviderChoices();
         Tiles.CollectionChanged += (_, _) =>
         {
+            ApplyActiveAccountMarkers();
             RebuildTrayProviderChoices();
             QueueStatusFile(DateTimeOffset.Now);
         };
@@ -1207,6 +1209,22 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             lock (_userStartedFetches)
                 _userStartedFetches.Clear();
         }
+    }
+
+    /// <summary>Reads the email Claude Code is signed in with on this PC (its own account profile, never
+    /// a credential). A seam for tests; the default is the reader behind the primary account's label.</summary>
+    internal Func<string?> LocalClaudeLogin { get; set; } = ClaudeAccountLabelReader.Read;
+
+    /// <summary>Marks the Claude tile whose account is the one Claude Code is signed in with on this PC.
+    /// Only with more than one Claude account set up: a single tile is always that account, so a marker
+    /// would tell nothing. Run after every applied read; the reader skips an unchanged file.</summary>
+    internal void ApplyActiveAccountMarkers()
+    {
+        var claude = Tiles.Where(t => t.RealProviderId == "claude").ToList();
+        var login = claude.Count > 1 ? LocalClaudeLogin() : null;
+        foreach (var tile in claude)
+            tile.IsActiveAccount = login is { Length: > 0 }
+                && string.Equals(tile.AccountText, login, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>The network came back: reads again, at once, the providers whose last attempt failed
@@ -1969,6 +1987,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 ApplyTileOrder();
             TrackPlan(tile, snapshot, now);
             ApplyAutoAccountName(tile, snapshot);
+            ApplyActiveAccountMarkers();
             var displayName = tile.NotificationName;
 
             if (snapshot.Status == ProviderStatus.Ok)

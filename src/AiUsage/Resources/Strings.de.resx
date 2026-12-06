@@ -754,6 +754,8 @@
   <data name="Tile.ApiCredit.Free" xml:space="preserve"><value>davon gratis: {0}</value></data>
   <data name="Tile.ApiCredit.Bought" xml:space="preserve"><value>davon gekauft: {0}</value></data>
   <data name="Tile.HeaderCredit" xml:space="preserve"><value>API-Guthaben {0}</value></data>
+  <data name="Tile.ActiveAccount" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Tile.ActiveAccount.Tip" xml:space="preserve"><value>{0} ist auf diesem PC mit diesem Konto angemeldet.</value></data>
   <data name="Tile.ApiCredit.Expired" xml:space="preserve"><value>Console-Anmeldung abgelaufen</value></data>
   <data name="Tile.ApiCredit.ExpiredHint" xml:space="preserve"><value>Die Anmeldung bei der Claude Console ist abgelaufen, daher wird das Guthaben nicht mehr gelesen. In den Einstellungen unter „Claude Console (API-Guthaben)“ neu anmelden.</value></data>
   <data name="Tile.ConsoleExpired.Notice" xml:space="preserve"><value>Console-Anmeldung abgelaufen, das API-Guthaben wird nicht gelesen.</value></data>

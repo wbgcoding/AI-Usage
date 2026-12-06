@@ -755,6 +755,8 @@
   <data name="Tile.ApiCredit.Free" xml:space="preserve"><value>of which free: {0}</value></data>
   <data name="Tile.ApiCredit.Bought" xml:space="preserve"><value>of which bought: {0}</value></data>
   <data name="Tile.HeaderCredit" xml:space="preserve"><value>API balance {0}</value></data>
+  <data name="Tile.ActiveAccount" xml:space="preserve"><value>Active</value></data>
+  <data name="Tile.ActiveAccount.Tip" xml:space="preserve"><value>{0} on this PC is signed in with this account.</value></data>
   <data name="Tile.ApiCredit.Expired" xml:space="preserve"><value>Console sign-in expired</value></data>
   <data name="Tile.ApiCredit.ExpiredHint" xml:space="preserve"><value>The Claude Console sign-in has expired, so the balance is no longer read. Sign in again in Settings under Claude Console (API credit).</value></data>
   <data name="Tile.ConsoleExpired.Notice" xml:space="preserve"><value>Console sign-in expired, the API balance is not read.</value></data>

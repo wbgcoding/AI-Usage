@@ -734,6 +734,8 @@
   <data name="Tile.ApiCredit.Free" xml:space="preserve"><value>其中免费：{0}</value></data>
   <data name="Tile.ApiCredit.Bought" xml:space="preserve"><value>其中已购买：{0}</value></data>
   <data name="Tile.HeaderCredit" xml:space="preserve"><value>API 余额 {0}</value></data>
+  <data name="Tile.ActiveAccount" xml:space="preserve"><value>使用中</value></data>
+  <data name="Tile.ActiveAccount.Tip" xml:space="preserve"><value>此电脑上的 {0} 已使用该账号登录。</value></data>
   <data name="Tile.ApiCredit.Expired" xml:space="preserve"><value>Console 登录已过期</value></data>
   <data name="Tile.ApiCredit.ExpiredHint" xml:space="preserve"><value>Claude Console 的登录已过期,因此不再读取余额。请在设置的 Claude Console(API 额度)中重新登录。</value></data>
   <data name="Tile.ConsoleExpired.Notice" xml:space="preserve"><value>Console 登录已过期，无法读取 API 余额。</value></data>

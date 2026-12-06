@@ -276,6 +276,16 @@
                                  FontWeight="Normal" Foreground="{DynamicResource Text.Muted}"/>
                         </TextBlock>
                     </Button>
+                    <!-- Marks the account Claude Code on this PC is signed in with, when several Claude
+                         accounts exist. A quiet pill; it shows only while it fits whole next to the name. -->
+                    <Border CornerRadius="{StaticResource Radius.Control}" Padding="4,0" VerticalAlignment="Center"
+                            BorderBrush="{DynamicResource Text.Muted}" BorderThickness="1"
+                            ToolTip="{Binding ActiveAccountToolTip}"
+                            Visibility="{Binding ShowActiveMarker, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.ActiveAccount]}"
+                                   FontFamily="{DynamicResource Font.Ui}" FontSize="{StaticResource Font.Size.Micro}"
+                                   Foreground="{DynamicResource Text.Muted}" TextWrapping="NoWrap"/>
+                    </Border>
                     <TextBlock Text="{Binding HeaderCreditText}" ToolTip="{Binding ApiCreditToolTip}" FontFamily="{DynamicResource Font.Ui}"
                                FontSize="{StaticResource Font.Size.Title}" Foreground="{DynamicResource Text.Muted}" TextWrapping="NoWrap">
                         <TextBlock.Style>
