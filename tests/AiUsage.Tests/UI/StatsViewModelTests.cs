@@ -2598,4 +2598,81 @@ public class StatsViewModelCaptionTests
             LocalizationService.Instance.SetLanguage("de");
         }
     }
+
+    private static StatsViewModel TwoPcViewModel(string name)
+    {
+        var dataDir = TestPaths.CreateDisposableDirectory(name);
+        var store = new StatsStore(dataDir);
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        store.AddDelta([
+            new StatsRecord("claude", today, "claude-opus-4-5", "C:/Projects/One", 1000, 0, 0, 0),
+            new StatsRecord("codex", today, "gpt-5", "C:/Projects/One", 300, 0, 0, 0),
+            new StatsRecord("claude", today, "claude-opus-4-5", "C:/Projects/One", 500, 0, 0, 0, Machine: "office"),
+        ]);
+        return StatsVm.Create(store, vm => vm.MachineName = machine => machine.Length == 0 ? "Home" : "Office");
+    }
+
+    [Fact]
+    public async Task Pc_grouping_shows_only_with_two_pcs()
+    {
+        var one = StatsVm.Create(new StatsStore(TestPaths.CreateDisposableDirectory("stats-viewmodel-one-pc")));
+        Assert.DoesNotContain(one.GroupingChoices, choice => choice.Value == StatsGrouping.Machine);
+
+        var two = TwoPcViewModel("stats-viewmodel-two-pcs");
+        Assert.Contains(two.GroupingChoices, choice => choice.Value == StatsGrouping.Machine);
+
+        await two.SetGroupingCommand.ExecuteAsync(StatsGrouping.Machine);
+        Assert.True(two.BarsFilterable);
+        Assert.Equal(["Home", "Office"], two.Rows.Select(row => row.Label));
+        Assert.Equal([1300L, 500L], two.Rows.Select(row => row.TotalTokens));
+        Assert.All(two.Rows, row => Assert.Equal(StatsFilterKind.Machine, row.FilterKind));
+    }
+
+    [Fact]
+    public async Task Pc_filter_narrows_every_figure_and_the_export()
+    {
+        var viewModel = TwoPcViewModel("stats-viewmodel-pc-filter");
+        await viewModel.SetGroupingCommand.ExecuteAsync(StatsGrouping.Machine);
+        await viewModel.LastProjectColorRefresh;
+        Assert.Equal(1800, viewModel.PeriodTotalRaw);
+
+        viewModel.ActivateBar(0);
+        await viewModel.LastRebuild;
+        await viewModel.LastProjectColorRefresh;
+
+        Assert.True(viewModel.HasMachineFilter);
+        Assert.True(viewModel.HasAnyFilter);
+        Assert.Equal(1300, viewModel.PeriodTotalRaw);
+        Assert.Equal(1300, viewModel.MonthGridDays.Sum(day => day.Total));
+        Assert.Equal(1300, viewModel.TopProjectRows.Sum(row => row.Total));
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, LocalizationService.Instance["Stats.Filter.Pc"], "Home"), viewModel.MachineFilterText);
+        Assert.Equal((long?)1300, viewModel.BuildExportRows(StatsExportParts.Totals).Single(row => row.Section == "total").TotalTokens);
+
+        viewModel.ToggleFilter(StatsFilterKind.Machine, "office");
+        await viewModel.LastRebuild;
+        Assert.Equal(500, viewModel.PeriodTotalRaw);
+        Assert.Equal((long?)500, viewModel.BuildExportRows(StatsExportParts.Totals).Single(row => row.Section == "total").TotalTokens);
+
+        viewModel.ClearMachineFilterCommand.Execute(null);
+        await viewModel.LastRebuild;
+        Assert.False(viewModel.HasMachineFilter);
+        Assert.Equal(1800, viewModel.PeriodTotalRaw);
+    }
+
+    [Fact]
+    public async Task Stored_pc_grouping_falls_back_to_day_with_one_pc()
+    {
+        var viewModel = StatsVm.Create(new StatsStore(TestPaths.CreateDisposableDirectory("stats-viewmodel-stored-pc")));
+        viewModel.RestoreSelection(null, "Machine", null, null, null);
+        await viewModel.LastRebuild;
+
+        Assert.Equal(StatsGrouping.Day, viewModel.SelectedGrouping);
+        Assert.Equal(StatsGrouping.Day, viewModel.SelectedGroupingChoice?.Value);
+
+        var two = TwoPcViewModel("stats-viewmodel-stored-pc-two");
+        two.RestoreSelection(null, "Machine", null, null, null);
+        await two.LastRebuild;
+        Assert.Equal(StatsGrouping.Machine, two.SelectedGrouping);
+        Assert.Equal(StatsGrouping.Machine, two.SelectedGroupingChoice?.Value);
+    }
 }

@@ -16,6 +16,7 @@ public enum StatsGrouping
     Project,
     Effort,
     Session,
+    Machine,
 }
 
 /// <summary>One row of a grouped result: a label (a day, an ISO week, a model or a project name)
@@ -169,7 +170,7 @@ public static class StatsAggregator
     /// cref="TopProjectsDetailed"/> does.</summary>
     public static IReadOnlyList<StatsGroupedRow> Group(
         IReadOnlyList<StatsRecord> records, StatsGrouping grouping, DateOnly? rangeStart = null, DateOnly? rangeEnd = null,
-        string noProjectLabel = "") => grouping switch
+        string noProjectLabel = "", Func<string, string>? machineName = null) => grouping switch
     {
         StatsGrouping.Day => GroupByDay(records, rangeStart, rangeEnd),
         StatsGrouping.Week => GroupByWeek(records, rangeStart, rangeEnd),
@@ -181,8 +182,29 @@ public static class StatsAggregator
             .Select(row => row.Label == NoProjectKey ? row with { Label = noProjectLabel, Key = NoProjectKey } : row)
             .ToList(),
         StatsGrouping.Effort => GroupBySingleValueKey(records, record => record.Effort),
+        StatsGrouping.Machine => GroupByMachine(records, machineName),
         _ => [],
     };
+
+    /// <summary>What a row of this PC's own records is grouped and filtered under: a value no machine label
+    /// can have, so it keeps matching after the display language (and with it the "This PC" wording) changes.</summary>
+    public const string ThisPcKey = "\u0001this-pc";
+
+    /// <summary>The key the records of <paramref name="machine"/> (empty: this PC) are grouped and filtered under.</summary>
+    public static string MachineKey(string machine) => machine.Length == 0 ? ThisPcKey : machine;
+
+    /// <summary>One row per PC: its label is <paramref name="machineName"/> of the stored machine label,
+    /// <see cref="StatsGroupedRow.Key"/> the key <see cref="MachineKey"/> gives.</summary>
+    private static List<StatsGroupedRow> GroupByMachine(IReadOnlyList<StatsRecord> records, Func<string, string>? machineName) =>
+        records
+            .GroupBy(record => record.Machine)
+            .Select(group =>
+            {
+                var total = group.Sum(record => record.TotalTokens);
+                return new StatsGroupedRow(machineName is null ? group.Key : machineName(group.Key), [total], total, Key: MachineKey(group.Key));
+            })
+            .OrderByDescending(row => row.Total)
+            .ToList();
 
     /// <summary>The day or week rows of <see cref="Group"/>, each stacked by model instead of by
     /// provider: the <paramref name="topCount"/> models with the most tokens in <paramref

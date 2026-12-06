@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The welcome window offers to start AI-Usage with Windows (ticked by default, applied with Done)
 - The plan forecast says whether a smaller or larger plan would fit: only with at least four weeks of history and a clear result, never a guess.
 - Right-clicking a heading in the statistics window offers "Hide section", and "Hidden sections" brings a hidden one back (the Settings switches follow).
+- The statistics can be grouped and filtered by PC (shown once more than one PC's history is imported).
 
 ### Changed
 - With no internet connection the window shows one line at the top ("No internet connection. Showing the last known values.") and the tiles keep their last values, instead of each tile showing its own network error.

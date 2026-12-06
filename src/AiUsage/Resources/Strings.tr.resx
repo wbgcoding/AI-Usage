@@ -174,8 +174,8 @@
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Oturumlar</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Tek tek kayıtlar</value></data>
   <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>Kota geçmişi</value></data>
-  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>Model ve proje filtreleri kota geçmişine uygulanmaz. Token rakamı olmayan sağlayıcılar yalnızca tüm sağlayıcılar seçiliyken dahil edilir.</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Aralık ve sağlayıcılar bu pencerede ayarlandığı gibi başlar. Penceredeki model ve proje filtreleri de uygulanır.</value></data>
+  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>Model, proje ve PC filtreleri kota geçmişine uygulanmaz. Token rakamı olmayan sağlayıcılar yalnızca tüm sağlayıcılar seçiliyken dahil edilir.</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Aralık ve sağlayıcılar bu pencerede ayarlandığı gibi başlar. Penceredeki model, proje ve PC filtreleri de uygulanır.</value></data>
   <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Aralık</value></data>
   <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>Sağlayıcılar</value></data>
   <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>Tümü</value></data>
@@ -189,6 +189,7 @@
   <data name="Stats.ByModel" xml:space="preserve"><value>Model</value></data>
   <data name="Stats.ByProject" xml:space="preserve"><value>Proje</value></data>
   <data name="Stats.ByEffort" xml:space="preserve"><value>Çaba</value></data>
+  <data name="Stats.ByPc" xml:space="preserve"><value>Bilgisayar</value></data>
   <data name="Stats.BySession" xml:space="preserve"><value>Oturum</value></data>
   <data name="Stats.Effort.Unknown" xml:space="preserve"><value>Bilinmiyor</value></data>
   <data name="Stats.Effort.Low" xml:space="preserve"><value>Düşük</value></data>
@@ -662,6 +663,7 @@
   <data name="Stats.ByWeekdayHour" xml:space="preserve"><value>Hafta günü × saat</value></data>
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}, {1}-{2}: {3} token</value></data>
   <data name="Tip.Stats.Chart.ByWeekdayHour" xml:space="preserve"><value>Tokenların hangi hafta günlerine ve günün hangi saatlerine düştüğü.</value></data>
+  <data name="Tip.Stats.Chart.ByPc" xml:space="preserve"><value>Tokenların bilgisayarlarına nasıl dağıldığı.</value></data>
   <data name="Stats.Heatmap.Leader" xml:space="preserve"><value>Çoğunlukla {0} ({1})</value></data>
   <data name="Stats.ColorBy" xml:space="preserve"><value>Renklendirme</value></data>
   <data name="Stats.ColorBy.Provider" xml:space="preserve"><value>Sağlayıcı</value></data>
@@ -685,6 +687,7 @@
   <data name="Stats.Filter.ProviderLabel" xml:space="preserve"><value>Sağlayıcı</value></data>
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Model: {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>Proje: {0}</value></data>
+  <data name="Stats.Filter.Pc" xml:space="preserve"><value>Bilgisayar: {0}</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>Filtreyi kaldır</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>Her rakamı ve grafiği seçilen sağlayıcılarla sınırlar.</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>Başlangıç</value></data>

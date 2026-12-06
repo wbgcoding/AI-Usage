@@ -268,9 +268,17 @@ public sealed partial class StatsViewModel : ObservableObject
 
     public bool HasModelFilter => SelectedModelFilter.Length > 0;
 
+    /// <summary>The PC (its grouping key: <see cref="ThisPcFilterKey"/> for this PC, else the stored label) a click
+    /// narrowed every figure to; empty for none. Not remembered between sessions.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMachineFilter), nameof(MachineFilterText), nameof(HasAnyFilter))]
+    private string selectedMachineFilter = "";
+
     public bool HasProjectFilter => SelectedProjectFilter.Length > 0;
 
-    public bool HasAnyFilter => HasModelFilter || HasProjectFilter;
+    public bool HasMachineFilter => SelectedMachineFilter.Length > 0;
+
+    public bool HasAnyFilter => HasModelFilter || HasProjectFilter || HasMachineFilter;
 
     /// <summary>The session table's combined "Project / Model" column header.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Bound from XAML, which needs an instance property.")]
@@ -285,6 +293,14 @@ public sealed partial class StatsViewModel : ObservableObject
         SelectedProjectFilter == NoProjectFilterKey
             ? LocalizationService.Instance["Stats.NoProject"]
             : StatsAggregator.MiddleEllipsis(StatsAggregator.ShortenProjectLabel(SelectedProjectFilter), StatsAggregator.ProjectLabelMaxChars));
+
+    /// <summary>The PC filter chip's text, for example "PC: Office".</summary>
+    public string MachineFilterText => LocalizationService.Instance.Format(
+        "Stats.Filter.Pc", MachineName(SelectedMachineFilter == ThisPcFilterKey ? "" : SelectedMachineFilter));
+
+    /// <summary>What <see cref="SelectedMachineFilter"/> holds for this PC's own records (they carry an empty label): a
+    /// value no PC label can have, so the filter keeps matching after the display language changes.</summary>
+    internal const string ThisPcFilterKey = StatsAggregator.ThisPcKey;
 
     /// <summary>What <see cref="SelectedProjectFilter"/> holds for the records that carry no project: a
     /// value no folder can have, so the filter keeps matching after the display language (and with it
@@ -363,6 +379,7 @@ public sealed partial class StatsViewModel : ObservableObject
         StatsGrouping.Weekday => LocalizationService.Instance["Tip.Stats.Chart.ByWeekday"],
         StatsGrouping.Hour => LocalizationService.Instance["Tip.Stats.Chart.ByHour"],
         StatsGrouping.WeekdayHour => LocalizationService.Instance["Tip.Stats.Chart.ByWeekdayHour"],
+        StatsGrouping.Machine => LocalizationService.Instance["Tip.Stats.Chart.ByPc"],
         _ => "",
     };
 
@@ -658,6 +675,10 @@ public sealed partial class StatsViewModel : ObservableObject
         : "";
 
     public bool HasImportedFrom => ImportedFromText.Length > 0;
+
+    /// <summary>The name a PC is shown under, from its stored label (empty: this PC); set by the window that
+    /// owns the settings, which knows the imported PCs' names.</summary>
+    internal Func<string, string> MachineName { get; set; } = TrimRuleText.MachineLabel;
 
     /// <summary>The display name of every known provider, from the same list the About page uses
     /// (<see cref="ProviderRegistry.Kinds"/>), never a second, hand-typed copy of the names.
@@ -1154,7 +1175,7 @@ public sealed partial class StatsViewModel : ObservableObject
     /// <summary>Keeps the sessions the active filters let through.</summary>
     private IReadOnlyList<StatsSessionRecord> ApplyFilters(IReadOnlyList<StatsSessionRecord> all) => CurrentFilter().Apply(Merged(all));
 
-    private RowFilter CurrentFilter() => new([.. _selectedProviders], SelectedModelFilter, SelectedProjectFilter);
+    private RowFilter CurrentFilter() => new([.. _selectedProviders], SelectedModelFilter, SelectedProjectFilter, SelectedMachineFilter);
 
     private bool MatchesProject(string project) => RowFilter.MatchesProject(project, SelectedProjectFilter);
 
@@ -1172,6 +1193,9 @@ public sealed partial class StatsViewModel : ObservableObject
                 break;
             case StatsFilterKind.Project:
                 SelectedProjectFilter = string.Equals(SelectedProjectFilter, key, StringComparison.OrdinalIgnoreCase) ? "" : key;
+                break;
+            case StatsFilterKind.Machine:
+                SelectedMachineFilter = SelectedMachineFilter == key ? "" : key;
                 break;
             default:
                 return;
@@ -1213,6 +1237,9 @@ public sealed partial class StatsViewModel : ObservableObject
 
     [RelayCommand]
     private void ClearProjectFilter() => ToggleFilter(StatsFilterKind.Project, SelectedProjectFilter);
+
+    [RelayCommand]
+    private void ClearMachineFilter() => ToggleFilter(StatsFilterKind.Machine, SelectedMachineFilter);
 
     // Every run takes the next number; only the newest run may publish its result or clear
     // IsLoading, so two overlapping runs can never leave the older one's data on screen.
@@ -1623,23 +1650,25 @@ public sealed partial class StatsViewModel : ObservableObject
         LocalizationService.Captured Text,
         DateOnly MonthGridFrom,
         DayOfWeek FirstDay,
-        int Generation);
+        int Generation,
+        IReadOnlyDictionary<string, string> MachineNames);
 
     /// <summary>The filters as they stood when a rebuild started.</summary>
-    private sealed record RowFilter(string[] Providers, string Model, string Project)
+    private sealed record RowFilter(string[] Providers, string Model, string Project, string Machine = "")
     {
-        private bool Open => Providers.Length == 0 && Model.Length == 0 && Project.Length == 0;
+        private bool Open => Providers.Length == 0 && Model.Length == 0 && Project.Length == 0 && Machine.Length == 0;
 
         public IReadOnlyList<StatsRecord> Apply(IReadOnlyList<StatsRecord> all) =>
-            Open ? all : all.Where(record => Keeps(record.Provider, record.Model, record.Project)).ToList();
+            Open ? all : all.Where(record => Keeps(record.Provider, record.Model, record.Project, record.Machine)).ToList();
 
         public IReadOnlyList<StatsSessionRecord> Apply(IReadOnlyList<StatsSessionRecord> all) =>
-            Open ? all : all.Where(session => Keeps(session.Provider, session.MainModel, session.Project)).ToList();
+            Open ? all : all.Where(session => Keeps(session.Provider, session.MainModel, session.Project, session.Machine)).ToList();
 
-        private bool Keeps(string provider, string model, string project) =>
+        private bool Keeps(string provider, string model, string project, string machine) =>
             (Providers.Length == 0 || Providers.Contains(provider))
             && (Model.Length == 0 || ModelDisplayNames.Resolve(model) == Model)
-            && (Project.Length == 0 || MatchesProject(project, Project));
+            && (Project.Length == 0 || MatchesProject(project, Project))
+            && (Machine.Length == 0 || StatsAggregator.MachineKey(machine) == Machine);
 
         public static bool MatchesProject(string project, string selectedKey) => string.Equals(
             string.IsNullOrEmpty(project) ? NoProjectFilterKey : StatsAggregator.ProjectKey(project),
@@ -1724,6 +1753,7 @@ public sealed partial class StatsViewModel : ObservableObject
         _sourceRecords = source;
         _hasRebuildSource = true;
         ++_selectionGeneration;
+        SyncMachines(source);
         if (inputs is not null)
             AdoptLimitInputs(inputs);
         OnPropertyChanged(nameof(ImportedFromText));
@@ -1739,7 +1769,44 @@ public sealed partial class StatsViewModel : ObservableObject
             IsStackedByProvider, IsHeatmap, CanChooseColor, IsModelStack, IsAgentStack,
             new StatsCostView(_cost), Aliases, today, text,
             MonthGridStart(Views.Controls.StatsMonthGrid.ColumnsFitting(_monthGridAvailableWidth), today, firstDay),
-            firstDay, generation);
+            firstDay, generation, _machines.ToDictionary(machine => machine, machine => MachineName(machine)));
+    }
+
+    private IReadOnlyList<StatsRecord>? _machinesFrom;
+    private List<string> _machines = [];
+
+    /// <summary>Offers the "by PC" grouping only while the records come from more than one PC, and drops what
+    /// depends on it (the grouping itself, a PC filter) when they no longer do.</summary>
+    private void SyncMachines(IReadOnlyList<StatsRecord> source)
+    {
+        if (!ReferenceEquals(_machinesFrom, source))
+        {
+            _machines = source.Select(record => record.Machine).Distinct().ToList();
+            _machinesFrom = source;
+        }
+
+        var several = _machines.Count > 1;
+        var choice = GroupingChoices.FirstOrDefault(entry => entry.Value == StatsGrouping.Machine);
+        if (several && choice is null)
+            GroupingChoices.Add(new Choice<StatsGrouping>("Stats.ByPc", StatsGrouping.Machine));
+        else if (!several && choice is not null)
+            GroupingChoices.Remove(choice);
+
+        if (!several)
+        {
+            if (SelectedGrouping == StatsGrouping.Machine)
+            {
+                SelectedDay = null;
+                SelectedGrouping = StatsGrouping.Day;
+                OnPropertyChanged(nameof(IsStackedByProvider));
+            }
+
+            if (HasMachineFilter)
+                SelectedMachineFilter = "";
+        }
+
+        Choice.Select(GroupingChoices, SelectedGrouping);
+        OnPropertyChanged(nameof(SelectedGroupingChoice));
     }
 
     /// <summary>The aggregation of a rebuild: pure over <paramref name="input"/>, so it can run off the
@@ -1781,7 +1848,9 @@ public sealed partial class StatsViewModel : ObservableObject
         {
             StatsGrouping.Day => weekRows ?? dayRows!,
             StatsGrouping.Week => weekRows ?? StatsAggregator.Group(inRange, StatsGrouping.Week, gapFillFrom, to),
-            _ => StatsAggregator.Group(inRange, grouping, noProjectLabel: LocalizationService.Instance["Stats.NoProject"]),
+            _ => StatsAggregator.Group(
+                inRange, grouping, noProjectLabel: LocalizationService.Instance["Stats.NoProject"],
+                machineName: machine => input.MachineNames.GetValueOrDefault(machine, machine)),
         };
 
         // A model/effort/project bar gets its own color - the same one its ring slice (or, once
@@ -1865,6 +1934,7 @@ public sealed partial class StatsViewModel : ObservableObject
         {
             StatsGrouping.Model => StatsFilterKind.Model,
             StatsGrouping.Project => StatsFilterKind.Project,
+            StatsGrouping.Machine => StatsFilterKind.Machine,
             _ => StatsFilterKind.None,
         };
         o.BarsFilterable = filterKind != StatsFilterKind.None && !input.IsModelStack && !input.IsAgentStack;
@@ -1915,6 +1985,8 @@ public sealed partial class StatsViewModel : ObservableObject
                 var totalText = row.Total.ToString("N0", CultureInfo.CurrentCulture);
                 if (grouping == StatsGrouping.Model)
                     return new StatsRowViewModel(row.Label, row.Total, totalText, FilterKind: StatsFilterKind.Model, FilterKey: row.Label, CostUsd: usd);
+                if (grouping == StatsGrouping.Machine)
+                    return new StatsRowViewModel(row.Label, row.Total, totalText, FilterKind: StatsFilterKind.Machine, FilterKey: row.Key ?? "", CostUsd: usd);
                 if (grouping != StatsGrouping.Project)
                     return new StatsRowViewModel(row.Label, row.Total, totalText, CostUsd: usd);
 
@@ -2445,6 +2517,7 @@ public sealed partial class StatsViewModel : ObservableObject
         StatsGrouping.Model => ModelDisplayNames.Resolve(record.Model),
         StatsGrouping.Project => StatsAggregator.ProjectGroupKey(record.Project),
         StatsGrouping.Effort => record.Effort,
+        StatsGrouping.Machine => StatsAggregator.MachineKey(record.Machine),
         _ => "",
     };
 
@@ -2531,6 +2604,7 @@ public sealed partial class StatsViewModel : ObservableObject
             choice.RefreshLabel();
         OnPropertyChanged(nameof(ModelFilterText));
         OnPropertyChanged(nameof(ProjectFilterText));
+        OnPropertyChanged(nameof(MachineFilterText));
         OnPropertyChanged(nameof(SessionProjectModelHeader));
         UpdateCustomChoiceLabel();
         OnPropertyChanged(nameof(ChartTooltip));

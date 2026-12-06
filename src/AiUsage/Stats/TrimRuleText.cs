@@ -1,4 +1,5 @@
 using System.Globalization;
+using AiUsage.Models;
 using AiUsage.Services;
 
 namespace AiUsage.Stats;
@@ -9,6 +10,17 @@ internal static class TrimRuleText
     /// <summary>The text a PC is shown under: "This PC" for this PC's own rows (the empty label), else the label itself.</summary>
     internal static string MachineLabel(string machine) =>
         machine.Length == 0 ? LocalizationService.Instance["Trim.Dialog.ThisPc"] : machine;
+
+    /// <summary>The name of the PC the rows are filed under <paramref name="machine"/>: "This PC" for the own rows
+    /// (the empty label), the name of the imported PC with that id, else "Unknown PC".</summary>
+    internal static string MachineName(string machine, IEnumerable<ImportedMachine> known)
+    {
+        if (machine.Length == 0)
+            return MachineLabel(machine);
+
+        var match = known.FirstOrDefault(entry => entry.Id == machine);
+        return match is not null ? match.Name : LocalizationService.Instance["Settings.Machine.Unknown"];
+    }
 
     /// <summary>"Codex · 3/1/2026 to 3/31/2026 · Project X": only the fields the rule names, in the same
     /// order as the dialog; a rule that names none reads "All data".</summary>

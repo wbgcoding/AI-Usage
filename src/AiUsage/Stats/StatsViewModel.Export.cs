@@ -15,8 +15,8 @@ public sealed partial class StatsViewModel
     /// the user cancels. The window sets it to its own dialog owned by itself, tests to a fixed answer.</summary>
     internal Func<StatsExportScope, StatsExportChoice?> AskForExportChoice { get; set; } = scope => Views.ExportDialog.Ask(null, scope);
 
-    /// <summary>Writes the figures of the range and providers the export dialog returned (the window's model and
-    /// project filters still apply) to one file the user picks (see <see cref="StatsExport"/>), in the format and with the
+    /// <summary>Writes the figures of the range and providers the export dialog returned (the window's model,
+    /// project and PC filters still apply) to one file the user picks (see <see cref="StatsExport"/>), in the format and with the
     /// parts the export dialog returned. Cancelling either dialog does nothing; a write failure shows
     /// the app's own error text, never a raw exception message.</summary>
     [RelayCommand]
@@ -70,13 +70,13 @@ public sealed partial class StatsViewModel
     }
 
     /// <summary>The export lines for <paramref name="scope"/> (null: the window's own range and providers),
-    /// computed from the records in memory the way a rebuild computes the window: the window's model and
-    /// project filters still apply, the window itself is left as it is.</summary>
+    /// computed from the records in memory the way a rebuild computes the window: the window's model,
+    /// project and PC filters still apply, the window itself is left as it is.</summary>
     internal IReadOnlyList<StatsExportRow> BuildExportRows(StatsExportParts parts = StatsExportParts.All, StatsExportScope? scope = null)
     {
         scope ??= WindowExportScope;
         var providers = scope.Providers;
-        var filter = new RowFilter([.. providers], SelectedModelFilter, SelectedProjectFilter);
+        var filter = new RowFilter([.. providers], SelectedModelFilter, SelectedProjectFilter, SelectedMachineFilter);
         var all = filter.Apply(Merged(_sourceRecords));
         var period = ResolvePeriod(
             scope.Range, DateOnly.FromDateTime(DateTime.Now), scope.CustomFrom, scope.CustomTo, EarliestRecordDay(_sourceRecords));
@@ -90,7 +90,8 @@ public sealed partial class StatsViewModel
             .Where(record => record.Day >= from && record.Day <= to
                 && (providers.Count == 0 || providers.Contains(record.Provider))
                 && (!HasModelFilter || ModelDisplayNames.Resolve(record.Model) == SelectedModelFilter)
-                && (!HasProjectFilter || MatchesProject(Aliases.Resolve(record.Project))))
+                && (!HasProjectFilter || MatchesProject(Aliases.Resolve(record.Project)))
+                && (!HasMachineFilter || StatsAggregator.MachineKey(record.Machine) == SelectedMachineFilter))
             .ToList();
         List<StatsLimitGroupViewModel> limits = parts.HasFlag(StatsExportParts.Totals) ? ExportLimitGroups(from, to, providers) : [];
         var quota = parts.HasFlag(StatsExportParts.QuotaHistory) ? QuotaHistoryRows(from, to, providers) : null;
@@ -110,7 +111,7 @@ public sealed partial class StatsViewModel
     /// <summary>The quota_history lines: every reading of the days from <paramref name="from"/> to
     /// <paramref name="to"/> for the accounts of the chosen providers (all accounts when no provider is
     /// narrowed down, which is also the only way to reach a provider the token index does not cover). The
-    /// model and project filters do not apply: a quota reading has neither. Oldest first per history file.</summary>
+    /// model, project and PC filters do not apply: a quota reading has neither. Oldest first per history file.</summary>
     private List<StatsExportRow> QuotaHistoryRows(DateOnly from, DateOnly to, IReadOnlyList<string> providers)
     {
         var (start, end) = LimitWindow(from, to);

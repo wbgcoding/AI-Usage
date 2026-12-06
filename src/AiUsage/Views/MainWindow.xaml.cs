@@ -2029,6 +2029,7 @@ public partial class MainWindow : Window, IDisposable
         var window = new StatsWindow(new StatsViewModel(new StatsStore(), history: ViewModel.HistoryStore, cost: ViewModel.Cost)
         {
             ImportedMachineNames = () => _settings.ImportedMachines.Select(machine => machine.Name).ToList(),
+            MachineName = machine => TrimRuleText.MachineName(machine, _settings.ImportedMachines),
             QuotaHistoryAccounts = () => ViewModel.Tiles.Select(tile => tile.ProviderId).ToList(),
             PlanOf = key => ViewModel.Tiles.FirstOrDefault(tile => tile.ProviderId == key)?.PlanText,
         }, _settings, _settingsStore);

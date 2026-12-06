@@ -179,8 +179,8 @@
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sessies</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Afzonderlijke records</value></data>
   <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>Quotageschiedenis</value></data>
-  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>Model- en projectfilters gelden niet voor de quotageschiedenis. Providers zonder tokencijfers worden alleen meegenomen als alle providers zijn geselecteerd.</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Bereik en aanbieders beginnen zoals in dit venster ingesteld. Ook de model- en projectfilters van dit venster gelden.</value></data>
+  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>Model-, project- en pc-filters gelden niet voor de quotageschiedenis. Providers zonder tokencijfers worden alleen meegenomen als alle providers zijn geselecteerd.</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Bereik en aanbieders beginnen zoals in dit venster ingesteld. Ook de model-, project- en pc-filters van dit venster gelden.</value></data>
   <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Bereik</value></data>
   <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>Aanbieders</value></data>
   <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>Alle</value></data>
@@ -194,6 +194,7 @@
   <data name="Stats.ByModel" xml:space="preserve"><value>Model</value></data>
   <data name="Stats.ByProject" xml:space="preserve"><value>Project</value></data>
   <data name="Stats.ByEffort" xml:space="preserve"><value>Inspanning</value></data>
+  <data name="Stats.ByPc" xml:space="preserve"><value>Pc</value></data>
   <data name="Stats.BySession" xml:space="preserve"><value>Sessie</value></data>
   <data name="Stats.Effort.Unknown" xml:space="preserve"><value>Onbekend</value></data>
   <data name="Stats.Effort.Low" xml:space="preserve"><value>Laag</value></data>
@@ -680,6 +681,7 @@
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}, {1}-{2}: {3} tokens</value></data>
   <data name="Stats.Heatmap.Tooltip.One" xml:space="preserve"><value>{0}, {1}-{2}: {3} token</value></data>
   <data name="Tip.Stats.Chart.ByWeekdayHour" xml:space="preserve"><value>Op welke weekdagen en uren van de dag de tokens vallen.</value></data>
+  <data name="Tip.Stats.Chart.ByPc" xml:space="preserve"><value>Hoe de tokens over je pc's verdeeld zijn.</value></data>
   <data name="Stats.Heatmap.Leader" xml:space="preserve"><value>Vooral {0} ({1})</value></data>
   <data name="Stats.ColorBy" xml:space="preserve"><value>Kleur op</value></data>
   <data name="Stats.ColorBy.Provider" xml:space="preserve"><value>Aanbieder</value></data>
@@ -704,6 +706,7 @@
   <data name="Stats.Filter.ProviderLabel" xml:space="preserve"><value>Aanbieder</value></data>
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Model: {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>Project: {0}</value></data>
+  <data name="Stats.Filter.Pc" xml:space="preserve"><value>Pc: {0}</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>Filter verwijderen</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>Beperkt elk cijfer en elke grafiek tot de gekozen aanbieders.</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>Van</value></data>

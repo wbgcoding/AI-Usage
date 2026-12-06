@@ -184,8 +184,8 @@
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sesiuni</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Înregistrări individuale</value></data>
   <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>Istoric de cotă</value></data>
-  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>Filtrele de model și de proiect nu se aplică istoricului cotelor. Furnizorii fără cifre de tokeni sunt incluși doar când sunt selectați toți furnizorii.</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Intervalul și furnizorii pornesc de la setările acestei ferestre. Se aplică și filtrele ei de model și proiect.</value></data>
+  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>Filtrele de model, de proiect și de PC nu se aplică istoricului cotelor. Furnizorii fără cifre de tokeni sunt incluși doar când sunt selectați toți furnizorii.</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Intervalul și furnizorii pornesc de la setările acestei ferestre. Se aplică și filtrele ei de model, proiect și PC.</value></data>
   <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Interval</value></data>
   <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>Furnizori</value></data>
   <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>Toate</value></data>
@@ -199,6 +199,7 @@
   <data name="Stats.ByModel" xml:space="preserve"><value>Model</value></data>
   <data name="Stats.ByProject" xml:space="preserve"><value>Proiect</value></data>
   <data name="Stats.ByEffort" xml:space="preserve"><value>Efort</value></data>
+  <data name="Stats.ByPc" xml:space="preserve"><value>PC</value></data>
   <data name="Stats.BySession" xml:space="preserve"><value>Sesiune</value></data>
   <data name="Stats.Effort.Unknown" xml:space="preserve"><value>Necunoscut</value></data>
   <data name="Stats.Effort.Low" xml:space="preserve"><value>Scăzut</value></data>
@@ -698,6 +699,7 @@
   <data name="Stats.Heatmap.Tooltip.One" xml:space="preserve"><value>{0}, {1}-{2}: {3} token</value></data>
   <data name="Stats.Heatmap.Tooltip.Few" xml:space="preserve"><value>{0}, {1}-{2}: {3} tokeni</value></data>
   <data name="Tip.Stats.Chart.ByWeekdayHour" xml:space="preserve"><value>În ce zile ale săptămânii și ore ale zilei cad tokenii.</value></data>
+  <data name="Tip.Stats.Chart.ByPc" xml:space="preserve"><value>Cum se împart tokenii între PC-urile tale.</value></data>
   <data name="Stats.Heatmap.Leader" xml:space="preserve"><value>Mai ales {0} ({1})</value></data>
   <data name="Stats.ColorBy" xml:space="preserve"><value>Colorează după</value></data>
   <data name="Stats.ColorBy.Provider" xml:space="preserve"><value>Furnizor</value></data>
@@ -723,6 +725,7 @@
   <data name="Stats.Filter.ProviderLabel" xml:space="preserve"><value>Furnizor</value></data>
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Model: {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>Proiect: {0}</value></data>
+  <data name="Stats.Filter.Pc" xml:space="preserve"><value>PC: {0}</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>Elimină filtrul</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>Limitează fiecare cifră și fiecare grafic la furnizorii aleși.</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>De la</value></data>

@@ -250,6 +250,15 @@
                                         </Button>
                                     </StackPanel>
                                 </Border>
+                                <Border Style="{StaticResource FilterChip}" Visibility="{Binding HasMachineFilter, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding MachineFilterText}" Style="{StaticResource FilterChipText}"/>
+                                        <Button Command="{Binding ClearMachineFilterCommand}" Style="{StaticResource FilterChipRemove}">
+                                            <Path Width="10" Height="10" Stretch="Uniform" Data="{StaticResource Icon.Close}"
+                                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
                         </WrapPanel>
 
                         <StackPanel x:Name="SectionHost">

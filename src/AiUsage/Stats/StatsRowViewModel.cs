@@ -11,10 +11,11 @@ public sealed record StatsRowViewModel(
     StatsFilterKind FilterKind = StatsFilterKind.None, string FilterKey = "",
     string CostUsd = "");
 
-/// <summary>What a click on a model or a project narrows every figure to.</summary>
+/// <summary>What a click on a model, a project or a PC narrows every figure to.</summary>
 public enum StatsFilterKind
 {
     None,
     Model,
     Project,
+    Machine,
 }

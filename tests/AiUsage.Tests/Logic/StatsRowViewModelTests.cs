@@ -50,7 +50,7 @@ public class StatsRowViewModelTests
     {
         Assert.Equal(0, (int)StatsFilterKind.None);
         Assert.Equal(default, StatsFilterKind.None);
-        Assert.Equal(3, Enum.GetValues<StatsFilterKind>().Length);
+        Assert.Equal(4, Enum.GetValues<StatsFilterKind>().Length);
     }
 
     [Fact]

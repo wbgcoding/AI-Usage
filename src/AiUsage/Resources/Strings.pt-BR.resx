@@ -179,8 +179,8 @@
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sessões</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Registros individuais</value></data>
   <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>Histórico de cota</value></data>
-  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>Os filtros de modelo e projeto não se aplicam ao histórico de cotas. Provedores sem números de tokens só entram quando todos os provedores estão selecionados.</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>O período e os provedores começam como definidos nesta janela. Os filtros de modelo e projeto dela também valem.</value></data>
+  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>Os filtros de modelo, projeto e PC não se aplicam ao histórico de cotas. Provedores sem números de tokens só entram quando todos os provedores estão selecionados.</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>O período e os provedores começam como definidos nesta janela. Os filtros de modelo, projeto e PC dela também valem.</value></data>
   <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Período</value></data>
   <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>Provedores</value></data>
   <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>Todos</value></data>
@@ -194,6 +194,7 @@
   <data name="Stats.ByModel" xml:space="preserve"><value>Modelo</value></data>
   <data name="Stats.ByProject" xml:space="preserve"><value>Projeto</value></data>
   <data name="Stats.ByEffort" xml:space="preserve"><value>Esforço</value></data>
+  <data name="Stats.ByPc" xml:space="preserve"><value>PC</value></data>
   <data name="Stats.BySession" xml:space="preserve"><value>Sessão</value></data>
   <data name="Stats.Effort.Unknown" xml:space="preserve"><value>Desconhecido</value></data>
   <data name="Stats.Effort.Low" xml:space="preserve"><value>Baixo</value></data>
@@ -680,6 +681,7 @@
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}, {1}-{2}: {3} tokens</value></data>
   <data name="Stats.Heatmap.Tooltip.One" xml:space="preserve"><value>{0}, {1}-{2}: {3} token</value></data>
   <data name="Tip.Stats.Chart.ByWeekdayHour" xml:space="preserve"><value>Em quais dias da semana e horas do dia os tokens caem.</value></data>
+  <data name="Tip.Stats.Chart.ByPc" xml:space="preserve"><value>Como os tokens se dividem entre os seus PCs.</value></data>
   <data name="Stats.Heatmap.Leader" xml:space="preserve"><value>Principalmente {0} ({1})</value></data>
   <data name="Stats.ColorBy" xml:space="preserve"><value>Colorir por</value></data>
   <data name="Stats.ColorBy.Provider" xml:space="preserve"><value>Provedor</value></data>
@@ -704,6 +706,7 @@
   <data name="Stats.Filter.ProviderLabel" xml:space="preserve"><value>Provedor</value></data>
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Modelo: {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>Projeto: {0}</value></data>
+  <data name="Stats.Filter.Pc" xml:space="preserve"><value>PC: {0}</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>Remover filtro</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>Limita todos os números e gráficos aos provedores escolhidos.</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>De</value></data>

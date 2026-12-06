@@ -1206,4 +1206,22 @@ public class StatsAggregatorTests
         Assert.Single(StatsAggregator.SessionsInRange([session], startDay, startDay));
         Assert.Empty(StatsAggregator.SessionsInRange([session], startDay.AddDays(1), startDay.AddDays(3)));
     }
+
+    [Fact]
+    public void Group_by_machine_sums_per_pc()
+    {
+        var day = new DateOnly(2026, 1, 1);
+        var records = new[]
+        {
+            Record("claude", day, "modelA", "proj", 70),
+            Record("codex", day, "modelB", "proj", 30),
+            new StatsRecord("claude", day, "modelA", "proj", 50, 0, 0, 0, Machine: "abc"),
+        };
+
+        var rows = StatsAggregator.Group(records, StatsGrouping.Machine, machineName: machine => machine.Length == 0 ? "Home" : "Office");
+
+        Assert.Equal(["Home", "Office"], rows.Select(row => row.Label));
+        Assert.Equal([100L, 50L], rows.Select(row => row.Total));
+        Assert.Equal([StatsAggregator.ThisPcKey, "abc"], rows.Select(row => row.Key));
+    }
 }

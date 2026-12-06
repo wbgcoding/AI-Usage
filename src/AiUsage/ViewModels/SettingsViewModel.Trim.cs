@@ -47,14 +47,7 @@ public sealed partial class SettingsViewModel
 
     /// <summary>The name of an imported PC (the label the rows were filed under) as the list of other PCs
     /// shows it; an unknown label reads "Unknown PC".</summary>
-    private string MachineNameFor(string machine)
-    {
-        if (machine.Length == 0)
-            return TrimRuleText.MachineLabel(machine);
-
-        var known = _settings.ImportedMachines.FirstOrDefault(entry => entry.Id == machine);
-        return known is not null ? known.Name : LocalizationService.Instance["Settings.Machine.Unknown"];
-    }
+    private string MachineNameFor(string machine) => TrimRuleText.MachineName(machine, _settings.ImportedMachines);
 
     private TrimRuleRow ToRow(StoredTrimRule stored)
     {

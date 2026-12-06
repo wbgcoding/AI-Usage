@@ -174,8 +174,8 @@
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>セッション</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>個別の記録</value></data>
   <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>使用枠の履歴</value></data>
-  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>モデルとプロジェクトのフィルターは利用枠の履歴には適用されません。トークン数のないプロバイダーは、すべてのプロバイダーを選んだときだけ含まれます。</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>期間とプロバイダーはこのウィンドウの設定から始まります。モデルとプロジェクトのフィルターも適用されます。</value></data>
+  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>モデル、プロジェクト、PCのフィルターは利用枠の履歴には適用されません。トークン数のないプロバイダーは、すべてのプロバイダーを選んだときだけ含まれます。</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>期間とプロバイダーはこのウィンドウの設定から始まります。モデル、プロジェクト、PCのフィルターも適用されます。</value></data>
   <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>期間</value></data>
   <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>プロバイダー</value></data>
   <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>すべて</value></data>
@@ -189,6 +189,7 @@
   <data name="Stats.ByModel" xml:space="preserve"><value>モデル</value></data>
   <data name="Stats.ByProject" xml:space="preserve"><value>プロジェクト</value></data>
   <data name="Stats.ByEffort" xml:space="preserve"><value>思考の強さ</value></data>
+  <data name="Stats.ByPc" xml:space="preserve"><value>PC</value></data>
   <data name="Stats.BySession" xml:space="preserve"><value>セッション</value></data>
   <data name="Stats.Effort.Unknown" xml:space="preserve"><value>不明</value></data>
   <data name="Stats.Effort.Low" xml:space="preserve"><value>低</value></data>
@@ -662,6 +663,7 @@
   <data name="Stats.ByWeekdayHour" xml:space="preserve"><value>曜日 × 時間帯</value></data>
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}、{1}-{2}: {3} トークン</value></data>
   <data name="Tip.Stats.Chart.ByWeekdayHour" xml:space="preserve"><value>トークンがどの曜日のどの時間帯に集中しているかを示します。</value></data>
+  <data name="Tip.Stats.Chart.ByPc" xml:space="preserve"><value>トークンがPCごとにどう分かれているかを示します。</value></data>
   <data name="Stats.Heatmap.Leader" xml:space="preserve"><value>最も多い: {0}({1})</value></data>
   <data name="Stats.ColorBy" xml:space="preserve"><value>色分け</value></data>
   <data name="Stats.ColorBy.Provider" xml:space="preserve"><value>プロバイダー</value></data>
@@ -685,6 +687,7 @@
   <data name="Stats.Filter.ProviderLabel" xml:space="preserve"><value>プロバイダー</value></data>
   <data name="Stats.Filter.Model" xml:space="preserve"><value>モデル: {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>プロジェクト: {0}</value></data>
+  <data name="Stats.Filter.Pc" xml:space="preserve"><value>PC: {0}</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>フィルターを解除</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>すべての数値とグラフを、選択したプロバイダーに絞り込みます。</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>開始</value></data>

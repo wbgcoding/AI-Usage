@@ -174,8 +174,8 @@
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>会话</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>单条记录</value></data>
   <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>额度历史</value></data>
-  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>模型和项目筛选不适用于额度历史。没有令牌数据的服务商只有在选中所有服务商时才会包含。</value></data>
-  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>范围和服务商默认沿用此窗口的设置，此窗口的模型和项目筛选条件同样生效。</value></data>
+  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>模型、项目和电脑筛选不适用于额度历史。没有令牌数据的服务商只有在选中所有服务商时才会包含。</value></data>
+  <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>范围和服务商默认沿用此窗口的设置，此窗口的模型、项目和电脑筛选条件同样生效。</value></data>
   <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>范围</value></data>
   <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>服务商</value></data>
   <data name="Stats.ExportDialog.AllProviders" xml:space="preserve"><value>全部</value></data>
@@ -189,6 +189,7 @@
   <data name="Stats.ByModel" xml:space="preserve"><value>模型</value></data>
   <data name="Stats.ByProject" xml:space="preserve"><value>项目</value></data>
   <data name="Stats.ByEffort" xml:space="preserve"><value>思考强度</value></data>
+  <data name="Stats.ByPc" xml:space="preserve"><value>电脑</value></data>
   <data name="Stats.BySession" xml:space="preserve"><value>会话</value></data>
   <data name="Stats.Effort.Unknown" xml:space="preserve"><value>未知</value></data>
   <data name="Stats.Effort.Low" xml:space="preserve"><value>低</value></data>
@@ -662,6 +663,7 @@
   <data name="Stats.ByWeekdayHour" xml:space="preserve"><value>星期 × 小时</value></data>
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}，{1}-{2}：{3} 个令牌</value></data>
   <data name="Tip.Stats.Chart.ByWeekdayHour" xml:space="preserve"><value>令牌落在星期几的哪些小时。</value></data>
+  <data name="Tip.Stats.Chart.ByPc" xml:space="preserve"><value>令牌在各台电脑之间的分布。</value></data>
   <data name="Stats.Heatmap.Leader" xml:space="preserve"><value>主要在 {0}({1})</value></data>
   <data name="Stats.ColorBy" xml:space="preserve"><value>着色依据</value></data>
   <data name="Stats.ColorBy.Provider" xml:space="preserve"><value>服务商</value></data>
@@ -685,6 +687,7 @@
   <data name="Stats.Filter.ProviderLabel" xml:space="preserve"><value>服务商</value></data>
   <data name="Stats.Filter.Model" xml:space="preserve"><value>模型:{0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>项目:{0}</value></data>
+  <data name="Stats.Filter.Pc" xml:space="preserve"><value>电脑:{0}</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>移除筛选</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>把所有数据和图表限定为所选服务商。</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>从</value></data>
