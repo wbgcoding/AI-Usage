@@ -523,6 +523,8 @@
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Segna il riquadro di questo provider quando un agente aspetta la tua risposta da un po' (fino a 8 ore). Un clic sul segno lo nasconde.</value></data>
   <data name="Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Avvisa quando un agente mi aspetta, su</value></data>
   <data name="Tip.Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Invia una notifica quando un agente aspetta la tua risposta da 2 minuti. Solo per Claude, Codex e Gemini. Disattivato per impostazione predefinita.</value></data>
+  <data name="Settings.NotifyUnusualPerProvider" xml:space="preserve"><value>Avvisa in caso di consumo insolitamente alto su</value></data>
+  <data name="Tip.Settings.NotifyUnusualPerProvider" xml:space="preserve"><value>Avvisa quando i token usati in un'ora sono almeno il triplo del solito a quell'ora del giorno (ultimi 14 giorni) e anche chiaramente alti in valore assoluto. Richiede 14 giorni di cronologia registrata. Disattivato per impostazione predefinita.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Chat</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Completamenti</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Richieste premium</value></data>
@@ -759,6 +761,7 @@
   <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} si azzera tra {2} e il {3} % è ancora inutilizzato</value></data>
   <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} si azzera tra {2}. Di questo passo ne userai solo circa il {3} %</value></data>
   <data name="Notify.WaitingAgent" xml:space="preserve"><value>{0}: un agente aspetta la tua risposta</value></data>
+  <data name="Notify.UnusualUsage" xml:space="preserve"><value>{0}: consumo insolitamente alto, circa {1} volte il solito a quest'ora</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Piano cambiato: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Nascondi</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Credito gratuito</value></data>

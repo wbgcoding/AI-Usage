@@ -522,6 +522,8 @@
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Markiert die Kachel dieses Anbieters, wenn ein Agent schon eine Weile auf deine Antwort wartet (bis zu 8 Stunden). Ein Klick auf die Marke blendet sie aus.</value></data>
   <data name="Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Melden, wenn ein Agent auf mich wartet, bei</value></data>
   <data name="Tip.Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Meldet sich, wenn ein Agent seit 2 Minuten auf deine Antwort wartet. Nur für Claude, Codex und Gemini. Standardmäßig aus.</value></data>
+  <data name="Settings.NotifyUnusualPerProvider" xml:space="preserve"><value>Bei ungewöhnlich hohem Verbrauch warnen bei</value></data>
+  <data name="Tip.Settings.NotifyUnusualPerProvider" xml:space="preserve"><value>Meldet sich, wenn der Verbrauch in einer Stunde mindestens das Dreifache des Üblichen zu dieser Tageszeit (letzte 14 Tage) beträgt und auch absolut deutlich hoch ist. Braucht 14 Tage aufgezeichneten Verlauf. Standardmäßig aus.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Chat</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Code-Vervollständigungen</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Premium-Anfragen</value></data>
@@ -758,6 +760,7 @@
   <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} wird in {2} zurückgesetzt, {3} % sind noch ungenutzt</value></data>
   <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} wird in {2} zurückgesetzt. In diesem Tempo nutzt du bis dahin nur etwa {3} %</value></data>
   <data name="Notify.WaitingAgent" xml:space="preserve"><value>{0}: Ein Agent wartet auf deine Antwort</value></data>
+  <data name="Notify.UnusualUsage" xml:space="preserve"><value>{0}: Ungewöhnlich hoher Verbrauch, etwa das {1}-Fache des Üblichen zu dieser Stunde</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Tarif gewechselt: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Ausblenden</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Gratis-Guthaben</value></data>

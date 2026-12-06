@@ -731,6 +731,24 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.NotifyUnusualPerProvider]}" Style="{StaticResource FieldLabel}"/>
+                    <ItemsControl ItemsSource="{Binding Main.Tiles}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding NotifyUnusualUsage}"
+                                          ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.NotifyUnusualPerProvider]}"
+                                          AutomationProperties.Name="{Binding HeaderDisplayName}"
+                                          Margin="0,4,16,4"
+                                          Visibility="{Binding SupportsUnusualUsage, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding HeaderDisplayName}" TextWrapping="Wrap"/>
+                                </CheckBox>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
                     <!-- Wraps at a narrow window: the two time boxes move under the label as one group. -->
                     <WrapPanel Orientation="Horizontal" Style="{StaticResource Gap.Top8}">
                         <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.QuietHours]}"

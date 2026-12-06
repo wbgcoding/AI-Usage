@@ -934,6 +934,19 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
 
     partial void OnNotifyWaitingEnabledChanged(bool value) => NotifyWaitingEnabledChanged?.Invoke(this, value);
 
+    /// <summary>Whether this provider has a local token index to compare an hour against (see
+    /// <see cref="Stats.ProviderCoverage.HasLocalTokenData"/>); the settings list only the ones that do.</summary>
+    public bool SupportsUnusualUsage => Stats.ProviderCoverage.HasLocalTokenData(RealProviderId);
+
+    /// <summary>Whether this tile sends a notice for an unusually high hour (see
+    /// <see cref="ProviderSettings.NotifyUnusualUsage"/>).</summary>
+    [ObservableProperty]
+    private bool notifyUnusualUsage;
+
+    public event EventHandler<bool>? NotifyUnusualUsageChanged;
+
+    partial void OnNotifyUnusualUsageChanged(bool value) => NotifyUnusualUsageChanged?.Invoke(this, value);
+
     /// <summary>The start of the wait the notice may be about: the snapshot's own WaitingSince while an
     /// agent waits and that wait is not the one the user already dismissed, else null. Unlike
     /// <see cref="IsWaitingForUser"/> it ignores <see cref="AttentionDisabled"/>, so the notice works

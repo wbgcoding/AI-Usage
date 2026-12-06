@@ -222,6 +222,7 @@ public partial class MainWindow : Window, IDisposable
         ViewModel.ResetRaised += ViewModel_ResetRaised;
         ViewModel.UnusedQuotaRaised += ViewModel_UnusedQuotaRaised;
         ViewModel.WaitingAgentRaised += ViewModel_WaitingAgentRaised;
+        ViewModel.UnusualUsageRaised += ViewModel_UnusualUsageRaised;
         ViewModel.ForecastRaised += ViewModel_ForecastRaised;
         ViewModel.LimitReachedRaised += ViewModel_LimitReachedRaised;
         ViewModel.SignInExpiredRaised += ViewModel_SignInExpiredRaised;
@@ -330,6 +331,10 @@ public partial class MainWindow : Window, IDisposable
 
     /// <summary>Same thread as <see cref="ViewModel_NotificationRaised"/>.</summary>
     private void ViewModel_WaitingAgentRaised(WaitingAgentNotification notification) =>
+        ShowUsageAlert(notification.ProviderId, notification.ProviderName, notification.Text());
+
+    /// <summary>Same thread as <see cref="ViewModel_NotificationRaised"/>.</summary>
+    private void ViewModel_UnusualUsageRaised(UnusualUsageNotification notification) =>
         ShowUsageAlert(notification.ProviderId, notification.ProviderName, notification.Text());
 
     /// <summary>Same thread as <see cref="ViewModel_NotificationRaised"/>.</summary>

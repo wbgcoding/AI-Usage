@@ -2477,6 +2477,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             tile.UnusedEarlyEnabled = providerSettings.UnusedEarlyEnabled;
             tile.UnusedEarlyDays = providerSettings.UnusedEarlyDays;
             tile.NotifyWaitingEnabled = providerSettings.NotifyWaitingEnabled;
+            tile.NotifyUnusualUsage = providerSettings.NotifyUnusualUsage;
             Main.ApplyLocalOnlyFromSettings(tile, providerSettings.LocalOnly);
             tile.ReadingOff = providerSettings.ReadingOff;
             tile.ShowInTrayPopup = providerSettings.ShowInTrayPopup;

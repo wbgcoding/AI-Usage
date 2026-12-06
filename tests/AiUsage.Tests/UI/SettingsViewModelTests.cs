@@ -2220,6 +2220,20 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void TheUnusualUsageNoticeSwitchOfATilePersistsToItsAccountAndIsOffByDefault()
+    {
+        var (vm, settings) = Build();
+        var tile = vm.Main.Tiles.Single(t => t.ProviderId == "claude");
+        Assert.False(tile.NotifyUnusualUsage);
+        Assert.False(new ProviderSettings().NotifyUnusualUsage);
+        Assert.True(tile.SupportsUnusualUsage);
+
+        tile.NotifyUnusualUsage = true;
+
+        Assert.True(settings.Providers["claude"].NotifyUnusualUsage);
+    }
+
+    [Fact]
     public void TheEarlyUnusedQuotaChoiceOfATilePersistsToItsAccount()
     {
         var (vm, settings) = Build();

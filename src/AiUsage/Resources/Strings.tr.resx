@@ -510,6 +510,8 @@
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Bir ajan bir süredir yanıtını beklerken (en fazla 8 saat) bu sağlayıcının kutucuğunu işaretler. İşarete tıklamak onu gizler.</value></data>
   <data name="Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Bir ajan beni beklediğinde bildir:</value></data>
   <data name="Tip.Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Bir ajan 2 dakikadır yanıtını bekliyorsa bildirim gönderir. Yalnızca Claude, Codex ve Gemini için. Varsayılan olarak kapalı.</value></data>
+  <data name="Settings.NotifyUnusualPerProvider" xml:space="preserve"><value>Alışılmadık yüksek kullanımda uyar:</value></data>
+  <data name="Tip.Settings.NotifyUnusualPerProvider" xml:space="preserve"><value>Bir saatte kullanılan token, günün o saati için olağan değerin (son 14 gün) en az üç katıysa ve mutlak olarak da belirgin biçimde yüksekse bildirim gönderir. 14 günlük kayıtlı geçmiş gerekir. Varsayılan olarak kapalı.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Sohbet</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Tamamlamalar</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Premium istekler</value></data>
@@ -738,6 +740,7 @@
   <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} {2} içinde sıfırlanacak ve %{3} hâlâ kullanılmadı</value></data>
   <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} {2} içinde sıfırlanacak. Bu hızla o zamana kadar yalnızca yaklaşık %{3} kullanacaksın</value></data>
   <data name="Notify.WaitingAgent" xml:space="preserve"><value>{0}: bir ajan yanıtını bekliyor</value></data>
+  <data name="Notify.UnusualUsage" xml:space="preserve"><value>{0}: alışılmadık yüksek kullanım, bu saat için olağan değerin yaklaşık {1} katı</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Plan değişti: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Gizle</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Ücretsiz kredi</value></data>

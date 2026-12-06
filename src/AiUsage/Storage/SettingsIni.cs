@@ -215,6 +215,8 @@ public static class SettingsIni
             (p, _, v, _) => SetInt(v, SettingsRanges.MinUnusedEarlyDays, SettingsRanges.MaxUnusedEarlyDays, x => p.UnusedEarlyDays = x)),
         new("notify_waiting", _ => "Tell when an agent has waited two minutes for your answer: on or off",
             p => Flag(p.NotifyWaitingEnabled), (p, _, v, _) => SetFlag(v, x => p.NotifyWaitingEnabled = x)),
+        new("notify_unusual", _ => "Tell when the tokens of an hour are far above the usual for that hour: on or off",
+            p => Flag(p.NotifyUnusualUsage), (p, _, v, _) => SetFlag(v, x => p.NotifyUnusualUsage = x)),
         new("tray_popup", _ => "Show this account in the tray popup: on or off",
             p => Flag(p.ShowInTrayPopup), (p, _, v, _) => SetFlag(v, x => p.ShowInTrayPopup = x)),
         new("bar_color", key => "Bar color by: " + string.Join(", ", BarColorModes.OfferedFor(ProviderRegistry.BaseProviderId(key))),

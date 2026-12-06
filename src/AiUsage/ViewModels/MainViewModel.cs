@@ -753,6 +753,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             UnusedEarlyEnabled = providerSettings?.UnusedEarlyEnabled ?? true,
             UnusedEarlyDays = providerSettings?.UnusedEarlyDays ?? SettingsRanges.DefaultUnusedEarlyDays,
             NotifyWaitingEnabled = providerSettings?.NotifyWaitingEnabled ?? false,
+            NotifyUnusualUsage = providerSettings?.NotifyUnusualUsage ?? false,
             BarColorMode = providerSettings?.BarColorMode ?? BarColorModes.Level,
             ShowPaceMarker = _settings.ShowPaceMarker,
             ShowPaceBelowHint = _settings.ShowPaceBelowHint,
@@ -774,6 +775,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         tile.UnusedEarlyEnabledChanged += (_, value) => SetUnusedEarly(tile.ProviderId, enabled: value, days: null);
         tile.UnusedEarlyDaysChanged += (_, value) => SetUnusedEarly(tile.ProviderId, enabled: null, days: value);
         tile.NotifyWaitingEnabledChanged += (_, value) => SetNotifyWaiting(tile.ProviderId, value);
+        tile.NotifyUnusualUsageChanged += (_, value) => SetNotifyUnusualUsage(tile.ProviderId, value);
         tile.SetPlanChange(providerSettings?.PlanChange, DateTimeOffset.UtcNow);
         RegisterProvider(provider);
         if (provider is ClaudeProvider)
@@ -1176,6 +1178,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         RefreshWindowTokens(now);
         EvaluateUnusedQuota(now);
         EvaluateWaitingAgents(now);
+        _ = EvaluateUnusualUsage(now);
         if (OrderedByUsage)
             ApplyTileOrder();
     }
@@ -1632,6 +1635,12 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private void SetNotifyWaiting(string providerId, bool value)
     {
         GetOrCreateProviderSettings(providerId).NotifyWaitingEnabled = value;
+        _settingsStore.RequestSave(_settings);
+    }
+
+    private void SetNotifyUnusualUsage(string providerId, bool value)
+    {
+        GetOrCreateProviderSettings(providerId).NotifyUnusualUsage = value;
         _settingsStore.RequestSave(_settings);
     }
 

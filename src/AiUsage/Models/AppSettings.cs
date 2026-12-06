@@ -512,6 +512,12 @@ public sealed class ProviderSettings
     /// works with the waiting mark switched off, the tile's own notification switch still gates it.</summary>
     public bool NotifyWaitingEnabled { get; set; }
 
+    /// <summary>Whether this account sends a notice when the tokens of the running hour are at least three
+    /// times the usual for that hour of the day over the last 14 days (see <c>UnusualUsageDetector</c>).
+    /// Default off; only offered where the provider has a local token index, and the tile's own
+    /// notification switch still gates it.</summary>
+    public bool NotifyUnusualUsage { get; set; }
+
     /// <summary>Whether this account reads only what a tool already holds on this machine and never
     /// opens or reads the app's own web session. Default off. Only offered for the primary account of
     /// a provider that has a local source next to its web route; the browser profile is kept, so

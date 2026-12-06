@@ -36,6 +36,7 @@ public class CountFormTests
         ["About.UpdateAvailable"] = "{0} is a version number",
         ["Notify.UnusedQuota"] = "{1} is a window name followed by the verb",
         ["Notify.UnusedQuotaEarly"] = "{1} is a window name followed by the verb",
+        ["Notify.UnusualUsage"] = "{1} is a multiplier (rounded down), the same wording in every language",
         ["Settings.Backup.RestoreConfirm"] = "{0} is a folder path",
         ["Settings.DataFolder.Unreachable"] = "{0} is a folder path",
         ["Settings.UnusedEarlyDays.Many"] = "the picker only offers 2 to 6, which is one plural form in every language",
