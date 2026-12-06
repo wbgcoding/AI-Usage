@@ -801,7 +801,7 @@
   <data name="Tile.ConsoleExpired.SignIn" xml:space="preserve"><value>Volver a iniciar sesión</value></data>
   <data name="Settings.TileTokenCost" xml:space="preserve"><value>Valor de API junto a los tokens</value></data>
   <data name="Tip.Settings.TileTokenCost" xml:space="preserve"><value>Muestra, junto al número de tokens, cuánto costarían los tokens de una ventana a precios de API. Es una estimación para las ventanas de cinco horas y semanales; requiere que la estimación de costes esté activada.</value></data>
-  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>Cuota sin usar antes de un restablecimiento</value></data>
+  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>Cuota sin usar antes de restablecer</value></data>
   <data name="Tip.Settings.NotifyUnusedQuota" xml:space="preserve"><value>Avisa 12 horas antes de que se restablezca la ventana semanal si todavía queda sin usar al menos el 40 %, una vez por semana.</value></data>
   <data name="Settings.UnusedEarly" xml:space="preserve"><value>Aviso anticipado de cuota sin usar</value></data>
   <data name="Tip.Settings.UnusedEarly" xml:space="preserve"><value>Avisa unos días antes del restablecimiento semanal si vas a usar como máximo el 70 % a este ritmo, para que aún puedas aprovechar la cuota. El número de días se elige por proveedor.</value></data>

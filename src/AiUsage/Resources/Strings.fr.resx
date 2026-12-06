@@ -779,7 +779,7 @@
   <data name="Tray.Note.SignIn" xml:space="preserve"><value>Connexion requise</value></data>
   <data name="Tray.Note.AsOf" xml:space="preserve"><value>(au {0})</value></data>
   <data name="Tray.Waiting" xml:space="preserve"><value>attend votre réponse</value></data>
-  <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Sauvegarde hebdomadaire de l'historique des tokens</value></data>
+  <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Copie hebdo de l'historique des tokens</value></data>
   <data name="Tip.Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Conserve trois copies dans le dossier stats-backups. Un index endommagé est restauré à partir d'elles.</value></data>
   <data name="Stats.Indexing.Progress" xml:space="preserve"><value>Lecture des fichiers journaux de session : {0} sur {1}</value></data>
   <data name="Settings.Backup.Preview" xml:space="preserve"><value>Sauvegarde du {0}. Historique de quota du {1} au {2} pour {3} comptes.</value></data>
@@ -801,7 +801,7 @@
   <data name="Tile.ConsoleExpired.SignIn" xml:space="preserve"><value>Se reconnecter</value></data>
   <data name="Settings.TileTokenCost" xml:space="preserve"><value>Valeur API à côté des tokens</value></data>
   <data name="Tip.Settings.TileTokenCost" xml:space="preserve"><value>Affiche à côté du nombre de tokens ce qu'ils coûteraient aux tarifs de l'API. Estimation pour les fenêtres de cinq heures et hebdomadaires ; l'estimation des coûts doit être activée.</value></data>
-  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>Quota inutilisé avant une réinitialisation</value></data>
+  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>Quota inutilisé avant réinitialisation</value></data>
   <data name="Tip.Settings.NotifyUnusedQuota" xml:space="preserve"><value>Prévient 12 heures avant la réinitialisation de la fenêtre hebdomadaire si au moins 40 % n'en est pas encore utilisé, une fois par semaine.</value></data>
   <data name="Settings.UnusedEarly" xml:space="preserve"><value>Alerte anticipée sur le quota inutilisé</value></data>
   <data name="Tip.Settings.UnusedEarly" xml:space="preserve"><value>Prévient quelques jours avant la réinitialisation hebdomadaire si tu risques d'en utiliser 70 % ou moins, pour que tu puisses encore profiter du quota. Le nombre de jours se choisit par fournisseur.</value></data>

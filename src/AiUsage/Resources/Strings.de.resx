@@ -800,7 +800,7 @@
   <data name="Tile.ConsoleExpired.SignIn" xml:space="preserve"><value>Neu anmelden</value></data>
   <data name="Settings.TileTokenCost" xml:space="preserve"><value>API-Wert neben Token zeigen</value></data>
   <data name="Tip.Settings.TileTokenCost" xml:space="preserve"><value>Zeigt neben der Tokenzahl, was die Token eines Fensters zu API-Preisen kosten würden. Schätzung für Fünf-Stunden- und Wochenfenster; die Kostenschätzung muss an sein.</value></data>
-  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>Ungenutztes Kontingent vor dem Zurücksetzen</value></data>
+  <data name="Settings.NotifyUnusedQuota" xml:space="preserve"><value>Ungenutztes Kontingent vor Zurücksetzen</value></data>
   <data name="Tip.Settings.NotifyUnusedQuota" xml:space="preserve"><value>Meldet sich 12 Stunden vor dem Zurücksetzen des Wochenfensters, wenn noch mindestens 40 % davon ungenutzt sind, einmal pro Woche.</value></data>
   <data name="Settings.UnusedEarly" xml:space="preserve"><value>Frühe Meldung bei ungenutztem Kontingent</value></data>
   <data name="Tip.Settings.UnusedEarly" xml:space="preserve"><value>Meldet sich einige Tage vor dem Zurücksetzen der Woche, wenn du bis dahin voraussichtlich höchstens 70 % nutzt, damit du das Kontingent noch nutzen kannst. Die Zahl der Tage wählst du je Anbieter.</value></data>
