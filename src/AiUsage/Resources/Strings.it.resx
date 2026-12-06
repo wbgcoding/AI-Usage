@@ -93,7 +93,8 @@
   <data name="State.Failed.Reason" xml:space="preserve"><value>La richiesta di utilizzo non è riuscita. Il prossimo tentativo segue in automatico.</value></data>
   <data name="State.Failed.ReasonWithDetail" xml:space="preserve"><value>La richiesta di utilizzo non è riuscita ({0}). Il prossimo tentativo segue in automatico.</value></data>
   <data name="State.Failed.Detail.Timeout" xml:space="preserve"><value>nessuna risposta in tempo</value></data>
-  <data name="State.Failed.Detail.Http" xml:space="preserve"><value>HTTP {0}</value></data>
+  <data name="State.Failed.Detail.Http" xml:space="preserve"><value>risposta inattesa dal server</value></data>
+  <data name="State.Failed.Status.Line" xml:space="preserve"><value>Codice di stato del server: {0}</value></data>
   <data name="State.Failed.Detail.Network" xml:space="preserve"><value>nessuna connessione</value></data>
   <data name="State.LimitReached" xml:space="preserve"><value>Limite raggiunto</value></data>
   <data name="Chart.Empty" xml:space="preserve"><value>Il grafico compare quando ci sono due rilevazioni.</value></data>
@@ -558,9 +559,9 @@
   <data name="Tile.Pace.On" xml:space="preserve"><value>È trascorso il {0}% del tempo, l'utilizzo è in linea.</value></data>
   <data name="Tile.Pace.Below" xml:space="preserve"><value>È trascorso il {0}% del tempo, l'utilizzo è sotto.</value></data>
   <data name="State.Failed.Server.Head" xml:space="preserve"><value>{0} ha dei problemi</value></data>
-  <data name="State.Failed.Server.Reason" xml:space="preserve"><value>Il server ha risposto con un errore (HTTP {1}). Il prossimo tentativo segue in automatico.</value></data>
+  <data name="State.Failed.Server.Reason" xml:space="preserve"><value>Il server ha risposto con un errore. Il prossimo tentativo segue in automatico.</value></data>
   <data name="State.Failed.Refused.Head" xml:space="preserve"><value>{0} ha rifiutato la richiesta</value></data>
-  <data name="State.Failed.Refused.Reason" xml:space="preserve"><value>HTTP {1}. Il prossimo tentativo segue in automatico.</value></data>
+  <data name="State.Failed.Refused.Reason" xml:space="preserve"><value>Il server ha rifiutato la richiesta. Il prossimo tentativo segue in automatico.</value></data>
   <data name="State.Failed.Timeout.Head" xml:space="preserve"><value>{0} non risponde</value></data>
   <data name="State.Failed.Timeout.Reason" xml:space="preserve"><value>Nessuna risposta in tempo. Il prossimo tentativo segue in automatico.</value></data>
   <data name="State.Failed.Network.Head" xml:space="preserve"><value>Nessuna connessione</value></data>
@@ -701,7 +702,7 @@
   <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Interrompi condivisione</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Include la cronologia dei token di: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} chiede meno richieste</value></data>
-  <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Troppe richieste al momento (HTTP {1}). Il prossimo tentativo attende un po' di più.</value></data>
+  <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Troppe richieste al momento. Il prossimo tentativo attende un po' di più.</value></data>
   <data name="Update.Downloading" xml:space="preserve"><value>Download dell'aggiornamento…</value></data>
   <data name="Update.NoMatchingFile" xml:space="preserve"><value>Questa release non ha un file per la tua copia di AI-Usage. La pagina della release ha i dettagli.</value></data>
   <data name="Settings.QuietHours.From" xml:space="preserve"><value>Nessuna notifica dalle</value></data>

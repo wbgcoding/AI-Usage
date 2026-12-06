@@ -180,7 +180,7 @@ public class ProviderTileViewModelTests
         Assert.True(tile.HasNumbers);
         Assert.False(tile.ShowPlaceholder);
         Assert.Contains(loc.Format("State.Failed.Server.Head", "Claude"), tile.FailureNoticeText);
-        Assert.Contains("502", tile.FailureNoticeText);
+        Assert.DoesNotContain("502", tile.FailureNoticeText);
         Assert.Equal(Now, tile.LastSuccessAt);
     }
 
@@ -367,10 +367,28 @@ public class ProviderTileViewModelTests
         tile.Apply(FailedSnapshot(FailureKind.ServerError, 502), Now);
 
         Assert.Equal(loc.Format("State.Failed.Server.Head", "Claude"), tile.HeadlineText);
-        Assert.Equal(loc.Format("State.Failed.Server.Reason", "Claude", 502), tile.ReasonText);
-        Assert.Contains("502", tile.ReasonText);
+        Assert.Equal(loc.Format("State.Failed.Server.Reason", "Claude"), tile.ReasonText);
+        Assert.DoesNotContain("502", tile.ReasonText);
         Assert.False(tile.ShowSignIn);
         Assert.False(tile.ShowHeaderSignIn);
+    }
+
+    [Fact]
+    public void AFailedSnapshotWithAStatusPutsTheNumberIntoTheCopiedDetailsOnly()
+    {
+        var loc = LocalizationService.Instance;
+        var tile = new ProviderTileViewModel("claude", "Claude");
+
+        tile.Apply(FailedSnapshot(FailureKind.ServerError, 502), Now);
+
+        Assert.Contains(loc.Format("State.Failed.Status.Line", 502), tile.DiagnosticsText);
+        Assert.True(tile.HasDiagnostics);
+        Assert.DoesNotContain("502", tile.ReasonText);
+        Assert.DoesNotContain("502", tile.HeadlineText);
+
+        tile.Apply(FailedSnapshot(FailureKind.Network), Now);
+
+        Assert.DoesNotContain("502", tile.DiagnosticsText);
     }
 
     [Fact]
@@ -444,7 +462,7 @@ public class ProviderTileViewModelTests
         tile.Apply(FailedSnapshot(FailureKind.Refused, 403), Now);
 
         Assert.Equal(loc.Format("State.Failed.Refused.Head", "Claude"), tile.HeadlineText);
-        Assert.Equal(loc.Format("State.Failed.Refused.Reason", "Claude", 403), tile.ReasonText);
+        Assert.Equal(loc.Format("State.Failed.Refused.Reason", "Claude"), tile.ReasonText);
         Assert.True(tile.ShowSignIn);
     }
 
@@ -457,7 +475,7 @@ public class ProviderTileViewModelTests
         tile.Apply(FailedSnapshot(FailureKind.RateLimited, 429), Now);
 
         Assert.Equal(loc.Format("State.Failed.RateLimited.Head", "Claude"), tile.HeadlineText);
-        Assert.Equal(loc.Format("State.Failed.RateLimited.Reason", "Claude", 429), tile.ReasonText);
+        Assert.Equal(loc.Format("State.Failed.RateLimited.Reason", "Claude"), tile.ReasonText);
         Assert.False(tile.ShowSignIn);
     }
 

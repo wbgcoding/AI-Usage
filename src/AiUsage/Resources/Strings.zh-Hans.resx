@@ -91,7 +91,8 @@
   <data name="State.Failed.Reason" xml:space="preserve"><value>用量请求失败。将自动进行下一次尝试。</value></data>
   <data name="State.Failed.ReasonWithDetail" xml:space="preserve"><value>用量请求失败({0})。将自动进行下一次尝试。</value></data>
   <data name="State.Failed.Detail.Timeout" xml:space="preserve"><value>响应超时</value></data>
-  <data name="State.Failed.Detail.Http" xml:space="preserve"><value>HTTP {0}</value></data>
+  <data name="State.Failed.Detail.Http" xml:space="preserve"><value>服务器返回了意外的响应</value></data>
+  <data name="State.Failed.Status.Line" xml:space="preserve"><value>服务器状态码: {0}</value></data>
   <data name="State.Failed.Detail.Network" xml:space="preserve"><value>无连接</value></data>
   <data name="State.LimitReached" xml:space="preserve"><value>已达上限</value></data>
   <data name="Chart.Empty" xml:space="preserve"><value>有两次读数后才会显示图表。</value></data>
@@ -543,9 +544,9 @@
   <data name="Tile.Pace.On" xml:space="preserve"><value>时间已过去 {0}%,用量与时间同步。</value></data>
   <data name="Tile.Pace.Below" xml:space="preserve"><value>时间已过去 {0}%,用量落后于时间。</value></data>
   <data name="State.Failed.Server.Head" xml:space="preserve"><value>{0} 出现问题</value></data>
-  <data name="State.Failed.Server.Reason" xml:space="preserve"><value>服务器返回了错误(HTTP {1})。将自动进行下一次尝试。</value></data>
+  <data name="State.Failed.Server.Reason" xml:space="preserve"><value>服务器返回了错误。将自动进行下一次尝试。</value></data>
   <data name="State.Failed.Refused.Head" xml:space="preserve"><value>{0} 拒绝了请求</value></data>
-  <data name="State.Failed.Refused.Reason" xml:space="preserve"><value>HTTP {1}。将自动进行下一次尝试。</value></data>
+  <data name="State.Failed.Refused.Reason" xml:space="preserve"><value>服务器拒绝了该请求。将自动进行下一次尝试。</value></data>
   <data name="State.Failed.Timeout.Head" xml:space="preserve"><value>{0} 没有响应</value></data>
   <data name="State.Failed.Timeout.Reason" xml:space="preserve"><value>响应超时。将自动进行下一次尝试。</value></data>
   <data name="State.Failed.Network.Head" xml:space="preserve"><value>无连接</value></data>
@@ -681,7 +682,7 @@
   <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>停止共享</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>包含来自以下电脑的令牌历史:{0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} 要求减少请求</value></data>
-  <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>目前请求过多(HTTP {1})。下一次尝试会等待稍长时间。</value></data>
+  <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>目前请求过多。下一次尝试会等待稍长时间。</value></data>
   <data name="Update.Downloading" xml:space="preserve"><value>正在下载更新…</value></data>
   <data name="Update.NoMatchingFile" xml:space="preserve"><value>此版本没有适用于你的 AI-Usage 的文件。详情请查看发布页面。</value></data>
   <data name="Settings.QuietHours.From" xml:space="preserve"><value>免打扰开始于</value></data>

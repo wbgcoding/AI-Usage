@@ -95,7 +95,8 @@
   <data name="State.Failed.Reason" xml:space="preserve"><value>Cererea de consum a eșuat. Următoarea încercare urmează automat.</value></data>
   <data name="State.Failed.ReasonWithDetail" xml:space="preserve"><value>Cererea de consum a eșuat ({0}). Următoarea încercare urmează automat.</value></data>
   <data name="State.Failed.Detail.Timeout" xml:space="preserve"><value>niciun răspuns la timp</value></data>
-  <data name="State.Failed.Detail.Http" xml:space="preserve"><value>HTTP {0}</value></data>
+  <data name="State.Failed.Detail.Http" xml:space="preserve"><value>răspuns neașteptat de la server</value></data>
+  <data name="State.Failed.Status.Line" xml:space="preserve"><value>Codul de stare al serverului: {0}</value></data>
   <data name="State.Failed.Detail.Network" xml:space="preserve"><value>fără conexiune</value></data>
   <data name="State.LimitReached" xml:space="preserve"><value>Limită atinsă</value></data>
   <data name="Chart.Empty" xml:space="preserve"><value>Graficul apare după două citiri.</value></data>
@@ -573,9 +574,9 @@
   <data name="Tile.Pace.On" xml:space="preserve"><value>{0}% din timp a trecut, consumul este în ritm.</value></data>
   <data name="Tile.Pace.Below" xml:space="preserve"><value>{0}% din timp a trecut, consumul este sub el.</value></data>
   <data name="State.Failed.Server.Head" xml:space="preserve"><value>{0} are probleme</value></data>
-  <data name="State.Failed.Server.Reason" xml:space="preserve"><value>Serverul a răspuns cu o eroare (HTTP {1}). Următoarea încercare urmează automat.</value></data>
+  <data name="State.Failed.Server.Reason" xml:space="preserve"><value>Serverul a răspuns cu o eroare. Următoarea încercare urmează automat.</value></data>
   <data name="State.Failed.Refused.Head" xml:space="preserve"><value>{0} a respins cererea</value></data>
-  <data name="State.Failed.Refused.Reason" xml:space="preserve"><value>HTTP {1}. Următoarea încercare urmează automat.</value></data>
+  <data name="State.Failed.Refused.Reason" xml:space="preserve"><value>Serverul a refuzat cererea. Următoarea încercare urmează automat.</value></data>
   <data name="State.Failed.Timeout.Head" xml:space="preserve"><value>{0} nu răspunde</value></data>
   <data name="State.Failed.Timeout.Reason" xml:space="preserve"><value>Niciun răspuns la timp. Următoarea încercare urmează automat.</value></data>
   <data name="State.Failed.Network.Head" xml:space="preserve"><value>Fără conexiune</value></data>
@@ -721,7 +722,7 @@
   <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Oprește partajarea</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Include istoric de tokeni de la: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} cere mai puține solicitări</value></data>
-  <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Prea multe cereri chiar acum (HTTP {1}). Următoarea încercare așteaptă puțin mai mult.</value></data>
+  <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Prea multe cereri chiar acum. Următoarea încercare așteaptă puțin mai mult.</value></data>
   <data name="Update.Downloading" xml:space="preserve"><value>Se descarcă actualizarea…</value></data>
   <data name="Update.NoMatchingFile" xml:space="preserve"><value>Această versiune nu are niciun fișier pentru copia ta de AI-Usage. Pagina versiunii conține detaliile.</value></data>
   <data name="Settings.QuietHours.From" xml:space="preserve"><value>Fără notificări de la</value></data>

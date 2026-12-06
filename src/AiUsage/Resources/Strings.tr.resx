@@ -91,7 +91,8 @@
   <data name="State.Failed.Reason" xml:space="preserve"><value>Kullanım isteği başarısız oldu. Sonraki deneme otomatik yapılır.</value></data>
   <data name="State.Failed.ReasonWithDetail" xml:space="preserve"><value>Kullanım isteği başarısız oldu ({0}). Sonraki deneme otomatik yapılır.</value></data>
   <data name="State.Failed.Detail.Timeout" xml:space="preserve"><value>zamanında yanıt yok</value></data>
-  <data name="State.Failed.Detail.Http" xml:space="preserve"><value>HTTP {0}</value></data>
+  <data name="State.Failed.Detail.Http" xml:space="preserve"><value>sunucudan beklenmeyen yanıt</value></data>
+  <data name="State.Failed.Status.Line" xml:space="preserve"><value>Sunucu durum kodu: {0}</value></data>
   <data name="State.Failed.Detail.Network" xml:space="preserve"><value>bağlantı yok</value></data>
   <data name="State.LimitReached" xml:space="preserve"><value>Sınıra ulaşıldı</value></data>
   <data name="Chart.Empty" xml:space="preserve"><value>Grafik, iki okuma olunca görünür.</value></data>
@@ -543,9 +544,9 @@
   <data name="Tile.Pace.On" xml:space="preserve"><value>Sürenin %{0}'i geçti, kullanım tempoda.</value></data>
   <data name="Tile.Pace.Below" xml:space="preserve"><value>Sürenin %{0}'i geçti, kullanım bunun altında.</value></data>
   <data name="State.Failed.Server.Head" xml:space="preserve"><value>{0} sorun yaşıyor</value></data>
-  <data name="State.Failed.Server.Reason" xml:space="preserve"><value>Sunucu bir hatayla yanıt verdi (HTTP {1}). Sonraki deneme otomatik yapılır.</value></data>
+  <data name="State.Failed.Server.Reason" xml:space="preserve"><value>Sunucu bir hatayla yanıt verdi. Sonraki deneme otomatik yapılır.</value></data>
   <data name="State.Failed.Refused.Head" xml:space="preserve"><value>{0} isteği reddetti</value></data>
-  <data name="State.Failed.Refused.Reason" xml:space="preserve"><value>HTTP {1}. Sonraki deneme otomatik yapılır.</value></data>
+  <data name="State.Failed.Refused.Reason" xml:space="preserve"><value>Sunucu isteği reddetti. Sonraki deneme otomatik yapılır.</value></data>
   <data name="State.Failed.Timeout.Head" xml:space="preserve"><value>{0} yanıt vermiyor</value></data>
   <data name="State.Failed.Timeout.Reason" xml:space="preserve"><value>Zamanında yanıt gelmedi. Sonraki deneme otomatik yapılır.</value></data>
   <data name="State.Failed.Network.Head" xml:space="preserve"><value>Bağlantı yok</value></data>
@@ -681,7 +682,7 @@
   <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Paylaşımı durdur</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Şuradan token geçmişini içerir: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} daha az istek istiyor</value></data>
-  <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Şu anda çok fazla istek var (HTTP {1}). Sonraki deneme biraz daha uzun bekler.</value></data>
+  <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Şu anda çok fazla istek var. Sonraki deneme biraz daha uzun bekler.</value></data>
   <data name="Update.Downloading" xml:space="preserve"><value>Güncelleme indiriliyor…</value></data>
   <data name="Update.NoMatchingFile" xml:space="preserve"><value>Bu sürümde AI-Usage kopyan için dosya yok. Ayrıntılar sürüm sayfasında.</value></data>
   <data name="Settings.QuietHours.From" xml:space="preserve"><value>Şu saatten itibaren bildirim yok</value></data>

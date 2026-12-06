@@ -1734,6 +1734,9 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         Diagnostics.Clear();
         foreach (var line in snapshot.Diagnostics ?? [])
             Diagnostics.Add(line);
+        // The number never shows in the visible reason; "Copy details" still carries it.
+        if (snapshot.Error?.HttpStatus is { } httpStatus)
+            Diagnostics.Add(LocalizationService.Instance.Format("State.Failed.Status.Line", httpStatus));
         if (Diagnostics.Count == 0)
             DetailsExpanded = false;
         OnPropertyChanged(nameof(HasDiagnostics));

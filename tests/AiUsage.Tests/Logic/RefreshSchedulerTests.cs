@@ -838,7 +838,7 @@ public class RefreshSchedulerTests
         Assert.Equal("State.Failed.Detail.Http", snapshot.Error?.DetailKey);
         Assert.Equal("502", snapshot.Error?.DetailArg);
         var loc = LocalizationService.Instance;
-        Assert.Equal(loc.Format("State.Failed.Server.Reason", "Codex", 502), ReasonShownFor(snapshot));
+        Assert.Equal(loc.Format("State.Failed.Server.Reason", "Codex"), ReasonShownFor(snapshot));
         Assert.Equal(FailureKind.ServerError, snapshot.Error?.Kind);
         Assert.Equal(502, snapshot.Error?.HttpStatus);
 

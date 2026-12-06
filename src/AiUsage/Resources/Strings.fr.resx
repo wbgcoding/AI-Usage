@@ -93,7 +93,8 @@
   <data name="State.Failed.Reason" xml:space="preserve"><value>La requête d'utilisation a échoué. La prochaine tentative suit automatiquement.</value></data>
   <data name="State.Failed.ReasonWithDetail" xml:space="preserve"><value>La requête d'utilisation a échoué ({0}). La prochaine tentative suit automatiquement.</value></data>
   <data name="State.Failed.Detail.Timeout" xml:space="preserve"><value>pas de réponse à temps</value></data>
-  <data name="State.Failed.Detail.Http" xml:space="preserve"><value>HTTP {0}</value></data>
+  <data name="State.Failed.Detail.Http" xml:space="preserve"><value>réponse inattendue du serveur</value></data>
+  <data name="State.Failed.Status.Line" xml:space="preserve"><value>Code d'état du serveur : {0}</value></data>
   <data name="State.Failed.Detail.Network" xml:space="preserve"><value>pas de connexion</value></data>
   <data name="State.LimitReached" xml:space="preserve"><value>Limite atteinte</value></data>
   <data name="Chart.Empty" xml:space="preserve"><value>Le graphique apparaît dès qu'il y a deux relevés.</value></data>
@@ -558,9 +559,9 @@
   <data name="Tile.Pace.On" xml:space="preserve"><value>{0} % du temps s'est écoulé, l'utilisation suit le rythme.</value></data>
   <data name="Tile.Pace.Below" xml:space="preserve"><value>{0} % du temps s'est écoulé, l'utilisation est en dessous.</value></data>
   <data name="State.Failed.Server.Head" xml:space="preserve"><value>{0} a des problèmes</value></data>
-  <data name="State.Failed.Server.Reason" xml:space="preserve"><value>Le serveur a répondu par une erreur (HTTP {1}). La prochaine tentative suit automatiquement.</value></data>
+  <data name="State.Failed.Server.Reason" xml:space="preserve"><value>Le serveur a répondu par une erreur. La prochaine tentative suit automatiquement.</value></data>
   <data name="State.Failed.Refused.Head" xml:space="preserve"><value>{0} a refusé la requête</value></data>
-  <data name="State.Failed.Refused.Reason" xml:space="preserve"><value>HTTP {1}. La prochaine tentative suit automatiquement.</value></data>
+  <data name="State.Failed.Refused.Reason" xml:space="preserve"><value>Le serveur a refusé la requête. La prochaine tentative suit automatiquement.</value></data>
   <data name="State.Failed.Timeout.Head" xml:space="preserve"><value>{0} ne répond pas</value></data>
   <data name="State.Failed.Timeout.Reason" xml:space="preserve"><value>Pas de réponse à temps. La prochaine tentative suit automatiquement.</value></data>
   <data name="State.Failed.Network.Head" xml:space="preserve"><value>Pas de connexion</value></data>
@@ -701,7 +702,7 @@
   <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>Arrêter le partage</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>Inclut l'historique des tokens de : {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0} demande moins de requêtes</value></data>
-  <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Trop de requêtes en ce moment (HTTP {1}). La prochaine tentative attend un peu plus longtemps.</value></data>
+  <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>Trop de requêtes en ce moment. La prochaine tentative attend un peu plus longtemps.</value></data>
   <data name="Update.Downloading" xml:space="preserve"><value>Téléchargement de la mise à jour…</value></data>
   <data name="Update.NoMatchingFile" xml:space="preserve"><value>Cette version n'a pas de fichier pour ta copie d'AI-Usage. La page de la version donne les détails.</value></data>
   <data name="Settings.QuietHours.From" xml:space="preserve"><value>Pas de notifications de</value></data>

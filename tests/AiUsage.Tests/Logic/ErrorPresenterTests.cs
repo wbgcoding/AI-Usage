@@ -141,7 +141,7 @@ public class ErrorPresenterTests
     }
 
     [Fact]
-    public void A_429_names_the_request_limit_and_the_status()
+    public void A_429_names_the_request_limit_without_the_status()
     {
         var error = new ProviderError("Status_Failed_Reason", Kind: FailureKind.RateLimited, HttpStatus: 429);
 
@@ -151,7 +151,7 @@ public class ErrorPresenterTests
         Assert.Equal(
             string.Format(LocalizationService.Instance["State.Failed.RateLimited.Head"], "Claude", 429),
             StatusTextMap.ResolveFailure(headline, "Claude", 429));
-        Assert.Contains("429", StatusTextMap.ResolveFailure(reason, "Claude", 429), StringComparison.Ordinal);
+        Assert.DoesNotContain("429", StatusTextMap.ResolveFailure(reason, "Claude", 429), StringComparison.Ordinal);
     }
 
     [Theory]

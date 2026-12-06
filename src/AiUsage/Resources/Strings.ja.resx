@@ -91,7 +91,8 @@
   <data name="State.Failed.Reason" xml:space="preserve"><value>使用量のリクエストに失敗しました。次の試行は自動で行われます。</value></data>
   <data name="State.Failed.ReasonWithDetail" xml:space="preserve"><value>使用量のリクエストに失敗しました({0})。次の試行は自動で行われます。</value></data>
   <data name="State.Failed.Detail.Timeout" xml:space="preserve"><value>時間内に応答なし</value></data>
-  <data name="State.Failed.Detail.Http" xml:space="preserve"><value>HTTP {0}</value></data>
+  <data name="State.Failed.Detail.Http" xml:space="preserve"><value>サーバーからの予期しない応答</value></data>
+  <data name="State.Failed.Status.Line" xml:space="preserve"><value>サーバーのステータスコード: {0}</value></data>
   <data name="State.Failed.Detail.Network" xml:space="preserve"><value>接続なし</value></data>
   <data name="State.LimitReached" xml:space="preserve"><value>上限に到達</value></data>
   <data name="Chart.Empty" xml:space="preserve"><value>2回分の読み取りがそろうとグラフが表示されます。</value></data>
@@ -543,9 +544,9 @@
   <data name="Tile.Pace.On" xml:space="preserve"><value>時間の {0}% が経過し、使用量は時間どおりのペースです。</value></data>
   <data name="Tile.Pace.Below" xml:space="preserve"><value>時間の {0}% が経過し、使用量はそれを下回っています。</value></data>
   <data name="State.Failed.Server.Head" xml:space="preserve"><value>{0}で問題が発生しています</value></data>
-  <data name="State.Failed.Server.Reason" xml:space="preserve"><value>サーバーがエラーを返しました(HTTP {1})。次の試行は自動で行われます。</value></data>
+  <data name="State.Failed.Server.Reason" xml:space="preserve"><value>サーバーがエラーを返しました。次の試行は自動で行われます。</value></data>
   <data name="State.Failed.Refused.Head" xml:space="preserve"><value>{0}がリクエストを拒否しました</value></data>
-  <data name="State.Failed.Refused.Reason" xml:space="preserve"><value>HTTP {1}。次の試行は自動で行われます。</value></data>
+  <data name="State.Failed.Refused.Reason" xml:space="preserve"><value>サーバーがリクエストを拒否しました。次の試行は自動で行われます。</value></data>
   <data name="State.Failed.Timeout.Head" xml:space="preserve"><value>{0}が応答しません</value></data>
   <data name="State.Failed.Timeout.Reason" xml:space="preserve"><value>時間内に応答がありません。次の試行は自動で行われます。</value></data>
   <data name="State.Failed.Network.Head" xml:space="preserve"><value>接続なし</value></data>
@@ -681,7 +682,7 @@
   <data name="Settings.SharedFolder.Stop" xml:space="preserve"><value>共有をやめる</value></data>
   <data name="Stats.ImportedFrom" xml:space="preserve"><value>次のトークン履歴を含む: {0}</value></data>
   <data name="State.Failed.RateLimited.Head" xml:space="preserve"><value>{0}がリクエストの抑制を求めています</value></data>
-  <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>現在リクエストが多すぎます(HTTP {1})。次の試行まで少し長く待ちます。</value></data>
+  <data name="State.Failed.RateLimited.Reason" xml:space="preserve"><value>現在リクエストが多すぎます。次の試行まで少し長く待ちます。</value></data>
   <data name="Update.Downloading" xml:space="preserve"><value>アップデートをダウンロード中…</value></data>
   <data name="Update.NoMatchingFile" xml:space="preserve"><value>このリリースには、お使いのAI-Usage用のファイルがありません。詳細はリリースページをご覧ください。</value></data>
   <data name="Settings.QuietHours.From" xml:space="preserve"><value>通知しない開始時刻</value></data>
