@@ -727,6 +727,12 @@
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Model: {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>Projekt: {0}</value></data>
   <data name="Stats.Filter.Pc" xml:space="preserve"><value>Komputer: {0}</value></data>
+  <data name="Stats.Project.Rename" xml:space="preserve"><value>Zmień nazwę</value></data>
+  <data name="Stats.Project.RenameTitle" xml:space="preserve"><value>Zmień nazwę projektu</value></data>
+  <data name="Stats.Project.RenameHint" xml:space="preserve"><value>Zostaw puste, aby znów pokazać nazwę folderu.</value></data>
+  <data name="Stats.Project.RenameOk" xml:space="preserve"><value>Zmień nazwę</value></data>
+  <data name="Stats.Project.MergeWith" xml:space="preserve"><value>Połącz z</value></data>
+  <data name="Stats.Project.Separate" xml:space="preserve"><value>Rozdziel ponownie</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>Usuń filtr</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>Ogranicza każdą liczbę i wykres do wybranych dostawców.</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>Od</value></data>
@@ -905,6 +911,10 @@
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Usuwa zapisane zużycie tokenów dla okresu, dostawcy, projektu, modelu lub komputera. Najpierw kopiowany jest indeks, a ostatnie usunięcie można tutaj cofnąć.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Cofnij regułę</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Usuwa tylko tę regułę. Dane, które już usunęła, nie wracają; nowe dane, które pomijała, są znowu zapisywane.</value></data>
+  <data name="Settings.ProjectMap.Heading" xml:space="preserve"><value>Nazwy i połączenia projektów</value></data>
+  <data name="Settings.ProjectMap.Renamed" xml:space="preserve"><value>„{0}” jest pokazywany jako „{1}”</value></data>
+  <data name="Settings.ProjectMap.Merged" xml:space="preserve"><value>„{0}” jest połączony z „{1}”</value></data>
+  <data name="Tip.Settings.ProjectMap" xml:space="preserve"><value>Zmienia tylko to, jak projekty są nazywane i grupowane w statystykach tokenów. Zapisane dane pozostają bez zmian.</value></data>
   <data name="Settings.Trim.Undo" xml:space="preserve"><value>Cofnij ostatnie usunięcie ({0})</value></data>
   <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>Przywraca dane z ostatniego usunięcia z jego kopii zapasowej i usuwa jego regułę. Starszych usunięć nie można cofnąć.</value></data>
   <data name="Settings.Trim.Deleted" xml:space="preserve"><value>Usunięto {0}</value></data>

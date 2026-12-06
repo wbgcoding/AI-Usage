@@ -376,4 +376,26 @@ public class StatsExportBuilderTests
         Assert.StartsWith(StatsExport.Header + "\r\n", csv);
         Assert.Equal(rows.Count + 1, csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Length);
     }
+
+    [Fact]
+    public void Export_carries_project_name_and_manual_merge()
+    {
+        var aliases = ProjectAliases.None.WithManual(new Dictionary<string, string> { [@"C:\Work\Old"] = @"C:\Work\App" });
+        var raw = new[]
+        {
+            Record(project: @"C:\Work\Old", input: 10),
+            Record(project: @"C:\Work\Plain", input: 5),
+        };
+        var names = new Dictionary<string, string> { [@"C:\Work\App"] = "The app" };
+
+        var rows = Section(
+            StatsExportBuilder.Build(Data(inRange: raw, raw: raw, aliases: aliases) with { ProjectNames = names }), "rows");
+
+        var merged = rows.Single(row => row.Project == @"C:\Work\Old");
+        Assert.Equal(@"C:\Work\App", merged.ProjectMerged);
+        Assert.Equal("The app", merged.ProjectName);
+        Assert.Equal("", rows.Single(row => row.Project == @"C:\Work\Plain").ProjectName);
+        Assert.Contains("The app", StatsExport.ToCsv(rows));
+        Assert.Contains("\"projectName\": \"The app\"", StatsExport.ToJson(rows));
+    }
 }

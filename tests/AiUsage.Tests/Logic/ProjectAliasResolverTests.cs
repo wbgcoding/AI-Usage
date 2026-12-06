@@ -343,4 +343,38 @@ public class ProjectAliasResolverTests
         Assert.True(ProjectAliasResolver.SafeDirectoryExists(AppContext.BaseDirectory, Probe));
         Assert.Single(probed);
     }
+
+    [Fact]
+    public void Manual_merge_applies_after_automatic_merge()
+    {
+        var aliases = Build([@"E:\Work\AI-Usage"], Record(@"C:\a\AI-Usage"), Record(@"E:\Work\AI-Usage"), Record(@"E:\Other\Tool"))
+            .WithManual(new Dictionary<string, string> { [@"E:\Other\Tool"] = @"C:\a\AI-Usage" });
+
+        // The by-hand merge follows the automatic one: Tool joins AI-Usage, which itself moved to E:.
+        Assert.Equal(@"E:\Work\AI-Usage", aliases.Resolve(@"E:\Other\Tool"));
+        Assert.Equal(@"E:\Work\AI-Usage", aliases.Resolve(@"C:\a\AI-Usage"));
+        Assert.Contains(@"E:\Other\Tool", aliases.FormerPaths(@"E:\Work\AI-Usage"));
+    }
+
+    [Fact]
+    public void Manual_merge_chains_resolve_and_cycles_are_dropped()
+    {
+        var chain = ProjectMaps.Merges(new Dictionary<string, string>
+        {
+            [@"C:\a"] = @"C:\b",
+            [@"C:\b"] = @"C:\c",
+            [@"C:\x"] = @"C:\y",
+            [@"C:\y"] = @"C:\x",
+            [@"C:\self"] = @"C:\self",
+        });
+
+        Assert.Equal(@"C:\c", chain[@"C:\a"]);
+        Assert.Equal(@"C:\c", chain[@"C:\b"]);
+        Assert.DoesNotContain(@"C:\x", chain.Keys);
+        Assert.DoesNotContain(@"C:\y", chain.Keys);
+        Assert.DoesNotContain(@"C:\self", chain.Keys);
+
+        var aliases = ProjectAliases.None.WithManual(chain);
+        Assert.Equal(@"C:\c", aliases.Resolve(@"C:\a"));
+    }
 }

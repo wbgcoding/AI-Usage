@@ -707,6 +707,12 @@
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Modelo: {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>Projeto: {0}</value></data>
   <data name="Stats.Filter.Pc" xml:space="preserve"><value>PC: {0}</value></data>
+  <data name="Stats.Project.Rename" xml:space="preserve"><value>Renomear</value></data>
+  <data name="Stats.Project.RenameTitle" xml:space="preserve"><value>Renomear projeto</value></data>
+  <data name="Stats.Project.RenameHint" xml:space="preserve"><value>Deixe vazio para mostrar o nome da pasta de novo.</value></data>
+  <data name="Stats.Project.RenameOk" xml:space="preserve"><value>Renomear</value></data>
+  <data name="Stats.Project.MergeWith" xml:space="preserve"><value>Mesclar com</value></data>
+  <data name="Stats.Project.Separate" xml:space="preserve"><value>Separar novamente</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>Remover filtro</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>Limita todos os números e gráficos aos provedores escolhidos.</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>De</value></data>
@@ -883,6 +889,10 @@
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Exclui o uso de tokens armazenado de um período, provedor, projeto, modelo ou PC. Antes, o índice é copiado, e a última exclusão pode ser desfeita aqui.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Revogar</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Remove apenas esta regra. Os dados que ela já excluiu não voltam; os novos dados que ela deixava de fora voltam a ser registrados.</value></data>
+  <data name="Settings.ProjectMap.Heading" xml:space="preserve"><value>Nomes e mesclagens de projetos</value></data>
+  <data name="Settings.ProjectMap.Renamed" xml:space="preserve"><value>“{0}” aparece como “{1}”</value></data>
+  <data name="Settings.ProjectMap.Merged" xml:space="preserve"><value>“{0}” está mesclado em “{1}”</value></data>
+  <data name="Tip.Settings.ProjectMap" xml:space="preserve"><value>Muda apenas como os projetos são nomeados e agrupados na estatística de tokens. Os dados guardados continuam como estão.</value></data>
   <data name="Settings.Trim.Undo" xml:space="preserve"><value>Desfazer a última exclusão ({0})</value></data>
   <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>Traz de volta os dados da última exclusão a partir da cópia de segurança e remove a regra dela. Exclusões mais antigas não podem ser desfeitas.</value></data>
   <data name="Settings.Trim.Deleted" xml:space="preserve"><value>Excluído em {0}</value></data>

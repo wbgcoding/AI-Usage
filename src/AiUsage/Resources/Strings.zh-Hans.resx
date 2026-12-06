@@ -688,6 +688,12 @@
   <data name="Stats.Filter.Model" xml:space="preserve"><value>模型:{0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>项目:{0}</value></data>
   <data name="Stats.Filter.Pc" xml:space="preserve"><value>电脑:{0}</value></data>
+  <data name="Stats.Project.Rename" xml:space="preserve"><value>重命名</value></data>
+  <data name="Stats.Project.RenameTitle" xml:space="preserve"><value>重命名项目</value></data>
+  <data name="Stats.Project.RenameHint" xml:space="preserve"><value>留空即可重新显示文件夹名称。</value></data>
+  <data name="Stats.Project.RenameOk" xml:space="preserve"><value>重命名</value></data>
+  <data name="Stats.Project.MergeWith" xml:space="preserve"><value>合并到</value></data>
+  <data name="Stats.Project.Separate" xml:space="preserve"><value>重新拆分</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>移除筛选</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>把所有数据和图表限定为所选服务商。</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>从</value></data>
@@ -862,6 +868,10 @@
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>按时间段、服务商、项目、模型或电脑删除已保存的令牌用量。删除前会先复制索引，最近一次删除可在此撤销。</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>解除</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>仅移除这条规则。它已删除的数据不会恢复；它之前排除的新数据将重新记录。</value></data>
+  <data name="Settings.ProjectMap.Heading" xml:space="preserve"><value>项目名称与合并</value></data>
+  <data name="Settings.ProjectMap.Renamed" xml:space="preserve"><value>“{0}”显示为“{1}”</value></data>
+  <data name="Settings.ProjectMap.Merged" xml:space="preserve"><value>“{0}”已合并到“{1}”</value></data>
+  <data name="Tip.Settings.ProjectMap" xml:space="preserve"><value>仅改变令牌统计中项目的命名和分组方式，已保存的数据保持不变。</value></data>
   <data name="Settings.Trim.Undo" xml:space="preserve"><value>撤销上次删除 ({0})</value></data>
   <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>从安全副本恢复最近一次删除的数据，并移除其规则。更早的删除无法撤销。</value></data>
   <data name="Settings.Trim.Deleted" xml:space="preserve"><value>删除于 {0}</value></data>

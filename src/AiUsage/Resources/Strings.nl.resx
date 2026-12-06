@@ -707,6 +707,12 @@
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Model: {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>Project: {0}</value></data>
   <data name="Stats.Filter.Pc" xml:space="preserve"><value>Pc: {0}</value></data>
+  <data name="Stats.Project.Rename" xml:space="preserve"><value>Hernoemen</value></data>
+  <data name="Stats.Project.RenameTitle" xml:space="preserve"><value>Project hernoemen</value></data>
+  <data name="Stats.Project.RenameHint" xml:space="preserve"><value>Laat leeg om weer de mapnaam te tonen.</value></data>
+  <data name="Stats.Project.RenameOk" xml:space="preserve"><value>Hernoemen</value></data>
+  <data name="Stats.Project.MergeWith" xml:space="preserve"><value>Samenvoegen met</value></data>
+  <data name="Stats.Project.Separate" xml:space="preserve"><value>Weer scheiden</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>Filter verwijderen</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>Beperkt elk cijfer en elke grafiek tot de gekozen aanbieders.</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>Van</value></data>
@@ -883,6 +889,10 @@
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Verwijdert opgeslagen tokengebruik voor een periode, aanbieder, project, model of pc. Eerst wordt de index gekopieerd, en de nieuwste verwijdering kun je hier ongedaan maken.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Intrekken</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Verwijdert alleen deze regel. Gegevens die al zijn verwijderd komen niet terug; nieuwe gegevens die ze buiten hield worden weer vastgelegd.</value></data>
+  <data name="Settings.ProjectMap.Heading" xml:space="preserve"><value>Projectnamen en samenvoegingen</value></data>
+  <data name="Settings.ProjectMap.Renamed" xml:space="preserve"><value>“{0}” wordt getoond als “{1}”</value></data>
+  <data name="Settings.ProjectMap.Merged" xml:space="preserve"><value>“{0}” is samengevoegd met “{1}”</value></data>
+  <data name="Tip.Settings.ProjectMap" xml:space="preserve"><value>Verandert alleen hoe projecten in de tokenstatistieken heten en gegroepeerd worden. De opgeslagen gegevens blijven zoals ze zijn.</value></data>
   <data name="Settings.Trim.Undo" xml:space="preserve"><value>Laatste verwijdering ongedaan maken ({0})</value></data>
   <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>Haalt de gegevens van de nieuwste verwijdering terug uit de reservekopie en verwijdert de regel ervan. Oudere verwijderingen kunnen niet ongedaan worden gemaakt.</value></data>
   <data name="Settings.Trim.Deleted" xml:space="preserve"><value>Verwijderd op {0}</value></data>

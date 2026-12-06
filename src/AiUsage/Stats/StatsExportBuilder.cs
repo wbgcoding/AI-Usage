@@ -15,7 +15,8 @@ internal sealed record StatsExportData(
     IReadOnlyList<StatsLimitGroupViewModel> Limits,
     ProjectAliases Aliases,
     StatsCostView Cost,
-    IReadOnlyList<StatsExportRow>? QuotaHistory = null);
+    IReadOnlyList<StatsExportRow>? QuotaHistory = null,
+    IReadOnlyDictionary<string, string>? ProjectNames = null);
 
 /// <summary>
 /// Lays the figures of the statistics window out as the lines of the universal export (see <see
@@ -146,6 +147,7 @@ internal static class StatsExportBuilder
         var cost = data.Cost;
         foreach (var record in data.Raw)
         {
+            var merged = data.Aliases.Resolve(record.Project);
             var row = new StatsExportRow("rows")
             {
                 Day = Iso(record.Day),
@@ -153,7 +155,8 @@ internal static class StatsExportBuilder
                 Provider = record.Provider,
                 Model = record.Model,
                 Project = record.Project,
-                ProjectMerged = data.Aliases.Resolve(record.Project),
+                ProjectMerged = merged,
+                ProjectName = data.ProjectNames is { } names && names.TryGetValue(StatsAggregator.ProjectKey(merged), out var name) ? name : "",
                 Effort = record.Effort,
             };
             rows.Add(Costed(Tokens(row, [record]), cost, cost.Active ? cost.Sum([record]) : CostSummary.Empty));

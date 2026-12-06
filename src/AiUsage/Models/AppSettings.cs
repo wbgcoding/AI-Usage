@@ -320,6 +320,16 @@ public sealed class AppSettings
     /// cref="Views.StatsWindow"/> is the only reader/writer.</summary>
     public Dictionary<string, bool> StatsSectionsCollapsed { get; set; } = [];
 
+    /// <summary>Project key (<see cref="Stats.StatsAggregator.ProjectKey"/>) -> the name the token statistics
+    /// show it under instead of its folder name. Display only: the stored rows keep their project path.
+    /// Cleaned by <see cref="Stats.ProjectMaps.Names"/> on load; JSON only, never in the ini.</summary>
+    public Dictionary<string, string> StatsProjectNames { get; set; } = [];
+
+    /// <summary>Project key -> the project path the token statistics count it under, by the user's choice
+    /// (applied after the automatic merge of moved folders). Display only, like <see cref="StatsProjectNames"/>;
+    /// cleaned by <see cref="Stats.ProjectMaps.Merges"/> on load; JSON only, never in the ini.</summary>
+    public Dictionary<string, string> StatsProjectMerges { get; set; } = [];
+
     /// <summary>How the statistics window arranges its sections: rows of one full-width section or two
     /// columns side by side. Null = the default arrangement. Whoever reads it passes it through <see
     /// cref="Stats.StatsLayout.Normalize"/> first; <see cref="Views.StatsWindow"/> is the only

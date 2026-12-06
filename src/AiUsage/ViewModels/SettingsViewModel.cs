@@ -2635,6 +2635,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         // Statistics window arrangement and view choices: an open window reads them again on SettingsReplaced.
         _settings.StatsSectionLayout = source.StatsSectionLayout?.Select(row => new Stats.StatsLayoutRow { Left = [.. row.Left], Right = [.. row.Right] }).ToList();
         _settings.StatsSectionsCollapsed = new Dictionary<string, bool>(source.StatsSectionsCollapsed ?? []);
+        _settings.StatsProjectNames = Stats.ProjectMaps.Names(source.StatsProjectNames);
+        _settings.StatsProjectMerges = Stats.ProjectMaps.Merges(source.StatsProjectMerges);
         _settings.StatsRange = source.StatsRange;
         _settings.StatsGrouping = source.StatsGrouping;
         _settings.StatsColorBy = source.StatsColorBy;

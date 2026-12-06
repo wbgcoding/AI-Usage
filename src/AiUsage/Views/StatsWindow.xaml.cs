@@ -82,6 +82,7 @@ public partial class StatsWindow : Window
         };
         _dragController = new StatsSectionDragController(this, ContentScroller, _layoutPresenter, CommitLayout);
         WireSectionChrome();
+        WireProjectMenus();
         UpdateResetButton();
 
         // The custom range is picked in a popup under the range list; it opens after the list has

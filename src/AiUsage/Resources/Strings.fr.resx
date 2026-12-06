@@ -707,6 +707,12 @@
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Modèle : {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>Projet : {0}</value></data>
   <data name="Stats.Filter.Pc" xml:space="preserve"><value>PC : {0}</value></data>
+  <data name="Stats.Project.Rename" xml:space="preserve"><value>Renommer</value></data>
+  <data name="Stats.Project.RenameTitle" xml:space="preserve"><value>Renommer le projet</value></data>
+  <data name="Stats.Project.RenameHint" xml:space="preserve"><value>Laissez vide pour afficher de nouveau le nom du dossier.</value></data>
+  <data name="Stats.Project.RenameOk" xml:space="preserve"><value>Renommer</value></data>
+  <data name="Stats.Project.MergeWith" xml:space="preserve"><value>Fusionner avec</value></data>
+  <data name="Stats.Project.Separate" xml:space="preserve"><value>Séparer de nouveau</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>Retirer le filtre</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>Limite tous les chiffres et graphiques aux fournisseurs choisis.</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>Du</value></data>
@@ -883,6 +889,10 @@
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Supprime l'utilisation de tokens enregistrée pour une période, un fournisseur, un projet, un modèle ou un PC. L'index est d'abord copié, et la dernière suppression peut être annulée ici.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Révoquer</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Retire uniquement cette règle. Les données déjà supprimées ne reviennent pas ; les nouvelles données qu'elle écartait sont de nouveau enregistrées.</value></data>
+  <data name="Settings.ProjectMap.Heading" xml:space="preserve"><value>Noms et fusions de projets</value></data>
+  <data name="Settings.ProjectMap.Renamed" xml:space="preserve"><value>« {0} » s'affiche comme « {1} »</value></data>
+  <data name="Settings.ProjectMap.Merged" xml:space="preserve"><value>« {0} » est fusionné dans « {1} »</value></data>
+  <data name="Tip.Settings.ProjectMap" xml:space="preserve"><value>Ne change que la façon dont les projets sont nommés et regroupés dans les statistiques de tokens. Les données enregistrées restent telles quelles.</value></data>
   <data name="Settings.Trim.Undo" xml:space="preserve"><value>Annuler la dernière suppression ({0})</value></data>
   <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>Rétablit les données de la dernière suppression à partir de sa copie de sécurité et retire sa règle. Les suppressions plus anciennes ne peuvent pas être annulées.</value></data>
   <data name="Settings.Trim.Deleted" xml:space="preserve"><value>Supprimé le {0}</value></data>

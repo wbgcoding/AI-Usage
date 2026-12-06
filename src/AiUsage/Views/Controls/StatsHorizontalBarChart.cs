@@ -549,6 +549,9 @@ public sealed class StatsHorizontalBarChart : FrameworkElement
         return index < rowCount ? index : -1;
     }
 
+    /// <summary>The row under <paramref name="point"/> (in this control's coordinates), -1 for none.</summary>
+    internal int RowIndexAtPoint(Point point) => RowIndexAt(point.Y, CurrentRowHeight, Rows.Count);
+
     private int _focusedRowIndex = -1;
     private ChartTooltipPopup? _tooltipPopup;
 

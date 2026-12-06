@@ -1349,6 +1349,28 @@
                             ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Trim.Undo]}"
                             Command="{Binding UndoLastTrimCommand}"
                             Visibility="{Binding CanUndoTrim, Converter={StaticResource BoolToVis}}"/>
+                    <!-- Names and merges of projects made in the statistics window; display only, listed so each can be taken back. -->
+                    <StackPanel Visibility="{Binding HasProjectMapRows, Converter={StaticResource BoolToVis}}"
+                                AutomationProperties.AutomationId="ProjectMapList"
+                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.ProjectMap]}">
+                        <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ProjectMap.Heading]}" Style="{StaticResource FieldLabel}"/>
+                        <ItemsControl ItemsSource="{Binding ProjectMapRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,8" LastChildFill="True">
+                                        <Button DockPanel.Dock="Right" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Remove]}"
+                                                Style="{StaticResource AiUsageQuietButton}" Padding="8,4" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                AutomationProperties.AutomationId="ProjectMapRemove"
+                                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Remove]}"
+                                                Command="{Binding DataContext.RemoveProjectMapRowCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"/>
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                                   FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Primary}"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                     <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ResetShort]}" Style="{StaticResource SystemAction}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="ResetSettings_Click" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Reset]}"/>
                 </StackPanel>
             </Border>

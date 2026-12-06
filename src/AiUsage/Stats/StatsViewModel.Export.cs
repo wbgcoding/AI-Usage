@@ -105,7 +105,8 @@ public sealed partial class StatsViewModel
             limits,
             Aliases,
             new StatsCostView(_cost),
-            quota), parts);
+            quota,
+            ProjectNames()), parts);
     }
 
     /// <summary>The quota_history lines: every reading of the days from <paramref name="from"/> to

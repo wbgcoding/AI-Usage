@@ -2092,4 +2092,28 @@ public class SettingsStoreTests : IDisposable
         Assert.Equal((10d, 20d, "m1"), (landed.Window.Left, landed.Window.Top, landed.Window.MonitorDeviceName));
         Assert.DoesNotContain("setups", System.Text.Json.JsonSerializer.Serialize(landed.Window), StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public void Project_maps_round_trip_and_are_cleaned()
+    {
+        var directory = TempDirectory();
+        using var store = new SettingsStore(directory);
+        var original = new AppSettings();
+        original.StatsProjectNames[@"C:\Work\App"] = "  The app  ";
+        original.StatsProjectNames[@"C:\Work\Empty"] = "   ";
+        original.StatsProjectNames[@"C:\Work\Long"] = new string('x', 200);
+        original.StatsProjectMerges[@"C:\Work\Old"] = @"C:\Work\App\";
+        original.StatsProjectMerges[@"C:\Work\Loop1"] = @"C:\Work\Loop2";
+        original.StatsProjectMerges[@"C:\Work\Loop2"] = @"C:\Work\Loop1";
+        original.StatsProjectMerges[@"C:\Work\Self"] = @"C:\Work\Self";
+        store.SaveNow(original);
+
+        using var reloadStore = new SettingsStore(directory);
+        var loaded = reloadStore.Load();
+
+        Assert.Equal("The app", Assert.Single(loaded.StatsProjectNames).Value);
+        var merge = Assert.Single(loaded.StatsProjectMerges);
+        Assert.Equal(@"C:\Work\Old", merge.Key);
+        Assert.Equal(@"C:\Work\App", merge.Value);
+    }
 }

@@ -770,6 +770,8 @@ public sealed partial class SettingsStore : IDisposable
         settings.WebUsagePaths ??= [];
         settings.CopilotAccountLogins ??= [];
         settings.StatsSectionsCollapsed ??= [];
+        settings.StatsProjectNames = Stats.ProjectMaps.Names(settings.StatsProjectNames);
+        settings.StatsProjectMerges = Stats.ProjectMaps.Merges(settings.StatsProjectMerges);
         settings.StatsExtraFolders ??= [];
         settings.StatsHiddenSections ??= [];
         // A hand-edited "someId": null for a key that is neither known nor an account would otherwise

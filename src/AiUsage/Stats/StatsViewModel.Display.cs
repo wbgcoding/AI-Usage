@@ -46,7 +46,11 @@ public sealed partial class StatsViewModel
         OnPropertyChanged(nameof(SelectedRangeChoice));
     }
 
-    /// <summary>The week start changed in Settings: the weekday rows and the month grids are built again
-    /// from the records already loaded.</summary>
-    internal Task ApplyWeekStartAsync() => RefreshCostAsync();
+    /// <summary>The week start or the project names and merges changed in Settings: the figures are built
+    /// again from the records already loaded.</summary>
+    internal Task ApplyWeekStartAsync()
+    {
+        RelayProjectMaps();
+        return RefreshCostAsync();
+    }
 }

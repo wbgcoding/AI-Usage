@@ -32,6 +32,32 @@ public sealed class ProjectAliases
         return _target.TryGetValue(StatsAggregator.ProjectKey(project), out var target) ? target : project;
     }
 
+    /// <summary>These aliases plus the merges the user made by hand, applied after the automatic ones: a project
+    /// the user merged away is counted under its target, and so is everything that was merged into it. The merges
+    /// are cleaned first (<see cref="ProjectMaps.Merges"/>); this instance when none is left.</summary>
+    public ProjectAliases WithManual(IEnumerable<KeyValuePair<string, string>>? merges)
+    {
+        var manual = ProjectMaps.Merges(merges);
+        if (manual.Count == 0)
+            return this;
+
+        var target = new Dictionary<string, string>(_target, StringComparer.OrdinalIgnoreCase);
+        var former = new Dictionary<string, IReadOnlyList<string>>(_former, StringComparer.OrdinalIgnoreCase);
+        foreach (var (source, destination) in manual)
+        {
+            // The user's choice wins over the automatic one for the same project.
+            if (target.TryGetValue(source, out var automatic) && former.TryGetValue(automatic, out var listed))
+                former[automatic] = listed.Where(path => !string.Equals(path, source, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            target[source] = destination;
+            var already = former.TryGetValue(destination, out var paths) ? paths : [];
+            former[destination] = already.Contains(source, StringComparer.OrdinalIgnoreCase) ? already : [.. already, source];
+        }
+
+        ProjectAliasResolver.CollapseChains(target, former);
+        return new ProjectAliases(target, former);
+    }
+
     /// <summary>The older paths merged into <paramref name="project"/>, empty when none.</summary>
     public IReadOnlyList<string> FormerPaths(string project) =>
         !string.IsNullOrEmpty(project) && _former.TryGetValue(StatsAggregator.ProjectKey(project), out var paths) ? paths : [];
@@ -209,7 +235,7 @@ public static class ProjectAliasResolver
     /// pass then maps on to another folder. Every target is pointed at the end of its chain (a cycle
     /// stops where it closes), and the former paths of a winner that was itself merged away move to the
     /// final winner, so no row stays listed under an intermediate path.</summary>
-    private static void CollapseChains(Dictionary<string, string> target, Dictionary<string, IReadOnlyList<string>> former)
+    internal static void CollapseChains(Dictionary<string, string> target, Dictionary<string, IReadOnlyList<string>> former)
     {
         foreach (var path in target.Keys.ToList())
         {

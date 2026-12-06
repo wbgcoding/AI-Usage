@@ -193,7 +193,7 @@ public class StatsViewModelCostTests
         var bytes = File.ReadAllBytes(path);
         Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, bytes.Take(3).ToArray());
         var rows = StatsExportTests.Parse(File.ReadAllText(path));
-        Assert.All(rows, cells => Assert.Equal(22, cells.Count));
+        Assert.All(rows, cells => Assert.Equal(23, cells.Count));
         var sections = rows.Skip(1).Select(cells => cells[0]).ToHashSet();
         foreach (var section in new[]
             { "total", "by_provider", "by_model", "by_project", "by_effort", "by_day", "by_hour", "by_weekday_hour",

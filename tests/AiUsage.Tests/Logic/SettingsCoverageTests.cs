@@ -28,6 +28,7 @@ public class SettingsCoverageTests
         nameof(AppSettings.QuietHoursStart), nameof(AppSettings.QuietHoursEnd), nameof(AppSettings.HotkeyEnabled),
         nameof(AppSettings.Hotkey), nameof(AppSettings.TrayProvider),
         nameof(AppSettings.TrayWindow), nameof(AppSettings.StatsSectionLayout), nameof(AppSettings.StatsSectionsCollapsed),
+        nameof(AppSettings.StatsProjectNames), nameof(AppSettings.StatsProjectMerges),
         nameof(AppSettings.Providers),
         nameof(AppSettings.NotifyUnusedQuota), nameof(AppSettings.ShowTileTokenCost),
         // The token usage window's view choices are preferences, so they travel too.

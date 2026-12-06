@@ -212,4 +212,31 @@ public partial class SettingsViewModelTests
         Assert.False(vm.CanUndoTrim);
         Assert.Equal("", vm.UndoTrimText);
     }
+
+    [Fact]
+    public void Project_map_rows_list_and_revoke()
+    {
+        var settings = new AppSettings();
+        settings.StatsProjectNames[@"C:\Work\App"] = "The app";
+        settings.StatsProjectMerges[@"C:\Work\Old"] = @"C:\Work\App";
+        var (vm, _) = Build(settings);
+        var changed = 0;
+        vm.StatsDisplayChanged += (_, _) => changed++;
+
+        Assert.True(vm.HasProjectMapRows);
+        Assert.Equal(2, vm.ProjectMapRows.Count);
+        Assert.Contains("App", vm.ProjectMapRows[0].Text);
+        Assert.Contains("The app", vm.ProjectMapRows[0].Text);
+        Assert.False(vm.ProjectMapRows[0].IsMerge);
+        Assert.True(vm.ProjectMapRows[1].IsMerge);
+
+        vm.RemoveProjectMapRowCommand.Execute(vm.ProjectMapRows[1]);
+        Assert.Empty(settings.StatsProjectMerges);
+        Assert.Single(vm.ProjectMapRows);
+
+        vm.RemoveProjectMapRowCommand.Execute(vm.ProjectMapRows[0]);
+        Assert.Empty(settings.StatsProjectNames);
+        Assert.False(vm.HasProjectMapRows);
+        Assert.Equal(2, changed);
+    }
 }

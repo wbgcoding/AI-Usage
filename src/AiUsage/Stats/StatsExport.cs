@@ -49,6 +49,9 @@ public sealed record StatsExportRow(string Section)
 
     /// <summary>When the window resets, ISO 8601 in UTC; empty when unknown.</summary>
     public string ResetsAtUtc { get; init; } = "";
+
+    /// <summary>The name the user gave the merged project in the statistics window; empty when it has none.</summary>
+    public string ProjectName { get; init; } = "";
 }
 
 /// <summary>
@@ -63,7 +66,7 @@ public static partial class StatsExport
     public const string Header =
         "section,label,day,hour,provider,model,project,project_merged,effort,input_tokens,output_tokens,"
         + "cache_creation_tokens,cache_read_tokens,total_tokens,cost_usd,cost,currency,"
-        + "account,window,timestamp_utc,percent,resets_at_utc";
+        + "account,window,timestamp_utc,percent,resets_at_utc,project_name";
 
     /// <summary>The file encoding: UTF 8 with a byte order mark.</summary>
     public static UTF8Encoding FileEncoding { get; } = new(encoderShouldEmitUTF8Identifier: true);
@@ -96,7 +99,8 @@ public static partial class StatsExport
                 .Append(CsvField.Escape(row.Window)).Append(',')
                 .Append(row.TimestampUtc).Append(',')
                 .Append(row.Percent).Append(',')
-                .Append(row.ResetsAtUtc).Append("\r\n");
+                .Append(row.ResetsAtUtc).Append(',')
+                .Append(CsvField.Escape(row.ProjectName)).Append("\r\n");
         }
 
         return builder.ToString();
@@ -142,6 +146,7 @@ public static partial class StatsExport
                 WriteText(writer, "timestampUtc", row.TimestampUtc);
                 WriteNumberText(writer, "percent", row.Percent);
                 WriteText(writer, "resetsAtUtc", row.ResetsAtUtc);
+                WriteText(writer, "projectName", row.ProjectName);
                 writer.WriteEndObject();
             }
 

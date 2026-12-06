@@ -292,7 +292,7 @@ public sealed partial class StatsViewModel : ObservableObject
         "Stats.Filter.Project",
         SelectedProjectFilter == NoProjectFilterKey
             ? LocalizationService.Instance["Stats.NoProject"]
-            : StatsAggregator.MiddleEllipsis(StatsAggregator.ShortenProjectLabel(SelectedProjectFilter), StatsAggregator.ProjectLabelMaxChars));
+            : StatsAggregator.MiddleEllipsis(StatsAggregator.ShortenProjectLabel(SelectedProjectFilter, ProjectNames()), StatsAggregator.ProjectLabelMaxChars));
 
     /// <summary>The PC filter chip's text, for example "PC: Office".</summary>
     public string MachineFilterText => LocalizationService.Instance.Format(
@@ -680,6 +680,15 @@ public sealed partial class StatsViewModel : ObservableObject
     /// owns the settings, which knows the imported PCs' names.</summary>
     internal Func<string, string> MachineName { get; set; } = TrimRuleText.MachineLabel;
 
+    private static readonly IReadOnlyDictionary<string, string> NoProjectMap = new Dictionary<string, string>();
+
+    /// <summary>The names the user gave projects (key -> shown name); set by the window that owns the settings,
+    /// empty for a view model that has none. Display only: the rows keep their project paths.</summary>
+    internal Func<IReadOnlyDictionary<string, string>> ProjectNames { get; set; } = () => NoProjectMap;
+
+    /// <summary>The merges the user made by hand (project key -> target path), like <see cref="ProjectNames"/>.</summary>
+    internal Func<IReadOnlyDictionary<string, string>> ProjectMerges { get; set; } = () => NoProjectMap;
+
     /// <summary>The display name of every known provider, from the same list the About page uses
     /// (<see cref="ProviderRegistry.Kinds"/>), never a second, hand-typed copy of the names.
     /// Public rather than internal: StatsWindow.xaml reaches it through <c>x:Static</c>, which only
@@ -824,7 +833,7 @@ public sealed partial class StatsViewModel : ObservableObject
             detail.ByProvider.Select(slice => slice.Total).ToList(),
             detail.ByProvider.Select(slice => ProviderDisplayNames.GetValueOrDefault(slice.Label, slice.Label)).ToList(),
             ToModelRows(detail.ByModel, day, label => costView.LineFor(dayModelCosts, label)),
-            ToDayProjectRows(detail.ByProject, day, ProjectColors, ProjectIconPaths, key => costView.LineFor(dayProjectCosts, key)),
+            ToDayProjectRows(detail.ByProject, day, ProjectColors, ProjectIconPaths, key => costView.LineFor(dayProjectCosts, key), ProjectNames()),
             ToHourBars(detail.ByHour, hour => costView.LineFor(dayHourCosts, hour.ToString(CultureInfo.InvariantCulture))));
 
         // The day's projects that have no resolved color yet are resolved in the background; the
@@ -1021,13 +1030,14 @@ public sealed partial class StatsViewModel : ObservableObject
     /// uses until that color is resolved, with its icon from <paramref name="projectIcons"/>.</summary>
     internal static List<StatsProjectRow> ToDayProjectRows(
         IReadOnlyList<StatsShareSlice> slices, DateOnly day, IReadOnlyDictionary<string, System.Windows.Media.Color> projectColors,
-        IReadOnlyDictionary<string, string> projectIcons, Func<string, string?>? costLineOf = null) =>
+        IReadOnlyDictionary<string, string> projectIcons, Func<string, string?>? costLineOf = null,
+        IReadOnlyDictionary<string, string>? names = null) =>
         slices
             .Select(slice =>
             {
                 var shortened = slice.IsPooled
                     ? slice.Label
-                    : StatsAggregator.MiddleEllipsis(StatsAggregator.ShortenProjectLabel(slice.Label), StatsAggregator.ProjectLabelMaxChars);
+                    : StatsAggregator.MiddleEllipsis(StatsAggregator.ShortenProjectLabel(slice.Label, names), StatsAggregator.ProjectLabelMaxChars);
                 var color = !slice.IsPooled && projectColors.TryGetValue(slice.Label, out var resolved) && resolved != default
                     ? resolved
                     : ChartPalette.ForProvider(slice.Label);
@@ -1259,8 +1269,19 @@ public sealed partial class StatsViewModel : ObservableObject
     /// the default looks at the file system, so it runs on the load thread.</summary>
     internal Func<IReadOnlyList<StatsRecord>, IReadOnlyList<StatsSessionRecord>, ProjectAliases> BuildAliases { get; set; }
 
-    /// <summary>The moved projects of the data on screen.</summary>
+    /// <summary>The moved projects of the data on screen: the automatic ones with the user's own merges on top.</summary>
     internal ProjectAliases Aliases { get; private set; } = ProjectAliases.None;
+
+    private ProjectAliases _automaticAliases = ProjectAliases.None;
+
+    /// <summary>Takes the automatically found moved projects and lays the user's own merges over them.</summary>
+    private void SetAliases(ProjectAliases automatic)
+    {
+        _automaticAliases = automatic;
+        Aliases = automatic.WithManual(ProjectMerges());
+        _aliasedFrom = null;
+        _aliasedSessionsFrom = null;
+    }
 
     private IReadOnlyList<StatsRecord>? _aliasedFrom;
     private IReadOnlyList<StatsRecord> _aliased = [];
@@ -1314,7 +1335,7 @@ public sealed partial class StatsViewModel : ObservableObject
             _allSessions = snapshot.Sessions;
             // A store read already under way started before this data and must not put older rows back.
             _recomputeGeneration++;
-            Aliases = snapshot.Aliases ?? ProjectAliases.None;
+            SetAliases(snapshot.Aliases ?? ProjectAliases.None);
             // The first offscreen layout measures the populated charts as soon as this method returns.
             if (RecordsLoaded)
                 RequestRebuild(snapshot.Records);
@@ -1447,7 +1468,7 @@ public sealed partial class StatsViewModel : ObservableObject
                 if (showLoading || !RecordsLoaded || !MatchesShown(all, sessions))
                 {
                     _allSessions = sessions;
-                    Aliases = aliases;
+                    SetAliases(aliases);
                     await RecomputeFromAsync(all, BeginRebuildRequest(), inputs);
                 }
                 else
@@ -1505,7 +1526,7 @@ public sealed partial class StatsViewModel : ObservableObject
     {
         _allSessions = LoadSessions();
         var records = LoadRecords();
-        Aliases = BuildAliases(records, _allSessions);
+        SetAliases(BuildAliases(records, _allSessions));
         var (from, to) = LimitPeriod(SelectedRange, _customFrom, _customTo, records);
         RecomputeFrom(records, LoadLimitInputs(from, to));
         RecordsLoaded = true;
@@ -1651,7 +1672,8 @@ public sealed partial class StatsViewModel : ObservableObject
         DateOnly MonthGridFrom,
         DayOfWeek FirstDay,
         int Generation,
-        IReadOnlyDictionary<string, string> MachineNames);
+        IReadOnlyDictionary<string, string> MachineNames,
+        IReadOnlyDictionary<string, string> ProjectNames);
 
     /// <summary>The filters as they stood when a rebuild started.</summary>
     private sealed record RowFilter(string[] Providers, string Model, string Project, string Machine = "")
@@ -1710,6 +1732,7 @@ public sealed partial class StatsViewModel : ObservableObject
         public IReadOnlyList<string> CacheShareLabels { get; set; } = [];
         public string CacheShareTooltip { get; set; } = "";
         public IReadOnlyList<StatsProjectRow> TopProjectRows { get; set; } = [];
+        public IReadOnlyList<StatsProjectRow> ProjectChoices { get; set; } = [];
         public DayOfWeek HeatmapFirstDay { get; set; }
         public IReadOnlyList<long> HeatmapValues { get; set; } = [];
         public IReadOnlyList<string> HeatmapCostLines { get; set; } = [];
@@ -1769,7 +1792,8 @@ public sealed partial class StatsViewModel : ObservableObject
             IsStackedByProvider, IsHeatmap, CanChooseColor, IsModelStack, IsAgentStack,
             new StatsCostView(_cost), Aliases, today, text,
             MonthGridStart(Views.Controls.StatsMonthGrid.ColumnsFitting(_monthGridAvailableWidth), today, firstDay),
-            firstDay, generation, _machines.ToDictionary(machine => machine, machine => MachineName(machine)));
+            firstDay, generation, _machines.ToDictionary(machine => machine, machine => MachineName(machine)),
+            new Dictionary<string, string>(ProjectNames(), StringComparer.OrdinalIgnoreCase));
     }
 
     private IReadOnlyList<StatsRecord>? _machinesFrom;
@@ -1881,7 +1905,7 @@ public sealed partial class StatsViewModel : ObservableObject
             barRows = groupedRows.Take(MaxProjectBars)
                 .Append(new StatsGroupedRow(LocalizationService.Instance["Stats.OtherProjects"], [restTotal], restTotal, Key: "")).ToList();
             barKeys = barColorKeys.Take(MaxProjectBars).Append(new BarColorKey(OtherProjectsColorKey, 0)).ToList();
-            otherTooltipLine = BuildOtherProjectsTooltip(rest, row => costView.TextFor(groupCosts, row.Key ?? row.Label));
+            otherTooltipLine = BuildOtherProjectsTooltip(rest, row => costView.TextFor(groupCosts, row.Key ?? row.Label), input.ProjectNames);
             barCostKeys = rowKeys.Take(MaxProjectBars).ToList();
             otherCostLine = costView.Line(SumOf(groupCosts, rowKeys.Skip(MaxProjectBars)));
         }
@@ -1945,7 +1969,7 @@ public sealed partial class StatsViewModel : ObservableObject
 
         // A project bar is named by its folder; its tooltip opens with the full path.
         var barProjectLabels = grouping == StatsGrouping.Project
-            ? ProjectLabels.For(barRows.Select(ProjectPathOf).OfType<string>())
+            ? ProjectLabels.For(barRows.Select(ProjectPathOf).OfType<string>(), input.ProjectNames)
             : null;
         o.Bars = barRows.Select((row, index) => new Views.Controls.StatsBarChart.Bar(
             barProjectLabels is not null && ProjectPathOf(row) is { } projectPath
@@ -1975,7 +1999,7 @@ public sealed partial class StatsViewModel : ObservableObject
             ? costView.ByKey(inRange, record => BarCostKey(record, StatsGrouping.Day, false, input.Text.Display))
             : groupCosts;
         var rowProjectLabels = grouping == StatsGrouping.Project
-            ? ProjectLabels.For(groupedRows.Select(ProjectPathOf).OfType<string>())
+            ? ProjectLabels.For(groupedRows.Select(ProjectPathOf).OfType<string>(), input.ProjectNames)
             : null;
         o.Rows = (dayRows ?? groupedRows)
             .Select((row, rowIndex) =>
@@ -2002,7 +2026,7 @@ public sealed partial class StatsViewModel : ObservableObject
         if (grouping == StatsGrouping.Session)
         {
             var sessions = StatsAggregator.SessionsInRange(input.Filter.Apply(input.Sessions), from, to);
-            (o.SessionRows, o.SessionChartRows, o.Rows) = BuildSessionViews(sessions, loc, costView);
+            (o.SessionRows, o.SessionChartRows, o.Rows) = BuildSessionViews(sessions, loc, costView, input.ProjectNames);
         }
         else
         {
@@ -2099,7 +2123,9 @@ public sealed partial class StatsViewModel : ObservableObject
         var projectCosts = costView.ByKey(inRange, record => StatsAggregator.ProjectGroupKey(record.Project), StringComparer.OrdinalIgnoreCase);
         o.TopProjectRows = StatsAggregator.TopProjectsDetailed(
             inRange, limit: 12, loc["Stats.NoProject"], key => costView.LineFor(projectCosts, key), key => FormerPathsLine(input.Aliases, key),
-            key => costView.LabelFor(projectCosts, key));
+            key => costView.LabelFor(projectCosts, key), input.ProjectNames);
+        o.ProjectChoices = StatsAggregator.TopProjectsDetailed(
+            inRange, limit: StatsViewModel.MergeChoiceCount + 1, "", names: input.ProjectNames);
 
         // The weekday by hour grid, in the chosen week order (as in Windows unless Settings says otherwise).
         o.HeatmapFirstDay = input.FirstDay;
@@ -2200,6 +2226,7 @@ public sealed partial class StatsViewModel : ObservableObject
         CacheShareLabels = o.CacheShareLabels;
         CacheShareTooltip = o.CacheShareTooltip;
         TopProjectRows = o.TopProjectRows;
+        ProjectChoices = o.ProjectChoices;
         RefreshProjectColors(TopProjectRows, CurrentBarProjectKeys());
         HeatmapFirstDay = o.HeatmapFirstDay;
         HeatmapValues = o.HeatmapValues;
@@ -2440,7 +2467,8 @@ public sealed partial class StatsViewModel : ObservableObject
 
     /// <summary>The hover text of the pooled bar: how many projects it holds, then the largest of
     /// them with their totals, and how many more there are.</summary>
-    internal static string BuildOtherProjectsTooltip(List<StatsGroupedRow> pooled, Func<StatsGroupedRow, string>? costOf = null)
+    internal static string BuildOtherProjectsTooltip(
+        List<StatsGroupedRow> pooled, Func<StatsGroupedRow, string>? costOf = null, IReadOnlyDictionary<string, string>? names = null)
     {
         var loc = LocalizationService.Instance;
         var lines = new List<string>
@@ -2449,7 +2477,7 @@ public sealed partial class StatsViewModel : ObservableObject
         };
         foreach (var row in pooled.Take(OtherProjectsTooltipNames))
         {
-            var name = StatsAggregator.MiddleEllipsis(StatsAggregator.ShortenProjectLabel(row.Label), StatsAggregator.ProjectLabelMaxChars);
+            var name = StatsAggregator.MiddleEllipsis(StatsAggregator.ShortenProjectLabel(row.Label, names), StatsAggregator.ProjectLabelMaxChars);
             var costText = costOf?.Invoke(row) ?? "";
             lines.Add(StatusTextMap.LabelValue(name, row.Total.ToString("N0", CultureInfo.CurrentCulture)) + (costText.Length > 0 ? "  " + costText : ""));
         }
@@ -2464,7 +2492,7 @@ public sealed partial class StatsViewModel : ObservableObject
     /// first. A bar is named by its project and start; its hover text and the table's first column
     /// carry the details.</summary>
     private static (List<StatsSessionRowViewModel> Table, List<StatsProjectRow> Bars, List<StatsRowViewModel> Export) BuildSessionViews(
-        IReadOnlyList<StatsSessionRecord> sessions, LocalizationService loc, StatsCostView costView)
+        IReadOnlyList<StatsSessionRecord> sessions, LocalizationService loc, StatsCostView costView, IReadOnlyDictionary<string, string> names)
     {
         var grandTotal = sessions.Sum(session => session.TotalTokens);
 
@@ -2475,7 +2503,7 @@ public sealed partial class StatsViewModel : ObservableObject
         {
             var project = string.IsNullOrEmpty(session.Project)
                 ? loc["Stats.NoProject"]
-                : StatsAggregator.ShortenProjectLabel(StatsAggregator.ProjectKey(session.Project));
+                : StatsAggregator.ShortenProjectLabel(StatsAggregator.ProjectKey(session.Project), names);
             var start = session.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
             var duration = DurationFormatter.Describe(session.Duration);
             var model = string.IsNullOrEmpty(session.MainModel) ? "" : ModelDisplayNames.Resolve(session.MainModel);

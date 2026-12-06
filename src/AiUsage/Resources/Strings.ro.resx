@@ -726,6 +726,12 @@
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Model: {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>Proiect: {0}</value></data>
   <data name="Stats.Filter.Pc" xml:space="preserve"><value>PC: {0}</value></data>
+  <data name="Stats.Project.Rename" xml:space="preserve"><value>Redenumește</value></data>
+  <data name="Stats.Project.RenameTitle" xml:space="preserve"><value>Redenumește proiectul</value></data>
+  <data name="Stats.Project.RenameHint" xml:space="preserve"><value>Lasă gol pentru a afișa din nou numele folderului.</value></data>
+  <data name="Stats.Project.RenameOk" xml:space="preserve"><value>Redenumește</value></data>
+  <data name="Stats.Project.MergeWith" xml:space="preserve"><value>Îmbină cu</value></data>
+  <data name="Stats.Project.Separate" xml:space="preserve"><value>Separă din nou</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>Elimină filtrul</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>Limitează fiecare cifră și fiecare grafic la furnizorii aleși.</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>De la</value></data>
@@ -904,6 +910,10 @@
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Șterge consumul de tokeni stocat pentru o perioadă, un furnizor, un proiect, un model sau un PC. Mai întâi se copiază indexul, iar ultima ștergere poate fi anulată aici.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Revocă</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Elimină doar această regulă. Datele deja șterse nu revin; datele noi pe care le excludea sunt din nou înregistrate.</value></data>
+  <data name="Settings.ProjectMap.Heading" xml:space="preserve"><value>Nume și îmbinări de proiecte</value></data>
+  <data name="Settings.ProjectMap.Renamed" xml:space="preserve"><value>„{0}” apare ca „{1}”</value></data>
+  <data name="Settings.ProjectMap.Merged" xml:space="preserve"><value>„{0}” este îmbinat în „{1}”</value></data>
+  <data name="Tip.Settings.ProjectMap" xml:space="preserve"><value>Schimbă doar modul în care proiectele sunt denumite și grupate în statisticile de tokeni. Datele stocate rămân neschimbate.</value></data>
   <data name="Settings.Trim.Undo" xml:space="preserve"><value>Anulează ultima ștergere ({0})</value></data>
   <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>Readuce datele ultimei ștergeri din copia ei de siguranță și elimină regula ei. Ștergerile mai vechi nu pot fi anulate.</value></data>
   <data name="Settings.Trim.Deleted" xml:space="preserve"><value>Șters la {0}</value></data>

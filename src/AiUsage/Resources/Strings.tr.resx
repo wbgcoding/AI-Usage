@@ -688,6 +688,12 @@
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Model: {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>Proje: {0}</value></data>
   <data name="Stats.Filter.Pc" xml:space="preserve"><value>Bilgisayar: {0}</value></data>
+  <data name="Stats.Project.Rename" xml:space="preserve"><value>Yeniden adlandır</value></data>
+  <data name="Stats.Project.RenameTitle" xml:space="preserve"><value>Projeyi yeniden adlandır</value></data>
+  <data name="Stats.Project.RenameHint" xml:space="preserve"><value>Klasör adını yeniden göstermek için boş bırakın.</value></data>
+  <data name="Stats.Project.RenameOk" xml:space="preserve"><value>Yeniden adlandır</value></data>
+  <data name="Stats.Project.MergeWith" xml:space="preserve"><value>Şununla birleştir</value></data>
+  <data name="Stats.Project.Separate" xml:space="preserve"><value>Yeniden ayır</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>Filtreyi kaldır</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>Her rakamı ve grafiği seçilen sağlayıcılarla sınırlar.</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>Başlangıç</value></data>
@@ -862,6 +868,10 @@
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Bir dönem, sağlayıcı, proje, model veya bilgisayar için kayıtlı token kullanımını siler. Önce dizin kopyalanır, en son silme burada geri alınabilir.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Kuralı kaldır</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Yalnızca bu kuralı kaldırır. Zaten silinen veriler geri gelmez; kuralın dışarıda tuttuğu yeni veriler yeniden kaydedilir.</value></data>
+  <data name="Settings.ProjectMap.Heading" xml:space="preserve"><value>Proje adları ve birleştirmeler</value></data>
+  <data name="Settings.ProjectMap.Renamed" xml:space="preserve"><value>“{0}” artık “{1}” olarak görünür</value></data>
+  <data name="Settings.ProjectMap.Merged" xml:space="preserve"><value>“{0}”, “{1}” içinde birleştirildi</value></data>
+  <data name="Tip.Settings.ProjectMap" xml:space="preserve"><value>Yalnızca projelerin token istatistiklerinde nasıl adlandırıldığını ve gruplandığını değiştirir. Kayıtlı veriler olduğu gibi kalır.</value></data>
   <data name="Settings.Trim.Undo" xml:space="preserve"><value>Son silmeyi geri al ({0})</value></data>
   <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>En son silmenin verilerini güvenlik kopyasından geri getirir ve kuralını kaldırır. Daha eski silmeler geri alınamaz.</value></data>
   <data name="Settings.Trim.Deleted" xml:space="preserve"><value>{0} tarihinde silindi</value></data>

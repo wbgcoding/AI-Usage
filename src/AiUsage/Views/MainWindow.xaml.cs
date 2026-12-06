@@ -2032,6 +2032,15 @@ public partial class MainWindow : Window, IDisposable
             MachineName = machine => TrimRuleText.MachineName(machine, _settings.ImportedMachines),
             QuotaHistoryAccounts = () => ViewModel.Tiles.Select(tile => tile.ProviderId).ToList(),
             PlanOf = key => ViewModel.Tiles.FirstOrDefault(tile => tile.ProviderId == key)?.PlanText,
+            ProjectNames = () => _settings.StatsProjectNames,
+            ProjectMerges = () => _settings.StatsProjectMerges,
+            StoreProjectMaps = (names, merges) =>
+            {
+                _settings.StatsProjectNames = names;
+                _settings.StatsProjectMerges = merges;
+                _settingsStore.RequestSave(_settings);
+                _settingsViewModel?.ReloadProjectMaps();
+            },
         }, _settings, _settingsStore);
         // A section hidden or shown from its heading: an open Settings window shows the switches as they are now.
         window.HiddenSectionsChanged += (_, _) => _settingsViewModel?.ReloadStatsSections();

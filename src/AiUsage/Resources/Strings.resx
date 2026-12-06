@@ -707,6 +707,12 @@
   <data name="Stats.Filter.Model" xml:space="preserve"><value>Model: {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>Project: {0}</value></data>
   <data name="Stats.Filter.Pc" xml:space="preserve"><value>PC: {0}</value></data>
+  <data name="Stats.Project.Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Stats.Project.RenameTitle" xml:space="preserve"><value>Rename project</value></data>
+  <data name="Stats.Project.RenameHint" xml:space="preserve"><value>Leave empty to show the folder name again.</value></data>
+  <data name="Stats.Project.RenameOk" xml:space="preserve"><value>Rename</value></data>
+  <data name="Stats.Project.MergeWith" xml:space="preserve"><value>Merge with</value></data>
+  <data name="Stats.Project.Separate" xml:space="preserve"><value>Separate again</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>Remove filter</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>Limits every figure and chart to the chosen providers.</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>From</value></data>
@@ -883,6 +889,10 @@
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>Deletes stored token usage for a period, provider, project, model or PC. The index is copied first, and the newest deletion can be undone here.</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>Revoke</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>Removes this rule only. Data it already deleted does not come back; new data it kept out is recorded again.</value></data>
+  <data name="Settings.ProjectMap.Heading" xml:space="preserve"><value>Project names and merges</value></data>
+  <data name="Settings.ProjectMap.Renamed" xml:space="preserve"><value>“{0}” shows as “{1}”</value></data>
+  <data name="Settings.ProjectMap.Merged" xml:space="preserve"><value>“{0}” is merged into “{1}”</value></data>
+  <data name="Tip.Settings.ProjectMap" xml:space="preserve"><value>Only changes how projects are named and grouped in the token statistics. The stored data stays as it is.</value></data>
   <data name="Settings.Trim.Undo" xml:space="preserve"><value>Undo last deletion ({0})</value></data>
   <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>Brings back the data of the newest deletion from its safety copy and removes its rule. Older deletions cannot be undone.</value></data>
   <data name="Settings.Trim.Deleted" xml:space="preserve"><value>Deleted {0}</value></data>

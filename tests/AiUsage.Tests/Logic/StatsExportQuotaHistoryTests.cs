@@ -138,13 +138,13 @@ public class StatsExportQuotaHistoryTests
             var lines = csv.Split("\r\n");
             var parsed = StatsExportTests.Parse(csv);
 
-            Assert.EndsWith(",account,window,timestamp_utc,percent,resets_at_utc", lines[0]);
-            Assert.All(parsed, cells => Assert.Equal(22, cells.Count));
+            Assert.EndsWith(",account,window,timestamp_utc,percent,resets_at_utc,project_name", lines[0]);
+            Assert.All(parsed, cells => Assert.Equal(23, cells.Count));
             Assert.Equal(
                 ["quota_history", "", "", "", "", "", "", "", "", "", "", "", "", "12345", "", "", "",
-                    "'=cmd\"x", "FiveHour", "2026-03-15T14:30:00.0000000Z", "42.5", "2026-03-15T16:30:00.0000000Z"],
+                    "'=cmd\"x", "FiveHour", "2026-03-15T14:30:00.0000000Z", "42.5", "2026-03-15T16:30:00.0000000Z", ""],
                 parsed[1]);
-            Assert.Equal(["Window_CursorModels", "codex", "Weekly", "", "10", ""], [parsed[2][1], .. parsed[2].Skip(17)]);
+            Assert.Equal(["Window_CursorModels", "codex", "Weekly", "", "10", "", ""], [parsed[2][1], .. parsed[2].Skip(17)]);
             Assert.DoesNotContain("42,5", csv);
         }
         finally

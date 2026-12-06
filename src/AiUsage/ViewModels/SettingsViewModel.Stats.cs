@@ -202,6 +202,7 @@ public sealed partial class SettingsViewModel
     {
         RebuildStatsExtraFolders();
         RebuildStatsSections();
+        ReloadProjectMaps();
         Choice.Select(StatsOpenRangeChoices, StatsDisplayChoices.NormalizeOpenRange(_settings.StatsOpenRange));
         Choice.Select(StatsWeekStartChoices, StatsDisplayChoices.NormalizeWeekStart(_settings.StatsWeekStart));
         if (!_forIniApply)
@@ -251,6 +252,7 @@ public sealed partial class SettingsViewModel
         OnPropertyChanged(nameof(SelectedStatsOpenRangeChoice));
         OnPropertyChanged(nameof(SelectedStatsWeekStartChoice));
         RebuildStatsSections();
+        ReloadProjectMaps();
         Main.StatsDisplayChanged();
     }
 

@@ -677,7 +677,8 @@ public static class StatsAggregator
     /// <paramref name="costLineOf"/> turns a project's group key into its cost tooltip lines.</summary>
     public static IReadOnlyList<StatsProjectRow> TopProjectsDetailed(
         IReadOnlyList<StatsRecord> records, int limit, string noProjectLabel, Func<string, string?>? costLineOf = null,
-        Func<string, string?>? formerPathsLineOf = null, Func<string, string?>? costTextOf = null)
+        Func<string, string?>? formerPathsLineOf = null, Func<string, string?>? costTextOf = null,
+        IReadOnlyDictionary<string, string>? names = null)
     {
         var grandTotal = records.Sum(record => record.TotalTokens);
         return records
@@ -705,7 +706,7 @@ public static class StatsAggregator
             .OrderByDescending(entry => entry.Total)
             .Take(limit)
             .Select(entry => new StatsProjectRow(
-                entry.FullPath == NoProjectKey ? noProjectLabel : MiddleEllipsis(ShortenProjectLabel(entry.FullPath), ProjectLabelMaxChars),
+                entry.FullPath == NoProjectKey ? noProjectLabel : MiddleEllipsis(ShortenProjectLabel(entry.FullPath, names), ProjectLabelMaxChars),
                 entry.FullPath == NoProjectKey ? noProjectLabel : entry.FullPath,
                 entry.Total,
                 grandTotal > 0 ? entry.Total * 100.0 / grandTotal : 0,
@@ -789,6 +790,13 @@ public static class StatsAggregator
     /// such as the pooled "no project" entry) is returned unchanged. Trailing separators are trimmed
     /// first so a path that happens to end in one still yields its real last segment rather than an
     /// empty string.</summary>
+    internal static string ShortenProjectLabel(string label, IReadOnlyDictionary<string, string>? names)
+    {
+        var key = label.TrimEnd('/', '\\');
+        return names is { Count: > 0 } && names.TryGetValue(key, out var given) ? given : ShortenProjectLabel(label);
+    }
+
+    /// <summary>The same, for a label that is not given a name.</summary>
     internal static string ShortenProjectLabel(string label)
     {
         var trimmed = label.TrimEnd('/', '\\');

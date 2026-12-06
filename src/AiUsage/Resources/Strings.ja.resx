@@ -688,6 +688,12 @@
   <data name="Stats.Filter.Model" xml:space="preserve"><value>モデル: {0}</value></data>
   <data name="Stats.Filter.Project" xml:space="preserve"><value>プロジェクト: {0}</value></data>
   <data name="Stats.Filter.Pc" xml:space="preserve"><value>PC: {0}</value></data>
+  <data name="Stats.Project.Rename" xml:space="preserve"><value>名前を変更</value></data>
+  <data name="Stats.Project.RenameTitle" xml:space="preserve"><value>プロジェクト名を変更</value></data>
+  <data name="Stats.Project.RenameHint" xml:space="preserve"><value>空にするとフォルダー名の表示に戻ります。</value></data>
+  <data name="Stats.Project.RenameOk" xml:space="preserve"><value>名前を変更</value></data>
+  <data name="Stats.Project.MergeWith" xml:space="preserve"><value>統合先</value></data>
+  <data name="Stats.Project.Separate" xml:space="preserve"><value>再び分ける</value></data>
   <data name="Stats.Filter.Remove" xml:space="preserve"><value>フィルターを解除</value></data>
   <data name="Tip.Stats.Provider" xml:space="preserve"><value>すべての数値とグラフを、選択したプロバイダーに絞り込みます。</value></data>
   <data name="Stats.Range.From" xml:space="preserve"><value>開始</value></data>
@@ -862,6 +868,10 @@
   <data name="Tip.Settings.Trim.Button" xml:space="preserve"><value>期間、プロバイダー、プロジェクト、モデル、PCを指定して、保存済みのトークン使用量を削除します。先にインデックスをコピーし、直近の削除はここで元に戻せます。</value></data>
   <data name="Settings.Trim.Remove" xml:space="preserve"><value>解除</value></data>
   <data name="Tip.Settings.Trim.Remove" xml:space="preserve"><value>このルールだけを削除します。すでに削除したデータは戻りません。ルールが除外していた新しいデータは再び記録されます。</value></data>
+  <data name="Settings.ProjectMap.Heading" xml:space="preserve"><value>プロジェクト名と統合</value></data>
+  <data name="Settings.ProjectMap.Renamed" xml:space="preserve"><value>「{0}」は「{1}」と表示されます</value></data>
+  <data name="Settings.ProjectMap.Merged" xml:space="preserve"><value>「{0}」は「{1}」に統合されています</value></data>
+  <data name="Tip.Settings.ProjectMap" xml:space="preserve"><value>トークン統計でのプロジェクトの名前とグループ分けだけを変えます。保存されたデータは変わりません。</value></data>
   <data name="Settings.Trim.Undo" xml:space="preserve"><value>直近の削除を元に戻す ({0})</value></data>
   <data name="Tip.Settings.Trim.Undo" xml:space="preserve"><value>直近の削除で消えたデータを安全コピーから戻し、そのルールを削除します。それより前の削除は元に戻せません。</value></data>
   <data name="Settings.Trim.Deleted" xml:space="preserve"><value>{0} に削除</value></data>

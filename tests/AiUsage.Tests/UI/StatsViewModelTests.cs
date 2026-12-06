@@ -2675,4 +2675,83 @@ public class StatsViewModelCaptionTests
         Assert.Equal(StatsGrouping.Machine, two.SelectedGrouping);
         Assert.Equal(StatsGrouping.Machine, two.SelectedGroupingChoice?.Value);
     }
+
+    private static (StatsViewModel ViewModel, Dictionary<string, string> Names, Dictionary<string, string> Merges) ProjectMapViewModel(string name)
+    {
+        var dataDir = TestPaths.CreateDisposableDirectory(name);
+        var store = new StatsStore(dataDir);
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        store.AddDelta([
+            new StatsRecord("claude", today, "claude-opus-4-5", "C:/Projects/Alpha", 1000, 0, 0, 0),
+            new StatsRecord("claude", today, "claude-opus-4-5", "C:/Projects/Beta", 400, 0, 0, 0),
+            new StatsRecord("codex", today, "gpt-5", "C:/Elsewhere/Gamma", 100, 0, 0, 0),
+        ]);
+        var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var merges = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var viewModel = StatsVm.Create(store, vm =>
+        {
+            vm.ProjectNames = () => names;
+            vm.ProjectMerges = () => merges;
+            vm.StoreProjectMaps = (newNames, newMerges) =>
+            {
+                names.Clear();
+                foreach (var pair in newNames)
+                    names[pair.Key] = pair.Value;
+                merges.Clear();
+                foreach (var pair in newMerges)
+                    merges[pair.Key] = pair.Value;
+            };
+        });
+        return (viewModel, names, merges);
+    }
+
+    [Fact]
+    public async Task Renaming_a_project_changes_its_label_everywhere()
+    {
+        var (viewModel, names, _) = ProjectMapViewModel("stats-viewmodel-rename-project");
+        Assert.Contains(viewModel.TopProjectRows, row => row.ShortLabel == "Alpha");
+
+        await viewModel.RenameProjectAsync("C:/Projects/Alpha", "  The big one ");
+
+        Assert.Equal("The big one", names["C:/Projects/Alpha"]);
+        Assert.Contains(viewModel.TopProjectRows, row => row.ShortLabel == "The big one" && row.FullPath == "C:/Projects/Alpha");
+        Assert.DoesNotContain(viewModel.TopProjectRows, row => row.ShortLabel == "Alpha");
+        Assert.Equal("The big one", viewModel.ProjectLabelOf("C:/Projects/Alpha"));
+
+        viewModel.ToggleFilter(StatsFilterKind.Project, "C:/Projects/Alpha");
+        await viewModel.LastRebuild;
+        Assert.Contains("The big one", viewModel.ProjectFilterText);
+
+        // An empty name, like the folder name itself, takes the entry back.
+        await viewModel.RenameProjectAsync("C:/Projects/Alpha", "");
+        Assert.Empty(names);
+        Assert.Equal("Alpha", viewModel.ProjectLabelOf("C:/Projects/Alpha"));
+        await viewModel.RenameProjectAsync("C:/Projects/Alpha", "Alpha");
+        Assert.Empty(names);
+    }
+
+    [Fact]
+    public async Task Merging_sums_both_projects()
+    {
+        var (viewModel, _, merges) = ProjectMapViewModel("stats-viewmodel-merge-projects");
+        Assert.Equal(3, viewModel.TopProjectRows.Count);
+
+        await viewModel.MergeProjectAsync("C:/Projects/Beta", "C:/Projects/Alpha");
+
+        Assert.Equal("C:/Projects/Alpha", merges["C:/Projects/Beta"]);
+        Assert.Equal(2, viewModel.TopProjectRows.Count);
+        Assert.Equal(1400, viewModel.TopProjectRows.Single(row => row.FullPath == "C:/Projects/Alpha").Total);
+        Assert.Equal(1500, viewModel.PeriodTotalRaw);
+        Assert.True(viewModel.HasManualMergesInto("C:/Projects/Alpha"));
+        Assert.DoesNotContain(viewModel.MergeChoicesFor("C:/Projects/Gamma"), row => row.FullPath == "C:/Projects/Beta");
+
+        // A filter on the merged-away project follows it to the target.
+        viewModel.ToggleFilter(StatsFilterKind.Project, "C:/Projects/Alpha");
+        await viewModel.LastRebuild;
+        Assert.Equal(1400, viewModel.PeriodTotalRaw);
+
+        await viewModel.SeparateProjectAsync("C:/Projects/Alpha");
+        Assert.Empty(merges);
+        Assert.False(viewModel.HasManualMergesInto("C:/Projects/Alpha"));
+    }
 }

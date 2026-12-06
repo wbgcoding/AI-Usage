@@ -20,11 +20,24 @@ internal static class ProjectLabels
     }
 
     /// <summary>One label per distinct path (case-insensitive). Paths sharing a folder name read
-    /// "name (parent)"; everything else is just the name.</summary>
-    public static Dictionary<string, string> For(IEnumerable<string> paths)
+    /// "name (parent)"; everything else is just the name. A path the user gave a name in
+    /// <paramref name="names"/> (keyed by <see cref="StatsAggregator.ProjectKey"/>) shows that name and
+    /// no longer counts as sharing a folder name.</summary>
+    public static Dictionary<string, string> For(IEnumerable<string> paths, IReadOnlyDictionary<string, string>? names = null)
     {
         var distinct = new HashSet<string>(paths, StringComparer.OrdinalIgnoreCase);
+        var given = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (names is { Count: > 0 })
+        {
+            foreach (var path in distinct)
+            {
+                if (names.TryGetValue(StatsAggregator.ProjectKey(path), out var name))
+                    given[path] = name;
+            }
+        }
+
         var sharing = distinct
+            .Where(path => !given.ContainsKey(path))
             .GroupBy(Name, StringComparer.OrdinalIgnoreCase)
             .Where(group => group.Count() > 1)
             .SelectMany(group => group)
@@ -33,6 +46,12 @@ internal static class ProjectLabels
         var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var path in distinct)
         {
+            if (given.TryGetValue(path, out var shown))
+            {
+                labels[path] = shown;
+                continue;
+            }
+
             var name = Name(path);
             labels[path] = sharing.Contains(path) && Parent(path) is { Length: > 0 } parent ? $"{name} ({parent})" : name;
         }
