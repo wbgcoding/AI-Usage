@@ -177,6 +177,45 @@ public class TitleBarTests
         Assert.False(string.IsNullOrWhiteSpace(result.name));
     }
 
+    private sealed class HiddenSource : AiUsage.ViewModels.IHiddenCountSource
+    {
+        private int hiddenCount;
+
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+        public int HiddenCount
+        {
+            get => hiddenCount;
+            set
+            {
+                hiddenCount = value;
+                PropertyChanged?.Invoke(this, new(nameof(HiddenCount)));
+            }
+        }
+    }
+
+    [Fact]
+    public void TheEyeButtonShowsTheEyeAndCrossesItOutOnceAProviderIsHidden()
+    {
+        var result = OnSta(bar =>
+        {
+            var eye = bar.FindResource("Icon.Eye");
+            var eyeOff = bar.FindResource("Icon.EyeOff");
+            var source = new HiddenSource();
+            var icon = (System.Windows.Shapes.Path)bar.EyeButton.Content;
+
+            var noSource = ReferenceEquals(icon.Data, eye);
+            bar.EyeSource = source;
+            var none = ReferenceEquals(icon.Data, eye);
+            source.HiddenCount = 1;
+            var one = ReferenceEquals(icon.Data, eyeOff);
+            source.HiddenCount = 0;
+            return (noSource, none, one, ReferenceEquals(icon.Data, eye));
+        });
+
+        Assert.Equal((true, true, true, true), result);
+    }
+
     /// <summary>Runs <paramref name="work"/> on a fresh title bar on its own STA thread.</summary>
     private static T OnSta<T>(Func<TitleBar, T> work)
     {

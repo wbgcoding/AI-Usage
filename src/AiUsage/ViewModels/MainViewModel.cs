@@ -26,7 +26,7 @@ namespace AiUsage.ViewModels;
 /// code-behind, same split as the window/monitor glue there - this type only needs a plain
 /// <see cref="Tick"/> method to stay testable without a live Dispatcher.
 /// </summary>
-public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
+public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, IHiddenCountSource
 {
     private readonly AppSettings _settings;
     private readonly SettingsStore _settingsStore;

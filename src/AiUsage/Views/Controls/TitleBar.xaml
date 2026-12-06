@@ -98,7 +98,8 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal">
             <Button x:Name="EyeButton" Style="{StaticResource TitleBarButton}" Click="EyeButton_Click"
                     AutomationProperties.Name="{Binding EyeSource.EyeButtonAccessibleName, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                <Path Style="{StaticResource TitleBarIcon}" Data="{StaticResource Icon.Layout}"/>
+                <!-- The eye is crossed out (code: UpdateEyeIcon) once a provider is hidden. -->
+                <Path x:Name="EyeIcon" Style="{StaticResource TitleBarIcon}" Data="{StaticResource Icon.Eye}"/>
             </Button>
             <Popup x:Name="EyePopup" PlacementTarget="{Binding ElementName=EyeButton}" Placement="Bottom" StaysOpen="False"
                    AllowsTransparency="True" Focusable="True" Opened="EyePopup_Opened" Closed="EyePopup_Closed" KeyDown="EyePopup_KeyDown"

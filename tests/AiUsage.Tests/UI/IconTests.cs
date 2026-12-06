@@ -31,7 +31,7 @@ public class IconTests
     }
 
     public static IEnumerable<object[]> IconKeys() =>
-        new[] { "Icon.Gear", "Icon.Eye", "Icon.EyeOff", "Icon.Layout", "Icon.Stats", "Icon.Refresh", "Icon.Minimize", "Icon.Close", "Icon.Alert" }
+        new[] { "Icon.Gear", "Icon.Eye", "Icon.EyeOff", "Icon.Stats", "Icon.Refresh", "Icon.Minimize", "Icon.Close", "Icon.Alert" }
             .Select(key => new object[] { key });
 
     [Theory]

@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using AiUsage.Services;
+using AiUsage.ViewModels;
 
 namespace AiUsage.Views.Controls;
 
@@ -101,7 +102,8 @@ public partial class TitleBar : UserControl
     /// <c>MainWindow.xaml</c> only (<c>EyeSource="{Binding}"</c>); <c>SettingsWindow</c> leaves it
     /// null and the eye button stays hidden there anyway (<see cref="ShowEyeMenu"/>).</summary>
     public static readonly DependencyProperty EyeSourceProperty =
-        DependencyProperty.Register(nameof(EyeSource), typeof(object), typeof(TitleBar), new PropertyMetadata(null));
+        DependencyProperty.Register(nameof(EyeSource), typeof(object), typeof(TitleBar),
+            new PropertyMetadata(null, (d, e) => ((TitleBar)d).OnEyeSourceChanged(e.OldValue, e.NewValue)));
 
     public string TitleText
     {
@@ -332,6 +334,29 @@ public partial class TitleBar : UserControl
         if (RefreshMenuItem is null)
             return;
         RefreshMenuItem.Visibility = ShowRefresh ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Follows the hidden count of the new source (weakly, so a long-lived view model never
+    /// keeps a closed bar alive) and redraws the eye icon.</summary>
+    private void OnEyeSourceChanged(object? oldSource, object? newSource)
+    {
+        if (oldSource is IHiddenCountSource previous)
+            PropertyChangedEventManager.RemoveHandler(previous, EyeSource_HiddenCountChanged, nameof(IHiddenCountSource.HiddenCount));
+        if (newSource is IHiddenCountSource current)
+            PropertyChangedEventManager.AddHandler(current, EyeSource_HiddenCountChanged, nameof(IHiddenCountSource.HiddenCount));
+        UpdateEyeIcon();
+    }
+
+    private void EyeSource_HiddenCountChanged(object? sender, PropertyChangedEventArgs e) => UpdateEyeIcon();
+
+    /// <summary>The plain eye, crossed out as soon as a provider is hidden; nothing hidden or no source
+    /// reads as the plain eye.</summary>
+    private void UpdateEyeIcon()
+    {
+        if (EyeIcon is null)
+            return;
+        var anyHidden = EyeSource is IHiddenCountSource { HiddenCount: > 0 };
+        EyeIcon.Data = (Geometry)FindResource(anyHidden ? "Icon.EyeOff" : "Icon.Eye");
     }
 
     private void RefreshButton_Click(object sender, RoutedEventArgs e) => RefreshRequested?.Invoke(this, EventArgs.Empty);

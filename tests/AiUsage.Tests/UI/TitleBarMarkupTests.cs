@@ -44,6 +44,18 @@ public class TitleBarMarkupTests
     }
 
     [Fact]
+    public void The_eye_button_draws_the_eye_icons_and_no_longer_the_sliders()
+    {
+        var text = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "Controls", "TitleBar.xaml"));
+        var eyeButton = text[text.IndexOf("x:Name=\"EyeButton\"", StringComparison.Ordinal)..text.IndexOf("<Popup x:Name=\"EyePopup\"", StringComparison.Ordinal)];
+
+        Assert.Contains("Icon.Eye}", eyeButton, StringComparison.Ordinal);
+        var code = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "Controls", "TitleBar.xaml.cs"));
+        Assert.Contains("Icon.EyeOff", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("Icon.Layout", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_layout_popup_offers_no_automatic_size_check_boxes()
     {
         var text = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "Controls", "TitleBar.xaml"));
