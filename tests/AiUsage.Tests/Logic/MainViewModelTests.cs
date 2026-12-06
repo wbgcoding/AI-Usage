@@ -902,7 +902,7 @@ public partial class MainViewModelTests : IDisposable
         var settings = SettingsWithVisibility(("codex", true), ("claude", true), ("gemini", true), ("copilot", true));
         var (vm, historyDir, _) = Build(settings);
 
-        // A point safely inside the previous-week slice of the default "Day" chart range
+        // A point safely inside the previous-week slice of the default chart range
         // (window [now-8d, now-7d]) - a fresh HistoryStore instance timestamps it via its own clock,
         // independently of whatever clock the view model's own history store carries.
         var previousWeekAt = DateTimeOffset.Now - TimeSpan.FromDays(7) - TimeSpan.FromHours(1);

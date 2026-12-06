@@ -96,7 +96,7 @@ public sealed class AppSettings
 
     public int HistoryRetentionDays { get; set; } = 365;
 
-    public string ChartRange { get; set; } = "Day";
+    public string ChartRange { get; set; } = "Week";
 
     /// <summary>Whether the history chart draws last week's figures as a faint comparison line
     /// behind the current one. Defaults on: comparing a five-hour window against the same clock time

@@ -895,6 +895,42 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void A_fresh_install_starts_the_tile_chart_on_seven_days()
+    {
+        Assert.Equal("Week", new AppSettings().ChartRange);
+
+        using var store = new SettingsStore(TempDirectory());
+        Assert.Equal("Week", store.Load().ChartRange);
+    }
+
+    [Fact]
+    public void A_stored_day_range_is_kept_on_load()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(
+            Path.Combine(directory, "settings.json"),
+            """{"schemaVersion":1,"chartRange":"Day"}""");
+        using var store = new SettingsStore(directory);
+
+        Assert.Equal("Day", store.Load().ChartRange);
+    }
+
+    [Fact]
+    public void The_shortest_retention_rung_still_covers_the_seven_day_default()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(
+            Path.Combine(directory, "settings.json"),
+            """{"schemaVersion":1,"historyRetentionDays":1}""");
+        using var store = new SettingsStore(directory);
+
+        // 1 day snaps up to the 7-day rung, so the week range stays covered and the default holds.
+        var loaded = store.Load();
+        Assert.Equal(7, loaded.HistoryRetentionDays);
+        Assert.Equal("Week", loaded.ChartRange);
+    }
+
+    [Fact]
     public void Load_clamps_a_hand_edited_default_threshold_below_the_minimum()
     {
         var directory = TempDirectory();

@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > Token usage has "Trim data": delete stored token history by time range, provider, project, model or PC. A live count shows what the selection holds and about how much disk space deleting it frees, the question to confirm appears over the form so the selection stays in view, a backup file is saved first (on by default; nothing is deleted if it fails), and "Also stop recording it from now on" keeps new data of the selection out. Every deletion is listed below with "Revoke" (removes only the rule) and the newest one can be undone.
 
 ### Changed
+- The tile chart starts on 7 days instead of 24 hours for new installs; a range you picked stays.
 - Settings has a new "Data" category that gathers everything about stored data: storage location, back up and restore, other PCs (backup import, shared folder, extra folders) and clean up (retention, trim data, reset). These rows moved out of "Token usage" and "System".
 - The Mica switch in Settings now shows only where it has an effect: with the "System" theme, and not in the overlay level or in high-contrast mode. Your choice is kept while it is hidden.
 - The two refresh sliders in Settings are replaced by one "Freshness" choice (High, Normal, Saver); the line under it shows how often local files and online sources are read. Values set in the settings file that match no level show as "Custom values" and stay as they are.
