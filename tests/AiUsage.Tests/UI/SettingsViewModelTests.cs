@@ -2221,6 +2221,43 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void RestoreCategoryOpensOnTheRememberedRowAndIgnoresNothingOrAnUnknownName()
+    {
+        var (vm, _) = Build();
+
+        vm.RestoreCategory(null);
+        Assert.Equal("Display", vm.SelectedCategory);
+
+        vm.RestoreCategory("Retired");
+        Assert.Equal("Display", vm.SelectedCategory);
+
+        vm.RestoreCategory("Data");
+        Assert.Equal("Data", vm.SelectedCategory);
+        Assert.Equal(8, vm.Categories.Count);
+    }
+
+    [Fact]
+    public void AnAccountsSettingsWinOverTheRememberedCategory()
+    {
+        var (vm, _) = Build();
+        vm.RestoreCategory("System");
+
+        vm.ShowAccount("claude");
+
+        Assert.Equal("Providers", vm.SelectedCategory);
+    }
+
+    [Fact]
+    public void TheMainWindowCarriesTheLastCategoryToTheNextSettingsWindowWithoutStoringIt()
+    {
+        var source = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "MainWindow.xaml.cs"));
+
+        Assert.Contains("_lastSettingsCategory = settingsViewModel.SelectedCategory;", source, StringComparison.Ordinal);
+        Assert.Contains("settingsViewModel.RestoreCategory(_lastSettingsCategory);", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("SelectedCategory", File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Models", "AppSettings.cs")), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ShowAccountOpensTheProvidersCategoryAndMarksOnlyThatAccount()
     {
         var (vm, _) = Build();

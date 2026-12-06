@@ -1912,6 +1912,9 @@ public partial class MainWindow : Window, IDisposable
         return new MainViewModel.HideAnswer(answer.Confirmed, Remember: answer.ByButton && answer.ExtraOptionChecked);
     }
 
+    // Remembered until the app exits, never stored.
+    private string? _lastSettingsCategory;
+
     private void OpenSettings(string? accountKey)
     {
         // An account that was just removed has nothing to show: no window, no error.
@@ -1922,11 +1925,15 @@ public partial class MainWindow : Window, IDisposable
         {
             var settingsViewModel = CreateSettingsViewModel();
             _settingsViewModel = settingsViewModel;
+            // Reopened on the category it was closed on; a start category asked for (an account's
+            // settings) is set after the window shows and wins.
+            settingsViewModel.RestoreCategory(_lastSettingsCategory);
             _settingsWindow = new SettingsWindow(settingsViewModel);
             OwnerWindowResolver.ApplyOwner(_settingsWindow, this);
             _settingsWindow.ShowWelcomeRequested += (_, _) => ShowWelcome();
             _settingsWindow.Closed += (_, _) =>
             {
+                _lastSettingsCategory = settingsViewModel.SelectedCategory;
                 settingsViewModel.Dispose(); // unsubscribes from LocalizationService
                 _settingsWindow = null;
                 _settingsViewModel = null;

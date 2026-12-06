@@ -71,8 +71,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     public ObservableCollection<Choice<AppTheme>> ThemeChoices { get; }
 
     /// <summary>The sidebar's eight rows, fixed order. <see cref="SelectedCategory"/> holds the
-    /// matching <see cref="Choice{TValue}.Value"/> and is session only - never read from or written
-    /// to <see cref="AppSettings"/>, so the window always opens back on the first category.</summary>
+    /// matching <see cref="Choice{TValue}.Value"/>. It is not stored in <see cref="AppSettings"/>: the
+    /// main window carries the last one over to the next Settings window until the app exits, and a
+    /// fresh start opens on the first category.</summary>
     public ObservableCollection<Choice<string>> Categories { get; } =
     [
         new("Settings.Section.Display", "Display"),
@@ -87,6 +88,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private string selectedCategory = "Display";
+
+    /// <summary>Opens on <paramref name="category"/> (the one the previous Settings window was left on);
+    /// null or a name that is no row any more changes nothing.</summary>
+    public void RestoreCategory(string? category)
+    {
+        if (category is not null && Categories.Any(choice => choice.Value == category))
+            SelectedCategory = category;
+    }
 
     /// <summary>The tile menu's "Settings for this account": selects the Providers category and flags
     /// exactly that account's block (see <see cref="ProviderTileViewModel.IsHighlighted"/>). False,
