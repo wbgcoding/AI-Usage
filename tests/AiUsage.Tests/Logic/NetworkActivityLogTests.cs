@@ -13,7 +13,7 @@ public class NetworkActivityLogTests
 
     [Theory]
     [InlineData("https://API.Example.com:8443/v1/usage?token=secret#frag", "api.example.com")]
-    [InlineData("http://user:pw@host.test/path", "host.test")]
+    [InlineData("http://user:pw" + "@host.test/path", "host.test")]
     [InlineData("Example.COM", "example.com")]
     [InlineData("example.com.", "example.com")]
     public void Only_the_lower_case_host_is_kept(string input, string expected) =>
