@@ -39,6 +39,29 @@ public partial class UsageRowViewModel : ObservableObject
     /// cref="ProviderTileViewModel"/> through the constructor or <see cref="Update"/>.</summary>
     private TileDensity _density;
 
+    /// <summary>The "now" the clock text was last computed for, so a switch of <see cref="UseShortClock"/>
+    /// and the tooltip's full text refer to the same moment as the visible text.</summary>
+    private DateTimeOffset _clockNow;
+
+    private bool _useShortClock;
+
+    /// <summary>True on the small tile: <see cref="ClockText"/> then reads "21:15" within 24 hours and
+    /// only the short date beyond (<see cref="CountdownFormatter.FormatClockShort(DateTimeOffset?, DateTimeOffset)"/>),
+    /// the full text moves to <see cref="MiniTooltipText"/>. Follows the density the tile hands in
+    /// (true only for <see cref="TileDensity.Mini"/>) and can be set on its own.</summary>
+    public bool UseShortClock
+    {
+        get => _useShortClock;
+        set
+        {
+            if (_useShortClock == value)
+                return;
+            _useShortClock = value;
+            ClockText = ComputeClockText(_clockNow == default ? DateTimeOffset.Now : _clockNow);
+            OnPropertyChanged(nameof(MiniTooltipText));
+        }
+    }
+
     public string LabelText { get; private set; }
 
     /// <summary>The row's raw identity (<see cref="UsageWindow.Label"/>, a resource key or a literal
@@ -113,6 +136,7 @@ public partial class UsageRowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RightLabelText))]
     [NotifyPropertyChangedFor(nameof(DetailText))]
+    [NotifyPropertyChangedFor(nameof(MiniTooltipText))]
     private string clockText = "";
 
     /// <summary>"full in about 2h 5m" - empty whenever <see cref="UsageForecast.TimeToFull"/> has no
@@ -203,6 +227,7 @@ public partial class UsageRowViewModel : ObservableObject
         if (density == _density)
             return;
         _density = density;
+        UseShortClock = density == TileDensity.Mini;
         OnPropertyChanged(nameof(ShowThresholdMarker));
     }
 
@@ -313,11 +338,22 @@ public partial class UsageRowViewModel : ObservableObject
         OnPropertyChanged(nameof(BarTooltipText));
     }
 
-    /// <summary>The Mini row's tooltip: the countdown, then the forecast; empty lines are dropped and
-    /// the tooltip stays off while both are empty.</summary>
+    /// <summary>The Mini row's tooltip: the countdown, then the forecast, then the full reset time when the
+    /// row only shows the short one; empty lines are dropped and the tooltip stays off while all are empty.</summary>
     public string MiniTooltipText => string.Join(
         Environment.NewLine,
-        new[] { CountdownText, ForecastText }.Where(line => line.Length > 0));
+        new[] { CountdownText, ForecastText, FullClockLine }.Where(line => line.Length > 0));
+
+    private string FullClockLine
+    {
+        get
+        {
+            if (!_useShortClock || _clockNow == default)
+                return "";
+            var full = CountdownFormatter.FormatClock(_resetsAt, _clockNow);
+            return full == ClockText ? "" : full;
+        }
+    }
 
     private double? ComputePacePercent(DateTimeOffset now)
     {
@@ -436,6 +472,7 @@ public partial class UsageRowViewModel : ObservableObject
         _resetsAt = window.ResetsAt;
         _windowMinutes = WindowLengths.MinutesFor(window, providerId);
         _density = density;
+        _useShortClock = density == TileDensity.Mini;
         _allowance = window.Allowance;
         PacePercent = ComputePacePercent(now);
         UsedPercent = window.UsedPercent;
@@ -479,7 +516,13 @@ public partial class UsageRowViewModel : ObservableObject
     /// (<see cref="Views.Controls.AtLeastWidthConverter"/> on the Mini row), not by the
     /// density this row was handed. Shows through the limit too: the clock is the one segment that
     /// answers "when exactly" regardless of whether the row also names the limit.</summary>
-    private string ComputeClockText(DateTimeOffset now) => CountdownFormatter.FormatClock(_resetsAt, now);
+    private string ComputeClockText(DateTimeOffset now)
+    {
+        _clockNow = now;
+        return _useShortClock
+            ? CountdownFormatter.FormatClockShort(_resetsAt, now)
+            : CountdownFormatter.FormatClock(_resetsAt, now);
+    }
 
     /// <summary>Called once a second by <see cref="ProviderTileViewModel.TickCountdowns"/>, and once
     /// more whenever the tile's own density changes (a density switch is the only other event that

@@ -227,6 +227,50 @@ public class UsageRowViewModelTests
     }
 
     [Fact]
+    public void A_Mini_row_shows_the_short_clock_and_a_Full_row_the_long_one()
+    {
+        var window = new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42.0, resetsAt: Now.AddHours(30), windowMinutes: 300);
+
+        var mini = new UsageRowViewModel(window, Now, TileDensity.Mini);
+        var full = new UsageRowViewModel(window, Now, TileDensity.Full);
+
+        Assert.Equal(CountdownFormatter.FormatClockShort(window.ResetsAt, Now), mini.ClockText);
+        Assert.Equal(CountdownFormatter.FormatClock(window.ResetsAt, Now), full.ClockText);
+        Assert.NotEqual(full.ClockText, mini.ClockText);
+        Assert.True(mini.UseShortClock);
+        Assert.False(full.UseShortClock);
+    }
+
+    [Fact]
+    public void A_density_switch_swaps_the_clock_text_and_the_Mini_tooltip_carries_the_full_one()
+    {
+        var window = new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42.0, resetsAt: Now.AddHours(30), windowMinutes: 300);
+        var row = new UsageRowViewModel(window, Now, TileDensity.Full);
+        var fullText = CountdownFormatter.FormatClock(window.ResetsAt, Now);
+        Assert.DoesNotContain(fullText, row.MiniTooltipText, StringComparison.Ordinal);
+
+        row.RefreshCountdown(Now, TileDensity.Mini);
+
+        Assert.Equal(CountdownFormatter.FormatClockShort(window.ResetsAt, Now), row.ClockText);
+        Assert.EndsWith(fullText, row.MiniTooltipText, StringComparison.Ordinal);
+
+        row.RefreshCountdown(Now, TileDensity.Full);
+
+        Assert.Equal(fullText, row.ClockText);
+        Assert.DoesNotContain(fullText, row.MiniTooltipText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_Mini_tooltip_adds_no_clock_line_when_the_short_text_is_the_full_one()
+    {
+        var window = new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42.0, resetsAt: Now.AddHours(2), windowMinutes: 300);
+
+        var row = new UsageRowViewModel(window, Now, TileDensity.Mini);
+
+        Assert.Equal(row.CountdownText, row.MiniTooltipText);
+    }
+
+    [Fact]
     public void ClockText_stays_empty_without_a_known_reset_instant_at_every_density()
     {
         var window = new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42.0, resetsAt: null, windowMinutes: 300);

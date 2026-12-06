@@ -187,6 +187,39 @@ public class CountdownFormatterTests
         }
     }
 
+    [Theory]
+    [InlineData("en-US", 5, "9:32 PM")]
+    [InlineData("en-US", 30, "Oct 22")]
+    [InlineData("en-US", 24 * 7, "Oct 22")]
+    [InlineData("de-DE", 5, "21:32")]
+    [InlineData("de-DE", 30, "22. Okt")]
+    [InlineData("de-DE", 24 * 7, "22. Okt")]
+    public void ClockShortIsTheTimeUnder24HoursAndOnlyTheDateBeyond(string culture, int hoursAhead, string expected)
+    {
+        var reset = new DateTimeOffset(new DateTime(2026, 10, 22, 21, 32, 0, DateTimeKind.Local));
+        var previous = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+        LocalizationService.Instance.SetLanguage(culture[..2]);
+        try
+        {
+            Assert.Equal(expected, CountdownFormatter.FormatClockShort(reset, reset - TimeSpan.FromHours(hoursAhead)));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+            LocalizationService.Instance.SetLanguage("de");
+        }
+    }
+
+    [Fact]
+    public void ClockShortIsEmptyWithoutAResetAndAfterIt()
+    {
+        var now = new DateTimeOffset(2026, 10, 22, 12, 0, 0, TimeSpan.Zero);
+
+        Assert.Equal("", CountdownFormatter.FormatClockShort(null, now));
+        Assert.Equal("", CountdownFormatter.FormatClockShort(now.AddMinutes(-1), now));
+    }
+
     [Fact]
     public void ClockKeepsTheWeekdayUnderSixDays()
     {

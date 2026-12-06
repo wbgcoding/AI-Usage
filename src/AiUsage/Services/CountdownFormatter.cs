@@ -77,6 +77,23 @@ public static class CountdownFormatter
             : TextCompose.DayAndTime(DateLabels.ShortMonthDay(local.DateTime, culture), local.ToString(time, culture));
     }
 
+    /// <summary>The short form of <see cref="FormatClock(DateTimeOffset?, DateTimeOffset)"/> for the small
+    /// tile: a bare time ("21:15") under 24h away, from 24h on only the short date ("22. Okt."), no
+    /// weekday and no time. The full text goes into the tooltip. Empty when no reset time is known.</summary>
+    internal static string FormatClockShort(DateTimeOffset? resetsAt, DateTimeOffset now) =>
+        FormatClockShort(resetsAt, now, TimeZoneInfo.Local);
+
+    /// <summary>The zone is a parameter so a test can pin a daylight-saving change; production passes the local one.</summary>
+    internal static string FormatClockShort(DateTimeOffset? resetsAt, DateTimeOffset now, TimeZoneInfo zone)
+    {
+        if (resetsAt is not { } reset || reset - now <= TimeSpan.Zero)
+            return "";
+        if (reset - now < TimeSpan.FromHours(24))
+            return FormatClock(resetsAt, now, zone);
+
+        return DateLabels.ShortMonthDay(TimeZoneInfo.ConvertTime(reset, zone).DateTime, LocalizationService.Instance.DisplayCulture);
+    }
+
     /// <summary>"Last update … ago" for the Stale state - the same day/hour/minute rounding as
     /// <see cref="Format"/>, phrased as elapsed time (the duration itself is <see cref="FormatElapsed"/>).</summary>
     public static string FormatAge(DateTimeOffset? dataTimestamp, DateTimeOffset now)
