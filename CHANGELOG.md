@@ -84,6 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The window level "On the desktop" is gone; a widget that used it opens as a normal window.
 - The widget no longer remembers a separate place for up to three display setups. It keeps one place and, when its monitor is gone, moves to the main one.
 - "Use local sources only" is gone for Claude: its session files on this PC hold no live percentages, so Claude always reads through its signed-in browser session. Codex keeps the switch. A Claude account that had it on is now set to "Don't read this provider", so it starts no web read on its own.
+- The separate weekday and hour views of the statistics; the weekday by hour grid shows both, and a window left on either opens on it.
 
 ### Fixed
 - The window shrinks again when a tile gets shorter (a hidden notice, a cleared error): before, the automatic height kept the old, taller window.

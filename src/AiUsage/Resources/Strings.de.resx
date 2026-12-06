@@ -533,8 +533,6 @@
   <data name="Tip.Stats.Chart.ByModel" xml:space="preserve"><value>Wie sich die Token auf die Modelle verteilen. Die sechs größten stehen einzeln, der Rest ist zusammengefasst.</value></data>
   <data name="Tip.Stats.Chart.CacheShare" xml:space="preserve"><value>Wie viel der Summe neuer Text war, in den Cache geschrieben, aus dem Cache gelesen oder als Ausgabe erzeugt.</value></data>
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>Die Projekte mit den meisten Token. Sitzungen ohne Ordner sind zusammengefasst.</value></data>
-  <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>Auf welche Wochentage die Token fallen, über den ganzen Zeitraum summiert.</value></data>
-  <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>Auf welche Tagesstunden die Token fallen.</value></data>
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica ist ein Effekt von Windows 11: Der Fensterhintergrund nimmt einen zarten Farbton deines Desktophintergrunds an und ändert sich leicht, wenn du das Fenster verschiebst. Er kostet etwas Grafikleistung.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Legt fest, wie hoch eine Kachel ist. Bei „Automatisch“ passen sich die Kacheln an die Fensterhöhe an.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Legt fest, wessen Verbrauch das Symbol im Infobereich der Taskleiste zeigt. Bei „Automatisch“ zeigt es den höchsten Verbrauch aller Kacheln.</value></data>
@@ -681,8 +679,6 @@
   <data name="About.Help" xml:space="preserve"><value>Hilfe und häufige Fragen</value></data>
   <data name="About.ShowWelcome" xml:space="preserve"><value>Einführung zeigen</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>Hilfe</value></data>
-  <data name="Stats.ByWeekday" xml:space="preserve"><value>Wochentag</value></data>
-  <data name="Stats.ByHour" xml:space="preserve"><value>Stunde</value></data>
   <data name="Stats.ByWeekdayHour" xml:space="preserve"><value>Wochentag × Stunde</value></data>
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}, {1}-{2}: {3} Token</value></data>
   <data name="Stats.Heatmap.Tooltip.One" xml:space="preserve"><value>{0}, {1}-{2}: {3} Token</value></data>

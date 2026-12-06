@@ -9,8 +9,6 @@ public enum StatsGrouping
 {
     Day,
     Week,
-    Weekday,
-    Hour,
     WeekdayHour,
     Model,
     Project,
@@ -174,8 +172,6 @@ public static class StatsAggregator
     {
         StatsGrouping.Day => GroupByDay(records, rangeStart, rangeEnd),
         StatsGrouping.Week => GroupByWeek(records, rangeStart, rangeEnd),
-        StatsGrouping.Weekday => GroupByWeekday(records, Services.LocalizationService.Instance.DisplayCulture),
-        StatsGrouping.Hour => GroupByHour(records, CultureInfo.CurrentCulture),
         StatsGrouping.WeekdayHour => GroupByWeekday(records, Services.LocalizationService.Instance.DisplayCulture),
         StatsGrouping.Model => GroupBySingleValueKey(records, record => ModelDisplayNames.Resolve(record.Model)),
         StatsGrouping.Project => GroupBySingleValueKey(records, record => ProjectGroupKey(record.Project), StringComparer.OrdinalIgnoreCase)
@@ -841,23 +837,6 @@ public static class StatsAggregator
         return rows;
     }
 
-    /// <summary>The "by hour" panel: 24 columns, hour 0..23 of <see cref="StatsRecord.Hour"/> -
-    /// already in local time the same way <see cref="StatsRecord.Day"/> is, so the two stay consistent
-    /// with each other. Each column's own label comes from <paramref name="culture"/>'s short time
-    /// pattern, never a hardcoded "0..23" or "AM/PM" list.</summary>
-    public static IReadOnlyList<StatsGroupedRow> GroupByHour(IReadOnlyList<StatsRecord> records, CultureInfo culture)
-    {
-        var byHour = records.GroupBy(record => record.Hour).ToDictionary(g => g.Key, g => g.Sum(record => record.TotalTokens));
-        var rows = new List<StatsGroupedRow>(24);
-        for (var hour = 0; hour < 24; hour++)
-        {
-            var total = byHour.GetValueOrDefault(hour);
-            var label = new DateTime(2000, 1, 1, hour, 0, 0).ToString("t", culture);
-            rows.Add(new StatsGroupedRow(label, [total], total));
-        }
-        return rows;
-    }
-
     /// <summary>The weekday by hour grid: the token totals of every weekday and hour of the day,
     /// indexed <c>[(int)DayOfWeek, hour]</c> (Sunday is 0), hours in the same local time as <see
     /// cref="StatsRecord.Day"/>.</summary>
@@ -926,7 +905,7 @@ public static class StatsAggregator
     }
 
     /// <summary>The month grid's day-detail panel: <paramref name="day"/>'s own records broken down
-    /// by provider, model (through <see cref="ModelDisplayNames.Resolve"/>), project and hour (labelled with <paramref name="culture"/>'s short time pattern, like <see cref="GroupByHour"/>), every
+    /// by provider, model (through <see cref="ModelDisplayNames.Resolve"/>), project and hour (labelled with <paramref name="culture"/>'s short time pattern), every
     /// list sorted by total, descending. A day with no matching records at all returns <see
     /// cref="StatsDayDetail.Empty"/> outright, rather than an hour list zero-filled for all 24 hours -
     /// there is nothing to show a breakdown of.</summary>

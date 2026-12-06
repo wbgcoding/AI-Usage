@@ -2116,4 +2116,16 @@ public class SettingsStoreTests : IDisposable
         Assert.Equal(@"C:\Work\Old", merge.Key);
         Assert.Equal(@"C:\Work\App", merge.Value);
     }
+
+    [Theory]
+    [InlineData("Weekday")]
+    [InlineData("Hour")]
+    [InlineData("WeekdayHour")]
+    public void A_stored_weekday_or_hour_grouping_opens_on_weekday_by_hour(string stored)
+    {
+        var (settings, refusal) = SettingsStore.Validate("{\"schemaVersion\":1,\"statsGrouping\":\"" + stored + "\"}");
+
+        Assert.Null(refusal);
+        Assert.Equal(nameof(StatsGrouping.WeekdayHour), settings!.StatsGrouping);
+    }
 }

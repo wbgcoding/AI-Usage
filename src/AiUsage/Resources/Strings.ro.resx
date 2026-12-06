@@ -547,8 +547,6 @@
   <data name="Tip.Stats.Chart.ByModel" xml:space="preserve"><value>Cum se împart tokenii între modele. Cele mai mari șase sunt numite, restul sunt grupate.</value></data>
   <data name="Tip.Stats.Chart.CacheShare" xml:space="preserve"><value>Cât din total a fost text nou, scris în cache, citit din cache sau produs ca ieșire.</value></data>
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>Proiectele cu cei mai mulți tokeni. Sesiunile fără folder sunt grupate.</value></data>
-  <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>În ce zile ale săptămânii cad tokenii, adunați pe întreaga perioadă.</value></data>
-  <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>În ce ore ale zilei cad tokenii.</value></data>
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica este un material Windows 11: fundalul ferestrei preia o nuanță fină din imaginea de fundal a desktopului și se deplasează ușor când muți fereastra. Folosește puțină putere grafică.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Stabilește cât de înalt este un card. La Automat, cardurile se adaptează la înălțimea ferestrei.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Alege al cui consum îl arată pictograma din zona de notificare a barei de activități. La Automat, arată cel mai mare consum dintre toate cardurile.</value></data>
@@ -699,8 +697,6 @@
   <data name="About.Help" xml:space="preserve"><value>Ajutor și întrebări frecvente</value></data>
   <data name="About.ShowWelcome" xml:space="preserve"><value>Afișează introducerea</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>Ajutor</value></data>
-  <data name="Stats.ByWeekday" xml:space="preserve"><value>Zi a săptămânii</value></data>
-  <data name="Stats.ByHour" xml:space="preserve"><value>Oră</value></data>
   <data name="Stats.ByWeekdayHour" xml:space="preserve"><value>Zi a săptămânii × oră</value></data>
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}, {1}-{2}: {3} de tokeni</value></data>
   <data name="Stats.Heatmap.Tooltip.One" xml:space="preserve"><value>{0}, {1}-{2}: {3} token</value></data>

@@ -521,8 +521,6 @@
   <data name="Tip.Stats.Chart.ByModel" xml:space="preserve"><value>令牌在各模型之间的分布。最大的六个单独列出,其余合并。</value></data>
   <data name="Tip.Stats.Chart.CacheShare" xml:space="preserve"><value>总量中有多少是新文本、写入缓存、从缓存读取或作为输出生成。</value></data>
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>令牌最多的项目。没有文件夹的会话合并显示。</value></data>
-  <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>令牌落在星期几,按整个时段累加。</value></data>
-  <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>令牌落在一天中的哪些小时。</value></data>
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica 是 Windows 11 的材质：窗口背景会带上桌面壁纸的柔和色调，并在你移动窗口时略有变化。会占用少量图形性能。</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>设置单个磁贴的高度。设为“自动”时,磁贴会适应窗口高度。</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>选择任务栏通知区域的图标显示谁的用量。设为“自动”时,显示所有磁贴中最高的用量。</value></data>
@@ -665,8 +663,6 @@
   <data name="About.Help" xml:space="preserve"><value>帮助和常见问题</value></data>
   <data name="About.ShowWelcome" xml:space="preserve"><value>显示简介</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>帮助</value></data>
-  <data name="Stats.ByWeekday" xml:space="preserve"><value>星期</value></data>
-  <data name="Stats.ByHour" xml:space="preserve"><value>小时</value></data>
   <data name="Stats.ByWeekdayHour" xml:space="preserve"><value>星期 × 小时</value></data>
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}，{1}-{2}：{3} 个令牌</value></data>
   <data name="Tip.Stats.Chart.ByWeekdayHour" xml:space="preserve"><value>令牌落在星期几的哪些小时。</value></data>

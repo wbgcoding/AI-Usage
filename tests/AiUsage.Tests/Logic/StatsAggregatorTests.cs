@@ -733,20 +733,6 @@ public class StatsAggregatorTests
     // 24 fixed rows, the one record's own hour is the only one carrying a total, labelled in
     // the caller's own culture rather than a fixed "05:00" style.
     [Fact]
-    public void GroupByHour_puts_each_record_under_its_own_hour()
-    {
-        var culture = new CultureInfo("en-US");
-        var records = new[] { Record("claude", new DateOnly(2026, 3, 16), "modelA", "projA", 100) with { Hour = 5 } };
-
-        var rows = StatsAggregator.GroupByHour(records, culture);
-
-        Assert.Equal(24, rows.Count);
-        var matching = Assert.Single(rows, row => row.Total == 100);
-        Assert.Equal(new DateTime(2000, 1, 1, 5, 0, 0).ToString("t", culture), matching.Label);
-        Assert.Equal(23, rows.Count(row => row.Total == 0));
-    }
-
-    [Fact]
     public void ShortenTokenCount_uses_the_callers_own_magnitude_words()
     {
         Assert.Equal(999L.ToString("N0", CultureInfo.CurrentCulture), StatsAggregator.ShortenTokenCount(999, "Tsd", "Mio", "Mrd"));

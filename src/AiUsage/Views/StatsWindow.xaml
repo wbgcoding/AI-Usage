@@ -624,8 +624,6 @@
                                     <controls:StatsBarChart x:Name="Chart" Margin="8,4,8,0" Bars="{Binding Bars}"
                                                              IsActivatable="{Binding BarsFilterable}" BarActivated="Chart_BarActivated"
                                                              OverlayLine="{Binding ChartOverlay}"
-                                                             MaxAxisLabels="{Binding ChartMaxAxisLabels}"
-                                                             IsHourAxis="{Binding IsHourAxis}"
                                                              EmptyText="{Binding EmptyChartText}"
                                                              AxisBrush="{DynamicResource Border}" FocusBrush="{DynamicResource Accent}"
                                                              EmptyTextBrush="{DynamicResource Text.Muted}"

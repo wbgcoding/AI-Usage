@@ -602,10 +602,8 @@ public class StatsViewModelTests
         Assert.False(viewModel.IsWeeklyPerDay);
         Assert.Equal(loc["Tip.Stats.Chart.PerDay"], viewModel.ChartTooltip);
 
-        viewModel.SetGroupingCommand.Execute(StatsGrouping.Weekday);
-        Assert.Equal(loc["Tip.Stats.Chart.ByWeekday"], viewModel.ChartTooltip);
-        viewModel.SetGroupingCommand.Execute(StatsGrouping.Hour);
-        Assert.Equal(loc["Tip.Stats.Chart.ByHour"], viewModel.ChartTooltip);
+        viewModel.SetGroupingCommand.Execute(StatsGrouping.WeekdayHour);
+        Assert.Equal(loc["Tip.Stats.Chart.ByWeekdayHour"], viewModel.ChartTooltip);
         viewModel.SetGroupingCommand.Execute(StatsGrouping.Model);
         Assert.Equal("", viewModel.ChartTooltip);
     }
@@ -1058,7 +1056,7 @@ public class StatsViewModelTests
 
     // The weekday and hour views used to be a second chart; they are groupings of the one chart now.
     [Fact]
-    public async Task WeekdayAndHourGroupingFeedTheSameChartAsEveryOtherGrouping()
+    public async Task AStoredWeekdayOrHourGroupingOpensOnTheWeekdayHourGrid()
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-viewmodel-weekday-hour-grouping");
         var store = new StatsStore(dataDir);
@@ -1067,21 +1065,13 @@ public class StatsViewModelTests
         var viewModel = StatsVm.Create(store);
 
         Assert.Equal(StatsGrouping.Day, viewModel.SelectedGrouping);
-        Assert.False(viewModel.IsHourAxis);
-        Assert.Equal(10, viewModel.ChartMaxAxisLabels);
 
-        await viewModel.SetGroupingCommand.ExecuteAsync(StatsGrouping.Weekday);
-        Assert.Equal(7, viewModel.Bars.Count);
-        Assert.Equal(1000, viewModel.Bars.Sum(bar => bar.StackedValues.Sum()));
-        Assert.False(viewModel.IsStackedByProvider);
-        Assert.False(viewModel.IsHourAxis);
-
-        await viewModel.SetGroupingCommand.ExecuteAsync(StatsGrouping.Hour);
-        Assert.Equal(24, viewModel.Bars.Count);
-        Assert.Equal(1000, viewModel.Bars[14].StackedValues.Sum());
-        Assert.False(viewModel.IsStackedByProvider);
-        Assert.True(viewModel.IsHourAxis);
-        Assert.Equal(8, viewModel.ChartMaxAxisLabels);
+        foreach (var stored in new[] { "Weekday", "Hour" })
+        {
+            await viewModel.SetGroupingCommand.ExecuteAsync(StatsGrouping.Model);
+            viewModel.RestoreSelection(null, stored, null, null, null);
+            Assert.Equal(StatsGrouping.WeekdayHour, viewModel.SelectedGrouping);
+        }
     }
 
     [Fact]
@@ -1528,13 +1518,13 @@ public class StatsViewModelTests
     }
 
     [Fact]
-    public void TheGroupingListNamesWeekdayHourAndTheGridRightAfterWeek()
+    public void TheGroupingListNamesTheWeekdayHourGridRightAfterWeek()
     {
         using var dataDir = TestPaths.CreateDisposableDirectory("stats-viewmodel-grouping-order");
         var viewModel = StatsVm.Create(new StatsStore(dataDir));
 
         Assert.Equal(
-            [StatsGrouping.Day, StatsGrouping.Week, StatsGrouping.Weekday, StatsGrouping.Hour, StatsGrouping.WeekdayHour, StatsGrouping.Model, StatsGrouping.Project, StatsGrouping.Session, StatsGrouping.Effort],
+            [StatsGrouping.Day, StatsGrouping.Week, StatsGrouping.WeekdayHour, StatsGrouping.Model, StatsGrouping.Project, StatsGrouping.Session, StatsGrouping.Effort],
             viewModel.GroupingChoices.Select(choice => choice.Value).ToArray());
     }
 

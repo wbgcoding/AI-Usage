@@ -136,6 +136,9 @@ public sealed partial class StatsViewModel : ObservableObject
 
         if (RangeChoices.Any(choice => choice.Value == range) && (range != CustomRange || (customFrom is not null && customTo is not null)))
             SelectedRange = range!;
+        // The separate weekday and hour views were folded into the weekday by hour grid.
+        if (grouping is "Weekday" or "Hour")
+            grouping = nameof(StatsGrouping.WeekdayHour);
         if (Enum.TryParse<StatsGrouping>(grouping, out var parsedGrouping) && Enum.IsDefined(parsedGrouping))
             SelectedGrouping = parsedGrouping;
         if (Enum.TryParse<StatsColorBy>(colorBy, out var parsedColorBy) && Enum.IsDefined(parsedColorBy))
@@ -348,7 +351,7 @@ public sealed partial class StatsViewModel : ObservableObject
     private const int MaxStackedModels = 6;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ChartMaxAxisLabels), nameof(IsHourAxis), nameof(ChartTooltip), nameof(IsHeatmap), nameof(IsBarChart), nameof(CanChooseColor), nameof(IsModelStack), nameof(IsAgentStack), nameof(IsSessionGrouping))]
+    [NotifyPropertyChangedFor(nameof(ChartTooltip), nameof(IsHeatmap), nameof(IsBarChart), nameof(CanChooseColor), nameof(IsModelStack), nameof(IsAgentStack), nameof(IsSessionGrouping))]
     private StatsGrouping selectedGrouping = StatsGrouping.Day;
 
     /// <summary>True when the day grouping draws one column per calendar week instead of one per
@@ -361,23 +364,12 @@ public sealed partial class StatsViewModel : ObservableObject
 
     private const int WeeklyPerDayThresholdDays = 366;
 
-    /// <summary>The 24 hours pack into the width the other groupings draw 7-30 columns into, so the
-    /// hour grouping keeps a tighter label spacing; every other grouping keeps the control's own
-    /// default.</summary>
-    public int ChartMaxAxisLabels => SelectedGrouping == StatsGrouping.Hour ? 8 : 10;
-
-    /// <summary>True while the chart draws the 24 hours, which label their axis at fixed hours
-    /// instead of by width.</summary>
-    public bool IsHourAxis => SelectedGrouping == StatsGrouping.Hour;
-
     /// <summary>The breakdown section's header tooltip, following the grouping: what one column
     /// stands for. Empty for the groupings whose columns need no explanation.</summary>
     public string ChartTooltip => SelectedGrouping switch
     {
         StatsGrouping.Day => LocalizationService.Instance[IsWeeklyPerDay ? "Tip.Stats.Chart.PerWeek" : "Tip.Stats.Chart.PerDay"],
         StatsGrouping.Week => LocalizationService.Instance["Tip.Stats.Chart.PerWeek"],
-        StatsGrouping.Weekday => LocalizationService.Instance["Tip.Stats.Chart.ByWeekday"],
-        StatsGrouping.Hour => LocalizationService.Instance["Tip.Stats.Chart.ByHour"],
         StatsGrouping.WeekdayHour => LocalizationService.Instance["Tip.Stats.Chart.ByWeekdayHour"],
         StatsGrouping.Machine => LocalizationService.Instance["Tip.Stats.Chart.ByPc"],
         _ => "",
@@ -1092,8 +1084,6 @@ public sealed partial class StatsViewModel : ObservableObject
 
         GroupingChoices.Add(new Choice<StatsGrouping>("Stats.ByDay", StatsGrouping.Day));
         GroupingChoices.Add(new Choice<StatsGrouping>("Stats.ByWeek", StatsGrouping.Week));
-        GroupingChoices.Add(new Choice<StatsGrouping>("Stats.ByWeekday", StatsGrouping.Weekday));
-        GroupingChoices.Add(new Choice<StatsGrouping>("Stats.ByHour", StatsGrouping.Hour));
         GroupingChoices.Add(new Choice<StatsGrouping>("Stats.ByWeekdayHour", StatsGrouping.WeekdayHour));
         GroupingChoices.Add(new Choice<StatsGrouping>("Stats.ByModel", StatsGrouping.Model));
         GroupingChoices.Add(new Choice<StatsGrouping>("Stats.ByProject", StatsGrouping.Project));
@@ -2539,9 +2529,8 @@ public sealed partial class StatsViewModel : ObservableObject
             ? StatsAggregator.IsoWeekLabel(record.Day)
             : record.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         StatsGrouping.Week => StatsAggregator.IsoWeekLabel(record.Day),
-        StatsGrouping.Weekday or StatsGrouping.WeekdayHour =>
+        StatsGrouping.WeekdayHour =>
             displayCulture.DateTimeFormat.AbbreviatedDayNames[(int)record.Day.DayOfWeek],
-        StatsGrouping.Hour => new DateTime(2000, 1, 1, record.Hour, 0, 0).ToString("t", CultureInfo.CurrentCulture),
         StatsGrouping.Model => ModelDisplayNames.Resolve(record.Model),
         StatsGrouping.Project => StatsAggregator.ProjectGroupKey(record.Project),
         StatsGrouping.Effort => record.Effort,

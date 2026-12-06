@@ -534,8 +534,6 @@
   <data name="Tip.Stats.Chart.ByModel" xml:space="preserve"><value>Hoe de tokens over de modellen zijn verdeeld. De zes grootste worden genoemd, de rest wordt samengevoegd.</value></data>
   <data name="Tip.Stats.Chart.CacheShare" xml:space="preserve"><value>Hoeveel van het totaal nieuwe tekst was, naar de cache is geschreven, uit de cache is gelezen of als uitvoer is geproduceerd.</value></data>
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>De projecten met de meeste tokens. Sessies zonder map worden samengevoegd.</value></data>
-  <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>Op welke weekdagen de tokens vallen, opgeteld over de hele periode.</value></data>
-  <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>Op welke uren van de dag de tokens vallen.</value></data>
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica is een Windows 11-materiaal: de vensterachtergrond krijgt een zachte tint van je bureaubladachtergrond en verschuift licht als je het venster beweegt. Het gebruikt een beetje grafisch vermogen.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Bepaalt hoe hoog één tegel is. Bij Automatisch passen de tegels zich aan de vensterhoogte aan.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Kiest van wie het verbruik het pictogram in het systeemvak toont. Bij Automatisch toont het het hoogste verbruik van alle tegels.</value></data>
@@ -682,8 +680,6 @@
   <data name="About.Help" xml:space="preserve"><value>Help en veelgestelde vragen</value></data>
   <data name="About.ShowWelcome" xml:space="preserve"><value>Introductie tonen</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>Help</value></data>
-  <data name="Stats.ByWeekday" xml:space="preserve"><value>Weekdag</value></data>
-  <data name="Stats.ByHour" xml:space="preserve"><value>Uur</value></data>
   <data name="Stats.ByWeekdayHour" xml:space="preserve"><value>Weekdag × uur</value></data>
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}, {1}-{2}: {3} tokens</value></data>
   <data name="Stats.Heatmap.Tooltip.One" xml:space="preserve"><value>{0}, {1}-{2}: {3} token</value></data>

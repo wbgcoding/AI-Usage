@@ -534,8 +534,6 @@
   <data name="Tip.Stats.Chart.ByModel" xml:space="preserve"><value>Come si ripartiscono i token tra i modelli. I sei più grandi sono indicati per nome, gli altri sono raggruppati.</value></data>
   <data name="Tip.Stats.Chart.CacheShare" xml:space="preserve"><value>Quanta parte del totale era testo nuovo, scritto nella cache, letto dalla cache o prodotto come output.</value></data>
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>I progetti con più token. Le sessioni senza cartella sono raggruppate.</value></data>
-  <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>In quali giorni della settimana cadono i token, sommati su tutto il periodo.</value></data>
-  <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>In quali ore del giorno cadono i token.</value></data>
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica è un materiale di Windows 11: lo sfondo della finestra assume una leggera tinta dello sfondo del desktop e si sposta leggermente quando muovi la finestra. Usa un po' di potenza grafica.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Imposta l'altezza di un riquadro. Con Automatica, i riquadri si adattano all'altezza della finestra.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Sceglie di quale provider l'icona nell'area di notifica della barra delle applicazioni mostra l'utilizzo. Con Automatico mostra l'utilizzo più alto tra tutti i riquadri.</value></data>
@@ -682,8 +680,6 @@
   <data name="About.Help" xml:space="preserve"><value>Aiuto e FAQ</value></data>
   <data name="About.ShowWelcome" xml:space="preserve"><value>Mostra l'introduzione</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>Aiuto</value></data>
-  <data name="Stats.ByWeekday" xml:space="preserve"><value>Giorno della settimana</value></data>
-  <data name="Stats.ByHour" xml:space="preserve"><value>Ora</value></data>
   <data name="Stats.ByWeekdayHour" xml:space="preserve"><value>Giorno della settimana × ora</value></data>
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}, {1}-{2}: {3} token</value></data>
   <data name="Stats.Heatmap.Tooltip.One" xml:space="preserve"><value>{0}, {1}-{2}: {3} token</value></data>

@@ -92,13 +92,12 @@ public class StatsOpenTimingTests(ITestOutputHelper output)
         lines.Add($"snapshot file load   {Ms(sw),9:F1} ms  rows={kept?.Records.Count}");
         File.Delete(keptPath);
 
-        foreach (var grouping in new[] { StatsGrouping.Weekday, StatsGrouping.WeekdayHour })
         {
             var vm = new StatsViewModel(store) { LoadRecords = () => resolved, LoadSessions = () => sessions };
-            vm.RestoreSelection("All", grouping.ToString(), "Provider", null, null);
+            vm.RestoreSelection("All", nameof(StatsGrouping.WeekdayHour), "Provider", null, null);
             sw.Restart();
             vm.Recompute();
-            lines.Add($"RebuildFrom {grouping,-12} {Ms(sw),9:F1} ms");
+            lines.Add($"RebuildFrom {nameof(StatsGrouping.WeekdayHour),-12} {Ms(sw),9:F1} ms");
         }
 
         using var appGate = TestApplication.BeginNew();
@@ -110,7 +109,7 @@ public class StatsOpenTimingTests(ITestOutputHelper output)
                 uri => new ResourceDictionary { Source = new Uri("pack://application:,,,/AI-Usage;component/" + uri.OriginalString, UriKind.Absolute) }, () => false);
 
             var vmWindow = new StatsViewModel(store) { TakeSnapshot = () => kept };
-            vmWindow.RestoreSelection("All", nameof(StatsGrouping.Weekday), "Provider", null, null);
+            vmWindow.RestoreSelection("All", nameof(StatsGrouping.WeekdayHour), "Provider", null, null);
             sw.Restart();
             var window = new StatsWindow(vmWindow);
             lines.Add($"window constructor   {Ms(sw),9:F1} ms");

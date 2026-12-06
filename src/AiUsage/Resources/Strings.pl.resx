@@ -548,8 +548,6 @@
   <data name="Tip.Stats.Chart.ByModel" xml:space="preserve"><value>Jak tokeny rozkładają się między modele. Sześć największych ma nazwy, reszta jest połączona.</value></data>
   <data name="Tip.Stats.Chart.CacheShare" xml:space="preserve"><value>Ile z całości było nowym tekstem, zapisem do cache, odczytem z cache lub wygenerowanym wyjściem.</value></data>
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>Projekty z największą liczbą tokenów. Sesje bez folderu są połączone.</value></data>
-  <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>Na które dni tygodnia przypadają tokeny, zsumowane w całym okresie.</value></data>
-  <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>Na które godziny doby przypadają tokeny.</value></data>
   <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica to materiał Windows 11: tło okna przybiera delikatny odcień tapety pulpitu i lekko się przesuwa, gdy poruszasz oknem. Zużywa trochę mocy grafiki.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Określa wysokość jednego kafelka. Przy ustawieniu Automatycznie kafelki dopasowują się do wysokości okna.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Wybiera, czyje użycie pokazuje ikona w obszarze powiadomień paska zadań. Przy ustawieniu Automatycznie pokazuje najwyższe użycie ze wszystkich kafelków.</value></data>
@@ -700,8 +698,6 @@
   <data name="About.Help" xml:space="preserve"><value>Pomoc i FAQ</value></data>
   <data name="About.ShowWelcome" xml:space="preserve"><value>Pokaż wprowadzenie</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>Pomoc</value></data>
-  <data name="Stats.ByWeekday" xml:space="preserve"><value>Dzień tygodnia</value></data>
-  <data name="Stats.ByHour" xml:space="preserve"><value>Godzina</value></data>
   <data name="Stats.ByWeekdayHour" xml:space="preserve"><value>Dzień tygodnia × godzina</value></data>
   <data name="Stats.Heatmap.Tooltip" xml:space="preserve"><value>{0}, {1}-{2}: {3} tokenów</value></data>
   <data name="Stats.Heatmap.Tooltip.One" xml:space="preserve"><value>{0}, {1}-{2}: {3} token</value></data>
