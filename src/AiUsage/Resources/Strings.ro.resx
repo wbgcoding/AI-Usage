@@ -531,16 +531,8 @@
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Deschide pagina de conectare a acestui furnizor într-o fereastră separată. Sesiunea rămâne pe acest PC.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Șterge de pe acest PC sesiunea de browser salvată a acestui furnizor.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Arată sau ascunde cardul acestui furnizor în fereastra principală. Datele continuă să fie colectate în ambele cazuri.</value></data>
-  <data name="Settings.AttentionMaxAge" xml:space="preserve"><value>Arată marcajul de așteptare timp de</value></data>
-  <data name="Settings.AttentionMaxAge.Tip" xml:space="preserve"><value>După atâta timp fără răspuns, cardul nu mai marchează furnizorul ca fiind în așteptare. La Dezactivat nu se marchează nimic.</value></data>
-  <data name="Settings.AttentionMaxAge.Off" xml:space="preserve"><value>Dezactivat</value></data>
-  <data name="Settings.AttentionMaxAge.1h" xml:space="preserve"><value>1 h</value></data>
-  <data name="Settings.AttentionMaxAge.2h" xml:space="preserve"><value>2 h</value></data>
-  <data name="Settings.AttentionMaxAge.4h" xml:space="preserve"><value>4 h</value></data>
-  <data name="Settings.AttentionMaxAge.8h" xml:space="preserve"><value>8 h</value></data>
-  <data name="Settings.AttentionMaxAge.24h" xml:space="preserve"><value>24 h</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Arată marcajul de așteptare la</value></data>
-  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Marchează cardul acestui furnizor când un agent așteaptă răspunsul tău.</value></data>
+  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Marchează cardul acestui furnizor când un agent așteaptă răspunsul tău de o vreme (până la 8 ore). Un clic pe marcaj îl ascunde.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Chat</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Completări</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Cereri premium</value></data>

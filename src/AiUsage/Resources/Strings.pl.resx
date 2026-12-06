@@ -532,16 +532,8 @@
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Otwiera stronę logowania tego dostawcy we własnym oknie. Sesja zostaje na tym komputerze.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Usuwa z tego komputera zapisaną sesję przeglądarki tego dostawcy.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Pokazuje lub ukrywa kafelek tego dostawcy w oknie głównym. Dane są zbierane w obu przypadkach.</value></data>
-  <data name="Settings.AttentionMaxAge" xml:space="preserve"><value>Pokazuj znacznik oczekiwania przez</value></data>
-  <data name="Settings.AttentionMaxAge.Tip" xml:space="preserve"><value>Po tak długim braku odpowiedzi kafelek przestaje oznaczać dostawcę jako oczekującego. Przy ustawieniu Wył. nic nie jest oznaczane.</value></data>
-  <data name="Settings.AttentionMaxAge.Off" xml:space="preserve"><value>Wył.</value></data>
-  <data name="Settings.AttentionMaxAge.1h" xml:space="preserve"><value>1 h</value></data>
-  <data name="Settings.AttentionMaxAge.2h" xml:space="preserve"><value>2 h</value></data>
-  <data name="Settings.AttentionMaxAge.4h" xml:space="preserve"><value>4 h</value></data>
-  <data name="Settings.AttentionMaxAge.8h" xml:space="preserve"><value>8 h</value></data>
-  <data name="Settings.AttentionMaxAge.24h" xml:space="preserve"><value>24 h</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Pokazuj znacznik oczekiwania dla</value></data>
-  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Oznacza kafelek tego dostawcy, gdy agent czeka na Twoją odpowiedź.</value></data>
+  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Oznacza kafelek tego dostawcy, gdy agent od jakiegoś czasu czeka na Twoją odpowiedź (do 8 godzin). Kliknięcie znacznika ukrywa go.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Czat</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Uzupełnienia</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Żądania premium</value></data>

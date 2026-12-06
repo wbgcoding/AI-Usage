@@ -21,7 +21,6 @@ public sealed class ClaudeProvider : IUsageProvider
     private readonly AppSettings? _settings;
     private readonly Action<AppSettings>? _saveSettings;
     private readonly string _accountKey;
-    private readonly Func<TimeSpan> _attentionMaxAge;
     private readonly Func<string?> _readAccountLabel;
     private readonly ClaudeSessionTokenReader _tokenReader = new();
     private const string PrimaryId = "claude";
@@ -39,9 +38,8 @@ public sealed class ClaudeProvider : IUsageProvider
     /// the transcripts on this machine never belong to a further web account, so a limit found there
     /// must not show on that tile.</summary>
     public ClaudeProvider(
-        string accountKey, AppSettings settings, Action<AppSettings> saveSettings, WebUsageSource webSource,
-        Func<TimeSpan>? attentionMaxAge = null)
-        : this(accountKey == PrimaryId ? DefaultProjectsRoots() : [], now: null, webSource, settings, saveSettings, accountKey, attentionMaxAge)
+        string accountKey, AppSettings settings, Action<AppSettings> saveSettings, WebUsageSource webSource)
+        : this(accountKey == PrimaryId ? DefaultProjectsRoots() : [], now: null, webSource, settings, saveSettings, accountKey)
     {
     }
 
@@ -51,8 +49,8 @@ public sealed class ClaudeProvider : IUsageProvider
     internal ClaudeProvider(
         string projectsRoot, Func<DateTimeOffset>? now,
         WebUsageSource? webSource = null, AppSettings? settings = null, Action<AppSettings>? saveSettings = null,
-        Func<TimeSpan>? attentionMaxAge = null, Func<string?>? readAccountLabel = null)
-        : this([projectsRoot], now, webSource, settings, saveSettings, attentionMaxAge, readAccountLabel)
+        Func<string?>? readAccountLabel = null)
+        : this([projectsRoot], now, webSource, settings, saveSettings, readAccountLabel)
     {
     }
 
@@ -60,20 +58,15 @@ public sealed class ClaudeProvider : IUsageProvider
     internal ClaudeProvider(
         IReadOnlyList<string> projectsRoots, Func<DateTimeOffset>? now,
         WebUsageSource? webSource = null, AppSettings? settings = null, Action<AppSettings>? saveSettings = null,
-        Func<TimeSpan>? attentionMaxAge = null, Func<string?>? readAccountLabel = null)
-        : this(projectsRoots, now, webSource, settings, saveSettings, AppSettings.CreateDefaultAccounts().Keys.Single(), attentionMaxAge, readAccountLabel)
+        Func<string?>? readAccountLabel = null)
+        : this(projectsRoots, now, webSource, settings, saveSettings, AppSettings.CreateDefaultAccounts().Keys.Single(), readAccountLabel)
     {
     }
 
-    /// <summary><paramref name="attentionMaxAge"/> is a delegate rather than a snapshot value so a
-    /// change to <see cref="AppSettings.AttentionMaxAgeMinutes"/> takes effect on this provider's very
-    /// next read instead of only after a restart; it defaults to a fixed <see
-    /// cref="AttentionDetector.DefaultMaxAge"/>. <see cref="Services.ProviderRegistry"/> is the one caller that ever
-    /// passes a delegate reading the user's own configured value.</summary>
     private ClaudeProvider(
         IReadOnlyList<string> projectsRoots, Func<DateTimeOffset>? now,
         WebUsageSource? webSource, AppSettings? settings, Action<AppSettings>? saveSettings, string accountKey,
-        Func<TimeSpan>? attentionMaxAge = null, Func<string?>? readAccountLabel = null)
+        Func<string?>? readAccountLabel = null)
     {
         _projectsRoots = projectsRoots.Where(root => root.Length > 0).ToList();
         _now = now ?? (() => DateTimeOffset.Now);
@@ -81,7 +74,6 @@ public sealed class ClaudeProvider : IUsageProvider
         _settings = settings;
         _saveSettings = saveSettings;
         _accountKey = accountKey;
-        _attentionMaxAge = attentionMaxAge ?? (() => AttentionDetector.DefaultMaxAge);
         // Only the primary account has local files; a further, web-only account never reads one.
         _readAccountLabel = readAccountLabel ?? ClaudeAccountLabelReader.Read;
     }
@@ -278,7 +270,7 @@ public sealed class ClaudeProvider : IUsageProvider
             {
                 var rootExists = _projectsRoots.Any(Directory.Exists);
                 var (found, newestFile) = ScanRoots(fetchedAt, ct);
-                var since = newestFile is not null ? WaitingSinceByNewestTurn(newestFile, fetchedAt, _attentionMaxAge()) : null;
+                var since = newestFile is not null ? WaitingSinceByNewestTurn(newestFile, fetchedAt) : null;
 
                 // A transcript rotated away between the scan and the sum must not cost the limit found above.
                 long? tokens = null;
@@ -460,10 +452,10 @@ public sealed class ClaudeProvider : IUsageProvider
     /// as the rate-limit scan (see <see cref="FetchAsync"/>), never a second directory walk or a
     /// second thread-pool trip. Returns the waiting turn's own timestamp when it does, null
     /// otherwise - the caller derives the plain bool from whether this is null.</summary>
-    private static DateTimeOffset? WaitingSinceByNewestTurn(string sessionFile, DateTimeOffset fetchedAt, TimeSpan attentionMaxAge)
+    private static DateTimeOffset? WaitingSinceByNewestTurn(string sessionFile, DateTimeOffset fetchedAt)
     {
         var (kind, timestamp) = SessionTurnReader.ReadNewestClaudeTurn(sessionFile);
-        return AttentionDetector.IsWaiting(kind, timestamp, fetchedAt, attentionMaxAge) ? timestamp : null;
+        return AttentionDetector.IsWaiting(kind, timestamp, fetchedAt, AttentionDetector.DefaultMaxAge) ? timestamp : null;
     }
 
     public bool HasLocalSource => !IsWebOnlyAccount;

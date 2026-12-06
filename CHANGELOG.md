@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The line under a tile that names a plan change ("Plan changed: Free → Plus") stays for one day instead of a week, or until you hide it.
 - The plan forecast in the statistics window no longer shows a plan you have left when it has too little data for an estimate; a past plan with enough data stays for comparison.
 - The gap between the title bar and the first tile is smaller.
+- The waiting mark has one switch per provider in Settings > Notifications; the duration choice and the common switch are gone. An agent counts as waiting for up to 8 hours. If you had the mark switched off completely, it stays off for every provider.
 
 ### Removed
 - The window opacity setting is gone: the widget is always fully opaque. The click-through overlay keeps its own fixed transparency.

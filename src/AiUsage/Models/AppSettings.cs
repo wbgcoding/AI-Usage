@@ -209,18 +209,12 @@ public sealed class AppSettings
     /// the same global threshold switch, per-provider switch and quiet hours as the threshold alert.</summary>
     public bool LimitReachedAlertEnabled { get; set; } = true;
 
-    /// <summary>Whether a tile marks itself once its own session file's newest turn reads as
-    /// "waiting for the user" (see <see cref="Providers.Parsing.AttentionDetector"/>). Defaults on:
-    /// unlike the reset balloon above, this is a passive marker on a surface already open, not an
-    /// interruption, so there is no reason to make it opt-in.</summary>
-    public bool ShowAttentionMark { get; set; } = true;
-
-    /// <summary>How old a finished turn is allowed to get before <see
-    /// cref="ShowAttentionMark"/> stops calling it "waiting" (see <see
-    /// cref="Providers.Parsing.AttentionDetector.IsWaiting"/>) - two hours by default, clamped by
-    /// <see cref="Services.SettingsRanges.ClampAttentionMaxAgeMinutes"/> to between 5 and 1440
-    /// minutes.</summary>
-    public int AttentionMaxAgeMinutes { get; set; } = 120;
+    /// <summary>The old global "show the waiting mark" switch, read only to carry an "off" into
+    /// <see cref="ProviderSettings.AttentionDisabled"/> of every provider and then cleared, so it is
+    /// never written back. The mark now has one switch per provider only.</summary>
+    [System.Text.Json.Serialization.JsonPropertyName("ShowAttentionMark")]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? LegacyShowAttentionMark { get; set; }
 
     public bool QuietHoursEnabled { get; set; }
 
@@ -501,9 +495,8 @@ public sealed class ProviderSettings
     /// chart shows.</summary>
     public bool ChartHidden { get; set; }
 
-    /// <summary>Whether this tile never gets the "agent is waiting" mark, even while <see
-    /// cref="AppSettings.ShowAttentionMark"/> is on. Default off: every provider that can be
-    /// detected is marked.</summary>
+    /// <summary>Whether this tile never gets the "agent is waiting" mark. Default off: every
+    /// provider that can be detected is marked.</summary>
     public bool AttentionDisabled { get; set; }
 
     /// <summary>Whether this account reads only what a tool already holds on this machine and never

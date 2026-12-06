@@ -42,7 +42,6 @@ public sealed partial class CodexProvider : IUsageProvider
     private readonly WebUsageSource? _webSource;
     private readonly ThrottledWebReader? _webReader;
     private readonly AppSettings? _settings;
-    private readonly Func<TimeSpan> _attentionMaxAge;
     private readonly string _accountKey;
     private readonly LogService _log = LogService.Shared;
 
@@ -74,13 +73,9 @@ public sealed partial class CodexProvider : IUsageProvider
     /// <summary>Real construction once a web session exists: <paramref name="webSource"/> reads the
     /// account's own usage endpoint, <paramref name="settings"/>/<paramref name="saveSettings"/>
     /// carry the discovered path across ticks (see <see cref="AppSettings.WebUsagePaths"/>).
-    /// <paramref name="attentionMaxAge"/> is a delegate rather than a snapshot value so a change to
-    /// <see cref="AppSettings.AttentionMaxAgeMinutes"/> takes effect on this provider's very next read
-    /// instead of only after a restart; it defaults to a fixed <see
-    /// cref="AttentionDetector.DefaultMaxAge"/>. <see cref="Services.ProviderRegistry"/> is the one caller that ever
-    /// passes a delegate reading the user's own configured value.</summary>
-    public CodexProvider(AppSettings settings, Action<AppSettings> saveSettings, WebUsageSource webSource, Func<TimeSpan>? attentionMaxAge = null)
-        : this(CodexPaths.Sessions, now: null, webSource, settings, saveSettings, attentionMaxAge)
+    /// </summary>
+    public CodexProvider(AppSettings settings, Action<AppSettings> saveSettings, WebUsageSource webSource)
+        : this(CodexPaths.Sessions, now: null, webSource, settings, saveSettings)
     {
     }
 
@@ -90,7 +85,7 @@ public sealed partial class CodexProvider : IUsageProvider
     /// constructor).</summary>
     public static CodexProvider ForWebOnlyAccount(
         string accountKey, AppSettings settings, Action<AppSettings> saveSettings, WebUsageSource webSource) =>
-        new(sessionsRoot: "", now: null, webSource, settings, saveSettings, attentionMaxAge: null, accountKey);
+        new(sessionsRoot: "", now: null, webSource, settings, saveSettings, accountKey);
 
     /// <summary>Test seam: a fixture directory and a fixed clock instead of the real ~/.codex/sessions and DateTimeOffset.Now.</summary>
     internal CodexProvider(
@@ -99,14 +94,12 @@ public sealed partial class CodexProvider : IUsageProvider
         WebUsageSource? webSource = null,
         AppSettings? settings = null,
         Action<AppSettings>? saveSettings = null,
-        Func<TimeSpan>? attentionMaxAge = null,
         string? accountKey = null)
     {
         _sessionsRoot = sessionsRoot;
         _now = now ?? (() => DateTimeOffset.Now);
         _webSource = webSource;
         _settings = settings;
-        _attentionMaxAge = attentionMaxAge ?? (() => AttentionDetector.DefaultMaxAge);
         _accountKey = accountKey ?? Id;
         if (webSource is not null && settings is not null && saveSettings is not null)
             _webReader = new ThrottledWebReader(_accountKey, webSource, settings, saveSettings, showsReportedPlan: true, pausesAfterFailedDiscovery: false);
@@ -279,7 +272,7 @@ public sealed partial class CodexProvider : IUsageProvider
                 try
                 {
                     var (turnKind, turnTimestamp) = SessionTurnReader.ReadNewestCodexTurn(files[0].FullName);
-                    isWaitingForUser = AttentionDetector.IsWaiting(turnKind, turnTimestamp, fetchedAt, _attentionMaxAge());
+                    isWaitingForUser = AttentionDetector.IsWaiting(turnKind, turnTimestamp, fetchedAt, AttentionDetector.DefaultMaxAge);
                     waitingSince = isWaitingForUser ? turnTimestamp : null;
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

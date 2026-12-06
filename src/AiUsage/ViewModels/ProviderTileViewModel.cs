@@ -77,12 +77,6 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// window-visibility check box changes without losing the threshold marker in the meantime.</summary>
     private Func<WindowKind, double?>? _lastThresholds;
 
-    /// <summary>Mirrors the last "mark a waiting tile" setting handed to <see cref="Apply"/>, so <see
-    /// cref="ApplyShowAttentionMark"/> and <see cref="RefreshLocalizedText"/> can re-derive <see
-    /// cref="IsWaitingForUser"/> without a fresh snapshot. Defaults to the setting's own default
-    /// (on), matching every tile before its first real snapshot lands.</summary>
-    private bool _lastShowAttentionMark = true;
-
     /// <summary>The <see cref="Models.ProviderSnapshot.WaitingSince"/> the user last ticked off with
     /// <see cref="DismissWaiting"/>, null until then. A snapshot whose own WaitingSince still equals
     /// this is the same wait already dismissed, so <see cref="IsWaitingForUser"/> stays false for it;
@@ -895,7 +889,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     partial void OnAttentionDisabledChanged(bool value)
     {
         AttentionDisabledChanged?.Invoke(this, value);
-        ApplyShowAttentionMark(_lastShowAttentionMark);
+        IsWaitingForUser = ComputeWaiting(_lastSnapshot);
     }
 
     /// <summary>The inverse of <see cref="ChartHidden"/>, so the settings check box reads "show".</summary>
@@ -1500,8 +1494,8 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     private void ToggleDetails() => DetailsExpanded = !DetailsExpanded;
 
     /// <summary>Ticks off the currently shown wait: remembers its <see
-    /// cref="Models.ProviderSnapshot.WaitingSince"/> so <see cref="Apply"/> and <see
-    /// cref="ApplyShowAttentionMark"/> stop marking THIS wait, while a newer one (a different
+    /// cref="Models.ProviderSnapshot.WaitingSince"/> so <see cref="Apply"/> stops
+    /// marking THIS wait, while a newer one (a different
     /// WaitingSince on a later snapshot) still lights the mark up again on its own.</summary>
     [RelayCommand]
     private void DismissWaiting()
@@ -1590,7 +1584,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         // between): the re-apply must not bring the snapshot's older balance back.
         var (credit, creditRoute) = (_apiCredit, _apiCreditRoute);
         if (_lastSnapshot is { } snapshot)
-            Apply(snapshot, DateTimeOffset.Now, _lastThresholds, _lastShowAttentionMark, advanceSilenceClock: false, refreshInterval: _lastRefreshInterval);
+            Apply(snapshot, DateTimeOffset.Now, _lastThresholds, advanceSilenceClock: false, refreshInterval: _lastRefreshInterval);
         SetApiCredit(credit, creditRoute);
         if (keptFailure is not null)
             ShowKeptFailure(keptFailure, DateTimeOffset.Now);
@@ -1624,9 +1618,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
 
     /// <summary><paramref name="thresholds"/> is optional (defaults to null, meaning "no marker on
     /// any row"); a caller passes the provider's marker lookup
-    /// (<see cref="MainViewModel.ThresholdMarkers"/>) here to light up the bar's own threshold marker. <paramref name="showAttentionMark"/> mirrors
-    /// <see cref="Models.AppSettings.ShowAttentionMark"/> - false forces <see
-    /// cref="IsWaitingForUser"/> to false regardless of what <paramref name="snapshot"/> itself says.
+    /// (<see cref="MainViewModel.ThresholdMarkers"/>) here to light up the bar's own threshold marker.
     /// <paramref name="advanceSilenceClock"/> is false only for <see cref="RefreshLocalizedText"/>'s
     /// re-apply of the very same snapshot - every real caller (a fetch actually landing) leaves it at
     /// its default true. <paramref name="refreshInterval"/> is the poll cadence <see
@@ -1634,7 +1626,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// age - null leaves the tooltip empty.</summary>
     public void Apply(
         ProviderSnapshot snapshot, DateTimeOffset now, Func<WindowKind, double?>? thresholds = null,
-        bool showAttentionMark = true, bool advanceSilenceClock = true, TimeSpan? refreshInterval = null,
+        bool advanceSilenceClock = true, TimeSpan? refreshInterval = null,
         bool keepLastValues = true)
     {
         var staleSignedOut = IsSignedOutVerdictFromBeforeTheSignIn(snapshot);
@@ -1682,9 +1674,8 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
             }
             RebuildWindowToggles(snapshot.Windows);
         }
-        _lastShowAttentionMark = showAttentionMark;
         _lastRefreshInterval = refreshInterval;
-        IsWaitingForUser = showAttentionMark && !AttentionDisabled && snapshot.IsWaitingForUser && snapshot.WaitingSince != _dismissedWaitingAt;
+        IsWaitingForUser = ComputeWaiting(snapshot);
         Status = snapshot.Status;
         // A provider that read through a cheaper route this tick can still say what it learned about
         // its own browser session (see ProviderSnapshot.WebSessionSignedIn) - that wins over what the
@@ -2003,15 +1994,10 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         ReapplyRowsFromLastSnapshot();
     }
 
-    /// <summary>Applies a live "mark a waiting tile" setting change to the last snapshot immediately,
-    /// instead of waiting for the next scheduled fetch (up to a minute away) - same reasoning as <see
-    /// cref="ReapplyRowsFromLastSnapshot"/>.</summary>
-    internal void ApplyShowAttentionMark(bool value)
-    {
-        _lastShowAttentionMark = value;
-        IsWaitingForUser = value && !AttentionDisabled && (_lastSnapshot?.IsWaitingForUser ?? false)
-            && _lastSnapshot?.WaitingSince != _dismissedWaitingAt;
-    }
+    /// <summary>Whether the waiting mark shows for <paramref name="snapshot"/>: this tile's own switch is
+    /// on, the snapshot says an agent waits, and that wait is not the one the user already dismissed.</summary>
+    private bool ComputeWaiting(ProviderSnapshot? snapshot) =>
+        !AttentionDisabled && snapshot is { IsWaitingForUser: true } && snapshot.WaitingSince != _dismissedWaitingAt;
 
     /// <summary>Null (no marker) unless <paramref name="thresholds"/> is supplied and that window's
     /// own notification is switched on - the same windows <see

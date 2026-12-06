@@ -518,16 +518,8 @@
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Opens this provider's sign-in page in a window of its own. The session stays on this PC.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Deletes this provider's saved browser session from this PC.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Shows or hides this provider's tile in the main window. Its data keeps being collected either way.</value></data>
-  <data name="Settings.AttentionMaxAge" xml:space="preserve"><value>Show the waiting mark for</value></data>
-  <data name="Settings.AttentionMaxAge.Tip" xml:space="preserve"><value>After this long without an answer, the tile stops marking the provider as waiting. When set to Off, nothing is marked.</value></data>
-  <data name="Settings.AttentionMaxAge.Off" xml:space="preserve"><value>Off</value></data>
-  <data name="Settings.AttentionMaxAge.1h" xml:space="preserve"><value>1 h</value></data>
-  <data name="Settings.AttentionMaxAge.2h" xml:space="preserve"><value>2 h</value></data>
-  <data name="Settings.AttentionMaxAge.4h" xml:space="preserve"><value>4 h</value></data>
-  <data name="Settings.AttentionMaxAge.8h" xml:space="preserve"><value>8 h</value></data>
-  <data name="Settings.AttentionMaxAge.24h" xml:space="preserve"><value>24 h</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Show the waiting mark on</value></data>
-  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Marks this provider's tile when an agent is waiting for your answer.</value></data>
+  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Marks this provider's tile when an agent has been waiting for your answer for a while (up to 8 hours). A click on the mark hides it.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Chat</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Completions</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Premium requests</value></data>

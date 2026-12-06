@@ -204,7 +204,6 @@ public static class ProviderRegistry
         var webSource = new WebUsageSource(
             WebSessionFor(accountKey), new ClaudeUsageEndpoint(), runner.ExecuteScriptAsync, logService == null ? null : logService.LogInfo)
             .WithDirectRead(DirectReadFor(new ClaudeDirectReader(), runner));
-        Func<TimeSpan> attentionMaxAge = () => TimeSpan.FromMinutes(settings.AttentionMaxAgeMinutes);
 
         // The balance of the account's Claude Console: asked through the claude.ai session first (with the
         // cookies the usage read holds while its browser is released, else in that browser), the console's
@@ -228,7 +227,7 @@ public static class ProviderRegistry
         siteDirect: webSource.HeldSessionHttp);
         runner.AttachCompanion(credit);
 
-        return new ClaudeProvider(accountKey, settings, saveSettings, webSource, attentionMaxAge)
+        return new ClaudeProvider(accountKey, settings, saveSettings, webSource)
         {
             CreditSource = credit,
         };
@@ -250,7 +249,7 @@ public static class ProviderRegistry
             descriptor, new CodexUsageEndpoint(), runner.ExecuteScriptAsync, logService == null ? null : logService.LogInfo)
             .WithDirectRead(DirectReadFor(new CodexDirectReader(), runner));
         var provider = accountKey == CodexWebSession.ProviderId
-            ? new CodexProvider(settings, store.RequestSave, webSource, () => TimeSpan.FromMinutes(settings.AttentionMaxAgeMinutes))
+            ? new CodexProvider(settings, store.RequestSave, webSource)
             : CodexProvider.ForWebOnlyAccount(accountKey, settings, store.RequestSave, webSource);
         return (provider, runner);
     }
@@ -285,7 +284,7 @@ public static class ProviderRegistry
         var webSource = new WebUsageSource(
             descriptor, new GeminiUsageEndpoint(), runner.ExecuteScriptAsync, logService == null ? null : logService.LogInfo);
         var provider = new GeminiProvider(
-            accountKey, settings, store.RequestSave, webSource, () => TimeSpan.FromMinutes(settings.AttentionMaxAgeMinutes));
+            accountKey, settings, store.RequestSave, webSource);
         return (provider, runner);
     }
 

@@ -517,16 +517,8 @@
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Öffnet die Anmeldeseite dieses Anbieters in einem eigenen Fenster. Die Sitzung bleibt auf diesem PC.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Löscht die gespeicherte Browsersitzung dieses Anbieters von diesem PC.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Zeigt oder verbirgt die Kachel dieses Anbieters im Hauptfenster. Die Daten werden so oder so weiter gesammelt.</value></data>
-  <data name="Settings.AttentionMaxAge" xml:space="preserve"><value>Wartemarke anzeigen für</value></data>
-  <data name="Settings.AttentionMaxAge.Tip" xml:space="preserve"><value>So lange ohne Antwort markiert die Kachel den Anbieter als wartend. Bei „Aus“ wird nichts markiert.</value></data>
-  <data name="Settings.AttentionMaxAge.Off" xml:space="preserve"><value>Aus</value></data>
-  <data name="Settings.AttentionMaxAge.1h" xml:space="preserve"><value>1 h</value></data>
-  <data name="Settings.AttentionMaxAge.2h" xml:space="preserve"><value>2 h</value></data>
-  <data name="Settings.AttentionMaxAge.4h" xml:space="preserve"><value>4 h</value></data>
-  <data name="Settings.AttentionMaxAge.8h" xml:space="preserve"><value>8 h</value></data>
-  <data name="Settings.AttentionMaxAge.24h" xml:space="preserve"><value>24 h</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Wartemarke zeigen bei</value></data>
-  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Markiert die Kachel dieses Anbieters, wenn ein Agent auf eine Antwort von dir wartet.</value></data>
+  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Markiert die Kachel dieses Anbieters, wenn ein Agent schon eine Weile auf deine Antwort wartet (bis zu 8 Stunden). Ein Klick auf die Marke blendet sie aus.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Chat</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Code-Vervollständigungen</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Premium-Anfragen</value></data>

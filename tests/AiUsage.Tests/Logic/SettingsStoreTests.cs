@@ -660,20 +660,49 @@ public class SettingsStoreTests : IDisposable
         Assert.Equal(42, reloadStore.Load().RefreshSeconds);
     }
 
-    // A zero or negative wait time used to reach the providers unchanged and mark every snapshot
-    // as waiting for the user.
     [Fact]
-    public void Load_clamps_the_attention_age_and_the_remote_refresh_into_their_ranges()
+    public void Load_clamps_the_remote_refresh_into_its_range()
     {
         var directory = TempDirectory();
         File.WriteAllText(Path.Combine(directory, "settings.json"),
-            """{"schemaVersion":1,"attentionMaxAgeMinutes":0,"remoteRefreshMinutes":-5}""");
+            """{"schemaVersion":1,"remoteRefreshMinutes":-5}""");
         using var store = new SettingsStore(directory);
 
         var settings = store.Load();
 
-        Assert.Equal(SettingsRanges.MinAttentionMaxAgeMinutes, settings.AttentionMaxAgeMinutes);
         Assert.Equal(SettingsRanges.MinRemoteRefreshMinutes, settings.RemoteRefreshMinutes);
+    }
+
+    [Fact]
+    public void Validate_stored_AttentionMaxAgeMinutes_is_ignored()
+    {
+        var (settings, refusal) = SettingsStore.Validate("""{"attentionMaxAgeMinutes":7,"remoteRefreshMinutes":30}""");
+
+        Assert.Null(refusal);
+        Assert.Equal(30, settings!.RemoteRefreshMinutes);
+        Assert.DoesNotContain("ttentionMaxAge", System.Text.Json.JsonSerializer.Serialize(settings));
+    }
+
+    [Fact]
+    public void Validate_legacy_ShowAttentionMark_false_disables_every_provider_and_is_not_written_again()
+    {
+        var (settings, refusal) = SettingsStore.Validate("""{"ShowAttentionMark":false}""");
+
+        Assert.Null(refusal);
+        Assert.NotEmpty(settings!.Providers);
+        Assert.All(settings.Providers.Values, p => Assert.True(p.AttentionDisabled));
+        Assert.Null(settings.LegacyShowAttentionMark);
+        Assert.DoesNotContain("ShowAttentionMark", System.Text.Json.JsonSerializer.Serialize(settings));
+    }
+
+    [Fact]
+    public void Validate_legacy_ShowAttentionMark_true_changes_nothing()
+    {
+        var (settings, refusal) = SettingsStore.Validate("""{"ShowAttentionMark":true}""");
+
+        Assert.Null(refusal);
+        Assert.All(settings!.Providers.Values, p => Assert.False(p.AttentionDisabled));
+        Assert.Null(settings.LegacyShowAttentionMark);
     }
 
     [Theory]

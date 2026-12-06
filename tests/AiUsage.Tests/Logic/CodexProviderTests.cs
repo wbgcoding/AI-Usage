@@ -354,38 +354,19 @@ public class CodexProviderTests : IDisposable
     }
 
     [Fact]
-    public async Task FetchAsync_passes_its_own_configured_attention_max_age_through_rather_than_the_default()
+    public async Task FetchAsync_stops_calling_a_turn_waiting_after_eight_hours()
     {
         var directory = NewSessionsDirectory();
         File.Copy(Path.Combine(FixturesDirectory, "codex-waiting.jsonl"), Path.Combine(directory, "rollout-test.jsonl"));
-        // Five minutes after the newest assistant turn (09:58:00Z) - inside the default two-hour
-        // max age, but outside a two-minute one, so only a provider that actually forwards its own
-        // configured value (rather than silently falling back to the default) reports not waiting.
-        var now = DateTimeOffset.Parse("2026-09-01T10:03:00Z");
+        // The newest assistant turn is at 09:58:00Z.
+        var insideEightHours = DateTimeOffset.Parse("2026-09-01T17:30:00Z");
+        var pastEightHours = DateTimeOffset.Parse("2026-09-01T18:30:00Z");
 
-        var atDefault = new CodexProvider(directory, () => now);
-        var atTwoMinutes = new CodexProvider(directory, () => now, attentionMaxAge: () => TimeSpan.FromMinutes(2));
+        var inside = new CodexProvider(directory, () => insideEightHours);
+        var past = new CodexProvider(directory, () => pastEightHours);
 
-        Assert.True((await atDefault.FetchAsync(CancellationToken.None)).IsWaitingForUser);
-        Assert.False((await atTwoMinutes.FetchAsync(CancellationToken.None)).IsWaitingForUser);
-    }
-
-    [Fact]
-    public async Task FetchAsync_picks_up_a_changed_attention_max_age_without_rebuilding_the_provider()
-    {
-        // The setting is a delegate read on every fetch, not a value captured once at construction -
-        // changing the settings-window dropdown must take effect on the provider's very next read,
-        // never only after the app restarts and rebuilds it.
-        var directory = NewSessionsDirectory();
-        File.Copy(Path.Combine(FixturesDirectory, "codex-waiting.jsonl"), Path.Combine(directory, "rollout-test.jsonl"));
-        var now = DateTimeOffset.Parse("2026-09-01T10:03:00Z");
-        var maxAge = TimeSpan.FromMinutes(2);
-
-        var provider = new CodexProvider(directory, () => now, attentionMaxAge: () => maxAge);
-        Assert.False((await provider.FetchAsync(CancellationToken.None)).IsWaitingForUser);
-
-        maxAge = TimeSpan.FromHours(2);
-        Assert.True((await provider.FetchAsync(CancellationToken.None)).IsWaitingForUser);
+        Assert.True((await inside.FetchAsync(CancellationToken.None)).IsWaitingForUser);
+        Assert.False((await past.FetchAsync(CancellationToken.None)).IsWaitingForUser);
     }
 
     /// <summary>

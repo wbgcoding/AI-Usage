@@ -23,7 +23,6 @@ public sealed class GeminiProvider : IUsageProvider
     private readonly AppSettings? _settings;
     private readonly string _accountKey;
     private readonly Func<string?> _readAccountLabel;
-    private readonly Func<TimeSpan> _attentionMaxAge;
     private readonly IReadOnlyList<string> _conversationRoots;
 
     public GeminiProvider() : this(now: null, conversationRoots: AntigravityTurnReader.DefaultRoots())
@@ -32,14 +31,11 @@ public sealed class GeminiProvider : IUsageProvider
 
     /// <summary>Real construction: <paramref name="webSource"/> reads the account's own usage endpoint,
     /// <paramref name="settings"/>/<paramref name="saveSettings"/> carry the discovered path across
-    /// ticks (see <see cref="AppSettings.WebUsagePaths"/>). <paramref name="attentionMaxAge"/> is a
-    /// delegate so a change to <see cref="AppSettings.AttentionMaxAgeMinutes"/> applies on the very next
-    /// read; it defaults to <see cref="AttentionDetector.DefaultMaxAge"/>. Only the primary account
+    /// ticks (see <see cref="AppSettings.WebUsagePaths"/>). Only the primary account
     /// ("gemini") has local conversation files: they never belong to a further, web-only account.</summary>
     public GeminiProvider(
-        string accountKey, AppSettings settings, Action<AppSettings> saveSettings, WebUsageSource webSource,
-        Func<TimeSpan>? attentionMaxAge = null)
-        : this(now: null, webSource, settings, saveSettings, accountKey, attentionMaxAge: attentionMaxAge,
+        string accountKey, AppSettings settings, Action<AppSettings> saveSettings, WebUsageSource webSource)
+        : this(now: null, webSource, settings, saveSettings, accountKey,
             conversationRoots: accountKey == PrimaryId ? AntigravityTurnReader.DefaultRoots() : [])
     {
     }
@@ -54,14 +50,12 @@ public sealed class GeminiProvider : IUsageProvider
         Action<AppSettings>? saveSettings = null,
         string? accountKey = null,
         Func<string?>? readAccountLabel = null,
-        Func<TimeSpan>? attentionMaxAge = null,
         IReadOnlyList<string>? conversationRoots = null)
     {
         _now = now ?? (() => DateTimeOffset.Now);
         _webSource = webSource;
         _settings = settings;
         _accountKey = accountKey ?? PrimaryId;
-        _attentionMaxAge = attentionMaxAge ?? (() => AttentionDetector.DefaultMaxAge);
         _conversationRoots = IsWebOnlyAccount ? [] : conversationRoots ?? [];
         if (webSource is not null && settings is not null && saveSettings is not null)
             _webReader = new ThrottledWebReader(_accountKey, webSource, settings, saveSettings, showsReportedPlan: false, pausesAfterFailedDiscovery: true);
@@ -127,7 +121,7 @@ public sealed class GeminiProvider : IUsageProvider
         // sign-in or a network read that happened to fail this tick.
         var roots = _conversationRoots;
         var (kind, timestamp) = await Task.Run(() => AntigravityTurnReader.ReadNewestTurn(roots), ct);
-        var waiting = AttentionDetector.IsWaiting(kind, timestamp, snapshot.FetchedAt, _attentionMaxAge());
+        var waiting = AttentionDetector.IsWaiting(kind, timestamp, snapshot.FetchedAt, AttentionDetector.DefaultMaxAge);
         return snapshot with { IsWaitingForUser = waiting, WaitingSince = waiting ? timestamp : null };
     }
 

@@ -670,20 +670,8 @@
                         </CheckBox>
                     </Grid>
 
-                    <Grid Style="{StaticResource Gap.Top8}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AttentionMaxAge]}" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding AttentionMaxAgeChoices}"
-                                  SelectedItem="{Binding SelectedAttentionMaxAgeChoice, Mode=TwoWay}"
-                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AttentionMaxAge.Tip]}"
-                                  AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AttentionMaxAge]}"/>
-                    </Grid>
-
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AttentionPerProvider]}" Style="{StaticResource FieldLabel}"/>
-                    <ItemsControl ItemsSource="{Binding Main.Tiles}" IsEnabled="{Binding ShowAttentionMark}">
+                    <ItemsControl ItemsSource="{Binding Main.Tiles}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>

@@ -61,7 +61,8 @@ public static class SettingsIni
     /// <summary>Keys of settings that no longer exist: a file written before their removal still loads
     /// without a complaint, and the next write leaves them out.</summary>
     private static readonly (string Section, string Name)[] RetiredKeys =
-        [("general", "auto_install_updates"), ("stats", "weekly_csv"), ("stats", "weekly_csv_day"), ("stats", "weekly_csv_hour"), ("stats", "weekly_csv_folder")];
+        [("general", "auto_install_updates"), ("stats", "weekly_csv"), ("stats", "weekly_csv_day"), ("stats", "weekly_csv_hour"), ("stats", "weekly_csv_folder"),
+         ("window", "attention_mark"), ("window", "attention_max_age_minutes")];
 
     private static readonly (string Name, Key[] Keys)[] Sections =
     [
@@ -127,11 +128,6 @@ public static class SettingsIni
                 s => Flag(s.ShowPaceBelowHint), (s, v) => SetFlag(v, x => s.ShowPaceBelowHint = x)),
             new("tile_token_cost", "API value of the tokens next to the token count on a tile: on or off",
                 s => Flag(s.ShowTileTokenCost), (s, v) => SetFlag(v, x => s.ShowTileTokenCost = x)),
-            new("attention_mark", "Mark a tile whose agent waits for you: on or off",
-                s => Flag(s.ShowAttentionMark), (s, v) => SetFlag(v, x => s.ShowAttentionMark = x)),
-            new("attention_max_age_minutes", $"Stop that mark after this many minutes: {SettingsRanges.MinAttentionMaxAgeMinutes} to {SettingsRanges.MaxAttentionMaxAgeMinutes}",
-                s => Number(s.AttentionMaxAgeMinutes),
-                (s, v) => SetInt(v, SettingsRanges.MinAttentionMaxAgeMinutes, SettingsRanges.MaxAttentionMaxAgeMinutes, x => s.AttentionMaxAgeMinutes = x)),
         ]),
         ("notifications",
         [

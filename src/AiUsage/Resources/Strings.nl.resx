@@ -518,16 +518,8 @@
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Opent de aanmeldpagina van deze aanbieder in een eigen venster. De sessie blijft op deze pc.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Wist de opgeslagen browsersessie van deze aanbieder van deze pc.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Toont of verbergt de tegel van deze aanbieder in het hoofdvenster. De gegevens worden in beide gevallen verzameld.</value></data>
-  <data name="Settings.AttentionMaxAge" xml:space="preserve"><value>Wachtmarkering tonen gedurende</value></data>
-  <data name="Settings.AttentionMaxAge.Tip" xml:space="preserve"><value>Na zo lang zonder antwoord markeert de tegel de aanbieder niet meer als wachtend. Bij Uit wordt niets gemarkeerd.</value></data>
-  <data name="Settings.AttentionMaxAge.Off" xml:space="preserve"><value>Uit</value></data>
-  <data name="Settings.AttentionMaxAge.1h" xml:space="preserve"><value>1 u</value></data>
-  <data name="Settings.AttentionMaxAge.2h" xml:space="preserve"><value>2 u</value></data>
-  <data name="Settings.AttentionMaxAge.4h" xml:space="preserve"><value>4 u</value></data>
-  <data name="Settings.AttentionMaxAge.8h" xml:space="preserve"><value>8 u</value></data>
-  <data name="Settings.AttentionMaxAge.24h" xml:space="preserve"><value>24 u</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Wachtmarkering tonen bij</value></data>
-  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Markeert de tegel van deze aanbieder wanneer een agent op je antwoord wacht.</value></data>
+  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Markeert de tegel van deze aanbieder wanneer een agent al een tijdje op je antwoord wacht (maximaal 8 uur). Een klik op de markering verbergt die.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Chat</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Aanvullingen</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Premium-aanvragen</value></data>

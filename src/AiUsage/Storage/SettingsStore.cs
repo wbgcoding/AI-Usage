@@ -311,6 +311,7 @@ public sealed partial class SettingsStore : IDisposable
         MigrateWindowLayer(loaded);
         MigrateStatsPerDayView(loaded);
         MigrateQuietWeekend(loaded);
+        MigrateShowAttentionMark(loaded);
         MigrateRetiredLocalOnly(loaded);
         ClampToValidRanges(loaded);
         return (loaded, null);
@@ -423,6 +424,19 @@ public sealed partial class SettingsStore : IDisposable
             provider.ReadingOff = true;
             provider.LocalOnly = false;
         }
+    }
+
+    /// <summary>The old global "show the waiting mark" switch, when it was off, switches the mark off for
+    /// every provider the file already has; the old key is cleared so it is never written back.</summary>
+    internal static void MigrateShowAttentionMark(AppSettings settings)
+    {
+        if (settings.LegacyShowAttentionMark == false)
+        {
+            foreach (var provider in settings.Providers.Values)
+                provider.AttentionDisabled = true;
+        }
+
+        settings.LegacyShowAttentionMark = null;
     }
 
     internal static void MigrateQuietWeekend(AppSettings settings)
@@ -817,7 +831,6 @@ public sealed partial class SettingsStore : IDisposable
     {
         settings.RefreshSeconds = SettingsRanges.ClampRefreshSeconds(settings.RefreshSeconds);
         settings.RemoteRefreshMinutes = SettingsRanges.ClampRemoteRefreshMinutes(settings.RemoteRefreshMinutes);
-        settings.AttentionMaxAgeMinutes = SettingsRanges.ClampAttentionMaxAgeMinutes(settings.AttentionMaxAgeMinutes);
         settings.HistoryRetentionDays = SettingsRanges.SnapRetentionDays(settings.HistoryRetentionDays);
         settings.DefaultThreshold = SettingsRanges.ClampThreshold(settings.DefaultThreshold);
         settings.DefaultThresholdWeekly = SettingsRanges.ClampThreshold(settings.DefaultThresholdWeekly);

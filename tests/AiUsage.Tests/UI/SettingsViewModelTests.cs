@@ -2185,76 +2185,25 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public void ShowAttentionMarkPersistsAndClearsAnAlreadyMarkedTileImmediately()
+    public void TheProviderSwitchPersistsAndClearsAnAlreadyMarkedTileImmediately()
     {
         var (vm, settings) = Build();
         var tile = vm.Main.Tiles.Single(t => t.ProviderId == "claude");
         tile.Apply(
             new ProviderSnapshot("claude", [], null, SourceKind.LocalFile, Now, Now, ProviderStatus.Ok, null,
                 IsWaitingForUser: true, WaitingSince: Now),
-            Now, showAttentionMark: true);
+            Now);
         Assert.True(tile.IsWaitingForUser);
 
-        vm.ShowAttentionMark = false;
+        tile.AttentionEnabled = false;
 
-        Assert.False(settings.ShowAttentionMark);
+        Assert.True(settings.Providers["claude"].AttentionDisabled);
         Assert.False(tile.IsWaitingForUser);
-    }
 
-    [Fact]
-    public void ChoosingOffSwitchesTheMarkOffAndAnHourCountSwitchesItBackOn()
-    {
-        var (vm, settings) = Build();
-        var tile = vm.Main.Tiles.Single(t => t.ProviderId == "claude");
-        tile.Apply(
-            new ProviderSnapshot("claude", [], null, SourceKind.LocalFile, Now, Now, ProviderStatus.Ok, null,
-                IsWaitingForUser: true, WaitingSince: Now),
-            Now, showAttentionMark: true);
+        tile.AttentionEnabled = true;
+
+        Assert.False(settings.Providers["claude"].AttentionDisabled);
         Assert.True(tile.IsWaitingForUser);
-
-        vm.SelectedAttentionMaxAgeChoice = vm.AttentionMaxAgeChoices.Single(c => c.Value == 0);
-
-        Assert.False(settings.ShowAttentionMark);
-        Assert.False(tile.IsWaitingForUser);
-        Assert.Equal(120, settings.AttentionMaxAgeMinutes);
-        Assert.Equal(0, vm.SelectedAttentionMaxAgeChoice?.Value);
-
-        // The stored 2 hours is picked again while the mark is off: it must switch the mark back on.
-        vm.SelectedAttentionMaxAgeChoice = vm.AttentionMaxAgeChoices.Single(c => c.Value == 2);
-
-        Assert.True(settings.ShowAttentionMark);
-        Assert.Equal(120, settings.AttentionMaxAgeMinutes);
-        Assert.Equal(2, vm.SelectedAttentionMaxAgeChoice?.Value);
-
-        vm.SelectedAttentionMaxAgeChoice = vm.AttentionMaxAgeChoices.Single(c => c.Value == 4);
-        Assert.True(settings.ShowAttentionMark);
-        Assert.Equal(240, settings.AttentionMaxAgeMinutes);
-    }
-
-    [Fact]
-    public void LoadingWithTheMarkOffSelectsOff()
-    {
-        var (vm, _) = Build(new AppSettings { ShowAttentionMark = false });
-
-        Assert.Equal(0, vm.SelectedAttentionMaxAgeChoice?.Value);
-    }
-
-    /// <summary>The Meldungen dropdown's own values are Off and hours (1, 2, 4, 8, 24); the persisted setting
-    /// is minutes (AttentionDetector compares it against a session's own elapsed minutes) - this
-    /// proves the round trip between the two, and that the clamp underneath the picker still holds
-    /// for a value the dropdown itself could never produce.</summary>
-    [Fact]
-    public void AttentionMaxAgeChoiceRoundTripsThroughAppSettingsAndIsClamped()
-    {
-        var (vm, settings) = Build();
-
-        vm.SelectedAttentionMaxAgeChoice = vm.AttentionMaxAgeChoices.Single(c => c.Value == 8);
-
-        Assert.Equal(8 * 60, settings.AttentionMaxAgeMinutes);
-        Assert.Same(vm.AttentionMaxAgeChoices.Single(c => c.Value == 8), vm.SelectedAttentionMaxAgeChoice);
-
-        Assert.Equal(SettingsRanges.MaxAttentionMaxAgeMinutes, SettingsRanges.ClampAttentionMaxAgeMinutes(999_999));
-        Assert.Equal(SettingsRanges.MinAttentionMaxAgeMinutes, SettingsRanges.ClampAttentionMaxAgeMinutes(0));
     }
 
     /// <summary>The class handler App.xaml.cs registers on the tooltip-opening event delegates its

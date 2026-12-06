@@ -23,11 +23,6 @@ public static class SettingsRanges
 
     public static double ClampThreshold(double percent) => Math.Clamp(percent, MinThresholdPercent, MaxThresholdPercent);
 
-    public const int MinAttentionMaxAgeMinutes = 5;
-    public const int MaxAttentionMaxAgeMinutes = 1440; // 24 hours - the settings window's own top rung.
-
-    public static int ClampAttentionMaxAgeMinutes(int minutes) => Math.Clamp(minutes, MinAttentionMaxAgeMinutes, MaxAttentionMaxAgeMinutes);
-
     // Same floor as the Stats window's own XAML MinWidth/MinHeight (see StatsWindow.xaml) - a
     // remembered size can never be smaller than the window itself would ever allow dragging it to.
     // No ceiling: ResolveStatsWindowSize already falls back to the default once a remembered size no

@@ -12,7 +12,6 @@ namespace AiUsage.Tests;
 public class GeminiAttentionTests : IDisposable
 {
     private static readonly DateTimeOffset Now = DateTimeOffset.Parse("2026-10-16T12:00:00Z");
-    private static readonly TimeSpan TwoHours = TimeSpan.FromHours(2);
 
     private readonly DisposableTestDirectory _directory = TestPaths.CreateDisposableDirectory("ai-usage-gemini-attention");
 
@@ -60,22 +59,9 @@ public class GeminiAttentionTests : IDisposable
     [Fact]
     public async Task An_answer_older_than_the_maximum_age_is_no_longer_waiting()
     {
-        Conversation("a", Now.UtcDateTime.AddHours(-3), (1, 14, 3), (2, 15, 3));
+        Conversation("a", Now.UtcDateTime.AddHours(-9), (1, 14, 3), (2, 15, 3));
 
         Assert.False((await Fetch(Provider())).IsWaitingForUser);
-    }
-
-    [Fact]
-    public async Task The_maximum_age_is_asked_again_on_every_read()
-    {
-        Conversation("a", Now.UtcDateTime.AddMinutes(-30), (1, 14, 3), (2, 15, 3));
-        var maxAge = TwoHours;
-        var provider = Provider(attentionMaxAge: () => maxAge);
-
-        Assert.True((await Fetch(provider)).IsWaitingForUser);
-
-        maxAge = TimeSpan.FromMinutes(10);
-        Assert.False((await Fetch(provider)).IsWaitingForUser);
     }
 
     [Fact]
@@ -115,11 +101,10 @@ public class GeminiAttentionTests : IDisposable
     private string Conversation(string id, DateTime writeTimeUtc, params (long Index, long Type, long Status)[] steps) =>
         AntigravityTurnReaderTests.CreateConversation(_directory.Path, id, writeTimeUtc, steps);
 
-    private GeminiProvider Provider(IReadOnlyList<string>? roots = null, Func<TimeSpan>? attentionMaxAge = null) =>
+    private GeminiProvider Provider(IReadOnlyList<string>? roots = null) =>
         new(
             () => Now,
             readAccountLabel: () => null,
-            attentionMaxAge: attentionMaxAge ?? (() => TwoHours),
             conversationRoots: roots ?? [_directory.Path]);
 
     private static Task<ProviderSnapshot> Fetch(GeminiProvider provider) => provider.FetchAsync(CancellationToken.None);

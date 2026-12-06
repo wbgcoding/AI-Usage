@@ -158,22 +158,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(SelectedTileOrderChoice));
     }
 
-    /// <summary>The notifications card's "Show the waiting mark for" picker (Settings.AttentionMaxAge) - Off first, then fixed
-    /// rungs in hours (not a slider) because <see cref="Models.AppSettings.AttentionMaxAgeMinutes"/> is a threshold
-    /// someone sets once and forgets, not a value worth fine dragging. Value is hours, converted to/
-    /// from the stored minutes in <see cref="SetAttentionMaxAge"/> - the setting itself stays in
-    /// minutes (see AppSettings.cs) since <see cref="Providers.Parsing.AttentionDetector"/> compares
-    /// it against a session's own elapsed minutes.</summary>
-    public ObservableCollection<Choice<int>> AttentionMaxAgeChoices { get; } =
-    [
-        new("Settings.AttentionMaxAge.Off", 0),
-        new("Settings.AttentionMaxAge.1h", 1),
-        new("Settings.AttentionMaxAge.2h", 2),
-        new("Settings.AttentionMaxAge.4h", 4),
-        new("Settings.AttentionMaxAge.8h", 8),
-        new("Settings.AttentionMaxAge.24h", 24),
-    ];
-
     /// <summary>The freshness levels: the pair of intervals each one stands for (local reads in seconds,
     /// online reads in minutes). The pair is what stays stored, so a level is only a shortcut to it.</summary>
     private static readonly (string LabelKey, int Seconds, int Minutes)[] FreshnessLevels =
@@ -243,7 +227,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// cref="AppSettings.ForecastLeadChoices"/> value, labelled in minutes or whole hours.</summary>
     public ObservableCollection<Choice<int>> ForecastLeadChoices { get; } = [];
 
-    /// <summary>Same shape as <see cref="SelectedAttentionMaxAgeChoice"/>, for the lead picker.</summary>
+    /// <summary>Same shape as <see cref="SelectedLayoutChoice"/>, for the lead picker.</summary>
     public Choice<int>? SelectedForecastLeadChoice
     {
         get => ForecastLeadChoices.FirstOrDefault(c => c.IsSelected);
@@ -299,24 +283,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         {
             if (value is not null && value.Value != Main.Layout)
                 SetLayout(value.Value);
-        }
-    }
-
-    /// <summary>Same shape as <see cref="SelectedLayoutChoice"/>, for the waiting-mark-age ComboBox.</summary>
-    public Choice<int>? SelectedAttentionMaxAgeChoice
-    {
-        get => AttentionMaxAgeChoices.FirstOrDefault(c => c.IsSelected);
-        set
-        {
-            if (value is null)
-                return;
-
-            // While the mark is off, a stored hour count must be pickable again to switch it back on.
-            var changed = value.Value == 0
-                ? _settings.ShowAttentionMark
-                : value.Value * 60 != _settings.AttentionMaxAgeMinutes || !_settings.ShowAttentionMark;
-            if (changed)
-                SetAttentionMaxAge(value.Value);
         }
     }
 
@@ -608,9 +574,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     public ObservableCollection<QuietDayViewModel> QuietDays { get; } = [];
 
     [ObservableProperty]
-    private bool showAttentionMark;
-
-    [ObservableProperty]
     private bool checkForUpdates;
 
     [ObservableProperty]
@@ -837,7 +800,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         showTileTokenCost = settings.ShowTileTokenCost;
         forecastAlertEnabled = settings.ForecastAlertEnabled;
         limitReachedAlertEnabled = settings.LimitReachedAlertEnabled;
-        showAttentionMark = settings.ShowAttentionMark;
         checkForUpdates = settings.CheckForUpdates;
         quietHoursEnabled = settings.QuietHoursEnabled;
         allDaysAllowed = settings.AllDaysAllowed;
@@ -875,7 +837,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Main.SigningOutChanged += OnSigningOutChanged;
         Choice.Select(TileOrderChoices, settings.TileOrderMode);
         Choice.Select(CostCurrencyChoices, settings.CostCurrency);
-        Choice.Select(AttentionMaxAgeChoices, AttentionMaxAgeSelection(settings));
         RefreshFreshnessChoices();
         RefreshForecastLeadChoices();
 
@@ -1232,8 +1193,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             choice.RefreshLabel();
         foreach (var choice in CostCurrencyChoices)
             choice.RefreshLabel();
-        foreach (var choice in AttentionMaxAgeChoices)
-            choice.RefreshLabel();
         foreach (var choice in FreshnessChoices)
             choice.RefreshLabel();
         foreach (var day in QuietDays)
@@ -1297,37 +1256,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Main.Layout = layout;
         OnPropertyChanged(nameof(SelectedLayoutChoice));
     }
-
-    /// <summary>hours is one of <see cref="AttentionMaxAgeChoices"/>' own values (0 for off, else 1,
-    /// 2, 4, 8, 24). Off only switches the mark off and keeps the stored minutes; an hour count
-    /// switches it on and is converted to minutes and clamped the same way any hand-edited settings.json value would be -
-    /// the dropdown can never itself produce an out-of-range value, but going through
-    /// <see cref="SettingsRanges.ClampAttentionMaxAgeMinutes"/> anyway keeps this the one path a
-    /// future rung list could never bypass.</summary>
-    private void SetAttentionMaxAge(int hours)
-    {
-        Choice.Select(AttentionMaxAgeChoices, hours);
-        OnPropertyChanged(nameof(SelectedAttentionMaxAgeChoice));
-
-        if (hours == 0)
-        {
-            ShowAttentionMark = false;
-            return;
-        }
-
-        _settings.AttentionMaxAgeMinutes = SettingsRanges.ClampAttentionMaxAgeMinutes(hours * 60);
-        _store.RequestSave(_settings);
-        ShowAttentionMark = true;
-    }
-
-    /// <summary>The rung the picker shows for the stored settings: Off while the mark is off.</summary>
-    private static int AttentionMaxAgeSelection(AppSettings settings) =>
-        settings.ShowAttentionMark ? AttentionMaxAgeHoursOrUnmatched(settings.AttentionMaxAgeMinutes) : 0;
-
-    /// <summary>The stored minutes only ever came from this same dropdown or a fresh 120-minute
-    /// default, both exact multiples of 60 - a value that is not (only reachable by hand-editing
-    /// settings.json) selects no rung at all rather than silently rounding to the wrong one.</summary>
-    private static int AttentionMaxAgeHoursOrUnmatched(int minutes) => minutes % 60 == 0 ? minutes / 60 : -1;
 
     [RelayCommand]
     private void SetLanguage(string language)
@@ -1531,16 +1459,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         _settings.LimitReachedAlertEnabled = value;
         _store.RequestSave(_settings);
-    }
-
-    /// <summary>Re-applies the marker to every tile's last snapshot immediately, the same reasoning
-    /// as <see cref="ProviderTileViewModel.OnShowFiveHourChanged"/> - a setting flip must not wait for
-    /// the next scheduled fetch (up to a minute away) to show or hide the mark.</summary>
-    partial void OnShowAttentionMarkChanged(bool value)
-    {
-        _settings.ShowAttentionMark = value;
-        _store.RequestSave(_settings);
-        Main.ApplyShowAttentionMarkToAllTiles(value);
     }
 
     partial void OnSaveEnergyOnBatteryChanged(bool value)
@@ -2500,8 +2418,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.ForecastAlertEnabled = source.ForecastAlertEnabled;
         _settings.ForecastLeadMinutes = source.ForecastLeadMinutes;
         _settings.LimitReachedAlertEnabled = source.LimitReachedAlertEnabled;
-        _settings.ShowAttentionMark = source.ShowAttentionMark;
-        _settings.AttentionMaxAgeMinutes = source.AttentionMaxAgeMinutes;
         _settings.CheckForUpdates = source.CheckForUpdates;
         _settings.SaveEnergyOnBattery = source.SaveEnergyOnBattery;
         _settings.StatsWeeklyCopy = source.StatsWeeklyCopy;
@@ -2604,7 +2520,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Choice.Select(ForecastLeadChoices, _settings.ForecastLeadMinutes);
         OnPropertyChanged(nameof(SelectedForecastLeadChoice));
         LimitReachedAlertEnabled = _settings.LimitReachedAlertEnabled;
-        ShowAttentionMark = _settings.ShowAttentionMark;
         CheckForUpdates = _settings.CheckForUpdates;
         SaveEnergyOnBattery = _settings.SaveEnergyOnBattery;
         StatsWeeklyCopy = _settings.StatsWeeklyCopy;
@@ -2621,8 +2536,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         QuietHoursEndInvalid = false;
         SetLanguageCommand.Execute(_settings.Language);
         SetChartRangeCommand.Execute(_settings.ChartRange);
-        Choice.Select(AttentionMaxAgeChoices, AttentionMaxAgeSelection(_settings));
-        OnPropertyChanged(nameof(SelectedAttentionMaxAgeChoice));
 
         RebuildProviderRows();
         // A provider's own threshold can differ even when the two defaults do not change.

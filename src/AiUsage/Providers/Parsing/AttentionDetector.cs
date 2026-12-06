@@ -31,11 +31,10 @@ public static class AttentionDetector
     /// the user has actually been left looking at.</summary>
     public static readonly TimeSpan MinAge = TimeSpan.FromSeconds(20);
 
-    /// <summary>The setting's own default for <c>maxAge</c> below when nothing configures it
-    /// otherwise (<see cref="Models.AppSettings.AttentionMaxAgeMinutes"/>'s default) - two hours, since
-    /// half a day of "waiting" reads as abandoned sessions that simply stopped, not ones actually
-    /// parked on a prompt.</summary>
-    public static readonly TimeSpan DefaultMaxAge = TimeSpan.FromHours(2);
+    /// <summary>How old a turn may be and still count as "waiting": eight hours, so an agent left
+    /// parked on a prompt over a working day still shows, while a session that simply stopped days ago
+    /// does not. Fixed: the settings only switch the mark on or off per provider.</summary>
+    public static readonly TimeSpan DefaultMaxAge = TimeSpan.FromHours(8);
 
     /// <summary>The providers that read a session record and so can tell whether an agent is waiting
     /// at all; every other provider never reports it, so the settings offer no switch for them.</summary>
@@ -48,9 +47,7 @@ public static class AttentionDetector
     /// name="maxAge"/> old, inclusive of both ends. Every other shape - a user turn, a tool call, or
     /// no record at all (<paramref name="kind"/> or <paramref name="timestamp"/> null, e.g. no
     /// readable session file was found) - is "not waiting". <paramref name="maxAge"/> is a parameter
-    /// rather than a fixed field so the user's own setting (<see
-    /// cref="Models.AppSettings.AttentionMaxAgeMinutes"/>) decides how old is too old, instead of a
-    /// figure baked into the code.</summary>
+    /// (the providers pass <see cref="DefaultMaxAge"/>) so a test can pin any age.</summary>
     public static bool IsWaiting(SessionRecordKind? kind, DateTimeOffset? timestamp, DateTimeOffset now, TimeSpan maxAge)
     {
         if (kind != SessionRecordKind.AssistantTurn || timestamp is not { } at)

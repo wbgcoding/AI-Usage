@@ -505,16 +505,8 @@
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>このプロバイダーのサインインページを専用のウィンドウで開きます。セッションはこのPCにだけ保存されます。</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>このプロバイダーの保存済みブラウザーセッションをこのPCから削除します。</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>メインウィンドウでこのプロバイダーのタイルを表示または非表示にします。どちらの場合もデータは収集され続けます。</value></data>
-  <data name="Settings.AttentionMaxAge" xml:space="preserve"><value>待機マークの表示期間</value></data>
-  <data name="Settings.AttentionMaxAge.Tip" xml:space="preserve"><value>この時間応答がないと、タイルはそのプロバイダーを待機中として表示しなくなります。「オフ」にすると何も表示しません。</value></data>
-  <data name="Settings.AttentionMaxAge.Off" xml:space="preserve"><value>オフ</value></data>
-  <data name="Settings.AttentionMaxAge.1h" xml:space="preserve"><value>1 h</value></data>
-  <data name="Settings.AttentionMaxAge.2h" xml:space="preserve"><value>2 h</value></data>
-  <data name="Settings.AttentionMaxAge.4h" xml:space="preserve"><value>4 h</value></data>
-  <data name="Settings.AttentionMaxAge.8h" xml:space="preserve"><value>8 h</value></data>
-  <data name="Settings.AttentionMaxAge.24h" xml:space="preserve"><value>24 h</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>待機マークを表示するプロバイダー</value></data>
-  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>エージェントがあなたの返答を待っているとき、このプロバイダーのタイルにマークを付けます。</value></data>
+  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>エージェントがしばらくあなたの返答を待っているとき(最長8時間)、このプロバイダーのタイルにマークを付けます。マークをクリックすると非表示になります。</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>チャット</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>補完</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>プレミアムリクエスト</value></data>

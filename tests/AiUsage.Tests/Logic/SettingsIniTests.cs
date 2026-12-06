@@ -25,8 +25,8 @@ public class SettingsIniTests
         nameof(AppSettings.DefaultThreshold), nameof(AppSettings.DefaultThresholdEnabled), nameof(AppSettings.DefaultThresholdWeekly),
         nameof(AppSettings.DefaultThresholdWeeklyEnabled), nameof(AppSettings.DefaultThresholdOther),
         nameof(AppSettings.DefaultThresholdOtherEnabled), nameof(AppSettings.NotifyOnReset), nameof(AppSettings.ForecastAlertEnabled),
-        nameof(AppSettings.ForecastLeadMinutes), nameof(AppSettings.LimitReachedAlertEnabled), nameof(AppSettings.ShowAttentionMark),
-        nameof(AppSettings.AttentionMaxAgeMinutes), nameof(AppSettings.QuietHoursEnabled), nameof(AppSettings.QuietHoursStart),
+        nameof(AppSettings.ForecastLeadMinutes), nameof(AppSettings.LimitReachedAlertEnabled),
+        nameof(AppSettings.QuietHoursEnabled), nameof(AppSettings.QuietHoursStart),
         nameof(AppSettings.QuietHoursEnd), nameof(AppSettings.AllDaysAllowed), nameof(AppSettings.QuietDays),
         nameof(AppSettings.HotkeyEnabled), nameof(AppSettings.Hotkey), nameof(AppSettings.ShowTileTokenCost),
         nameof(AppSettings.NotifyBeforeReset), nameof(AppSettings.CheckForUpdates), nameof(AppSettings.SaveEnergyOnBattery),
@@ -45,7 +45,7 @@ public class SettingsIniTests
         nameof(AppSettings.StatsColorBy), nameof(AppSettings.StatsProvider), nameof(AppSettings.StatsCustomFrom),
         nameof(AppSettings.StatsCustomTo), nameof(AppSettings.Window), nameof(AppSettings.Accounts),
         nameof(AppSettings.CopilotAccountLogins), nameof(AppSettings.LegacyAlwaysOnTop), nameof(AppSettings.LegacyQuietWeekend),
-        nameof(AppSettings.LegacyClickThrough), nameof(AppSettings.LegacyStatsPerDayView),
+        nameof(AppSettings.LegacyClickThrough), nameof(AppSettings.LegacyStatsPerDayView), nameof(AppSettings.LegacyShowAttentionMark),
     ];
 
     private static readonly string[] ProviderSettingsInIni =
@@ -217,6 +217,19 @@ public class SettingsIniTests
         var otherSection = section == "window" ? "general" : "window";
         var misplaced = SettingsIni.Write(settings).Replace($"[{otherSection}]\r\n", $"[{otherSection}]\r\n{line}\r\n", StringComparison.Ordinal);
         Assert.Single(SettingsIni.Parse(misplaced, settings));
+    }
+
+    [Fact]
+    public void The_old_window_attention_lines_load_without_an_error_and_an_account_attention_line_still_applies()
+    {
+        var settings = new AppSettings();
+        var text = "[window]\r\nattention_mark = off\r\nattention_max_age_minutes = 240\r\n[account.claude]\r\nattention_mark = off\r\n";
+
+        Assert.Empty(SettingsIni.Parse(text, settings));
+
+        Assert.True(settings.Providers["claude"].AttentionDisabled);
+        Assert.DoesNotContain("attention_max_age_minutes", SettingsIni.Write(settings));
+        Assert.Single(SettingsIni.Parse("[general]\r\nattention_mark = off\r\n", settings));
     }
 
     [Fact]

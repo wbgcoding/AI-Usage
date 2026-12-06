@@ -46,8 +46,16 @@ public class AttentionDetectorTests
         Assert.False(AttentionDetector.IsWaiting(SessionRecordKind.AssistantTurn, Now - TimeSpan.FromHours(12) - TimeSpan.FromMinutes(1), Now, TwelveHours));
 
     [Fact]
-    public void AThreeHourOldTurnIsNotWaitingAtTheDefaultMaxAge() =>
-        Assert.False(AttentionDetector.IsWaiting(SessionRecordKind.AssistantTurn, Now - TimeSpan.FromHours(3), Now, AttentionDetector.DefaultMaxAge));
+    public void DefaultMaxAgeIs8Hours() =>
+        Assert.Equal(TimeSpan.FromHours(8), AttentionDetector.DefaultMaxAge);
+
+    [Fact]
+    public void ANineHourOldTurnIsNotWaitingAtTheDefaultMaxAge() =>
+        Assert.False(AttentionDetector.IsWaiting(SessionRecordKind.AssistantTurn, Now - TimeSpan.FromHours(9), Now, AttentionDetector.DefaultMaxAge));
+
+    [Fact]
+    public void AThreeHourOldTurnIsWaitingAtTheDefaultMaxAge() =>
+        Assert.True(AttentionDetector.IsWaiting(SessionRecordKind.AssistantTurn, Now - TimeSpan.FromHours(3), Now, AttentionDetector.DefaultMaxAge));
 
     [Fact]
     public void AThreeHourOldTurnIsWaitingAtAFourHourSetting() =>

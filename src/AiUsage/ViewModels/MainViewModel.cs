@@ -834,9 +834,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         try
         {
             var thresholds = ThresholdMarkers(tile.ProviderId);
-            tile.Apply(reading, DateTimeOffset.Now, thresholds, _settings.ShowAttentionMark, advanceSilenceClock: false);
+            tile.Apply(reading, DateTimeOffset.Now, thresholds, advanceSilenceClock: false);
             if (failureToKeep is not null)
-                tile.Apply(failureToKeep, DateTimeOffset.Now, thresholds, _settings.ShowAttentionMark, advanceSilenceClock: false);
+                tile.Apply(failureToKeep, DateTimeOffset.Now, thresholds, advanceSilenceClock: false);
         }
         finally
         {
@@ -1897,7 +1897,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             // A sign-out from this app forgets the numbers; any other lost sign-in keeps them on show.
             tile.ReadInterval = _scheduler.ResolvedIntervalOf(snapshot.ProviderId);
             tile.Apply(
-                snapshot, now, ThresholdMarkers(snapshot.ProviderId), _settings.ShowAttentionMark,
+                snapshot, now, ThresholdMarkers(snapshot.ProviderId),
                 refreshInterval: TimeSpan.FromSeconds(_settings.RefreshSeconds),
                 keepLastValues: !IsAccountNotRead(snapshot.ProviderId));
             if (OrderedByUsage)
@@ -2342,15 +2342,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         foreach (var tile in Tiles)
             tile.ApplyShowPaceBelowHint(value);
-    }
-
-    /// <summary>Settings window's "mark a waiting tile" check box calls this so every tile's marker
-    /// reflects the new setting immediately, instead of waiting for each provider's next scheduled
-    /// fetch.</summary>
-    internal void ApplyShowAttentionMarkToAllTiles(bool value)
-    {
-        foreach (var tile in Tiles)
-            tile.ApplyShowAttentionMark(value);
     }
 
     /// <summary>

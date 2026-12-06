@@ -518,16 +518,8 @@
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Abre la página de inicio de sesión de este proveedor en una ventana propia. La sesión permanece en este PC.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Borra de este PC la sesión de navegador guardada de este proveedor.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Muestra u oculta el mosaico de este proveedor en la ventana principal. Sus datos se siguen recopilando en ambos casos.</value></data>
-  <data name="Settings.AttentionMaxAge" xml:space="preserve"><value>Mostrar la marca de espera durante</value></data>
-  <data name="Settings.AttentionMaxAge.Tip" xml:space="preserve"><value>Pasado este tiempo sin respuesta, el mosaico deja de marcar al proveedor como en espera. En Desactivado, no se marca nada.</value></data>
-  <data name="Settings.AttentionMaxAge.Off" xml:space="preserve"><value>Desactivado</value></data>
-  <data name="Settings.AttentionMaxAge.1h" xml:space="preserve"><value>1 h</value></data>
-  <data name="Settings.AttentionMaxAge.2h" xml:space="preserve"><value>2 h</value></data>
-  <data name="Settings.AttentionMaxAge.4h" xml:space="preserve"><value>4 h</value></data>
-  <data name="Settings.AttentionMaxAge.8h" xml:space="preserve"><value>8 h</value></data>
-  <data name="Settings.AttentionMaxAge.24h" xml:space="preserve"><value>24 h</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Mostrar la marca de espera en</value></data>
-  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Marca el mosaico de este proveedor cuando un agente espera tu respuesta.</value></data>
+  <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Marca el mosaico de este proveedor cuando un agente lleva un rato esperando tu respuesta (hasta 8 horas). Un clic en la marca la oculta.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Chat</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Autocompletados</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Solicitudes premium</value></data>

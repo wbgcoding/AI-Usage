@@ -2110,36 +2110,12 @@ public class ProviderTileViewModelTests
     }
 
     [Fact]
-    public void ApplyWithAWaitingSnapshotAndTheSettingOnMarksTheTile()
+    public void ApplyWithAWaitingSnapshotMarksTheTile()
     {
         var tile = new ProviderTileViewModel("claude", "Claude");
 
-        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now, showAttentionMark: true);
+        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now);
 
-        Assert.True(tile.IsWaitingForUser);
-    }
-
-    [Fact]
-    public void ApplyWithAWaitingSnapshotAndTheSettingOffNeverMarksTheTile()
-    {
-        var tile = new ProviderTileViewModel("claude", "Claude");
-
-        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now, showAttentionMark: false);
-
-        Assert.False(tile.IsWaitingForUser);
-    }
-
-    [Fact]
-    public void ApplyShowAttentionMarkTogglesTheMarkerFromTheLastSnapshotImmediately()
-    {
-        var tile = new ProviderTileViewModel("claude", "Claude");
-        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now, showAttentionMark: true);
-        Assert.True(tile.IsWaitingForUser);
-
-        tile.ApplyShowAttentionMark(false);
-        Assert.False(tile.IsWaitingForUser);
-
-        tile.ApplyShowAttentionMark(true);
         Assert.True(tile.IsWaitingForUser);
     }
 
@@ -2150,8 +2126,8 @@ public class ProviderTileViewModelTests
         var claude = new ProviderTileViewModel("claude", "Claude") { AttentionDisabled = true };
         var codex = new ProviderTileViewModel("codex", "Codex");
 
-        claude.Apply(waiting, Now, showAttentionMark: true);
-        codex.Apply(waiting, Now, showAttentionMark: true);
+        claude.Apply(waiting, Now);
+        codex.Apply(waiting, Now);
 
         Assert.False(claude.IsWaitingForUser);
         Assert.True(codex.IsWaitingForUser);
@@ -2161,7 +2137,7 @@ public class ProviderTileViewModelTests
     public void SwitchingAnAttentionMarkOffClearsAnAlreadyShownMarkAndOnBringsItBack()
     {
         var tile = new ProviderTileViewModel("claude", "Claude");
-        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now, showAttentionMark: true);
+        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now);
         Assert.True(tile.IsWaitingForUser);
 
         tile.AttentionEnabled = false;
@@ -2184,13 +2160,13 @@ public class ProviderTileViewModelTests
     }
 
     [Fact]
-    public void CopilotNeverMarksTheTileEvenWithTheSettingOn()
+    public void CopilotNeverMarksTheTile()
     {
         // Copilot never sets IsWaitingForUser on its own snapshot - it has no session file to read
-        // one from - so the tile stays unmarked whatever the setting says.
+        // one from - so the tile stays unmarked.
         var tile = new ProviderTileViewModel("copilot", "Copilot");
 
-        tile.Apply(Snapshot(ProviderStatus.Ok), Now, showAttentionMark: true);
+        tile.Apply(Snapshot(ProviderStatus.Ok), Now);
 
         Assert.False(tile.IsWaitingForUser);
     }
@@ -2199,7 +2175,7 @@ public class ProviderTileViewModelTests
     public void DismissWaitingClearsTheCurrentlyShownWait()
     {
         var tile = new ProviderTileViewModel("claude", "Claude");
-        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now, showAttentionMark: true);
+        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now);
         Assert.True(tile.IsWaitingForUser);
 
         tile.DismissWaitingCommand.Execute(null);
@@ -2211,11 +2187,11 @@ public class ProviderTileViewModelTests
     public void ASecondSnapshotWithTheSameWaitingSinceStaysDismissed()
     {
         var tile = new ProviderTileViewModel("claude", "Claude");
-        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now, showAttentionMark: true);
+        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now);
         tile.DismissWaitingCommand.Execute(null);
         Assert.False(tile.IsWaitingForUser);
 
-        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now, showAttentionMark: true);
+        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now);
 
         Assert.False(tile.IsWaitingForUser);
     }
@@ -2224,12 +2200,12 @@ public class ProviderTileViewModelTests
     public void ASnapshotWithANewerWaitingSinceMarksTheTileAgain()
     {
         var tile = new ProviderTileViewModel("claude", "Claude");
-        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now, showAttentionMark: true);
+        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = Now }, Now);
         tile.DismissWaitingCommand.Execute(null);
         Assert.False(tile.IsWaitingForUser);
 
         var later = Now.AddMinutes(5);
-        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = later }, later, showAttentionMark: true);
+        tile.Apply(Snapshot(ProviderStatus.Ok) with { IsWaitingForUser = true, WaitingSince = later }, later);
 
         Assert.True(tile.IsWaitingForUser);
     }

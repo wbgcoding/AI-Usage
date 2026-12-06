@@ -21,7 +21,7 @@ public class SettingsCoverageTests
         nameof(AppSettings.DefaultThresholdWeeklyEnabled), nameof(AppSettings.DefaultThresholdOther),
         nameof(AppSettings.DefaultThresholdOtherEnabled), nameof(AppSettings.NotifyOnReset),
         nameof(AppSettings.ForecastAlertEnabled), nameof(AppSettings.ForecastLeadMinutes), nameof(AppSettings.LimitReachedAlertEnabled),
-        nameof(AppSettings.ShowAttentionMark), nameof(AppSettings.AttentionMaxAgeMinutes), nameof(AppSettings.CheckForUpdates),
+        nameof(AppSettings.CheckForUpdates),
         nameof(AppSettings.SaveEnergyOnBattery), nameof(AppSettings.StatsWeeklyCopy),
         nameof(AppSettings.StatsOpenRange), nameof(AppSettings.StatsWeekStart), nameof(AppSettings.StatsHiddenSections),
         nameof(AppSettings.QuietHoursEnabled), nameof(AppSettings.AllDaysAllowed), nameof(AppSettings.QuietDays),
@@ -45,6 +45,7 @@ public class SettingsCoverageTests
         nameof(AppSettings.LegacyStatsPerDayView), // read once on load, never written
         nameof(AppSettings.LegacyQuietWeekend), // read once on load, never written
         nameof(AppSettings.LegacyClickThrough), // read once on load, never written
+        nameof(AppSettings.LegacyShowAttentionMark), // read once on load, never written
         nameof(AppSettings.TrayHintShown), // one-time hint already seen on this PC
         nameof(AppSettings.WelcomeShown), // one-time hint already seen on this PC
         nameof(AppSettings.ClickThroughHintShown), // one-time hint already seen on this PC
