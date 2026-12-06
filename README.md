@@ -142,6 +142,8 @@ never an e-mail address. `AI-Usage.exe --status` prints one line per provider an
 { "statusLine": { "type": "command", "command": "C:/path/to/AI-Usage.exe --status" } }
 ```
 
+Settings > System > Copy for the status line puts this entry with the real path on the clipboard.
+
 ```text
 Claude (Work) 42% 5h (2h 14m) · 63% week (3d 4h)
 Codex 7% 5h (45m)

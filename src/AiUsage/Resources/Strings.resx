@@ -371,6 +371,10 @@
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>The rows of this PC could not be removed from the statistics.</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>Reset settings</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Reset</value></data>
+  <data name="Settings.StatusLine" xml:space="preserve"><value>Claude Code status line</value></data>
+  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Copy for the status line</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Paste the copied entry into the settings.json of Claude Code. Copy it again after moving this program.</value></data>
+  <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Puts the entry with this program's real path on the clipboard. No other program's files are changed.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Also delete the recorded quota history</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Settings applied. Window position and size were kept.</value></data>
   <data name="Settings.ImportRefused" xml:space="preserve"><value>This backup holds no usable settings.</value></data>

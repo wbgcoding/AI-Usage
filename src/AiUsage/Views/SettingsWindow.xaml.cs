@@ -29,6 +29,8 @@ public partial class SettingsWindow : Window
     {
         _viewModel = viewModel;
         InitializeComponent();
+        // The status line entry needs this program's own path; without one the copy button stays off.
+        CopyStatusLineButton.IsEnabled = Environment.ProcessPath is not null;
         WindowChromeNative.Bootstrap(this);
         _viewModel.Main.CopilotLoginChoiceRequested += Main_CopilotLoginChoiceRequested;
         _viewModel.ConfirmRemoveAccount = ConfirmRemoveAccount;
@@ -444,6 +446,12 @@ public partial class SettingsWindow : Window
     private void AboutHelp_Click(object sender, RoutedEventArgs e)
     {
         ShellOpen.TryOpen(AppInfo.HelpUrl);
+    }
+
+    private void CopyStatusLine_Click(object sender, RoutedEventArgs e)
+    {
+        if (Environment.ProcessPath is { } exePath)
+            ClipboardHelper.SetTextSafely(StatusCommand.StatusLineEntry(exePath));
     }
 
     private void AboutCopyAll_Click(object sender, RoutedEventArgs e) =>

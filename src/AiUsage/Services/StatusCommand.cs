@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.Win32.SafeHandles;
 using AiUsage.Io;
@@ -23,6 +24,18 @@ public static class StatusCommand
 
     /// <summary>A file older than this gets its age appended, since the widget is probably closed.</summary>
     internal static readonly TimeSpan AgeNoteAfter = TimeSpan.FromMinutes(15);
+
+    private static readonly JsonSerializerOptions EntryJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    /// <summary>The <c>"statusLine"</c> entry for the settings.json of Claude Code, ready to paste: the
+    /// command is this program's path (forward slashes, wrapped in quotes when it holds a space) plus the
+    /// switch, JSON-escaped as a whole.</summary>
+    internal static string StatusLineEntry(string exePath)
+    {
+        var path = exePath.Replace('\\', '/');
+        var command = (path.Contains(' ') ? "\"" + path + "\"" : path) + " " + Switch;
+        return "\"statusLine\": { \"type\": \"command\", \"command\": " + JsonSerializer.Serialize(command, EntryJson) + " }";
+    }
 
     public static bool IsRequested(IReadOnlyList<string> args) =>
         args.Any(arg => string.Equals(arg, Switch, StringComparison.OrdinalIgnoreCase));

@@ -377,6 +377,10 @@
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>Intrările acestui PC nu au putut fi eliminate din statistici.</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>Resetează setările</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Resetează</value></data>
+  <data name="Settings.StatusLine" xml:space="preserve"><value>Linia de stare din Claude Code</value></data>
+  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Copiază pentru linia de stare</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Lipește intrarea copiată în settings.json din Claude Code. Copiaz-o din nou după ce muți acest program.</value></data>
+  <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Pune în clipboard intrarea cu calea reală a acestui program. Fișierele altor programe nu sunt modificate.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Șterge și istoricul de cotă înregistrat</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Setările au fost aplicate. Poziția și dimensiunea ferestrei au fost păstrate.</value></data>
   <data name="Settings.ImportRefused" xml:space="preserve"><value>Această copie de rezervă nu conține setări utilizabile.</value></data>
