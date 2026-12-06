@@ -742,6 +742,7 @@
   <data name="Toast.MuteToday" xml:space="preserve"><value>Heute nicht mehr</value></data>
   <data name="Tray.Note.SignIn" xml:space="preserve"><value>Anmeldung nötig</value></data>
   <data name="Tray.Note.AsOf" xml:space="preserve"><value>(Stand {0})</value></data>
+  <data name="Tray.Waiting" xml:space="preserve"><value>wartet auf dich</value></data>
   <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Tokenverlauf wöchentlich sichern</value></data>
   <data name="Tip.Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Behält drei Kopien im Ordner stats-backups. Ein beschädigter Index wird daraus wiederhergestellt.</value></data>
   <data name="Stats.Indexing.Progress" xml:space="preserve"><value>Sitzungsdateien werden gelesen: {0} von {1}</value></data>

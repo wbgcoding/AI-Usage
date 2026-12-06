@@ -723,6 +723,7 @@
   <data name="Toast.MuteToday" xml:space="preserve"><value>Bugün bir daha gösterme</value></data>
   <data name="Tray.Note.SignIn" xml:space="preserve"><value>Oturum açmak gerekiyor</value></data>
   <data name="Tray.Note.AsOf" xml:space="preserve"><value>({0} itibarıyla)</value></data>
+  <data name="Tray.Waiting" xml:space="preserve"><value>senden yanıt bekliyor</value></data>
   <data name="Settings.Backup.WeeklyCopy" xml:space="preserve"><value>Token geçmişini haftalık yedekle</value></data>
   <data name="Tip.Settings.Backup.WeeklyCopy" xml:space="preserve"><value>stats-backups klasöründe üç kopya tutar. Bozulan bir dizin bunlardan geri yüklenir.</value></data>
   <data name="Stats.Indexing.Progress" xml:space="preserve"><value>Okunan oturum günlüğü dosyaları: {0}/{1}</value></data>

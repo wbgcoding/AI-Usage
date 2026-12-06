@@ -335,6 +335,90 @@ public class MainWindowTrayLinesTests
         Assert.Equal(LocalizationService.Instance["Tray.Note.SignIn"], line.Note);
     }
 
+    private static ProviderTileViewModel WaitingTile(string id, bool attentionDisabled = false)
+    {
+        var tile = new ProviderTileViewModel(id, id) { AttentionDisabled = attentionDisabled };
+        tile.Apply(
+            new ProviderSnapshot(
+                ProviderId: id,
+                Windows: [new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 42, Now.AddHours(2), 300)],
+                PlanType: null,
+                SourceKind: SourceKind.LocalFile,
+                FetchedAt: Now,
+                DataTimestamp: Now,
+                Status: ProviderStatus.Ok,
+                Error: null) with { IsWaitingForUser = true, WaitingSince = Now },
+            Now);
+        return tile;
+    }
+
+    private static ProviderTileViewModel SignInTile(string id)
+    {
+        var tile = new ProviderTileViewModel(id, id) { SupportsInAppSignIn = true };
+        tile.Apply(
+            new ProviderSnapshot(id, [], null, SourceKind.None, Now, null, ProviderStatus.NotSignedIn, null), Now);
+        return tile;
+    }
+
+    [Fact]
+    public void AWaitingTileSaysSoInItsLine()
+    {
+        var line = Assert.Single(MainWindow.BuildTrayLines([WaitingTile("claude")]));
+
+        Assert.Equal(LocalizationService.Instance["Tray.Waiting"], line.Note);
+    }
+
+    [Fact]
+    public void ADismissedWaitOrASwitchedOffMarkAddsNoWaitingText()
+    {
+        var dismissed = WaitingTile("claude");
+        dismissed.DismissWaitingCommand.Execute(null);
+        var off = WaitingTile("codex", attentionDisabled: true);
+
+        var lines = MainWindow.BuildTrayLines([dismissed, off]);
+
+        Assert.All(lines, l => Assert.Null(l.Note));
+    }
+
+    [Fact]
+    public void ATileWithoutNumbersThatNeedsASignInGetsALineAndTheBadge()
+    {
+        var tile = SignInTile("claude");
+
+        var line = Assert.Single(MainWindow.BuildTrayLines([tile]));
+
+        Assert.Equal(LocalizationService.Instance["Tray.Note.SignIn"], line.Note);
+        Assert.Null(line.FiveHourPercent);
+        Assert.True(MainWindow.NeedsTrayBadge([tile]));
+    }
+
+    [Fact]
+    public void TheBadgeFollowsAShownSignInOrWaitingTileOnly()
+    {
+        Assert.False(MainWindow.NeedsTrayBadge([TileAt("claude", 30)]));
+        Assert.True(MainWindow.NeedsTrayBadge([TileAt("claude", 30), WaitingTile("codex")]));
+        Assert.False(MainWindow.NeedsTrayBadge([WaitingTile("codex", attentionDisabled: true)]));
+        var hidden = WaitingTile("codex");
+        hidden.IsHidden = true;
+        var hiddenSignIn = SignInTile("claude");
+        hiddenSignIn.IsHidden = true;
+        Assert.False(MainWindow.NeedsTrayBadge([hidden, hiddenSignIn]));
+    }
+
+    [Fact]
+    public void DismissingAWaitRefreshesTheTrayAndDropsTheBadge()
+    {
+        var tile = WaitingTile("claude");
+        var memo = new TrayTooltipMemo();
+        MainWindow.TryComputeTraySummary([tile], memo, out _, out _, out _, out _);
+        Assert.True(MainWindow.NeedsTrayBadge([tile]));
+
+        tile.DismissWaitingCommand.Execute(null);
+
+        Assert.False(MainWindow.NeedsTrayBadge([tile]));
+        Assert.True(MainWindow.TryComputeTraySummary([tile], memo, out _, out _, out _, out _));
+    }
+
     [Fact]
     public void ADimmedIconNeedsTheTopRowToComeFromOldValues()
     {

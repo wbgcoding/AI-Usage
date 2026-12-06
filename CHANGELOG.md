@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.6.0] - unreleased
 
 ### Added
+- The tray icon shows a small dot when a provider needs a sign-in or an agent is waiting for you, and the tooltip names which.
 - With several Claude accounts, the tile of the account Claude Code is signed in with on this PC shows a small "Active" marker next to its name.
 - Settings > Notifications starts with a "Preset" row: "Only the essentials", "Normal" or "Everything" sets all the notification switches below at once; changing a single switch afterwards shows "Custom".
 - Settings > Notifications has "Warn about unusually high usage on": per provider with recorded token history (Claude, Codex, Gemini), off by default, one notification per hour when the tokens used in that hour are at least three times the usual for that hour of the day (last 14 days) and clearly high in absolute terms. It needs 14 days of history.

@@ -487,7 +487,7 @@ public partial class MainWindow : Window, IDisposable
             if (ViewModel.TrayProvider == MainViewModel.TrayProviderAppIcon)
                 _tray.ShowAppIcon();
             else
-                _tray.UpdateIcon(highestLevel, highestPercent, dimmed);
+                _tray.UpdateIcon(highestLevel, highestPercent, dimmed, NeedsTrayBadge(ViewModel.Tiles));
         }
 
         // The popup lists every reset time, which the cut-off tooltip text (and so its memo) does not
@@ -539,19 +539,28 @@ public partial class MainWindow : Window, IDisposable
         // The icon shows the highest number; it goes grey only when every row tied for it comes from old values.
         dimmed = top.Count > 0 && top.Where(r => StatusTextMap.UsagePercent(r.Row.UsedPercent) == topPercent).All(r => !IsCurrent(r.Tile));
 
+        var badge = NeedsTrayBadge(tiles);
+
         // The icon's own number and colour are part of the key: the tooltip names only the
         // five-hour and weekly windows, so a change in any other window the icon shows (a Cursor
         // model row, a window picked by its label) left the icon at its old value.
         return memo.HasChanged(tooltipText + "\n" + trayProvider + "\n" + pinned?.ProviderId + "\n" + trayWindow
-            + "\n" + highestLevel + "\n" + highestPercent + "\n" + dimmed);
+            + "\n" + highestLevel + "\n" + highestPercent + "\n" + dimmed + "\n" + badge);
     }
+
+    /// <summary>True when the tray icon carries the attention dot: a shown tile needs a sign-in, or an
+    /// agent waits for the person on it. A tile whose waiting mark is switched off, or whose wait was
+    /// dismissed, adds none (<see cref="ProviderTileViewModel.IsWaitingForUser"/> already says so).</summary>
+    internal static bool NeedsTrayBadge(IEnumerable<ProviderTileViewModel> tiles) =>
+        tiles.Any(t => !t.IsHidden && (t.ShowSignIn || t.IsWaitingForUser));
 
     /// <summary>Pulled out of <see cref="TryComputeTraySummary"/> so it is unit-testable without a
     /// live window: a Stale tile still holds and shows its last real numbers (dimmed) on the main
     /// page, so it counts toward the tray tooltip and icon just like an Ok one - only a hidden tile,
-    /// or one that has never shown any numbers at all, drops out.</summary>
+    /// or one that has never shown any numbers at all, drops out. The exception is a tile that waits
+    /// for a sign-in: it has a line saying so, because the tray icon's dot points at it.</summary>
     internal static IReadOnlyList<TrayTooltipBuilder.ProviderLine> BuildTrayLines(IEnumerable<ProviderTileViewModel> tiles) =>
-        tiles.Where(t => !t.IsHidden && t.HasNumbers)
+        tiles.Where(t => !t.IsHidden && (t.HasNumbers || t.ShowSignIn))
             .Select(t => new TrayTooltipBuilder.ProviderLine(
                 t.TrayName,
                 t.Rows.FirstOrDefault(r => r.Kind == WindowKind.FiveHour)?.UsedPercent,
@@ -566,11 +575,21 @@ public partial class MainWindow : Window, IDisposable
     // presenting them as current.
     private static bool IsCurrent(ProviderTileViewModel tile) => !(tile.IsStale || tile.IsShowingLastValues);
 
+    // The old-values or sign-in note, then "waiting for you" while an agent waits (the dot on the icon).
     private static string? TrayNote(ProviderTileViewModel tile)
+    {
+        var loc = LocalizationService.Instance;
+        var note = AgeNote(tile, loc) ?? (tile.ShowSignIn ? loc["Tray.Note.SignIn"] : null);
+        if (!tile.IsWaitingForUser)
+            return note;
+        var waiting = loc["Tray.Waiting"];
+        return note is null ? waiting : waiting + " " + note;
+    }
+
+    private static string? AgeNote(ProviderTileViewModel tile, LocalizationService loc)
     {
         if (IsCurrent(tile))
             return null;
-        var loc = LocalizationService.Instance;
         if (tile.SignInState == SignInState.SignedOut)
             return loc["Tray.Note.SignIn"];
         return tile.LastSuccessAt is { } at ? loc.Format("Tray.Note.AsOf", TrayTooltipBuilder.ShortTime(at)) : null;

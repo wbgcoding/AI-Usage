@@ -45,6 +45,32 @@ public class TrayIconCacheTests
     }
 
     [Fact]
+    public void A_badge_and_the_same_icon_without_one_are_two_cache_entries()
+    {
+        const int size = 41;
+        var before = TrayIconRenderer.ComposeCount;
+
+        using var plain = TrayIconRenderer.Render(UsageLevel.Ok, 33, size);
+        using var badged = TrayIconRenderer.Render(UsageLevel.Ok, 33, size, badge: true);
+        using var plainAgain = TrayIconRenderer.Render(UsageLevel.Ok, 33, size);
+        using var badgedAgain = TrayIconRenderer.Render(UsageLevel.Ok, 33, size, badge: true);
+
+        Assert.Equal(before + 2, TrayIconRenderer.ComposeCount);
+        Assert.NotEqual(Pixels(plain), Pixels(badged));
+        Assert.Equal(Pixels(badged), Pixels(badgedAgain));
+    }
+
+    [Fact]
+    public void A_changed_badge_alone_draws_the_tray_icon_again()
+    {
+        var without = new TrayIconState(UsageLevel.Ok, 42, Dimmed: false, Size: 16);
+
+        Assert.False(TrayService.NeedsRedraw(without, without));
+        Assert.True(TrayService.NeedsRedraw(without, without with { Badge = true }));
+        Assert.True(TrayService.NeedsRedraw(without with { Badge = true }, without));
+    }
+
+    [Fact]
     public void A_scale_change_alone_draws_the_tray_icon_again()
     {
         var at100 = new TrayIconState(UsageLevel.Ok, 42, Dimmed: false, Size: TrayService.IconSizeForDpi(96));

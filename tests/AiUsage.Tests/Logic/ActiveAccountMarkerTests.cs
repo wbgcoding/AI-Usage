@@ -55,9 +55,9 @@ public sealed class ActiveAccountMarkerTests : IDisposable
     [Fact]
     public void The_tile_with_the_local_login_is_marked_and_the_comparison_ignores_case()
     {
-        var vm = Build(2, () => "Me@Example.com");
-        Name(vm, "claude", "other@example.com");
-        Name(vm, "claude#2", "me@example.com");
+        var vm = Build(2, () => "Account-One");
+        Name(vm, "claude", "Account-Other");
+        Name(vm, "claude#2", "account-one");
 
         vm.ApplyActiveAccountMarkers();
 
@@ -72,8 +72,8 @@ public sealed class ActiveAccountMarkerTests : IDisposable
     public void A_single_Claude_tile_is_never_marked_and_the_login_is_not_even_read()
     {
         var reads = 0;
-        var vm = Build(1, () => { reads++; return "me@example.com"; });
-        Name(vm, "claude", "me@example.com");
+        var vm = Build(1, () => { reads++; return "account-one"; });
+        Name(vm, "claude", "account-one");
 
         vm.ApplyActiveAccountMarkers();
 
@@ -85,8 +85,8 @@ public sealed class ActiveAccountMarkerTests : IDisposable
     public void Without_a_local_login_no_tile_is_marked()
     {
         var vm = Build(2, () => null);
-        Name(vm, "claude", "a@example.com");
-        Name(vm, "claude#2", "b@example.com");
+        Name(vm, "claude", "account-a");
+        Name(vm, "claude#2", "account-b");
 
         vm.ApplyActiveAccountMarkers();
 
@@ -96,14 +96,14 @@ public sealed class ActiveAccountMarkerTests : IDisposable
     [Fact]
     public void A_switch_of_the_local_login_moves_the_marker()
     {
-        var login = "a@example.com";
+        var login = "account-a";
         var vm = Build(2, () => login);
-        Name(vm, "claude", "a@example.com");
-        Name(vm, "claude#2", "b@example.com");
+        Name(vm, "claude", "account-a");
+        Name(vm, "claude#2", "account-b");
         vm.ApplyActiveAccountMarkers();
         Assert.True(vm.Tiles.Single(t => t.ProviderId == "claude").IsActiveAccount);
 
-        login = "b@example.com";
+        login = "account-b";
         vm.ApplyActiveAccountMarkers();
 
         Assert.False(vm.Tiles.Single(t => t.ProviderId == "claude").IsActiveAccount);
@@ -113,8 +113,8 @@ public sealed class ActiveAccountMarkerTests : IDisposable
     [Fact]
     public void The_mini_tile_has_no_marker()
     {
-        var vm = Build(2, () => "a@example.com");
-        Name(vm, "claude", "a@example.com");
+        var vm = Build(2, () => "account-a");
+        Name(vm, "claude", "account-a");
         vm.ApplyActiveAccountMarkers();
         var tile = vm.Tiles.Single(t => t.ProviderId == "claude");
 

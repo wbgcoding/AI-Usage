@@ -495,9 +495,9 @@ public sealed class TrayService : IDisposable
     /// (that level's own rounded usage number) drawn on top of it - null falls back to the plain,
     /// number-less icon files (startup, or every tile hidden with nothing to show a number for).
     /// <paramref name="dimmed"/> greys the tile: the number comes from old values.</summary>
-    public void UpdateIcon(UsageLevel highestLevel, int? percent, bool dimmed = false)
+    public void UpdateIcon(UsageLevel highestLevel, int? percent, bool dimmed = false, bool badge = false)
     {
-        var state = new TrayIconState(highestLevel, percent, dimmed, CurrentIconSize());
+        var state = new TrayIconState(highestLevel, percent, dimmed, CurrentIconSize(), badge);
         if (!NeedsRedraw(_lastState, state))
             return;
 
@@ -505,16 +505,25 @@ public sealed class TrayService : IDisposable
 
         if (percent is not { } value)
         {
-            AssignIcon(highestLevel switch
+            var plain = highestLevel switch
             {
                 UsageLevel.Crit => _critIcon,
                 UsageLevel.Warn => _warnIcon,
                 _ => _okIcon,
-            }, renderedHandle: null);
+            };
+            if (!badge)
+            {
+                AssignIcon(plain, renderedHandle: null);
+                return;
+            }
+
+            using var badged = TrayIconRenderer.RenderPlain(plain, state.Size, badge: true);
+            var badgedHandle = badged.GetHicon();
+            AssignIcon(Icon.FromHandle(badgedHandle), renderedHandle: badgedHandle);
             return;
         }
 
-        using var bitmap = TrayIconRenderer.Render(highestLevel, value, state.Size, dimmed);
+        using var bitmap = TrayIconRenderer.Render(highestLevel, value, state.Size, dimmed, badge);
         var handle = bitmap.GetHicon();
         AssignIcon(Icon.FromHandle(handle), renderedHandle: handle);
     }
@@ -550,7 +559,7 @@ public sealed class TrayService : IDisposable
     private void RedrawIfSizeChanged()
     {
         if (_lastState is { } last)
-            UpdateIcon(last.Level, last.Percent, last.Dimmed);
+            UpdateIcon(last.Level, last.Percent, last.Dimmed, last.Badge);
     }
 
     /// <summary>Shows the plain program icon, without a number, and forgets the last level and
@@ -718,4 +727,4 @@ public enum AlertPauseChoice
 }
 
 /// <summary>What a tray icon is drawn from: level, number, greyed state and pixel size.</summary>
-internal readonly record struct TrayIconState(UsageLevel Level, int? Percent, bool Dimmed, int Size);
+internal readonly record struct TrayIconState(UsageLevel Level, int? Percent, bool Dimmed, int Size, bool Badge = false);

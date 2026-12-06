@@ -207,6 +207,63 @@ public class TrayIconRendererTests
         Assert.Equal(before, TrayIconRenderer.ComposeCount);
     }
 
+    [Theory]
+    [InlineData(16)]
+    [InlineData(24)]
+    [InlineData(32)]
+    public void The_badge_changes_only_the_upper_right_corner(int size)
+    {
+        using var plain = TrayIconRenderer.Render(UsageLevel.Warn, 57, size);
+        using var badged = TrayIconRenderer.Render(UsageLevel.Warn, 57, size, badge: true);
+        var diameter = TrayIconRenderer.BadgeDiameter(size);
+        Assert.InRange(diameter, (int)(size * 0.3), (int)(size * 0.45));
+
+        var changedInside = 0;
+        for (var y = 0; y < size; y++)
+        {
+            for (var x = 0; x < size; x++)
+            {
+                var inCorner = x >= size - diameter && y < diameter;
+                if (plain.GetPixel(x, y) == badged.GetPixel(x, y))
+                    continue;
+                Assert.True(inCorner, $"pixel {x},{y} differs outside the badge corner");
+                changedInside++;
+            }
+        }
+
+        Assert.True(changedInside > 0);
+        // The middle of the dot is the accent, not the level colour.
+        var centre = badged.GetPixel(size - diameter / 2 - 1, diameter / 2);
+        Assert.NotEqual(TrayIconRenderer.BackgroundColor(UsageLevel.Warn).ToArgb(), centre.ToArgb());
+        Assert.True(centre.B > centre.R);
+    }
+
+    [Fact]
+    public void The_plain_icon_with_a_badge_differs_from_the_plain_icon_only_in_the_corner()
+    {
+        const int size = 24;
+        var file = Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Assets", "tray-ok.ico");
+        using var plainIcon = new Icon(file);
+
+        using var without = TrayIconRenderer.RenderPlain(plainIcon, size, badge: false);
+        using var with = TrayIconRenderer.RenderPlain(plainIcon, size, badge: true);
+
+        var diameter = TrayIconRenderer.BadgeDiameter(size);
+        var changed = 0;
+        for (var y = 0; y < size; y++)
+        {
+            for (var x = 0; x < size; x++)
+            {
+                if (without.GetPixel(x, y) == with.GetPixel(x, y))
+                    continue;
+                Assert.True(x >= size - diameter - 1 && y <= diameter, $"pixel {x},{y} differs outside the badge corner");
+                changed++;
+            }
+        }
+
+        Assert.True(changed > 0);
+    }
+
     [Fact]
     public void The_text_on_the_dimmed_background_reaches_the_contrast_floor()
     {
