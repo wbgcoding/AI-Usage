@@ -2234,7 +2234,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         get
         {
-            // Also asked from the statistics indexer's thread (the weekly CSV), so created under a lock.
+            // Asked from more than one thread, so created under a lock.
             lock (_costGate)
             {
                 return _cost ??= new CostService(

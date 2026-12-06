@@ -677,11 +677,6 @@
   <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>別のPCのバックアップをインポート</value></data>
   <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>別のPCのバックアップからトークン履歴を読み込み、ここの履歴と統合します。このPC自身のデータは変更されません。同じPCをもう一度インポートすると、以前のコピーが置き換わります。</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>このバックアップはこのPCのものです。</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsv" xml:space="preserve"><value>週に一度、選択した時刻に、前週のトークン使用量を CSV ファイルとして選択したフォルダーに保存します。その時刻にアプリが起動していない場合は、次回の起動時に保存します。</value></data>
-  <data name="Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>曜日</value></data>
-  <data name="Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>時刻</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>フォルダーを変更</value></data>
-  <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>フォルダーはまだ選択されていません</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>フォルダー内の Claude Code のセッションファイルを一度だけ統計に読み込みます（例: 古いコピー）。すでに集計済みのセッションが二重に集計されることはありません。</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{1} から {0} 日分のトークン履歴をインポートしました。</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>削除</value></data>
@@ -742,8 +737,6 @@
   <data name="Tip.Tile.ApiGrant.NoExpiry" xml:space="preserve"><value>残り {0}。</value></data>
   <data name="Settings.ConsoleSignIn" xml:space="preserve"><value>platform.claude.com にサインイン</value></data>
   <data name="Settings.ConsoleSignIn.Note" xml:space="preserve"><value>Claude ConsoleのAPIクレジット残高をタイルに表示します。読み取るのは残高だけです。</value></data>
-  <data name="Settings.Stats.WeeklyCsv" xml:space="preserve"><value>週次CSVエクスポート</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>フォルダーを選択</value></data>
   <data name="Settings.Stats.ExtraFolders" xml:space="preserve"><value>追加のフォルダー(実行のたびに読み込み)</value></data>
   <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>フォルダーを追加</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>削除</value></data>
@@ -802,8 +795,6 @@
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>再びオンにするまで、このプロバイダーの読み取りをすべて停止します。その間は、数値・通知・履歴はありません。</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>統計ウィンドウを開いたときに表示される期間です。</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>統計ウィンドウでこのセクションを表示または非表示にします。</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>CSVファイルを保存する曜日です。</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>CSVファイルを保存する時刻です。</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Windowsにサインインしたときに AI-Usage を起動します。</value></data>
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>1日に1回新しいバージョンを確認し、あれば知らせます。署名済みの更新は、画面のロックを解除した直後に自動でインストールされます。</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>どのアプリからでもウィンドウを表示または非表示にするキーの組み合わせです。下のボックスをクリックしてキーを押してください。</value></data>

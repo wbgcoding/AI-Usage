@@ -677,11 +677,6 @@
   <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>导入另一台电脑的备份</value></data>
   <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>从另一台电脑的备份中读取令牌历史,并与这里的历史合并。这台电脑自己的数据不受影响;再次导入同一台电脑会替换其之前的副本。</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>此备份来自这台电脑。</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsv" xml:space="preserve"><value>每周在所选时间，把上一周的令牌用量保存为 CSV 文件到所选文件夹。如果此时应用未运行，会在下次启动时补上。</value></data>
-  <data name="Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>星期</value></data>
-  <data name="Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>时间</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>更改文件夹</value></data>
-  <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>尚未选择文件夹</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>一次性把文件夹中的 Claude Code 会话文件读入统计，例如旧的副本。已统计过的会话不会重复计算。</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>已从 {1} 导入 {0} 天的令牌历史。</value></data>
   <data name="Settings.Backup.RemovePc" xml:space="preserve"><value>移除</value></data>
@@ -742,8 +737,6 @@
   <data name="Tip.Tile.ApiGrant.NoExpiry" xml:space="preserve"><value>剩余 {0}。</value></data>
   <data name="Settings.ConsoleSignIn" xml:space="preserve"><value>登录 platform.claude.com</value></data>
   <data name="Settings.ConsoleSignIn.Note" xml:space="preserve"><value>在磁贴上显示你的 Claude Console 的 API 额度余额。只读取余额。</value></data>
-  <data name="Settings.Stats.WeeklyCsv" xml:space="preserve"><value>每周 CSV 导出</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>选择文件夹</value></data>
   <data name="Settings.Stats.ExtraFolders" xml:space="preserve"><value>更多文件夹(每次运行时读取)</value></data>
   <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>添加文件夹</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>移除</value></data>
@@ -802,8 +795,6 @@
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>在你重新开启之前，停止读取此提供商的所有数据。期间没有数值、通知或历史记录。</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>统计窗口打开时显示的时间段。</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>在统计窗口中显示或隐藏此部分。</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>每周哪一天保存 CSV 文件。</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>保存 CSV 文件的时间。</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>你登录 Windows 时启动 AI-Usage。</value></data>
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>每天检查一次是否有新版本,有的话会告诉你。已签名的更新会在你解锁屏幕后立即自动安装。</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>可在任何应用中显示或隐藏窗口的组合键。点击下方的框,然后按下按键。</value></data>

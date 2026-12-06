@@ -838,8 +838,6 @@ public sealed partial class SettingsStore : IDisposable
 
         settings.QuietDays = QuietHours.NormalizeDays(settings.QuietDays);
         settings.ForecastLeadMinutes = AppSettings.NormalizeForecastLeadMinutes(settings.ForecastLeadMinutes);
-        settings.StatsWeeklyCsvDay = AppSettings.NormalizeWeeklyCsvDay(settings.StatsWeeklyCsvDay);
-        settings.StatsWeeklyCsvHour = AppSettings.NormalizeWeeklyCsvHour(settings.StatsWeeklyCsvHour);
         settings.StatsOpenRange = StatsDisplayChoices.NormalizeOpenRange(settings.StatsOpenRange);
         settings.StatsWeekStart = StatsDisplayChoices.NormalizeWeekStart(settings.StatsWeekStart);
         settings.StatsHiddenSections = StatsDisplayChoices.NormalizeHiddenSections(settings.StatsHiddenSections);

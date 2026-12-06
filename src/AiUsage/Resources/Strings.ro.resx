@@ -715,11 +715,6 @@
   <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Importă copia de rezervă a altui PC</value></data>
   <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Citește istoricul de tokeni din copia de rezervă a altui PC și îl îmbină cu istoricul de aici. Datele proprii ale acestui PC rămân neatinse; importarea aceluiași PC din nou îi înlocuiește copia anterioară.</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>Această copie de rezervă provine de pe acest PC.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsv" xml:space="preserve"><value>O dată pe săptămână, la ora aleasă, salvează consumul de tokeni din săptămâna anterioară ca fișier CSV în folderul ales. Dacă aplicația nu rulează atunci, recuperează la următoarea pornire.</value></data>
-  <data name="Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Ziua</value></data>
-  <data name="Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Ora</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>Schimbă folderul</value></data>
-  <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>Niciun folder ales încă</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Importă o singură dată în statistici fișierele de sesiune Claude Code dintr-un folder, de exemplu o copie veche. Sesiunile deja numărate nu sunt numărate de două ori.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>Au fost importate {0} de zile de istoric de tokeni de la {1}.</value></data>
   <data name="Settings.Backup.Imported.Few" xml:space="preserve"><value>Au fost importate {0} zile de istoric de tokeni de la {1}.</value></data>
@@ -784,8 +779,6 @@
   <data name="Tip.Tile.ApiGrant.NoExpiry" xml:space="preserve"><value>Mai rămân {0}.</value></data>
   <data name="Settings.ConsoleSignIn" xml:space="preserve"><value>Conectare la platform.claude.com</value></data>
   <data name="Settings.ConsoleSignIn.Note" xml:space="preserve"><value>Arată pe card soldul de credite API al Claude Console. Se citește doar soldul.</value></data>
-  <data name="Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Export CSV săptămânal</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>Alege folderul</value></data>
   <data name="Settings.Stats.ExtraFolders" xml:space="preserve"><value>Mai multe foldere (citite la fiecare rulare)</value></data>
   <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Adaugă folder</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>Elimină</value></data>
@@ -844,8 +837,6 @@
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Oprește orice citire a acestui furnizor până îl pornești din nou. Între timp nu apar valori, notificări sau istoric.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>Perioada pe care o arată fereastra de statistici la deschidere.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Arată sau ascunde această secțiune în fereastra de statistici.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Ziua săptămânii în care se salvează fișierul CSV.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Ora din zi la care se salvează fișierul CSV.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Pornește AI-Usage când te conectezi la Windows.</value></data>
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Caută o versiune mai nouă o dată pe zi și te anunță când există una. O actualizare semnată se instalează singură imediat după ce deblochezi ecranul.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>O combinație de taste care afișează sau ascunde fereastra din orice aplicație. Fă clic în caseta de mai jos și apasă tastele.</value></data>

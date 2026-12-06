@@ -60,7 +60,8 @@ public static class SettingsIni
 
     /// <summary>Keys of settings that no longer exist: a file written before their removal still loads
     /// without a complaint, and the next write leaves them out.</summary>
-    private static readonly (string Section, string Name)[] RetiredKeys = [("general", "auto_install_updates")];
+    private static readonly (string Section, string Name)[] RetiredKeys =
+        [("general", "auto_install_updates"), ("stats", "weekly_csv"), ("stats", "weekly_csv_day"), ("stats", "weekly_csv_hour"), ("stats", "weekly_csv_folder")];
 
     private static readonly (string Name, Key[] Keys)[] Sections =
     [
@@ -180,15 +181,6 @@ public static class SettingsIni
                 s => List(s.StatsHiddenSections), SetHiddenSections),
             new("weekly_copy", "Copy the token index once a week into the data folder: on or off",
                 s => Flag(s.StatsWeeklyCopy), (s, v) => SetFlag(v, x => s.StatsWeeklyCopy = x)),
-            new("weekly_csv", "Save a CSV of the previous week once a week: on or off",
-                s => Flag(s.StatsWeeklyCsv), (s, v) => SetFlag(v, x => s.StatsWeeklyCsv = x)),
-            new("weekly_csv_day", "Weekday the CSV is due from: Monday to Sunday",
-                s => s.StatsWeeklyCsvDay.ToString(),
-                (s, v) => SetChoice(v, QuietHours.WeekOrder.Select(d => d.ToString()), x => s.StatsWeeklyCsvDay = Enum.Parse<DayOfWeek>(x))),
-            new("weekly_csv_hour", "Hour of that day the CSV is due from: 0 to 23",
-                s => Number(s.StatsWeeklyCsvHour), (s, v) => SetInt(v, 0, 23, x => s.StatsWeeklyCsvHour = x)),
-            new("weekly_csv_folder", "Folder of the weekly CSV files (empty = not chosen yet)",
-                s => s.StatsWeeklyCsvFolder, (s, v) => SetFolder(v, x => s.StatsWeeklyCsvFolder = x)),
             new("extra_folders", "More folders of Claude session files to read, separated by ;",
                 s => List(s.StatsExtraFolders), SetExtraFolders),
             new("shared_folder", "Folder shared with other PCs for the token history (empty = off)",

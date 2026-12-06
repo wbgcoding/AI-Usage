@@ -696,11 +696,6 @@
   <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Importer la sauvegarde d'un autre PC</value></data>
   <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Lit l'historique des tokens depuis la sauvegarde d'un autre PC et le fusionne avec celui d'ici. Les données de ce PC restent intactes ; réimporter le même PC remplace sa copie précédente.</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>Cette sauvegarde vient de ce PC.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Une fois par semaine, à l'heure choisie, enregistre l'utilisation de tokens de la semaine précédente dans un fichier CSV du dossier choisi. Si l'application ne tourne pas à ce moment, elle rattrape ce retard au prochain démarrage.</value></data>
-  <data name="Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Jour</value></data>
-  <data name="Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Heure</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>Changer de dossier</value></data>
-  <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>Aucun dossier choisi pour l'instant</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Lit une seule fois dans les statistiques les fichiers de session de Claude Code d'un dossier, par exemple une ancienne copie. Les sessions déjà comptées ne sont pas comptées deux fois.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{0} jours d'historique de tokens importés depuis {1}.</value></data>
   <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>{0} jour d'historique de tokens importé depuis {1}.</value></data>
@@ -763,8 +758,6 @@
   <data name="Tip.Tile.ApiGrant.NoExpiry" xml:space="preserve"><value>Il reste {0}.</value></data>
   <data name="Settings.ConsoleSignIn" xml:space="preserve"><value>Se connecter à platform.claude.com</value></data>
   <data name="Settings.ConsoleSignIn.Note" xml:space="preserve"><value>Affiche sur la tuile le solde de crédits API de ta Claude Console. Seul le solde est lu.</value></data>
-  <data name="Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Export CSV hebdomadaire</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>Choisir un dossier</value></data>
   <data name="Settings.Stats.ExtraFolders" xml:space="preserve"><value>Autres dossiers (lus à chaque exécution)</value></data>
   <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Ajouter un dossier</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>Retirer</value></data>
@@ -823,8 +816,6 @@
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Arrête toute lecture de ce fournisseur jusqu'à ce que vous le réactiviez. Pendant ce temps, aucune valeur, notification ni historique.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>La période affichée par la fenêtre de statistiques à son ouverture.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Affiche ou masque cette section dans la fenêtre de statistiques.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Jour de la semaine où le fichier CSV est enregistré.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Heure de la journée à laquelle le fichier CSV est enregistré.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Lance AI-Usage quand tu ouvres une session Windows.</value></data>
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Cherche une version plus récente une fois par jour et te prévient s'il y en a une. Une mise à jour signée s'installe d'elle-même juste après le déverrouillage de l'écran.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Une combinaison de touches qui affiche ou masque la fenêtre depuis n'importe quelle app. Clique dans la zone ci-dessous et appuie sur les touches.</value></data>

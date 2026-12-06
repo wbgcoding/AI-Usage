@@ -696,11 +696,6 @@
   <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Importar o backup de outro PC</value></data>
   <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Lê o histórico de tokens do backup de outro PC e o combina com o histórico daqui. Os dados deste PC não são alterados; importar o mesmo PC de novo substitui a cópia anterior dele.</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>Este backup vem deste PC.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Uma vez por semana, no horário escolhido, salva o uso de tokens da semana anterior como arquivo CSV na pasta escolhida. Se o app não estiver em execução nesse horário, ele salva o arquivo na próxima inicialização.</value></data>
-  <data name="Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Dia</value></data>
-  <data name="Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Horário</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>Alterar pasta</value></data>
-  <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>Nenhuma pasta escolhida ainda</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Importa uma única vez para as estatísticas os arquivos de sessão do Claude Code de uma pasta, como uma cópia antiga. Sessões já contabilizadas não são contadas novamente.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>{0} dias de histórico de tokens importados de {1}.</value></data>
   <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>{0} dia de histórico de tokens importado de {1}.</value></data>
@@ -763,8 +758,6 @@
   <data name="Tip.Tile.ApiGrant.NoExpiry" xml:space="preserve"><value>Restam {0}.</value></data>
   <data name="Settings.ConsoleSignIn" xml:space="preserve"><value>Entrar em platform.claude.com</value></data>
   <data name="Settings.ConsoleSignIn.Note" xml:space="preserve"><value>Mostra no bloco o saldo de créditos de API do seu Claude Console. Somente o saldo é lido.</value></data>
-  <data name="Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Exportação semanal em CSV</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>Escolher pasta</value></data>
   <data name="Settings.Stats.ExtraFolders" xml:space="preserve"><value>Mais pastas (lidas a cada execução)</value></data>
   <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Adicionar pasta</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>Remover</value></data>
@@ -823,8 +816,6 @@
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Interrompe toda consulta a este provedor até você ativá-lo de novo. Enquanto isso, sem valores, notificações ou histórico.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>O período que a janela de estatísticas mostra ao abrir.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Mostra ou oculta esta seção na janela de estatísticas.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Dia da semana em que o arquivo CSV é salvo.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Horário do dia em que o arquivo CSV é salvo.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Inicia o AI-Usage quando você entra no Windows.</value></data>
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Procura uma versão mais nova uma vez por dia e avisa quando houver uma. Uma atualização assinada se instala sozinha logo depois que você desbloqueia a tela.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Uma combinação de teclas que mostra ou oculta a janela a partir de qualquer app. Clique na caixa abaixo e pressione as teclas.</value></data>

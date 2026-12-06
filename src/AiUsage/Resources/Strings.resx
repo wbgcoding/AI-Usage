@@ -696,11 +696,6 @@
   <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Import another PC's backup</value></data>
   <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Reads the token history from another PC's backup and merges it with the history here. This PC's own data stays untouched; importing the same PC again replaces its earlier copy.</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>This backup comes from this PC.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Once a week at the chosen time, saves the previous week's token use as a CSV file in the chosen folder. If the app is not running then, it catches up on the next start.</value></data>
-  <data name="Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Day</value></data>
-  <data name="Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Time</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>Change folder</value></data>
-  <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>No folder chosen yet</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Reads Claude Code session files from a folder into the statistics once, such as an old copy. Sessions already counted are not counted twice.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>Imported {0} days of token history from {1}.</value></data>
   <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>Imported {0} day of token history from {1}.</value></data>
@@ -763,8 +758,6 @@
   <data name="Tip.Tile.ApiGrant.NoExpiry" xml:space="preserve"><value>{0} left.</value></data>
   <data name="Settings.ConsoleSignIn" xml:space="preserve"><value>Sign in to platform.claude.com</value></data>
   <data name="Settings.ConsoleSignIn.Note" xml:space="preserve"><value>Shows the API credit balance of your Claude Console on the tile. Only the balance is read.</value></data>
-  <data name="Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Weekly CSV export</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>Choose folder</value></data>
   <data name="Settings.Stats.ExtraFolders" xml:space="preserve"><value>More folders (read on every run)</value></data>
   <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Add folder</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>Remove</value></data>
@@ -823,8 +816,6 @@
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Stops every read for this provider until you switch it back on. No numbers, notifications or history meanwhile.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>The period the statistics window shows when it opens.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Shows or hides this section in the statistics window.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Weekday on which the CSV file is saved.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Time of day at which the CSV file is saved.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Starts AI-Usage when you sign in to Windows.</value></data>
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Looks for a newer version once a day and tells you when one is available. A signed update installs on its own right after you unlock the screen.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>A key combination that shows or hides the window from any app. Click the box below and press the keys.</value></data>

@@ -696,11 +696,6 @@
   <data name="Settings.Backup.ImportPc" xml:space="preserve"><value>Importa il backup di un altro PC</value></data>
   <data name="Tip.Settings.Backup.ImportPc" xml:space="preserve"><value>Legge la cronologia dei token dal backup di un altro PC e la unisce a quella di qui. I dati di questo PC restano intatti; importare di nuovo lo stesso PC sostituisce la sua copia precedente.</value></data>
   <data name="Settings.Backup.SamePc" xml:space="preserve"><value>Questo backup proviene da questo PC.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Una volta a settimana, all'ora scelta, salva l'uso dei token della settimana precedente come file CSV nella cartella scelta. Se l'app non è in esecuzione in quel momento, lo recupera al prossimo avvio.</value></data>
-  <data name="Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Giorno</value></data>
-  <data name="Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Ora</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolderChange" xml:space="preserve"><value>Cambia cartella</value></data>
-  <data name="Settings.Stats.WeeklyCsvNoFolder" xml:space="preserve"><value>Nessuna cartella scelta finora</value></data>
   <data name="Tip.Settings.Stats.ImportFolder" xml:space="preserve"><value>Legge una sola volta nelle statistiche i file di sessione di Claude Code di una cartella, ad esempio una vecchia copia. Le sessioni già conteggiate non vengono contate due volte.</value></data>
   <data name="Settings.Backup.Imported" xml:space="preserve"><value>Importati {0} giorni di cronologia dei token da {1}.</value></data>
   <data name="Settings.Backup.Imported.One" xml:space="preserve"><value>Importato {0} giorno di cronologia dei token da {1}.</value></data>
@@ -763,8 +758,6 @@
   <data name="Tip.Tile.ApiGrant.NoExpiry" xml:space="preserve"><value>Restano {0}.</value></data>
   <data name="Settings.ConsoleSignIn" xml:space="preserve"><value>Accedi a platform.claude.com</value></data>
   <data name="Settings.ConsoleSignIn.Note" xml:space="preserve"><value>Mostra nel riquadro il saldo dei crediti API della tua Claude Console. Viene letto solo il saldo.</value></data>
-  <data name="Settings.Stats.WeeklyCsv" xml:space="preserve"><value>Esportazione CSV settimanale</value></data>
-  <data name="Settings.Stats.WeeklyCsvFolder" xml:space="preserve"><value>Scegli cartella</value></data>
   <data name="Settings.Stats.ExtraFolders" xml:space="preserve"><value>Altre cartelle (lette a ogni esecuzione)</value></data>
   <data name="Settings.Stats.AddFolder" xml:space="preserve"><value>Aggiungi cartella</value></data>
   <data name="Settings.Stats.RemoveFolder" xml:space="preserve"><value>Rimuovi</value></data>
@@ -823,8 +816,6 @@
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Interrompe ogni lettura di questo provider finché non lo riattivi. Nel frattempo niente valori, notifiche o cronologia.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>Il periodo che la finestra delle statistiche mostra all'apertura.</value></data>
   <data name="Tip.Settings.Stats.Sections" xml:space="preserve"><value>Mostra o nasconde questa sezione nella finestra delle statistiche.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvDay" xml:space="preserve"><value>Giorno della settimana in cui viene salvato il file CSV.</value></data>
-  <data name="Tip.Settings.Stats.WeeklyCsvTime" xml:space="preserve"><value>Ora del giorno in cui viene salvato il file CSV.</value></data>
   <data name="Tip.Settings.Autostart" xml:space="preserve"><value>Avvia AI-Usage quando accedi a Windows.</value></data>
   <data name="Tip.Settings.CheckForUpdates" xml:space="preserve"><value>Cerca una versione più recente una volta al giorno e ti avvisa quando ce n'è una. Un aggiornamento firmato si installa da solo subito dopo lo sblocco dello schermo.</value></data>
   <data name="Tip.Settings.Hotkey" xml:space="preserve"><value>Una combinazione di tasti che mostra o nasconde la finestra da qualsiasi app. Clicca nella casella qui sotto e premi i tasti.</value></data>

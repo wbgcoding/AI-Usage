@@ -108,8 +108,8 @@ Quotas tell you how much is left; the token usage window shows where it went. It
 session logs of Claude Code, Codex and the Antigravity CLI into its own index and shows any period:
 activity grid, key figures, breakdowns by day, week, model, project or effort, shares, weekday and
 hour patterns, a plan forecast against list prices, limit hits and an optional API cost estimate.
-Filter by agent, model or project, arrange the sections by dragging, and export **CSV or JSON**
-(optionally a weekly CSV on its own). Cursor and Copilot keep no token counts on your PC, so the
+Filter by agent, model or project, arrange the sections by dragging, and export **CSV or JSON**.
+Cursor and Copilot keep no token counts on your PC, so the
 window says so instead of guessing.
 
 <div align="center">

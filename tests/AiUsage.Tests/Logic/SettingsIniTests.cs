@@ -13,8 +13,7 @@ public class SettingsIniTests
     /// provider entry shown as two window keys.</summary>
     private static readonly string[] AppSettingsInIni =
     [
-        nameof(AppSettings.StatsWeeklyCopy), nameof(AppSettings.StatsWeeklyCsv), nameof(AppSettings.StatsWeeklyCsvDay),
-        nameof(AppSettings.StatsWeeklyCsvHour), nameof(AppSettings.StatsWeeklyCsvFolder), nameof(AppSettings.StatsExtraFolders),
+        nameof(AppSettings.StatsWeeklyCopy), nameof(AppSettings.StatsExtraFolders),
         nameof(AppSettings.SharedFolder), nameof(AppSettings.StatsOpenRange), nameof(AppSettings.StatsWeekStart), nameof(AppSettings.StatsHiddenSections),
         nameof(AppSettings.RefreshSeconds), nameof(AppSettings.RemoteRefreshMinutes), nameof(AppSettings.WindowLayer),
         nameof(AppSettings.HideOnFullscreen), nameof(AppSettings.ZoomPercent), nameof(AppSettings.Layout), nameof(AppSettings.Theme),
@@ -91,7 +90,7 @@ public class SettingsIniTests
         ("notifications", "quiet_days", "Saturday; Sunday"),
         ("stats", "cost_estimate", "on"),
         ("stats", "week_start", "Sunday"),
-        ("stats", "weekly_csv_hour", "7"),
+        ("stats", "weekly_copy", "off"),
         ("stats", "extra_folders", @"D:\Sessions; E:\More"),
         ("stats", "shared_folder", @"D:\OneDrive\AI-Usage"),
         ("account.codex", "show", "off"),
@@ -198,18 +197,25 @@ public class SettingsIniTests
         Assert.Equal((66.0, false), (settings.DefaultThresholdOther, settings.DefaultThresholdOtherEnabled));
     }
 
-    [Fact]
-    public void A_line_of_a_removed_setting_is_skipped_quietly_and_left_out_on_the_next_write()
+    [Theory]
+    [InlineData("general", "auto_install_updates", "off")]
+    [InlineData("stats", "weekly_csv", "on")]
+    [InlineData("stats", "weekly_csv_day", "Friday")]
+    [InlineData("stats", "weekly_csv_hour", "7")]
+    [InlineData("stats", "weekly_csv_folder", @"D:\Reports")]
+    public void A_line_of_a_removed_setting_is_skipped_quietly_and_left_out_on_the_next_write(string section, string name, string value)
     {
         var settings = new AppSettings();
-        var text = SettingsIni.Write(settings).Replace("[general]\r\n", "[general]\r\nauto_install_updates = off\r\n", StringComparison.Ordinal);
-        Assert.Contains("auto_install_updates = off", text);
+        var line = $"{name} = {value}";
+        var text = SettingsIni.Write(settings).Replace($"[{section}]\r\n", $"[{section}]\r\n{line}\r\n", StringComparison.Ordinal);
+        Assert.Contains(line, text);
 
         Assert.Empty(SettingsIni.Parse(text, settings));
-        Assert.DoesNotContain("auto_install_updates", SettingsIni.Write(settings));
+        Assert.DoesNotContain(name, SettingsIni.Write(settings));
 
         // Only under its own section: the same name elsewhere is still an unknown line.
-        var misplaced = SettingsIni.Write(settings).Replace("[window]\r\n", "[window]\r\nauto_install_updates = off\r\n", StringComparison.Ordinal);
+        var otherSection = section == "window" ? "general" : "window";
+        var misplaced = SettingsIni.Write(settings).Replace($"[{otherSection}]\r\n", $"[{otherSection}]\r\n{line}\r\n", StringComparison.Ordinal);
         Assert.Single(SettingsIni.Parse(misplaced, settings));
     }
 
