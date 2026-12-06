@@ -176,6 +176,8 @@
   <data name="Stats.ExportDialog.Timeline" xml:space="preserve"><value>Tijdsverloop (dag, uur, weekdag)</value></data>
   <data name="Stats.ExportDialog.Sessions" xml:space="preserve"><value>Sessies</value></data>
   <data name="Stats.ExportDialog.Rows" xml:space="preserve"><value>Afzonderlijke records</value></data>
+  <data name="Stats.ExportDialog.QuotaHistory" xml:space="preserve"><value>Quotageschiedenis</value></data>
+  <data name="Stats.ExportDialog.QuotaNote" xml:space="preserve"><value>Model- en projectfilters gelden niet voor de quotageschiedenis. Providers zonder tokencijfers worden alleen meegenomen als alle providers zijn geselecteerd.</value></data>
   <data name="Stats.ExportDialog.Filters" xml:space="preserve"><value>Bereik en aanbieders beginnen zoals in dit venster ingesteld. Ook de model- en projectfilters van dit venster gelden.</value></data>
   <data name="Stats.ExportDialog.Range" xml:space="preserve"><value>Bereik</value></data>
   <data name="Stats.ExportDialog.Providers" xml:space="preserve"><value>Aanbieders</value></data>
@@ -366,7 +368,6 @@
   <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Vervangt je instellingen, geschiedenis en tokenindex door die uit een back-up. Geldt vanaf de volgende start.</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>Zet alle instellingen terug naar hun standaardwaarde. Vraagt eerst om bevestiging.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini regel {0}: {1} genegeerd, de oude waarde blijft.</value></data>
-  <data name="Settings.ExportHistory" xml:space="preserve"><value>Geschiedenis opslaan als CSV</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Het bestand kon niet worden geschreven. Kies een andere map.</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>De items van deze pc konden niet uit de statistieken worden verwijderd.</value></data>
   <data name="Settings.ResetButton" xml:space="preserve"><value>Instellingen resetten</value></data>

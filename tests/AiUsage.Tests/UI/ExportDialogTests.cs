@@ -141,6 +141,25 @@ public class ExportDialogTests
     }
 
     [Fact]
+    public void The_quota_history_is_off_at_first_and_its_note_shows_only_while_it_is_ticked()
+    {
+        var (offFirst, noteOff, noteOn, parts) = RunOnSta(() =>
+        {
+            var dialog = Settled(new ExportDialog(StatsExportChoice.Default));
+            var off = dialog.QuotaHistoryChoice.IsChecked == true;
+            var hidden = dialog.QuotaNote.Visibility;
+            dialog.QuotaHistoryChoice.IsChecked = true;
+            Settled(dialog);
+            return (off, hidden, dialog.QuotaNote.Visibility, dialog.Model.ToChoice().Parts);
+        });
+
+        Assert.False(offFirst);
+        Assert.NotEqual(Visibility.Visible, noteOff);
+        Assert.Equal(Visibility.Visible, noteOn);
+        Assert.Equal(StatsExportParts.All | StatsExportParts.QuotaHistory, parts);
+    }
+
+    [Fact]
     public void Every_text_of_the_dialog_comes_from_the_resources()
     {
         var texts = RunOnSta(() =>
@@ -149,7 +168,7 @@ public class ExportDialogTests
             return new[]
             {
                 dialog.Title, dialog.FormatHeading.Text, dialog.ContentHeading.Text, dialog.RangeHeading.Text, dialog.ProvidersHeading.Text,
-                dialog.FiltersHint.Text,
+                dialog.FiltersHint.Text, dialog.QuotaNote.Text,
                 (string)dialog.ExportButton.Content, (string)dialog.CancelButton.Content,
             };
         });
@@ -160,7 +179,7 @@ public class ExportDialogTests
             {
                 loc["Stats.ExportDialog.Title"], loc["Stats.ExportDialog.Format"], loc["Stats.ExportDialog.Content"],
                 loc["Stats.ExportDialog.Range"], loc["Stats.ExportDialog.Providers"], loc["Stats.ExportDialog.Filters"],
-                loc["Stats.ExportDialog.Export"], loc["Action.Cancel"],
+                loc["Stats.ExportDialog.QuotaNote"], loc["Stats.ExportDialog.Export"], loc["Action.Cancel"],
             },
             texts);
     }

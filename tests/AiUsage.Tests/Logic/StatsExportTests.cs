@@ -141,7 +141,7 @@ public class StatsExportTests
         var names = document.RootElement[0].EnumerateObject().Select(property => property.Name).ToList();
 
         Assert.Equal(CsvWithCamelCaseHeader(StatsExport.ToCsv([]))[0], names);
-        Assert.Equal(17, names.Count);
+        Assert.Equal(22, names.Count);
     }
 
     [Fact]
@@ -190,15 +190,16 @@ public class StatsExportTests
     }
 
     [Fact]
-    public void The_header_row_names_the_seventeen_columns_in_order()
+    public void The_header_row_names_the_twenty_two_columns_in_order()
     {
         var csv = StatsExport.ToCsv([]);
 
         Assert.Equal(
             "section,label,day,hour,provider,model,project,project_merged,effort,input_tokens,output_tokens,"
-            + "cache_creation_tokens,cache_read_tokens,total_tokens,cost_usd,cost,currency\r\n",
+            + "cache_creation_tokens,cache_read_tokens,total_tokens,cost_usd,cost,currency,"
+            + "account,window,timestamp_utc,percent,resets_at_utc\r\n",
             csv);
-        Assert.Equal(17, Parse(csv)[0].Count);
+        Assert.Equal(22, Parse(csv)[0].Count);
     }
 
     [Fact]
@@ -213,7 +214,7 @@ public class StatsExportTests
         var csv = StatsExport.ToCsv([new StatsExportRow("by_day") { Day = "2026-01-01", TotalTokens = 12345, InputTokens = 5 }]);
 
         var cells = Parse(csv)[1];
-        Assert.Equal(17, cells.Count);
+        Assert.Equal(22, cells.Count);
         Assert.Equal("by_day", cells[0]);
         Assert.Equal("2026-01-01", cells[2]);
         Assert.Equal("", cells[3]);
@@ -237,7 +238,7 @@ public class StatsExportTests
         Assert.Equal("say \"hi\"", rows[1][6]);
         Assert.Equal("two\nlines", rows[2][6]);
         Assert.Equal("'=HYPERLINK(\"x\")", rows[3][6]);
-        Assert.All(rows, cells => Assert.Equal(17, cells.Count));
+        Assert.All(rows, cells => Assert.Equal(22, cells.Count));
     }
 
     [Fact]

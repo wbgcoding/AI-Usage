@@ -79,6 +79,16 @@
                           AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Rows]}">
                     <TextBlock TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Rows]}"/>
                 </CheckBox>
+                <CheckBox x:Name="QuotaHistoryChoice" IsChecked="{Binding QuotaHistory, Mode=TwoWay}" Margin="0,8,0,0"
+                          Foreground="{DynamicResource Text.Primary}"
+                          AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.QuotaHistory]}">
+                    <TextBlock TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.QuotaHistory]}"/>
+                </CheckBox>
+                <!-- Said only while the quota history is ticked: the window's model and project filters do not reach it. -->
+                <TextBlock x:Name="QuotaNote" TextWrapping="Wrap" Margin="24,4,0,0"
+                           FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
+                           Visibility="{Binding QuotaHistory, Converter={StaticResource BoolToVis}}"
+                           Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.QuotaNote]}"/>
 
                 <TextBlock x:Name="RangeHeading" Style="{StaticResource GroupHeading}"
                            Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Stats.ExportDialog.Range]}"/>

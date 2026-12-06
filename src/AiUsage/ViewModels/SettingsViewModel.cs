@@ -34,7 +34,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly Func<bool> _disableAutostart;
     private bool _revertingAutostart;
     private readonly Action<string> _applyLanguage;
-    private readonly Func<string, string?> _askForSavePath;
     private readonly Action<string> _showMessage;
     private readonly Func<string?> _askForDataFolder;
     private readonly Action<string, string> _copyIndex;
@@ -362,7 +361,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(CreateBackupCommand))]
     [NotifyCanExecuteChangedFor(nameof(RestoreBackupCommand))]
     [NotifyCanExecuteChangedFor(nameof(ImportPcCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ExportHistoryCommand))]
     [NotifyCanExecuteChangedFor(nameof(RemoveImportedPcCommand))]
     [NotifyCanExecuteChangedFor(nameof(OpenTrimDialogCommand))]
     [NotifyCanExecuteChangedFor(nameof(RemoveTrimRuleCommand))]
@@ -698,7 +696,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     internal SettingsViewModel(MainViewModel main, AppSettings settings, SettingsStore store,
         Func<bool> isAutostartEnabled, Func<string, bool> enableAutostart, Func<bool> disableAutostart,
         Action<string> applyLanguage, Func<Uri, ResourceDictionary> loadThemeDictionary,
-        HistoryStore? historyStore = null, Func<string, string?>? askForSavePath = null,
+        HistoryStore? historyStore = null,
         Action<string>? showMessage = null, Func<string?>? askForDataFolder = null,
         Func<CancellationToken, Task<UpdateCheck.Release?>>? fetchLatestRelease = null,
         Action<string, string>? copyIndex = null,
@@ -721,7 +719,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _enableAutostart = enableAutostart;
         _disableAutostart = disableAutostart;
         _applyLanguage = applyLanguage;
-        _askForSavePath = askForSavePath ?? CsvSaveDialog.Show;
         _showMessage = showMessage ?? (message => Views.ConfirmWindow.ShowInfo(null, message));
         _askForDataFolder = askForDataFolder ?? ShowRealFolderDialog;
         _copyIndex = copyIndex ?? CopyIndexFiles;
@@ -1654,44 +1651,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             ShellOpen.TryOpen(path);
     }
 
-    /// <summary>
-    /// Every provider's complete recorded history (no range limit - an export is a deliberate,
-    /// occasional action, not something read on every tick) as one CSV file. Cancelling the save
-    /// dialog does nothing; a write failure shows the app's own error text, never a raw exception
-    /// message. Loading, building the CSV and writing it run on a worker; the command is disabled meanwhile.
-    /// </summary>
-    [RelayCommand(CanExecute = nameof(CanRunDataWork))]
-    private async Task ExportHistoryAsync()
-    {
-        var path = _askForSavePath($"ai-usage-history-{DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.csv");
-        if (path is null)
-            return;
-
-        var providerIds = Main.Tiles.Select(tile => tile.ProviderId).ToList();
-        IsDataWorkBusy = true;
-        try
-        {
-            await Task.Run(() =>
-            {
-                var byProvider = providerIds.ToDictionary(
-                    id => id,
-                    IReadOnlyList<HistoryPoint> (id) => _historyStore.Load(id, DateTimeOffset.MinValue, DateTimeOffset.MaxValue));
-                AtomicFile.WriteAllBytes(path, AppEncoding.Utf8NoBom.GetBytes(HistoryExport.ToCsv(byProvider)));
-            });
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _showMessage(LocalizationService.Instance["Settings.ExportFailed"]);
-        }
-        finally
-        {
-            IsDataWorkBusy = false;
-        }
-    }
-
-    /// <summary>True while the history export or the removal of another PC runs on a worker.</summary>
+    /// <summary>True while the removal of another PC or a trim runs on a worker.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ExportHistoryCommand))]
     [NotifyCanExecuteChangedFor(nameof(RemoveImportedPcCommand))]
     [NotifyCanExecuteChangedFor(nameof(OpenTrimDialogCommand))]
     [NotifyCanExecuteChangedFor(nameof(RemoveTrimRuleCommand))]

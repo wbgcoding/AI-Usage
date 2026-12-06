@@ -644,6 +644,10 @@ public sealed partial class StatsViewModel : ObservableObject
     /// <summary>Reads one provider's quota history between two moments - a seam so a test can supply points.</summary>
     internal Func<string, DateTimeOffset, DateTimeOffset, IReadOnlyList<HistoryPoint>> LoadHistory { get; set; }
 
+    /// <summary>The account keys whose quota history the export can write (every tile of the main window);
+    /// set by the window that owns the tiles, empty for a view model that has none.</summary>
+    internal Func<IReadOnlyList<string>> QuotaHistoryAccounts { get; set; } = () => [];
+
     /// <summary>The names of the other PCs whose token history was imported into the index; set by the
     /// window that owns the settings, empty for a view model that has none.</summary>
     internal Func<IReadOnlyList<string>> ImportedMachineNames { get; set; } = () => [];

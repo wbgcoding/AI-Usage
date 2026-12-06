@@ -31,6 +31,10 @@ public enum StatsExportParts
     /// <summary>rows: one line per stored record.</summary>
     Rows = 8,
 
+    /// <summary>quota_history: one line per recorded quota reading. Not part of <see cref="All"/>: it is
+    /// a different kind of figure, so the dialog starts with it off.</summary>
+    QuotaHistory = 16,
+
     All = Totals | Timeline | Sessions | Rows,
 }
 
@@ -69,6 +73,7 @@ public sealed partial class StatsExportChoiceModel : ObservableObject
         _timeline = choice.Parts.HasFlag(StatsExportParts.Timeline);
         _sessions = choice.Parts.HasFlag(StatsExportParts.Sessions);
         _rows = choice.Parts.HasFlag(StatsExportParts.Rows);
+        _quotaHistory = choice.Parts.HasFlag(StatsExportParts.QuotaHistory);
 
         var scope = choice.Scope ?? StatsExportScope.CreateDefault();
         foreach (var (labelKey, value) in StatsViewModel.RangeChoiceKeys)
@@ -113,6 +118,11 @@ public sealed partial class StatsExportChoiceModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanExport))]
     private bool _rows;
+
+    /// <summary>The quota history; the model and project filters never apply to it, which the dialog says.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanExport))]
+    private bool _quotaHistory;
 
     /// <summary>The first day of the custom range, as the date picker holds it.</summary>
     [ObservableProperty]
@@ -202,7 +212,8 @@ public sealed partial class StatsExportChoiceModel : ObservableObject
         (Totals ? StatsExportParts.Totals : 0)
         | (Timeline ? StatsExportParts.Timeline : 0)
         | (Sessions ? StatsExportParts.Sessions : 0)
-        | (Rows ? StatsExportParts.Rows : 0);
+        | (Rows ? StatsExportParts.Rows : 0)
+        | (QuotaHistory ? StatsExportParts.QuotaHistory : 0);
 
     /// <summary>False with nothing picked (an export with no section would be a header only), with no
     /// provider counting, or with a custom range that lacks a day.</summary>

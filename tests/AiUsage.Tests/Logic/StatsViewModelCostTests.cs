@@ -193,7 +193,7 @@ public class StatsViewModelCostTests
         var bytes = File.ReadAllBytes(path);
         Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, bytes.Take(3).ToArray());
         var rows = StatsExportTests.Parse(File.ReadAllText(path));
-        Assert.All(rows, cells => Assert.Equal(17, cells.Count));
+        Assert.All(rows, cells => Assert.Equal(22, cells.Count));
         var sections = rows.Skip(1).Select(cells => cells[0]).ToHashSet();
         foreach (var section in new[]
             { "total", "by_provider", "by_model", "by_project", "by_effort", "by_day", "by_hour", "by_weekday_hour",
@@ -247,7 +247,7 @@ public class StatsViewModelCostTests
         Assert.Equal("3", priced[15]);
         Assert.Equal("USD", priced[16]);
         var mystery = rows.Single(cells => cells[0] == "by_model" && cells[5] == "mystery-model");
-        Assert.Equal(new[] { "", "", "" }, mystery.Skip(14).ToArray());
+        Assert.Equal(new[] { "", "", "" }, mystery.Skip(14).Take(3).ToArray());
     }
 
     [Fact]
@@ -257,7 +257,7 @@ public class StatsViewModelCostTests
         Export(viewModel, StatsExportFormat.Csv);
 
         var rows = StatsExportTests.Parse(File.ReadAllText(path)).Skip(1).ToList();
-        Assert.All(rows, cells => Assert.Equal(new[] { "", "", "" }, cells.Skip(14).ToArray()));
+        Assert.All(rows, cells => Assert.Equal(new[] { "", "", "" }, cells.Skip(14).Take(3).ToArray()));
     }
 
     [Fact]

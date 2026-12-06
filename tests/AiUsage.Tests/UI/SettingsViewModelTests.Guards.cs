@@ -113,7 +113,6 @@ public partial class SettingsViewModelTests
         Assert.False(vm.CreateBackupCommand.CanExecute(null));
         Assert.False(vm.RestoreBackupCommand.CanExecute(null));
         Assert.False(vm.ImportPcCommand.CanExecute(null));
-        Assert.False(vm.ExportHistoryCommand.CanExecute(null));
         Assert.False(vm.RemoveImportedPcCommand.CanExecute("pc"));
 
         vm.IsMovingData = false;
@@ -121,7 +120,6 @@ public partial class SettingsViewModelTests
         Assert.True(vm.CreateBackupCommand.CanExecute(null));
         Assert.True(vm.RestoreBackupCommand.CanExecute(null));
         Assert.True(vm.ImportPcCommand.CanExecute(null));
-        Assert.True(vm.ExportHistoryCommand.CanExecute(null));
         Assert.True(vm.RemoveImportedPcCommand.CanExecute("pc"));
     }
 

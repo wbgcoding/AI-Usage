@@ -33,6 +33,22 @@ public sealed record StatsExportRow(string Section)
     public string CostUsd { get; init; } = "";
     public string Cost { get; init; } = "";
     public string Currency { get; init; } = "";
+
+    /// <summary>The account key a "quota_history" line was read for (the provider id, with the account
+    /// suffix of a second login).</summary>
+    public string Account { get; init; } = "";
+
+    /// <summary>The limit window of a "quota_history" line, e.g. "FiveHour", "Weekly", "Other".</summary>
+    public string Window { get; init; } = "";
+
+    /// <summary>When a "quota_history" reading was taken, ISO 8601 in UTC.</summary>
+    public string TimestampUtc { get; init; } = "";
+
+    /// <summary>The used share of the window at that moment, a plain number.</summary>
+    public string Percent { get; init; } = "";
+
+    /// <summary>When the window resets, ISO 8601 in UTC; empty when unknown.</summary>
+    public string ResetsAtUtc { get; init; } = "";
 }
 
 /// <summary>
@@ -46,7 +62,8 @@ public static partial class StatsExport
 {
     public const string Header =
         "section,label,day,hour,provider,model,project,project_merged,effort,input_tokens,output_tokens,"
-        + "cache_creation_tokens,cache_read_tokens,total_tokens,cost_usd,cost,currency";
+        + "cache_creation_tokens,cache_read_tokens,total_tokens,cost_usd,cost,currency,"
+        + "account,window,timestamp_utc,percent,resets_at_utc";
 
     /// <summary>The file encoding: UTF 8 with a byte order mark.</summary>
     public static UTF8Encoding FileEncoding { get; } = new(encoderShouldEmitUTF8Identifier: true);
@@ -74,7 +91,12 @@ public static partial class StatsExport
             AppendNumber(builder, row.CacheCreationTokens).Append(',');
             AppendNumber(builder, row.CacheReadTokens).Append(',');
             AppendNumber(builder, row.TotalTokens).Append(',');
-            builder.Append(row.CostUsd).Append(',').Append(row.Cost).Append(',').Append(row.Currency).Append("\r\n");
+            builder.Append(row.CostUsd).Append(',').Append(row.Cost).Append(',').Append(row.Currency).Append(',')
+                .Append(CsvField.Escape(row.Account)).Append(',')
+                .Append(CsvField.Escape(row.Window)).Append(',')
+                .Append(row.TimestampUtc).Append(',')
+                .Append(row.Percent).Append(',')
+                .Append(row.ResetsAtUtc).Append("\r\n");
         }
 
         return builder.ToString();
@@ -115,6 +137,11 @@ public static partial class StatsExport
                 WriteNumberText(writer, "costUsd", row.CostUsd);
                 WriteNumberText(writer, "cost", row.Cost);
                 WriteText(writer, "currency", row.Currency);
+                WriteText(writer, "account", row.Account);
+                WriteText(writer, "window", row.Window);
+                WriteText(writer, "timestampUtc", row.TimestampUtc);
+                WriteNumberText(writer, "percent", row.Percent);
+                WriteText(writer, "resetsAtUtc", row.ResetsAtUtc);
                 writer.WriteEndObject();
             }
 

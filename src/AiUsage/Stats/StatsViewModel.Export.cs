@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text;
 using AiUsage.Services;
+using AiUsage.ViewModels;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AiUsage.Stats;
@@ -91,6 +93,7 @@ public sealed partial class StatsViewModel
                 && (!HasProjectFilter || MatchesProject(Aliases.Resolve(record.Project))))
             .ToList();
         List<StatsLimitGroupViewModel> limits = parts.HasFlag(StatsExportParts.Totals) ? ExportLimitGroups(from, to, providers) : [];
+        var quota = parts.HasFlag(StatsExportParts.QuotaHistory) ? QuotaHistoryRows(from, to, providers) : null;
         return StatsExportBuilder.Build(new StatsExportData(
             inRange,
             previous,
@@ -100,6 +103,45 @@ public sealed partial class StatsViewModel
             periodDayCount,
             limits,
             Aliases,
-            new StatsCostView(_cost)), parts);
+            new StatsCostView(_cost),
+            quota), parts);
+    }
+
+    /// <summary>The quota_history lines: every reading of the days from <paramref name="from"/> to
+    /// <paramref name="to"/> for the accounts of the chosen providers (all accounts when no provider is
+    /// narrowed down, which is also the only way to reach a provider the token index does not cover). The
+    /// model and project filters do not apply: a quota reading has neither. Oldest first per history file.</summary>
+    private List<StatsExportRow> QuotaHistoryRows(DateOnly from, DateOnly to, IReadOnlyList<string> providers)
+    {
+        var (start, end) = LimitWindow(from, to);
+        var rows = new List<StatsExportRow>();
+        foreach (var key in QuotaHistoryAccounts())
+        {
+            if (providers.Count > 0 && !providers.Contains(ProviderRegistry.BaseProviderId(key)))
+                continue;
+
+            foreach (var id in MainViewModel.HistoryIdsOf(key))
+            {
+                foreach (var point in LoadHistory(id, start, end))
+                {
+                    var day = DateOnly.FromDateTime(point.Timestamp.LocalDateTime);
+                    if (day < from || day > to)
+                        continue;
+
+                    rows.Add(new StatsExportRow("quota_history")
+                    {
+                        Label = point.Label ?? "",
+                        Account = id,
+                        Window = point.Window.ToString(),
+                        TimestampUtc = point.Timestamp.UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
+                        Percent = point.Percent.ToString(CultureInfo.InvariantCulture),
+                        ResetsAtUtc = point.ResetsAt is { } resetsAt ? resetsAt.UtcDateTime.ToString("O", CultureInfo.InvariantCulture) : "",
+                        TotalTokens = point.Tokens,
+                    });
+                }
+            }
+        }
+
+        return rows;
     }
 }

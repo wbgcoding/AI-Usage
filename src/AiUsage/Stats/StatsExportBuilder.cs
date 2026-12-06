@@ -14,7 +14,8 @@ internal sealed record StatsExportData(
     int PeriodDayCount,
     IReadOnlyList<StatsLimitGroupViewModel> Limits,
     ProjectAliases Aliases,
-    StatsCostView Cost);
+    StatsCostView Cost,
+    IReadOnlyList<StatsExportRow>? QuotaHistory = null);
 
 /// <summary>
 /// Lays the figures of the statistics window out as the lines of the universal export (see <see
@@ -31,6 +32,7 @@ internal static class StatsExportBuilder
         "by_day" or "by_hour" or "by_weekday_hour" => StatsExportParts.Timeline,
         "sessions" => StatsExportParts.Sessions,
         "rows" => StatsExportParts.Rows,
+        "quota_history" => StatsExportParts.QuotaHistory,
         _ => StatsExportParts.Totals,
     };
 
@@ -49,6 +51,8 @@ internal static class StatsExportBuilder
             AddSessions(rows, data);
         if (parts.HasFlag(StatsExportParts.Rows))
             AddRecords(rows, data);
+        if (parts.HasFlag(StatsExportParts.QuotaHistory) && data.QuotaHistory is { } quota)
+            rows.AddRange(quota);
         return rows;
     }
 

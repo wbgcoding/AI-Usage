@@ -910,85 +910,6 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task ExportHistoryWritesACsvFileStartingWithTheHeaderThroughTheFakePathProvider()
-    {
-        var settings = new AppSettings();
-        var providers = new List<FakeProvider> { new("codex"), new("claude"), new("gemini"), new("copilot") };
-        var settingsStore = new SettingsStore(TempDirectory());
-        var historyStore = new HistoryStore(TempDirectory(), () => Now);
-        historyStore.Append("codex", WindowKind.FiveHour, 40, resetsAt: null);
-        var main = new MainViewModel(settingsStore, settings, providers, historyStore);
-        var exportPath = Path.Combine(TempDirectory(), "export.csv");
-
-        var vm = new SettingsViewModel(main, settings, settingsStore,
-            isAutostartEnabled: () => false,
-            enableAutostart: _ => true,
-            disableAutostart: () => true,
-            applyLanguage: _ => { },
-            loadThemeDictionary: LoadThemeFixture,
-            historyStore: historyStore,
-            askForSavePath: _ => exportPath);
-
-        await vm.ExportHistoryCommand.ExecuteAsync(null);
-
-        Assert.True(File.Exists(exportPath));
-        Assert.StartsWith("provider,window,timestamp_utc,percent,resets_at_utc,tokens,label\r\n", File.ReadAllText(exportPath));
-    }
-
-    [Fact]
-    public async Task ExportHistoryDoesNothingWhenTheSaveDialogIsCancelled()
-    {
-        var (vm, _) = Build();
-        var exportPath = Path.Combine(TempDirectory(), "never-written.csv");
-        string? shown = null;
-
-        // The public seam only exposes a Func<string,string?>; simulate "cancel" the same way the
-        // real SaveFileDialog does - a null path back.
-        var cancelledVm = new SettingsViewModel(vm.Main, new AppSettings(), new SettingsStore(TempDirectory()),
-            isAutostartEnabled: () => false,
-            enableAutostart: _ => true,
-            disableAutostart: () => true,
-            applyLanguage: _ => { },
-            loadThemeDictionary: LoadThemeFixture,
-            askForSavePath: _ => null,
-            showMessage: message => shown = message);
-
-        await cancelledVm.ExportHistoryCommand.ExecuteAsync(null);
-
-        Assert.False(File.Exists(exportPath));
-        Assert.Null(shown);
-    }
-
-    [Fact]
-    public async Task ExportHistoryReportsAWriteFailureThroughTheMessageSeam()
-    {
-        var settings = new AppSettings();
-        var providers = new List<FakeProvider> { new("codex"), new("claude"), new("gemini"), new("copilot") };
-        var settingsStore = new SettingsStore(TempDirectory());
-        var historyStore = new HistoryStore(TempDirectory(), () => Now);
-        var main = new MainViewModel(settingsStore, settings, providers, historyStore);
-        // A path under a directory that does not exist makes File.WriteAllText throw
-        // DirectoryNotFoundException, an IOException, without touching the real MessageBox.
-        var unwritablePath = Path.Combine(TempDirectory(), "does-not-exist", "export.csv");
-        string? shownMessage = null;
-
-        var vm = new SettingsViewModel(main, settings, settingsStore,
-            isAutostartEnabled: () => false,
-            enableAutostart: _ => true,
-            disableAutostart: () => true,
-            applyLanguage: _ => { },
-            loadThemeDictionary: LoadThemeFixture,
-            historyStore: historyStore,
-            askForSavePath: _ => unwritablePath,
-            showMessage: message => shownMessage = message);
-
-        await vm.ExportHistoryCommand.ExecuteAsync(null);
-
-        Assert.False(File.Exists(unwritablePath));
-        Assert.Equal(LocalizationService.Instance["Settings.ExportFailed"], shownMessage);
-    }
-
-    [Fact]
     public void A_settings_only_restore_takes_over_every_non_window_setting()
     {
         var sourceSettings = new AppSettings { RefreshSeconds = 300, Language = "en", DefaultThreshold = 77, HistoryRetentionDays = 90 };
@@ -2768,56 +2689,6 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.Equal(0, restarts);
     }
 
-    /// <summary>Blocks the first history read until released and notes the thread it ran on.</summary>
-    private sealed class BlockingHistoryStore(string directory, Func<DateTimeOffset> now) : HistoryStore(directory, now)
-    {
-        public readonly ManualResetEventSlim Entered = new();
-        public readonly ManualResetEventSlim Release = new();
-        public int LoadThreadId;
-        public volatile bool Armed;
-
-        public override IReadOnlyList<HistoryPoint> Load(string providerId, DateTimeOffset from, DateTimeOffset until)
-        {
-            if (!Armed)
-                return base.Load(providerId, from, until);
-
-            LoadThreadId = Environment.CurrentManagedThreadId;
-            Entered.Set();
-            Release.Wait(TimeSpan.FromSeconds(10));
-            return base.Load(providerId, from, until);
-        }
-    }
-
-    [Fact]
-    public async Task ExportHistoryReadsOnAWorkerAndDisablesBothDataCommandsUntilItIsDone()
-    {
-        var settings = new AppSettings();
-        var settingsStore = new SettingsStore(TempDirectory());
-        var historyStore = new BlockingHistoryStore(TempDirectory(), () => Now);
-        var main = new MainViewModel(settingsStore, settings, [new FakeProvider("codex")], historyStore);
-        var exportPath = Path.Combine(TempDirectory(), "export.csv");
-        var vm = new SettingsViewModel(main, settings, settingsStore,
-            isAutostartEnabled: () => false, enableAutostart: _ => true, disableAutostart: () => true,
-            applyLanguage: _ => { }, loadThemeDictionary: LoadThemeFixture,
-            historyStore: historyStore, askForSavePath: _ => exportPath);
-
-        historyStore.Armed = true;
-        var running = vm.ExportHistoryCommand.ExecuteAsync(null);
-
-        Assert.True(historyStore.Entered.Wait(TimeSpan.FromSeconds(10)));
-        Assert.NotEqual(Environment.CurrentManagedThreadId, historyStore.LoadThreadId);
-        Assert.False(running.IsCompleted);
-        Assert.False(vm.ExportHistoryCommand.CanExecute(null));
-        Assert.False(vm.RemoveImportedPcCommand.CanExecute("x"));
-
-        historyStore.Release.Set();
-        await running;
-
-        Assert.True(File.Exists(exportPath));
-        Assert.True(vm.ExportHistoryCommand.CanExecute(null));
-        Assert.True(vm.RemoveImportedPcCommand.CanExecute("x"));
-    }
-
     [Fact]
     public async Task RemovingAnImportedPcRunsOnAWorkerAndDisablesTheCommandMeanwhile()
     {
@@ -2848,7 +2719,6 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.NotEqual(Environment.CurrentManagedThreadId, workerThread);
         Assert.False(running.IsCompleted);
         Assert.False(vm.RemoveImportedPcCommand.CanExecute(OtherPc));
-        Assert.False(vm.ExportHistoryCommand.CanExecute(null));
 
         release.Set();
         await running;
