@@ -47,8 +47,12 @@ public sealed record StatsForecastMonthViewModel(
 public sealed record StatsForecastProviderViewModel(
     string ProviderId, string Name, Brush Brush, string PlanText, string AccountsText,
     IReadOnlyList<StatsForecastWindowViewModel> Windows, StatsForecastMonthViewModel? Month,
-    string Key = "", string? Plan = null, bool IsCurrent = true, string OldLabel = "", string OldUntilText = "", string VsCurrentText = "")
+    string Key = "", string? Plan = null, bool IsCurrent = true, string OldLabel = "", string OldUntilText = "", string VsCurrentText = "",
+    string VerdictText = "")
 {
+    /// <summary>True when a plan verdict (a smaller or larger plan fits) is shown above the cards.</summary>
+    public bool HasVerdict => VerdictText.Length > 0;
+
     /// <summary>What the button above the forecast says: the provider's name, or for an old plan the provider and plan.</summary>
     public string ButtonName => IsCurrent ? Name : OldLabel;
 

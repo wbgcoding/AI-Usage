@@ -619,6 +619,9 @@
   <data name="Stats.Limits.LastReached" xml:space="preserve"><value>最近达到上限 {0} · 约受限 {1}</value></data>
   <data name="Stats.Limits.Period" xml:space="preserve"><value>测量值 {0} 至 {1}</value></data>
   <data name="Stats.Forecast.VsCurrent" xml:space="preserve"><value>{0} 的容量是 {2} 的 {1}</value></data>
+  <data name="Stats.Forecast.Verdict.UpWeekly" xml:space="preserve"><value>最近 4 周：{1} 周中有 {0} 周达到每周上限。更高一档的套餐（{2}）可以避免这种情况。</value></data>
+  <data name="Stats.Forecast.Verdict.UpFiveHour" xml:space="preserve"><value>最近 4 周：{0} 次达到五小时上限。更高一档的套餐（{1}）可以避免这种情况。</value></data>
+  <data name="Stats.Forecast.Verdict.Down" xml:space="preserve"><value>最近 4 周：从未达到上限，最高值为 {0}。更低一档的套餐（{1}）就足够了。</value></data>
   <data name="Stats.Forecast.OldPlanUntil" xml:space="preserve"><value>截至 {0}</value></data>
   <data name="Stats.Forecast.PriceMore" xml:space="preserve"><value>{0} 每月贵 {1}</value></data>
   <data name="Stats.Forecast.PriceLess" xml:space="preserve"><value>{0} 每月便宜 {1}</value></data>

@@ -48,6 +48,8 @@ public class CountFormTests
         ["Stats.Forecast.PriceLess"] = "{0} is a plan name followed by the verb",
         ["Stats.Forecast.PriceMore"] = "{0} is a plan name followed by the verb",
         ["Stats.Forecast.VsCurrent"] = "{0} is a plan name followed by the verb",
+        ["Stats.Forecast.Verdict.UpFiveHour"] = "the verdict needs at least 8 times, so the count is never one",
+        ["Stats.Forecast.Verdict.UpWeekly"] = "the verdict needs at least 2 weeks, so the count is never one",
         ["Tile.CheckStatus"] = "{0} is a provider name",
     };
 

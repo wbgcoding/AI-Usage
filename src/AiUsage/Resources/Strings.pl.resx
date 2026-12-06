@@ -654,6 +654,9 @@
   <data name="Stats.Limits.LastReached" xml:space="preserve"><value>ostatnio na limicie {0} · zablokowane ok. {1}</value></data>
   <data name="Stats.Limits.Period" xml:space="preserve"><value>Pomiary od {0} do {1}</value></data>
   <data name="Stats.Forecast.VsCurrent" xml:space="preserve"><value>Pojemność {0} to {1} pojemności {2}</value></data>
+  <data name="Stats.Forecast.Verdict.UpWeekly" xml:space="preserve"><value>Ostatnie 4 tygodnie: limit tygodniowy osiągnięty w {0} z {1} tygodni. Następny większy plan ({2}) by tego uniknął.</value></data>
+  <data name="Stats.Forecast.Verdict.UpFiveHour" xml:space="preserve"><value>Ostatnie 4 tygodnie: {0} razy przy limicie pięciogodzinnym. Następny większy plan ({1}) by tego uniknął.</value></data>
+  <data name="Stats.Forecast.Verdict.Down" xml:space="preserve"><value>Ostatnie 4 tygodnie: nigdy przy limicie, najwyższa wartość {0}. Następny mniejszy plan ({1}) by wystarczył.</value></data>
   <data name="Stats.Forecast.OldPlanUntil" xml:space="preserve"><value>Koniec: {0}</value></data>
   <data name="Stats.Forecast.PriceMore" xml:space="preserve"><value>{0} kosztuje {1} więcej miesięcznie</value></data>
   <data name="Stats.Forecast.PriceLess" xml:space="preserve"><value>{0} kosztuje {1} mniej miesięcznie</value></data>

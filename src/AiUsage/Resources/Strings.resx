@@ -636,6 +636,9 @@
   <data name="Stats.Limits.LastReached" xml:space="preserve"><value>last at the limit {0} · blocked about {1}</value></data>
   <data name="Stats.Limits.Period" xml:space="preserve"><value>Readings {0} to {1}</value></data>
   <data name="Stats.Forecast.VsCurrent" xml:space="preserve"><value>{0} has {1} the capacity of {2}</value></data>
+  <data name="Stats.Forecast.Verdict.UpWeekly" xml:space="preserve"><value>Last 4 weeks: weekly limit reached in {0} of {1} weeks. The next larger plan ({2}) would avoid that.</value></data>
+  <data name="Stats.Forecast.Verdict.UpFiveHour" xml:space="preserve"><value>Last 4 weeks: {0} times at the five-hour limit. The next larger plan ({1}) would avoid that.</value></data>
+  <data name="Stats.Forecast.Verdict.Down" xml:space="preserve"><value>Last 4 weeks: never at the limit, highest value {0}. The next smaller plan ({1}) would have been enough.</value></data>
   <data name="Stats.Forecast.OldPlanUntil" xml:space="preserve"><value>Until {0}</value></data>
   <data name="Stats.Forecast.PriceMore" xml:space="preserve"><value>{0} costs {1} more per month</value></data>
   <data name="Stats.Forecast.PriceLess" xml:space="preserve"><value>{0} costs {1} less per month</value></data>

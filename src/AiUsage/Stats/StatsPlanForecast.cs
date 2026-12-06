@@ -26,11 +26,12 @@ public sealed record ForecastWindow(
 /// <summary>The forecast of one provider: both windows (null when the provider has no history for it),
 /// the plans of its accounts and the monthly API value against the monthly plan price. With a plan
 /// filter it covers that one plan only (<see cref="Plan"/>): <see cref="IsCurrent"/> tells the plan the
-/// provider is on now from one it left, <see cref="LastReading"/> is its newest reading.</summary>
+/// provider is on now from one it left, <see cref="LastReading"/> is its newest reading and <see cref="Verdict"/>
+/// the plan verdict of a current plan (null when none is clear).</summary>
 public sealed record ProviderForecast(
     string ProviderId, ForecastWindow? FiveHour, ForecastWindow? Weekly, IReadOnlyList<string> Plans, int AccountCount,
     double? MonthlyApiUsd, IReadOnlyList<PlanPrice>? PlanPrices = null,
-    string? Plan = null, bool IsCurrent = true, DateTimeOffset? LastReading = null)
+    string? Plan = null, bool IsCurrent = true, DateTimeOffset? LastReading = null, PlanVerdictResult? Verdict = null)
 {
     /// <summary>The forecast's identity: provider and plan (<c>claude|Max</c>); the plan part is empty when unknown.</summary>
     public string Key => KeyOf(ProviderId, Plan);

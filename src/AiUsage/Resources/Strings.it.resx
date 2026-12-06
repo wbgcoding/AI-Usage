@@ -636,6 +636,9 @@
   <data name="Stats.Limits.LastReached" xml:space="preserve"><value>ultima volta al limite {0} · bloccato circa {1}</value></data>
   <data name="Stats.Limits.Period" xml:space="preserve"><value>Misurazioni dal {0} al {1}</value></data>
   <data name="Stats.Forecast.VsCurrent" xml:space="preserve"><value>{0} ha {1} la capacità di {2}</value></data>
+  <data name="Stats.Forecast.Verdict.UpWeekly" xml:space="preserve"><value>Ultime 4 settimane: limite settimanale raggiunto in {0} settimane su {1}. Il piano più grande successivo ({2}) lo eviterebbe.</value></data>
+  <data name="Stats.Forecast.Verdict.UpFiveHour" xml:space="preserve"><value>Ultime 4 settimane: {0} volte al limite delle cinque ore. Il piano più grande successivo ({1}) lo eviterebbe.</value></data>
+  <data name="Stats.Forecast.Verdict.Down" xml:space="preserve"><value>Ultime 4 settimane: mai al limite, valore massimo {0}. Il piano più piccolo successivo ({1}) sarebbe bastato.</value></data>
   <data name="Stats.Forecast.OldPlanUntil" xml:space="preserve"><value>Fino a {0}</value></data>
   <data name="Stats.Forecast.PriceMore" xml:space="preserve"><value>{0} costa {1} in più al mese</value></data>
   <data name="Stats.Forecast.PriceLess" xml:space="preserve"><value>{0} costa {1} in meno al mese</value></data>

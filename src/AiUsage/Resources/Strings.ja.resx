@@ -619,6 +619,9 @@
   <data name="Stats.Limits.LastReached" xml:space="preserve"><value>最後に上限に到達 {0} · 約{1}利用不可</value></data>
   <data name="Stats.Limits.Period" xml:space="preserve"><value>測定値 {0} から {1}</value></data>
   <data name="Stats.Forecast.VsCurrent" xml:space="preserve"><value>{0}の容量は{2}の{1}です</value></data>
+  <data name="Stats.Forecast.Verdict.UpWeekly" xml:space="preserve"><value>直近4週間: 週間上限に達したのは{1}週のうち{0}週です。1つ上のプラン({2})なら避けられます。</value></data>
+  <data name="Stats.Forecast.Verdict.UpFiveHour" xml:space="preserve"><value>直近4週間: 5時間上限に{0}回達しました。1つ上のプラン({1})なら避けられます。</value></data>
+  <data name="Stats.Forecast.Verdict.Down" xml:space="preserve"><value>直近4週間: 上限に達したことはなく、最高値は{0}でした。1つ下のプラン({1})で足りていました。</value></data>
   <data name="Stats.Forecast.OldPlanUntil" xml:space="preserve"><value>{0}まで</value></data>
   <data name="Stats.Forecast.PriceMore" xml:space="preserve"><value>{0}は月額{1}高くなります</value></data>
   <data name="Stats.Forecast.PriceLess" xml:space="preserve"><value>{0}は月額{1}安くなります</value></data>

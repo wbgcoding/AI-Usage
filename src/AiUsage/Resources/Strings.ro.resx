@@ -653,6 +653,9 @@
   <data name="Stats.Limits.LastReached" xml:space="preserve"><value>ultima dată la limită {0} · blocat circa {1}</value></data>
   <data name="Stats.Limits.Period" xml:space="preserve"><value>Măsurători de la {0} până la {1}</value></data>
   <data name="Stats.Forecast.VsCurrent" xml:space="preserve"><value>{0} are {1} capacitatea lui {2}</value></data>
+  <data name="Stats.Forecast.Verdict.UpWeekly" xml:space="preserve"><value>Ultimele 4 săptămâni: limita săptămânală atinsă în {0} din {1} săptămâni. Planul următor mai mare ({2}) ar evita asta.</value></data>
+  <data name="Stats.Forecast.Verdict.UpFiveHour" xml:space="preserve"><value>Ultimele 4 săptămâni: de {0} ori la limita de cinci ore. Planul următor mai mare ({1}) ar evita asta.</value></data>
+  <data name="Stats.Forecast.Verdict.Down" xml:space="preserve"><value>Ultimele 4 săptămâni: niciodată la limită, valoarea maximă {0}. Planul următor mai mic ({1}) ar fi fost suficient.</value></data>
   <data name="Stats.Forecast.OldPlanUntil" xml:space="preserve"><value>Până la {0}</value></data>
   <data name="Stats.Forecast.PriceMore" xml:space="preserve"><value>{0} costă cu {1} mai mult pe lună</value></data>
   <data name="Stats.Forecast.PriceLess" xml:space="preserve"><value>{0} costă cu {1} mai puțin pe lună</value></data>

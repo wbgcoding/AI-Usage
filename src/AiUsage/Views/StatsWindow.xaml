@@ -1041,6 +1041,10 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <StackPanel>
+                                                    <!-- Whether a smaller or larger plan fits; only with a clear four-week picture. -->
+                                                    <TextBlock Text="{Binding VerdictText}" Margin="0,0,0,8" TextWrapping="Wrap"
+                                                               Foreground="{DynamicResource Text.Primary}"
+                                                               Visibility="{Binding HasVerdict, Converter={StaticResource BoolToVis}}"/>
                                                     <!-- 5-hour window and week side by side; stacked once the section is narrower than two cards. -->
                                                     <ItemsControl ItemsSource="{Binding Windows}" Margin="0,0,-8,0">
                                                         <ItemsControl.ItemsPanel>

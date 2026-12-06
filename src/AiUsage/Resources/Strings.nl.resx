@@ -636,6 +636,9 @@
   <data name="Stats.Limits.LastReached" xml:space="preserve"><value>laatst aan de limiet {0} · geblokkeerd ca. {1}</value></data>
   <data name="Stats.Limits.Period" xml:space="preserve"><value>Metingen {0} t/m {1}</value></data>
   <data name="Stats.Forecast.VsCurrent" xml:space="preserve"><value>{0} heeft {1} de capaciteit van {2}</value></data>
+  <data name="Stats.Forecast.Verdict.UpWeekly" xml:space="preserve"><value>Laatste 4 weken: weeklimiet bereikt in {0} van {1} weken. Het eerstvolgende grotere abonnement ({2}) zou dat voorkomen.</value></data>
+  <data name="Stats.Forecast.Verdict.UpFiveHour" xml:space="preserve"><value>Laatste 4 weken: {0} keer bij de limiet van vijf uur. Het eerstvolgende grotere abonnement ({1}) zou dat voorkomen.</value></data>
+  <data name="Stats.Forecast.Verdict.Down" xml:space="preserve"><value>Laatste 4 weken: nooit bij de limiet, hoogste waarde {0}. Het eerstvolgende kleinere abonnement ({1}) was genoeg geweest.</value></data>
   <data name="Stats.Forecast.OldPlanUntil" xml:space="preserve"><value>Tot {0}</value></data>
   <data name="Stats.Forecast.PriceMore" xml:space="preserve"><value>{0} kost {1} meer per maand</value></data>
   <data name="Stats.Forecast.PriceLess" xml:space="preserve"><value>{0} kost {1} minder per maand</value></data>

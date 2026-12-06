@@ -279,6 +279,53 @@ public class StatsForecastViewModelTests
         }
     }
 
+    /// <summary>The cumulative readings of <see cref="History"/> cut into weekly periods that each start at zero and, scaled
+    /// up, reach the limit; the plan is <paramref name="oldPlan"/> up to <paramref name="switchAt"/>, then <paramref name="newPlan"/>.</summary>
+    private static List<HistoryPoint> WeeklyLimitHistory(List<HistoryPoint> points, int switchAt, string oldPlan, string newPlan)
+    {
+        const int hoursPerWeek = 168;
+        var first = points[0].Timestamp;
+        return [.. points.Select((point, index) =>
+        {
+            var week = index / hoursPerWeek;
+            return point with
+            {
+                Percent = Math.Min(100, (point.Percent - points[week * hoursPerWeek].Percent) * 3),
+                ResetsAt = first.AddHours((week + 1) * hoursPerWeek),
+                Plan = index < switchAt ? oldPlan : newPlan,
+            };
+        })];
+    }
+
+    [Fact]
+    public async Task Forecast_shows_the_verdict_only_for_the_current_plan()
+    {
+        // 36 days of hourly readings, the weekly limit reached every week.
+        const int hours = 36 * 24;
+        var points = History(hours, "claude").Points;
+
+        // Max for the last 32 days, Pro before: the current plan has four weeks of its own and its limit was hit often.
+        var current = WeeklyLimitHistory(points, 4 * 24, "Pro", "Max");
+        var (viewModel, directory) = await CreateAsync(hours, plan: _ => "Max", history: (_, _, _) => current);
+        using (directory)
+        {
+            var provider = viewModel.ForecastProviders.Single(forecast => forecast.IsCurrent);
+            Assert.Equal("Max", provider.Plan);
+            Assert.True(provider.HasVerdict);
+            Assert.Contains("Ultra", provider.VerdictText);
+            Assert.Contains(Loc["Stats.Forecast.Verdict.UpWeekly"].Split('{')[0].Trim(), provider.VerdictText);
+        }
+
+        // The same long run on Max, but left for Ultra three days ago: the left plan gets no verdict, the new one has no four weeks yet.
+        var left = WeeklyLimitHistory(points, hours - 3 * 24, "Max", "Ultra");
+        var (afterSwitch, otherDirectory) = await CreateAsync(hours, plan: _ => "Ultra", history: (_, _, _) => left);
+        using (otherDirectory)
+        {
+            Assert.Contains(afterSwitch.ForecastProviders, forecast => !forecast.IsCurrent && forecast.Plan == "Max");
+            Assert.All(afterSwitch.ForecastProviders, forecast => Assert.False(forecast.HasVerdict));
+        }
+    }
+
     [Fact]
     public async Task Readings_without_plans_make_one_forecast_for_the_live_plan()
     {

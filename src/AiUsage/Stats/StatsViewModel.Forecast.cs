@@ -220,8 +220,15 @@ public sealed partial class StatsViewModel
             {
                 var forecast = StatsPlanForecast.BuildForPlan(
                     providerId, forecastAccounts, plan, providerRecords, pricer, DateTimeOffset.Now, TimeZoneInfo.Local);
-                if (forecast is not null && !StatsPlanForecast.IsUselessPastPlan(forecast, currentPlans.Contains(plan)))
-                    forecasts[forecast.Key] = forecast with { IsCurrent = currentPlans.Contains(plan) };
+                if (forecast is null || StatsPlanForecast.IsUselessPastPlan(forecast, currentPlans.Contains(plan)))
+                    continue;
+
+                var isCurrent = currentPlans.Contains(plan);
+                forecasts[forecast.Key] = forecast with
+                {
+                    IsCurrent = isCurrent,
+                    Verdict = isCurrent ? PlanVerdict.Evaluate(providerId, forecastAccounts, plan, DateTimeOffset.Now) : null,
+                };
             }
         }
 
@@ -283,8 +290,17 @@ public sealed partial class StatsViewModel
             forecast.ProviderId, providerName, brush, planText,
             forecast.AccountCount > 1 ? loc.FormatCount("Stats.Forecast.Accounts", forecast.AccountCount, forecast.AccountCount) : "",
             windows, ForecastMonthCard(forecast, cost, loc, rangeNote, brush, other, vsCurrent), forecast.Key, forecast.Plan, forecast.IsCurrent, oldLabel,
-            oldUntil, vsCurrent);
+            oldUntil, vsCurrent, VerdictTextOf(forecast.Verdict, loc));
     }
+
+    /// <summary>The sentence of a plan verdict; empty without one.</summary>
+    private static string VerdictTextOf(PlanVerdictResult? verdict, LocalizationService loc) => verdict?.Kind switch
+    {
+        PlanVerdictKind.UpWeekly => loc.Format("Stats.Forecast.Verdict.UpWeekly", verdict.Count, verdict.Total, verdict.OtherPlan),
+        PlanVerdictKind.UpFiveHour => loc.Format("Stats.Forecast.Verdict.UpFiveHour", verdict.Count, verdict.OtherPlan),
+        PlanVerdictKind.Down => loc.Format("Stats.Forecast.Verdict.Down", FormatLimitPercent(verdict.Highest), verdict.OtherPlan),
+        _ => "",
+    };
 
     /// <summary>The capacity sentence of two plans of one provider ("Ultra has 3.2x the capacity of Max"): the plan with more
     /// capacity first, from the week when both have one, else from the 5-hour window. Empty when no window can be compared,
