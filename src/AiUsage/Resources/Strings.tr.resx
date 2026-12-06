@@ -921,4 +921,9 @@
   <data name="Trim.Summary.Everything" xml:space="preserve"><value>Tüm veriler</value></data>
   <data name="Help.Title" xml:space="preserve"><value>Yardım ve SSS</value></data>
   <data name="Help.MoreOnline" xml:space="preserve"><value>GitHub'da daha fazlası</value></data>
+  <data name="About.Contacts.Header" xml:space="preserve"><value>Bugün iletişim kurulanlar</value></data>
+  <data name="About.Contacts.Line" xml:space="preserve"><value>{0}: {1} kez, son olarak {2}</value></data>
+  <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: bir kez, {2}</value></data>
+  <data name="About.Contacts.None" xml:space="preserve"><value>Bugün henüz hiçbir yerle iletişim kurulmadı.</value></data>
+  <data name="About.Contacts.Note" xml:space="preserve"><value>Yalnızca adresler listelenir, içerikler asla. Liste, program kapandığında silinir.</value></data>
 </root>

@@ -951,6 +951,7 @@ internal sealed class WebView2HiddenBrowserHost : IHiddenBrowserHost
             return false;
         }
 
+        WebActivityRecorder.Attach(webView.CoreWebView2);
         _browserProcessId = (int)webView.CoreWebView2.BrowserProcessId;
         webView.CoreWebView2.ProcessFailed += (_, e) =>
         {

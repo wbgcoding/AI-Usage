@@ -170,6 +170,9 @@ internal static class ReviewSurfaces
         list.Add(new Surface("settings.data-moving", GroupSettings,
             context => ReviewSettings.RenderMoving(context, "settings.data-moving"), HasMinSize: true));
 
+        list.Add(new Surface("settings.about-contacts", GroupSettings,
+            context => ReviewSettings.RenderContacts(context, "settings.about-contacts"), HasMinSize: true));
+
         list.Add(new Surface("settings.data-trim", GroupSettings,
             context => ReviewSettings.RenderTrimList(context, "settings.data-trim"), HasMinSize: true));
 

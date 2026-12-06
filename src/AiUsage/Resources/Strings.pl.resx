@@ -968,4 +968,9 @@
   <data name="Trim.Preview.Sessions.Few" xml:space="preserve"><value>{0} sesje</value></data>
   <data name="Help.Title" xml:space="preserve"><value>Pomoc i najczęstsze pytania</value></data>
   <data name="Help.MoreOnline" xml:space="preserve"><value>Więcej na GitHubie</value></data>
+  <data name="About.Contacts.Header" xml:space="preserve"><value>Kontakty z dzisiaj</value></data>
+  <data name="About.Contacts.Line" xml:space="preserve"><value>{0}: {1} razy, ostatnio o {2}</value></data>
+  <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: raz, o {2}</value></data>
+  <data name="About.Contacts.None" xml:space="preserve"><value>Dzisiaj jeszcze z niczym się nie łączono.</value></data>
+  <data name="About.Contacts.Note" xml:space="preserve"><value>Wyświetlane są tylko adresy, nigdy treści. Lista jest czyszczona po zamknięciu programu.</value></data>
 </root>

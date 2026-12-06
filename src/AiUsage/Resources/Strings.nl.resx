@@ -944,4 +944,9 @@
   <data name="Trim.Summary.Everything" xml:space="preserve"><value>Alle gegevens</value></data>
   <data name="Help.Title" xml:space="preserve"><value>Help en veelgestelde vragen</value></data>
   <data name="Help.MoreOnline" xml:space="preserve"><value>Meer op GitHub</value></data>
+  <data name="About.Contacts.Header" xml:space="preserve"><value>Vandaag benaderd</value></data>
+  <data name="About.Contacts.Line" xml:space="preserve"><value>{0}: {1} keer, laatst om {2}</value></data>
+  <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: één keer, om {2}</value></data>
+  <data name="About.Contacts.None" xml:space="preserve"><value>Vandaag is nog niets benaderd.</value></data>
+  <data name="About.Contacts.Note" xml:space="preserve"><value>Alleen adressen worden getoond, nooit inhoud. De lijst wordt gewist wanneer het programma stopt.</value></data>
 </root>

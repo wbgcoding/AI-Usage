@@ -146,6 +146,7 @@ public partial class SettingsWindow : Window
         AboutReadLocationsPanel.Children.Clear();
         FillAboutStaticTexts();
         BuildAboutReadLocationsList();
+        FillAboutContacts();
 
         var groups = AboutReadLocationsPanel.Children.OfType<System.Windows.Controls.StackPanel>().ToList();
         for (var i = 0; i < groups.Count && i < openGroups.Count; i++)
@@ -450,9 +451,37 @@ public partial class SettingsWindow : Window
     {
         FillAboutStaticTexts();
         BuildAboutReadLocationsList();
+        FillAboutContacts();
 
         _ = ShowAboutUpdateStatusAsync();
     }
+
+    private void AboutContactsExpander_Expanded(object sender, RoutedEventArgs e) => FillAboutContacts();
+
+    /// <summary>The "Contacted today" list: one line per address, the most recent first. Read from the
+    /// in-memory log each time the card is opened or rebuilt, never stored.</summary>
+    private void FillAboutContacts()
+    {
+        AboutContactsList.Children.Clear();
+        var loc = LocalizationService.Instance;
+        var lines = ContactLines(NetworkActivityLog.Shared.Snapshot(), loc);
+        foreach (var line in lines.Count == 0 ? [loc["About.Contacts.None"]] : lines)
+        {
+            AboutContactsList.Children.Add(new TextBlock
+            {
+                Text = line,
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = (double)FindResource("Font.Size.Small"),
+                Foreground = (Brush)FindResource("Text.Secondary"),
+                Margin = new Thickness(0, 0, 0, 4),
+            });
+        }
+    }
+
+    /// <summary>One display line per contact: "host: 3 times, last at 14:05", or "host: once, at 14:05".</summary>
+    internal static IReadOnlyList<string> ContactLines(IEnumerable<ContactEntry> entries, LocalizationService loc) =>
+        entries.Select(entry => loc.Format(entry.Count == 1 ? "About.Contacts.Once" : "About.Contacts.Line",
+            entry.Host, entry.Count, entry.LastLocal.ToString("t", System.Globalization.CultureInfo.CurrentCulture))).ToList();
 
     private void FillAboutStaticTexts()
     {

@@ -1,0 +1,119 @@
+using System.Net;
+using System.Net.Http;
+using AiUsage.Services;
+
+namespace AiUsage.Tests;
+
+/// <summary>The list of addresses the app contacted today: hosts only, counted, in memory, one day long.</summary>
+[Trait("Layer", "Logic")]
+public class NetworkActivityLogTests
+{
+    private static TestClock ClockAt(string local) =>
+        new(DateTime.Parse(local, System.Globalization.CultureInfo.InvariantCulture));
+
+    [Theory]
+    [InlineData("https://API.Example.com:8443/v1/usage?token=secret#frag", "api.example.com")]
+    [InlineData("http://user:pw@host.test/path", "host.test")]
+    [InlineData("Example.COM", "example.com")]
+    [InlineData("example.com.", "example.com")]
+    public void Only_the_lower_case_host_is_kept(string input, string expected) =>
+        Assert.Equal(expected, NetworkActivityLog.NormalizeHost(input));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Nothing_is_recorded_for_an_empty_address(string? input)
+    {
+        var log = new NetworkActivityLog(ClockAt("2026-12-06 10:00"));
+        log.Record(input);
+        Assert.Empty(log.Snapshot());
+    }
+
+    [Fact]
+    public void A_contact_is_counted_and_the_last_time_kept_newest_first()
+    {
+        var clock = ClockAt("2026-12-06 10:00");
+        var log = new NetworkActivityLog(clock);
+        log.Record(new Uri("https://a.example/one?x=1"));
+        clock.Advance(TimeSpan.FromMinutes(5));
+        log.Record(new Uri("https://b.example/two"));
+        clock.Advance(TimeSpan.FromMinutes(5));
+        log.Record("A.example");
+
+        var entries = log.Snapshot();
+
+        Assert.Equal(["a.example", "b.example"], entries.Select(e => e.Host));
+        Assert.Equal(2, entries[0].Count);
+        Assert.Equal(1, entries[1].Count);
+        Assert.Equal(new DateTime(2026, 12, 6, 10, 10, 0), entries[0].LastLocal);
+    }
+
+    [Fact]
+    public void The_list_starts_over_after_local_midnight()
+    {
+        var clock = ClockAt("2026-12-06 23:50");
+        var log = new NetworkActivityLog(clock);
+        log.Record("a.example");
+        Assert.Single(log.Snapshot());
+
+        clock.Advance(TimeSpan.FromMinutes(20));
+
+        Assert.Empty(log.Snapshot());
+        log.Record("b.example");
+        Assert.Equal(["b.example"], log.Snapshot().Select(e => e.Host));
+    }
+
+    [Fact]
+    public void More_than_the_cap_of_distinct_hosts_is_not_recorded_but_known_ones_keep_counting()
+    {
+        var log = new NetworkActivityLog(ClockAt("2026-12-06 10:00"));
+        for (var i = 0; i < NetworkActivityLog.MaxHosts + 20; i++)
+            log.Record($"h{i}.example");
+        log.Record("h0.example");
+
+        var entries = log.Snapshot();
+
+        Assert.Equal(NetworkActivityLog.MaxHosts, entries.Count);
+        Assert.Equal(2, entries.Single(e => e.Host == "h0.example").Count);
+    }
+
+    [Fact]
+    public async Task The_handler_records_the_host_of_each_request_and_passes_it_on()
+    {
+        var log = new NetworkActivityLog(ClockAt("2026-12-06 10:00"));
+        using var client = new HttpClient(new ActivityHandler(new Answer(), log));
+
+        using var response = await client.GetAsync("https://Api.Example.com/secret/path?token=abc");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var entry = Assert.Single(log.Snapshot());
+        Assert.Equal("api.example.com", entry.Host);
+        Assert.Equal(1, entry.Count);
+    }
+
+    [Fact]
+    public void The_log_holds_no_member_that_could_carry_more_than_a_host()
+    {
+        var members = typeof(ContactEntry).GetProperties().Select(p => p.Name).Order().ToList();
+        Assert.Equal(["Count", "Host", "LastLocal"], members.Where(m => m != "EqualityContract"));
+    }
+
+    private sealed class Answer : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+    }
+
+    /// <summary>A clock whose local time zone is UTC, so the given time is the local time.</summary>
+    private sealed class TestClock(DateTime local) : TimeProvider
+    {
+        private DateTimeOffset _now = new(DateTime.SpecifyKind(local, DateTimeKind.Utc));
+
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+
+        public override DateTimeOffset GetUtcNow() => _now;
+
+        public void Advance(TimeSpan by) => _now += by;
+    }
+}

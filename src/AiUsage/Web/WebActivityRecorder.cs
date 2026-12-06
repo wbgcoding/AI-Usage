@@ -1,0 +1,31 @@
+using Microsoft.Web.WebView2.Core;
+using AiUsage.Services;
+
+namespace AiUsage.Web;
+
+/// <summary>
+/// Notes every address a built-in browser talks to (the sign-in page, its popup and the hidden reader
+/// that runs the fetch scripts) in the <see cref="NetworkActivityLog"/>. Only the host of a request is
+/// handed over; the request itself is never read, changed or kept.
+/// </summary>
+internal static class WebActivityRecorder
+{
+    /// <summary>Counts the requests of <paramref name="core"/> from now on: page loads, frames, scripts
+    /// and the fetch calls of the app's own scripts. Call it once right after the browser is created.</summary>
+    internal static void Attach(CoreWebView2 core) => Attach(core, NetworkActivityLog.Shared);
+
+    internal static void Attach(CoreWebView2 core, NetworkActivityLog log)
+    {
+        core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
+        core.WebResourceRequested += (_, args) => RecordUri(log, args.Request.Uri);
+    }
+
+    /// <summary>Notes the host of <paramref name="address"/>; only web addresses count (an internal
+    /// page such as about:blank is no contact).</summary>
+    internal static void RecordUri(NetworkActivityLog log, string? address)
+    {
+        if (Uri.TryCreate(address, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp))
+            log.Record(uri);
+    }
+}

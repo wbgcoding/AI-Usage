@@ -116,7 +116,7 @@ public static class UpdateCheck
     {
         try
         {
-            using var client = new HttpClient(handler) { Timeout = RequestTimeout };
+            using var client = new HttpClient(new ActivityHandler(handler)) { Timeout = RequestTimeout };
             client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue(AppInfo.ProductName, AppInfo.Version));
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
 

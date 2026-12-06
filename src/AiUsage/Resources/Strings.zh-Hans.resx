@@ -921,4 +921,9 @@
   <data name="Trim.Summary.Everything" xml:space="preserve"><value>所有数据</value></data>
   <data name="Help.Title" xml:space="preserve"><value>帮助和常见问题</value></data>
   <data name="Help.MoreOnline" xml:space="preserve"><value>在 GitHub 上了解更多</value></data>
+  <data name="About.Contacts.Header" xml:space="preserve"><value>今天的联系记录</value></data>
+  <data name="About.Contacts.Line" xml:space="preserve"><value>{0}：{1} 次，最后一次在 {2}</value></data>
+  <data name="About.Contacts.Once" xml:space="preserve"><value>{0}：1 次，在 {2}</value></data>
+  <data name="About.Contacts.None" xml:space="preserve"><value>今天还没有联系任何地址。</value></data>
+  <data name="About.Contacts.Note" xml:space="preserve"><value>只列出地址，从不包含内容。程序退出时此列表会被清除。</value></data>
 </root>

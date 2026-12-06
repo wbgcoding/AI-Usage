@@ -943,4 +943,9 @@
   <data name="Trim.Summary.Everything" xml:space="preserve"><value>Alle Daten</value></data>
   <data name="Help.Title" xml:space="preserve"><value>Hilfe und FAQ</value></data>
   <data name="Help.MoreOnline" xml:space="preserve"><value>Mehr auf GitHub</value></data>
+  <data name="About.Contacts.Header" xml:space="preserve"><value>Heute kontaktiert</value></data>
+  <data name="About.Contacts.Line" xml:space="preserve"><value>{0}: {1} Mal, zuletzt um {2}</value></data>
+  <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: einmal, um {2}</value></data>
+  <data name="About.Contacts.None" xml:space="preserve"><value>Heute noch nichts kontaktiert.</value></data>
+  <data name="About.Contacts.Note" xml:space="preserve"><value>Es werden nur Adressen aufgeführt, nie Inhalte. Die Liste wird beim Beenden gelöscht.</value></data>
 </root>

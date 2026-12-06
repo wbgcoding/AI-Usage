@@ -76,7 +76,20 @@ internal static class ReviewSettings
             ], canUndo: true);
         }, context.OutputPath(id));
 
-    private static void Render(SurfaceContext context, Action<SettingsViewModel> prepare, string outputPath)
+    /// <summary>The About page with the "Contacted today" list opened and three sample addresses in it.</summary>
+    internal static void RenderContacts(SurfaceContext context, string id) =>
+        Render(context, viewModel =>
+        {
+            viewModel.SelectedCategory = "About";
+            var log = NetworkActivityLog.Shared;
+            log.Record("api.github.com");
+            log.Record("claude.ai");
+            log.Record("claude.ai");
+            log.Record("chatgpt.com");
+        }, context.OutputPath(id), window => window.AboutContactsExpander.IsExpanded = true);
+
+    private static void Render(SurfaceContext context, Action<SettingsViewModel> prepare, string outputPath,
+        Action<SettingsWindow>? afterWindow = null)
     {
         using var bundle = new Bundle(context.DataDirectory);
         var viewModel = bundle.ViewModel;
@@ -88,6 +101,7 @@ internal static class ReviewSettings
         // ends would be replaced by the empty list of the throwaway index.
         Program.PumpUntil(() => viewModel.TrimListLoadTask.IsCompleted, TimeSpan.FromSeconds(5), settle: TimeSpan.Zero);
         prepare(viewModel);
+        afterWindow?.Invoke(window);
         Program.PumpUntil(() => false, TimeSpan.FromMilliseconds(300), settle: TimeSpan.Zero);
         root.Measure(new Size(width, double.PositiveInfinity));
         Program.PumpUntil(() => false, TimeSpan.FromMilliseconds(300), settle: TimeSpan.Zero);

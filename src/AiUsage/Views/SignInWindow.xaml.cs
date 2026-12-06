@@ -188,6 +188,7 @@ public partial class SignInWindow : Window
             _environment = await _host.EnsureEnvironmentAsync();
             await Browser.EnsureCoreWebView2Async(_environment);
             Harden(Browser.CoreWebView2);
+            WebActivityRecorder.Attach(Browser.CoreWebView2);
             Browser.CoreWebView2.NavigationStarting += CoreWebView2_NavigationStarting;
             Browser.CoreWebView2.NavigationCompleted += CoreWebView2_NavigationCompleted;
             Browser.CoreWebView2.SourceChanged += CoreWebView2_SourceChanged;
@@ -320,6 +321,7 @@ public partial class SignInWindow : Window
             }
 
             Harden(popup.CoreWebView2);
+            WebActivityRecorder.Attach(popup.CoreWebView2);
             popup.CoreWebView2.NavigationStarting += Popup_NavigationStarting;
             popup.CoreWebView2.NavigationCompleted += Popup_NavigationCompleted;
             popup.CoreWebView2.FrameNavigationStarting += OnFrameNavigationStarting;

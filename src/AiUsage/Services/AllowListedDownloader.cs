@@ -41,7 +41,7 @@ internal static class AllowListedDownloader
         using var overall = new CancellationTokenSource(overallLimit, clock);
         using var stall = new CancellationTokenSource(Timeout.InfiniteTimeSpan, clock);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct, overall.Token, stall.Token);
-        using var client = new HttpClient(handler ?? new SocketsHttpHandler { AllowAutoRedirect = false, ConnectCallback = Ipv4FirstConnect.ConnectAsync })
+        using var client = new HttpClient(new ActivityHandler(handler ?? new SocketsHttpHandler { AllowAutoRedirect = false, ConnectCallback = Ipv4FirstConnect.ConnectAsync }))
         {
             Timeout = Timeout.InfiniteTimeSpan,
         };

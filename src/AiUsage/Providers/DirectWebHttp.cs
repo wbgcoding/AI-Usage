@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using AiUsage.Services;
 
 namespace AiUsage.Providers;
 
@@ -76,13 +77,13 @@ internal sealed class DirectWebHttp
 {
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(20);
 
-    private static readonly Lazy<HttpClient> SharedClient = new(() => new HttpClient(new SocketsHttpHandler
+    private static readonly Lazy<HttpClient> SharedClient = new(() => new HttpClient(new ActivityHandler(new SocketsHttpHandler
     {
         UseCookies = false,
         AllowAutoRedirect = false,
         AutomaticDecompression = DecompressionMethods.All,
         PooledConnectionLifetime = TimeSpan.FromMinutes(2),
-    })
+    }))
     { Timeout = Timeout.InfiniteTimeSpan });
 
     private readonly HttpClient _client;
@@ -94,7 +95,7 @@ internal sealed class DirectWebHttp
         _baseUri = baseUri;
         _session = session;
         // A test injects a fake handler; the app shares one client (its connections are pooled per host).
-        _client = handler is null ? SharedClient.Value : new HttpClient(handler, disposeHandler: false) { Timeout = Timeout.InfiniteTimeSpan };
+        _client = handler is null ? SharedClient.Value : new HttpClient(new ActivityHandler(handler), disposeHandler: false) { Timeout = Timeout.InfiniteTimeSpan };
     }
 
     /// <summary>The value of one cookie of the held session that <paramref name="pattern"/> captures in its

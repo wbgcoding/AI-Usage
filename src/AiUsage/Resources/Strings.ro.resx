@@ -967,4 +967,9 @@
   <data name="Trim.Preview.Sessions.Few" xml:space="preserve"><value>{0} sesiuni</value></data>
   <data name="Help.Title" xml:space="preserve"><value>Ajutor și întrebări frecvente</value></data>
   <data name="Help.MoreOnline" xml:space="preserve"><value>Mai multe pe GitHub</value></data>
+  <data name="About.Contacts.Header" xml:space="preserve"><value>Contactat astăzi</value></data>
+  <data name="About.Contacts.Line" xml:space="preserve"><value>{0}: {1} ori, ultima dată la {2}</value></data>
+  <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: o dată, la {2}</value></data>
+  <data name="About.Contacts.None" xml:space="preserve"><value>Astăzi nu s-a contactat încă nimic.</value></data>
+  <data name="About.Contacts.Note" xml:space="preserve"><value>Sunt listate doar adresele, niciodată conținutul. Lista se șterge la închiderea programului.</value></data>
 </root>

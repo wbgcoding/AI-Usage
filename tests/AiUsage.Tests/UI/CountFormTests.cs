@@ -33,6 +33,7 @@ public class CountFormTests
     // English texts with a number before a word ending in "s" that is not a counted noun.
     private static readonly Dictionary<string, string> NotACount = new()
     {
+        ["About.Contacts.Line"] = "{1} times: the single contact has its own key (About.Contacts.Once), every other count reads the same",
         ["About.UpdateAvailable"] = "{0} is a version number",
         ["Tile.ReadChange.UpdateAvailable"] = "{0} is a version number",
         ["Tile.ActiveAccount.Tip"] = "{0} is the name of the tool",

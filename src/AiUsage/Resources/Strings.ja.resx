@@ -921,4 +921,9 @@
   <data name="Trim.Summary.Everything" xml:space="preserve"><value>すべてのデータ</value></data>
   <data name="Help.Title" xml:space="preserve"><value>ヘルプとよくある質問</value></data>
   <data name="Help.MoreOnline" xml:space="preserve"><value>GitHub で詳しく見る</value></data>
+  <data name="About.Contacts.Header" xml:space="preserve"><value>今日の接続先</value></data>
+  <data name="About.Contacts.Line" xml:space="preserve"><value>{0}: {1}回、最後は{2}</value></data>
+  <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: 1回、{2}</value></data>
+  <data name="About.Contacts.None" xml:space="preserve"><value>今日はまだどこにも接続していません。</value></data>
+  <data name="About.Contacts.Note" xml:space="preserve"><value>表示されるのはアドレスだけで、内容は含まれません。この一覧はプログラムの終了時に消去されます。</value></data>
 </root>
