@@ -192,6 +192,7 @@ public partial class MainWindow : Window, IDisposable
         ThemeService.Applied += ThemeService_Applied;
         LocationChanged += MainWindow_LocationChanged;
         PreviewKeyDown += MainWindow_PreviewKeyDown;
+        PreviewMouseWheel += OnZoomWheel;
 
         _tray = new TrayService(WindowLayers.Normalize(_settings.WindowLayer));
         _toasts = new ToastNotifier(new WinRtToastBackend(), line => (logService ?? LogService.Shared).LogInfo(line));
@@ -1317,6 +1318,51 @@ public partial class MainWindow : Window, IDisposable
             ViewModel.HotkeyTaken = false;
             _tray.UpdateHotkeyShortcut(null);
         }
+    }
+
+    /// <summary>The shortest gap between two zoom steps from the wheel: a touchpad sends a burst of
+    /// small wheel events for one swipe, which must count as one step.</summary>
+    private static readonly TimeSpan ZoomWheelGap = TimeSpan.FromMilliseconds(150);
+
+    private long _lastZoomWheelTick = long.MinValue / 2;
+
+    /// <summary>Which way a wheel event zooms: +1 larger, -1 smaller, 0 not at all. Only with Ctrl as the
+    /// one modifier held, so Ctrl+Shift or Alt combinations stay free for other uses.</summary>
+    internal static int ZoomWheelDirection(ModifierKeys modifiers, int delta) =>
+        modifiers == ModifierKeys.Control ? Math.Sign(delta) : 0;
+
+    private void OnZoomWheel(object sender, MouseWheelEventArgs e)
+    {
+        var direction = ZoomWheelDirection(Keyboard.Modifiers, e.Delta);
+        if (direction == 0)
+            return;
+
+        // Handled either way: the tiles must not scroll while Ctrl is held for zooming.
+        e.Handled = true;
+        var now = Environment.TickCount64;
+        if (now - _lastZoomWheelTick < ZoomWheelGap.TotalMilliseconds)
+            return;
+        _lastZoomWheelTick = now;
+        StepZoom(direction);
+    }
+
+    /// <summary>Moves the zoom one offered step. An open settings window takes it through its own view
+    /// model, so its combo box follows and the change is saved there; else it is stored here.</summary>
+    private void StepZoom(int direction)
+    {
+        var next = WindowZoom.Step(_settings.ZoomPercent, direction);
+        if (next == WindowZoom.Normalize(_settings.ZoomPercent))
+            return;
+
+        if (_settingsViewModel is { } open)
+        {
+            open.ZoomPercent = next; // saves, and its change handler calls ApplyZoom
+            return;
+        }
+
+        _settings.ZoomPercent = next;
+        _settingsStore.RequestSave(_settings);
+        ApplyZoom();
     }
 
     private static System.Windows.Media.Transform ZoomTransform(double zoom) =>

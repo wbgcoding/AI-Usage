@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Windows.Input;
 using AiUsage.Models;
 using AiUsage.Services;
 using AiUsage.Storage;
@@ -179,5 +180,50 @@ public class WindowZoomTests
         Assert.Equal(2, Regex.Matches(code, @"ChromeBorder\.LayoutTransform = ZoomTransform\(").Count);
         // The resize grips are children of the root grid beside the chrome, so their drag distances stay in window units.
         Assert.Matches(@"</Border>\s*<!--[\s\S]*?-->\s*<Thumb|</Border>\s*<Thumb", xaml);
+    }
+
+    [Theory]
+    [InlineData(100, 1, 125)]
+    [InlineData(125, 1, 150)]
+    [InlineData(150, 1, 150)]
+    [InlineData(100, -1, 90)]
+    [InlineData(125, -1, 100)]
+    [InlineData(90, -1, 90)]
+    [InlineData(110, 1, 125)]
+    [InlineData(110, -1, 90)]
+    [InlineData(0, 1, 125)]
+    [InlineData(100, 0, 100)]
+    [InlineData(100, 240, 125)]
+    [InlineData(100, -120, 90)]
+    public void A_step_moves_one_offered_size_and_stops_at_the_ends(int current, int direction, int expected) =>
+        Assert.Equal(expected, WindowZoom.Step(current, direction));
+
+    [Theory]
+    [InlineData(ModifierKeys.Control, 120, 1)]
+    [InlineData(ModifierKeys.Control, -120, -1)]
+    [InlineData(ModifierKeys.Control, 0, 0)]
+    [InlineData(ModifierKeys.None, 120, 0)]
+    [InlineData(ModifierKeys.Control | ModifierKeys.Shift, 120, 0)]
+    [InlineData(ModifierKeys.Control | ModifierKeys.Alt, -120, 0)]
+    [InlineData(ModifierKeys.Shift, 120, 0)]
+    public void The_wheel_zooms_only_with_control_as_the_one_modifier(ModifierKeys modifiers, int delta, int expected) =>
+        Assert.Equal(expected, Views.MainWindow.ZoomWheelDirection(modifiers, delta));
+
+    /// <summary>MainWindow cannot be built in a test (a live window), so the wiring is read from its source:
+    /// one wheel handler that marks the event handled (so the tiles do not scroll) and runs the same zoom path
+    /// the settings use.</summary>
+    [Fact]
+    public void The_main_window_has_one_wheel_handler_that_takes_the_event_and_steps_the_zoom()
+    {
+        var code = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "MainWindow.xaml.cs"));
+
+        Assert.Single(Regex.Matches(code, @"PreviewMouseWheel"));
+        Assert.Contains("PreviewMouseWheel += OnZoomWheel;", code, StringComparison.Ordinal);
+        var start = code.IndexOf("private void OnZoomWheel(", StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        var body = code[start..code.IndexOf("private void StepZoom(", start, StringComparison.Ordinal)];
+        Assert.Contains("e.Handled = true;", body, StringComparison.Ordinal);
+        Assert.Contains("StepZoom(direction);", body, StringComparison.Ordinal);
+        Assert.Contains("ZoomWheelGap", body, StringComparison.Ordinal);
     }
 }

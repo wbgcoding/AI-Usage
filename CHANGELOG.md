@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > Token usage has "Trim data": delete stored token history by time range, provider, project, model or PC. A live count shows what the selection holds and about how much disk space deleting it frees, the question to confirm appears over the form so the selection stays in view, a backup file is saved first (on by default; nothing is deleted if it fails), and "Also stop recording it from now on" keeps new data of the selection out. Every deletion is listed below with "Revoke" (removes only the rule) and the newest one can be undone.
 - The title bar has a refresh button that spins while a read runs; it hides together with the layout and statistics buttons while the window is collapsed.
 - While the widget is collapsed, the title bar shows the top value, for example the provider, percent, window and time left.
+- Ctrl + mouse wheel over the widget changes its size in the steps of the settings (90, 100, 125, 150 percent).
 
 ### Changed
 - With no internet connection the window shows one line at the top ("No internet connection. Showing the last known values.") and the tiles keep their last values, instead of each tile showing its own network error.

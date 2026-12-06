@@ -15,4 +15,13 @@ public static class WindowZoom
 
     /// <summary>The scale factor for a stored percent (1.25 for 125).</summary>
     public static double Factor(int percent) => Normalize(percent) / 100.0;
+
+    /// <summary>The next offered step from <paramref name="currentPercent"/> (an unknown value counts as
+    /// 100): larger for a positive <paramref name="direction"/>, smaller for a negative one, never past
+    /// the ends of the list. Zero stays where it is.</summary>
+    public static int Step(int currentPercent, int direction)
+    {
+        var index = AllowedPercents.ToList().IndexOf(Normalize(currentPercent));
+        return AllowedPercents[Math.Clamp(index + Math.Sign(direction), 0, AllowedPercents.Count - 1)];
+    }
 }
