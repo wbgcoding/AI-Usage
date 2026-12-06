@@ -364,8 +364,6 @@
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Un nom à vous pour ce compte, affiché à côté du nom du fournisseur sur sa tuile.</value></data>
   <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Enregistre vos paramètres, l'historique et l'index des jetons dans un fichier zip.</value></data>
   <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Remplace vos paramètres, l'historique et l'index des jetons par ceux d'une sauvegarde. Appliqué au prochain démarrage.</value></data>
-  <data name="Tip.Settings.Export" xml:space="preserve"><value>Enregistre vos paramètres dans un fichier à importer sur un autre PC.</value></data>
-  <data name="Tip.Settings.Import" xml:space="preserve"><value>Remplace vos paramètres par ceux d'un fichier exporté. La position et la taille de la fenêtre restent inchangées.</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>Remet tous les paramètres à leur valeur par défaut. Demande d'abord confirmation.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini ligne {0} : {1} ignoré, l'ancienne valeur reste.</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>Enregistrer l'historique en CSV</value></data>
@@ -374,10 +372,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>Réinitialiser les paramètres</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Réinitialiser</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Supprimer aussi l'historique enregistré</value></data>
-  <data name="Settings.Export" xml:space="preserve"><value>Exporter</value></data>
-  <data name="Settings.Import" xml:space="preserve"><value>Importer</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Paramètres appliqués. La position et la taille de la fenêtre ont été conservées.</value></data>
-  <data name="Settings.ImportRefused" xml:space="preserve"><value>Ce fichier n'est pas un fichier de paramètres utilisable.</value></data>
+  <data name="Settings.ImportRefused" xml:space="preserve"><value>Cette sauvegarde ne contient aucun paramètre utilisable.</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>Dossier de données</value></data>
   <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>Choisir un dossier</value></data>
   <data name="Settings.MovingData" xml:space="preserve"><value>Déplacement des données…</value></data>
@@ -684,7 +680,6 @@
   <data name="Stats.Range.NextMonth" xml:space="preserve"><value>Mois suivant</value></data>
   <data name="Settings.Group.Data" xml:space="preserve"><value>Données</value></data>
   <data name="Settings.Backup.Heading" xml:space="preserve"><value>Sauvegarde</value></data>
-  <data name="Settings.Transfer.Heading" xml:space="preserve"><value>Paramètres</value></data>
   <data name="Settings.Backup.Create" xml:space="preserve"><value>Créer</value></data>
   <data name="Settings.Backup.Restore" xml:space="preserve"><value>Restaurer</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>Sauvegarde AI-Usage (*.zip)|*.zip</value></data>
@@ -693,6 +688,7 @@
   <data name="Settings.Machine.Unknown" xml:space="preserve"><value>PC inconnu</value></data>
   <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>La restauration remplace tous les paramètres, l'historique et l'index des tokens actuels par la sauvegarde. Tout ce qui est plus récent que la sauvegarde est mis de côté dans le dossier {0} et n'est plus affiché.</value></data>
   <data name="Settings.Backup.RestoreButton" xml:space="preserve"><value>Restaurer</value></data>
+  <data name="Settings.Backup.SettingsOnly" xml:space="preserve"><value>Reprendre uniquement les paramètres</value></data>
   <data name="Settings.Backup.Saved" xml:space="preserve"><value>Sauvegarde enregistrée.</value></data>
   <data name="Settings.Backup.Refused" xml:space="preserve"><value>Ce fichier n'est pas une sauvegarde AI-Usage ou vient d'une version plus récente.</value></data>
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>La restauration n'a pas pu être préparée. Vos données actuelles sont inchangées.</value></data>

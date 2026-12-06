@@ -364,8 +364,6 @@
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Een eigen naam voor dit account, naast de naam van de aanbieder op de tegel.</value></data>
   <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Slaat je instellingen, geschiedenis en tokenindex op in één zipbestand.</value></data>
   <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Vervangt je instellingen, geschiedenis en tokenindex door die uit een back-up. Geldt vanaf de volgende start.</value></data>
-  <data name="Tip.Settings.Export" xml:space="preserve"><value>Slaat je instellingen op in een bestand dat je op een andere pc kunt importeren.</value></data>
-  <data name="Tip.Settings.Import" xml:space="preserve"><value>Vervangt je instellingen door die uit een geëxporteerd bestand. Vensterpositie en -grootte blijven zoals ze zijn.</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>Zet alle instellingen terug naar hun standaardwaarde. Vraagt eerst om bevestiging.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini regel {0}: {1} genegeerd, de oude waarde blijft.</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>Geschiedenis opslaan als CSV</value></data>
@@ -374,10 +372,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>Instellingen resetten</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Resetten</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Ook de vastgelegde geschiedenis wissen</value></data>
-  <data name="Settings.Export" xml:space="preserve"><value>Exporteren</value></data>
-  <data name="Settings.Import" xml:space="preserve"><value>Importeren</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Instellingen toegepast. Vensterpositie en -grootte zijn behouden.</value></data>
-  <data name="Settings.ImportRefused" xml:space="preserve"><value>Dit bestand is geen bruikbaar instellingenbestand.</value></data>
+  <data name="Settings.ImportRefused" xml:space="preserve"><value>Deze back-up bevat geen bruikbare instellingen.</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>Gegevensmap</value></data>
   <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>Map kiezen</value></data>
   <data name="Settings.MovingData" xml:space="preserve"><value>Gegevens verplaatsen…</value></data>
@@ -684,7 +680,6 @@
   <data name="Stats.Range.NextMonth" xml:space="preserve"><value>Volgende maand</value></data>
   <data name="Settings.Group.Data" xml:space="preserve"><value>Gegevens</value></data>
   <data name="Settings.Backup.Heading" xml:space="preserve"><value>Back-up</value></data>
-  <data name="Settings.Transfer.Heading" xml:space="preserve"><value>Instellingen</value></data>
   <data name="Settings.Backup.Create" xml:space="preserve"><value>Maken</value></data>
   <data name="Settings.Backup.Restore" xml:space="preserve"><value>Terugzetten</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>AI-Usage-back-up (*.zip)|*.zip</value></data>
@@ -693,6 +688,7 @@
   <data name="Settings.Machine.Unknown" xml:space="preserve"><value>Onbekende pc</value></data>
   <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>Terugzetten vervangt alle huidige instellingen, geschiedenis en de tokenindex door de back-up. Alles wat nieuwer is dan de back-up wordt apart gezet in de map {0} en niet meer getoond.</value></data>
   <data name="Settings.Backup.RestoreButton" xml:space="preserve"><value>Terugzetten</value></data>
+  <data name="Settings.Backup.SettingsOnly" xml:space="preserve"><value>Alleen de instellingen overnemen</value></data>
   <data name="Settings.Backup.Saved" xml:space="preserve"><value>Back-up opgeslagen.</value></data>
   <data name="Settings.Backup.Refused" xml:space="preserve"><value>Dit bestand is geen AI-Usage-back-up of komt van een nieuwere versie.</value></data>
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>Het herstel kon niet worden voorbereid. Je huidige gegevens zijn ongewijzigd.</value></data>

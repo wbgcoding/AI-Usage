@@ -364,8 +364,6 @@
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Un nome tuo per questo account, mostrato accanto al nome del provider nel suo riquadro.</value></data>
   <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Salva impostazioni, cronologia e indice dei token in un unico file zip.</value></data>
   <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Sostituisce impostazioni, cronologia e indice dei token con quelli di un backup. Si applica al prossimo avvio.</value></data>
-  <data name="Tip.Settings.Export" xml:space="preserve"><value>Salva le impostazioni in un file da importare su un altro PC.</value></data>
-  <data name="Tip.Settings.Import" xml:space="preserve"><value>Sostituisce le impostazioni con quelle di un file esportato. Posizione e dimensioni della finestra restano invariate.</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>Riporta tutte le impostazioni ai valori predefiniti. Chiede prima conferma.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini riga {0}: {1} ignorato, resta il valore precedente.</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>Salva cronologia come CSV</value></data>
@@ -374,10 +372,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>Ripristina impostazioni</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Ripristina</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Elimina anche la cronologia registrata</value></data>
-  <data name="Settings.Export" xml:space="preserve"><value>Esporta</value></data>
-  <data name="Settings.Import" xml:space="preserve"><value>Importa</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Impostazioni applicate. Posizione e dimensione della finestra sono state mantenute.</value></data>
-  <data name="Settings.ImportRefused" xml:space="preserve"><value>Questo file non è un file di impostazioni utilizzabile.</value></data>
+  <data name="Settings.ImportRefused" xml:space="preserve"><value>Questo backup non contiene impostazioni utilizzabili.</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>Cartella dei dati</value></data>
   <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>Scegli cartella</value></data>
   <data name="Settings.MovingData" xml:space="preserve"><value>Spostamento dei dati…</value></data>
@@ -684,7 +680,6 @@
   <data name="Stats.Range.NextMonth" xml:space="preserve"><value>Mese successivo</value></data>
   <data name="Settings.Group.Data" xml:space="preserve"><value>Dati</value></data>
   <data name="Settings.Backup.Heading" xml:space="preserve"><value>Backup</value></data>
-  <data name="Settings.Transfer.Heading" xml:space="preserve"><value>Impostazioni</value></data>
   <data name="Settings.Backup.Create" xml:space="preserve"><value>Crea</value></data>
   <data name="Settings.Backup.Restore" xml:space="preserve"><value>Ripristina</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>Backup di AI-Usage (*.zip)|*.zip</value></data>
@@ -693,6 +688,7 @@
   <data name="Settings.Machine.Unknown" xml:space="preserve"><value>PC sconosciuto</value></data>
   <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>Il ripristino sostituisce tutte le impostazioni, la cronologia e l'indice dei token attuali con il backup. Tutto ciò che è più recente del backup viene messo da parte nella cartella {0} e non viene più mostrato.</value></data>
   <data name="Settings.Backup.RestoreButton" xml:space="preserve"><value>Ripristina</value></data>
+  <data name="Settings.Backup.SettingsOnly" xml:space="preserve"><value>Applica solo le impostazioni</value></data>
   <data name="Settings.Backup.Saved" xml:space="preserve"><value>Backup salvato.</value></data>
   <data name="Settings.Backup.Refused" xml:space="preserve"><value>Questo file non è un backup di AI-Usage oppure proviene da una versione più recente.</value></data>
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>Non è stato possibile preparare il ripristino. I tuoi dati attuali non sono cambiati.</value></data>

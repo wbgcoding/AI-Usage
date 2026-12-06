@@ -608,6 +608,27 @@ public static class BackupService
         }
     }
 
+    /// <summary>The text of the settings entry of a backup, or null when the file is no usable backup,
+    /// has no settings entry or the entry is larger than <paramref name="maxChars"/>. Reads nothing else
+    /// and changes nothing.</summary>
+    public static string? ReadSettingsText(string zipPath, int maxChars)
+    {
+        try
+        {
+            using var backup = OpenedBackup.Open(zipPath);
+            if (!backup.Has(SettingsName))
+                return null;
+
+            var text = backup.ReadText(SettingsName);
+            return text.Length <= maxChars ? text : null;
+        }
+        catch (Exception ex) when (ex is RefusedException or IOException or UnauthorizedAccessException or InvalidDataException
+            or NotSupportedException or FormatException or InvalidCastException or OverflowException or OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Reads the history entries of an already checked backup for their time range and the
     /// number of accounts that have at least one readable point; unreadable lines are skipped.</summary>
     private static BackupSummary Summarise(OpenedBackup backup)

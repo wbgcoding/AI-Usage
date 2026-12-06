@@ -239,15 +239,12 @@ public class StatsDisplayChoicesTests : IDisposable
     }
 
     [Fact]
-    public async Task An_import_takes_the_three_choices_over_and_cleans_unknown_values()
+    public void A_settings_only_restore_takes_the_three_choices_over_and_cleans_unknown_values()
     {
-        var exportPath = Path.Combine(TempDirectory(), "stats-display-export.json");
         var source = new AppSettings { StatsOpenRange = "Month", StatsWeekStart = "Sunday", StatsHiddenSections = ["model", "bogus"] };
-        var sourceVm = BuildViewModelWithDialogs(source, askExport: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
 
-        var targetVm = BuildViewModelWithDialogs(new AppSettings(), askImport: () => exportPath);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        var targetVm = BuildViewModelWithDialogs(new AppSettings());
+        targetVm.ApplySettingsOnly(System.Text.Json.JsonSerializer.Serialize(source, SettingsStore.JsonOptions));
 
         Assert.Equal("Month", targetVm.SelectedStatsOpenRangeChoice!.Value);
         Assert.Equal("Sunday", targetVm.SelectedStatsWeekStartChoice!.Value);
@@ -492,23 +489,6 @@ public class StatsDisplayChoicesTests : IDisposable
     }
 
     [Fact]
-    public async Task The_weekly_csv_day_and_hour_travel_in_an_export_and_come_back_on_import()
-    {
-        var exportPath = Path.Combine(TempDirectory(), "export-settings.json");
-        var source = BuildViewModelWithDialogs(new AppSettings { StatsWeeklyCsvDay = DayOfWeek.Wednesday, StatsWeeklyCsvHour = 13 }, askExport: _ => exportPath);
-        source.ExportSettingsCommand.Execute(null);
-
-        var target = new AppSettings();
-        var targetVm = BuildViewModelWithDialogs(target, askImport: () => exportPath);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
-
-        Assert.Equal(DayOfWeek.Wednesday, target.StatsWeeklyCsvDay);
-        Assert.Equal(13, target.StatsWeeklyCsvHour);
-        Assert.Equal(DayOfWeek.Wednesday, targetVm.SelectedStatsWeeklyCsvDayChoice!.Value);
-        Assert.Equal(13, targetVm.SelectedStatsWeeklyCsvHourChoice!.Value);
-    }
-
-    [Fact]
     public void The_folder_row_shows_the_hint_and_Choose_folder_until_a_folder_is_set_then_the_path_and_Change_folder()
     {
         var settings = new AppSettings();
@@ -525,8 +505,7 @@ public class StatsDisplayChoicesTests : IDisposable
         Assert.NotEqual(vm.StatsWeeklyCsvFolderButtonText, loc["Settings.Stats.WeeklyCsvFolder"]);
     }
 
-    private SettingsViewModel BuildViewModelWithDialogs(AppSettings settings, Func<string, string?>? askExport = null, Func<string?>? askImport = null,
-        Func<string?>? askFolder = null, Func<string, CancellationToken, Task<(int FilesRead, int FilesAdded)>>? importFolder = null)
+    private SettingsViewModel BuildViewModelWithDialogs(AppSettings settings, Func<string?>? askFolder = null, Func<string, CancellationToken, Task<(int FilesRead, int FilesAdded)>>? importFolder = null)
     {
         var providers = new List<FakeProvider> { new("codex"), new("claude"), new("gemini"), new("copilot") };
         var settingsStore = new SettingsStore(TempDirectory());
@@ -543,8 +522,6 @@ public class StatsDisplayChoicesTests : IDisposable
                 using var stream = File.OpenRead(path);
                 return (System.Windows.ResourceDictionary)System.Windows.Markup.XamlReader.Load(stream);
             },
-            askForSettingsExportPath: askExport,
-            askForSettingsImportPath: askImport,
             showMessage: _ => { },
             statsStore: new StatsStore(TempDirectory()),
             askForExtraFolder: askFolder ?? (() => null),

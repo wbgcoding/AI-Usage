@@ -1354,23 +1354,12 @@
                             <ColumnDefinition Width="8"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Button Grid.Row="0" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Create]}" Style="{StaticResource SystemAction}" Command="{Binding CreateBackupCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.Create]}"/>
-                        <Button Grid.Row="0" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Restore]}" Style="{StaticResource SystemAction}" Command="{Binding RestoreBackupCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.Restore]}"/>
-                    </Grid>
-
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Transfer.Heading]}" Style="{StaticResource FieldLabel}"/>
-                    <Grid Margin="0,0,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="8"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <Button Grid.Row="0" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Export]}" Style="{StaticResource SystemAction}" Command="{Binding ExportSettingsCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Export]}"/>
-                        <Button Grid.Row="0" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Import]}" Style="{StaticResource SystemAction}" Command="{Binding ImportSettingsCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Import]}"/>
+                        <Button Grid.Row="0" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Create]}" Style="{StaticResource SystemAction}" Command="{Binding CreateBackupCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.Create]}"/>
+                        <Button Grid.Row="0" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Restore]}" Style="{StaticResource SystemAction}" Command="{Binding RestoreBackupCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.Restore]}"/>
                         <Button Grid.Row="1" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ResetShort]}" Style="{StaticResource SystemAction}" Click="ResetSettings_Click" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Reset]}"/>
                     </Grid>
                 </StackPanel>

@@ -13,6 +13,9 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace AiUsage.ViewModels;
 
+/// <summary>What the restore question ended with: nothing, the whole backup, or only its settings.</summary>
+public enum RestoreChoice { Cancel, Everything, SettingsOnly }
+
 /// <summary>
 /// Everything the Settings window shows. The display card's (Settings.Section.Display) layout,
 /// per-provider visibility and tile density (Settings.TileDensity) controls bind straight to the already-running
@@ -32,8 +35,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private bool _revertingAutostart;
     private readonly Action<string> _applyLanguage;
     private readonly Func<string, string?> _askForSavePath;
-    private readonly Func<string, string?> _askForSettingsExportPath;
-    private readonly Func<string?> _askForSettingsImportPath;
     private readonly Action<string> _showMessage;
     private readonly Func<string?> _askForDataFolder;
     private readonly Action<string, string> _copyIndex;
@@ -41,7 +42,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly Func<string, bool> _removeMachine;
     private readonly Func<string, string?> _askForBackupSavePath;
     private readonly Func<string?> _askForBackupOpenPath;
-    private readonly Func<string, string, bool> _confirmRestore;
+    private readonly Func<string, string, RestoreChoice> _confirmRestore;
     private readonly Func<bool> _restartApp;
     private readonly Func<string, bool> _confirmRiskyFolder;
     // The probe for "does this file exist" in the folder checks of a data folder move: a folder on a
@@ -702,13 +703,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Func<bool> isAutostartEnabled, Func<string, bool> enableAutostart, Func<bool> disableAutostart,
         Action<string> applyLanguage, Func<Uri, ResourceDictionary> loadThemeDictionary,
         HistoryStore? historyStore = null, Func<string, string?>? askForSavePath = null,
-        Func<string, string?>? askForSettingsExportPath = null, Func<string?>? askForSettingsImportPath = null,
         Action<string>? showMessage = null, Func<string?>? askForDataFolder = null,
         Func<CancellationToken, Task<UpdateCheck.Release?>>? fetchLatestRelease = null,
         Action<string, string>? copyIndex = null,
         Action<string, string>? copySmallFiles = null,
         Func<string, string?>? askForBackupSavePath = null, Func<string?>? askForBackupOpenPath = null,
-        Func<string, string, bool>? confirmRestore = null, Func<bool>? restartApp = null, Stats.StatsStore? statsStore = null,
+        Func<string, string, RestoreChoice>? confirmRestore = null, Func<bool>? restartApp = null, Stats.StatsStore? statsStore = null,
         Func<string, bool>? removeMachine = null, Func<string, bool>? confirmRiskyFolder = null,
         Func<string, bool>? confirmReplaceOldCopy = null, Func<string?>? askForExtraFolder = null,
         Func<string, CancellationToken, Task<(int FilesRead, int FilesAdded)>>? importFolderOnce = null,
@@ -726,8 +726,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _disableAutostart = disableAutostart;
         _applyLanguage = applyLanguage;
         _askForSavePath = askForSavePath ?? CsvSaveDialog.Show;
-        _askForSettingsExportPath = askForSettingsExportPath ?? ShowRealSettingsSaveDialog;
-        _askForSettingsImportPath = askForSettingsImportPath ?? ShowRealSettingsOpenDialog;
         _showMessage = showMessage ?? (message => Views.ConfirmWindow.ShowInfo(null, message));
         _askForDataFolder = askForDataFolder ?? ShowRealFolderDialog;
         _copyIndex = copyIndex ?? CopyIndexFiles;
@@ -1768,28 +1766,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     // Not while the data folder moves: the work would write the old folder after the copy has run.
     private bool CanRunDataWork() => !IsDataWorkBusy && !IsMovingData;
 
-    /// <summary>Every current setting, written the same way the store itself would, to a path the
-    /// user picks - never the window's own position/size (see <see cref="ApplyLoaded"/>'s doc), since
-    /// that is remembered state, not a preference this window exposes. Cancelling the dialog does
-    /// nothing; a write failure shows the app's own error text, never a raw exception message.</summary>
-    [RelayCommand]
-    private void ExportSettings()
-    {
-        var path = _askForSettingsExportPath("ai-usage-settings.json");
-        if (path is null)
-            return;
-
-        try
-        {
-            var json = JsonSerializer.Serialize(WithoutMachineLocalState(_settings), SettingsStore.JsonOptions);
-            AtomicFile.WriteAllBytes(path, AppEncoding.Utf8NoBom.GetBytes(json));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _showMessage(LocalizationService.Instance["Settings.ExportFailed"]);
-        }
-    }
-
     /// <summary>A copy of <paramref name="settings"/> without what only means something on this PC and
     /// what an import never takes over: the window block, the PC's id and the PCs imported from, the
     /// discovered usage paths, this PC's session and report folders, the hints and update state seen
@@ -1826,86 +1802,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         copy.Accounts = AppSettings.CreateDefaultAccounts();
         copy.CopilotAccountLogins = [];
         return copy;
-    }
-
-    /// <summary>
-    /// Reads a settings file the user picks through exactly the same gate <see cref="SettingsStore.Load"/>
-    /// applies (<see cref="SettingsStore.Validate"/>) - a newer schema version or anything unparseable is
-    /// refused with one generic message, never applied. A file that passes is applied live and saved
-    /// immediately via <see cref="ApplyLoaded"/>, which never touches window position, size or monitor.
-    /// </summary>
-    [RelayCommand]
-    private async Task ImportSettingsAsync()
-    {
-        var path = _askForSettingsImportPath();
-        if (path is null)
-            return;
-
-        string text;
-        try
-        {
-            text = await Task.Run(() => ReadImportFile(path));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _showMessage(LocalizationService.Instance["Settings.ImportRefused"]);
-            return;
-        }
-
-        var (loaded, _) = SettingsStore.Validate(text);
-        if (loaded is null)
-        {
-            _showMessage(LocalizationService.Instance["Settings.ImportRefused"]);
-            return;
-        }
-
-        ApplyLoaded(loaded, keepLocalAccountSettings: true);
-        _showMessage(LocalizationService.Instance["Settings.ImportDone"]);
-    }
-
-    /// <summary>A settings file is a few KB, even with many accounts; anything past this is not one and
-    /// is refused like an unreadable file.</summary>
-    internal const int MaxImportBytes = 16 * 1024 * 1024;
-
-    /// <summary>Reads at most <see cref="MaxImportBytes"/> from one open stream, so a file that grows
-    /// after it was picked cannot slip past the limit.</summary>
-    internal static string ReadImportFile(string path)
-    {
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        using var content = new MemoryStream();
-        var chunk = new byte[81920];
-        int read;
-        while ((read = stream.Read(chunk, 0, chunk.Length)) > 0)
-        {
-            if (content.Length + read > MaxImportBytes)
-                throw new IOException("Settings file too large.");
-            content.Write(chunk, 0, read);
-        }
-
-        content.Position = 0;
-        using var reader = new StreamReader(content, detectEncodingFromByteOrderMarks: true);
-        return reader.ReadToEnd();
-    }
-
-    private static string? ShowRealSettingsSaveDialog(string suggestedFileName)
-    {
-        var dialog = new Microsoft.Win32.SaveFileDialog
-        {
-            FileName = suggestedFileName,
-            Filter = LocalizationService.Instance["Dialog.Filter.Json"],
-            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-        };
-        return dialog.ShowDialog() == true ? dialog.FileName : null;
-    }
-
-    private static string? ShowRealSettingsOpenDialog()
-    {
-        var dialog = new Microsoft.Win32.OpenFileDialog
-        {
-            Filter = LocalizationService.Instance["Dialog.Filter.Json"],
-            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-        };
-        return dialog.ShowDialog() == true ? dialog.FileName : null;
     }
 
     private static string? ShowRealFolderDialog()
@@ -2213,8 +2109,15 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
             var dataDirectory = _store.DataDirectory;
             var setAside = BackupService.PlanSetAside(dataDirectory, DateTime.Now);
-            if (!_confirmRestore(setAside, RestorePreviewLine(inspection.Summary)))
+            var choice = _confirmRestore(setAside, RestorePreviewLine(inspection.Summary));
+            if (choice == RestoreChoice.Cancel)
                 return;
+
+            if (choice == RestoreChoice.SettingsOnly)
+            {
+                await RestoreSettingsOnlyAsync(path);
+                return;
+            }
 
             _store.SaveNow(_settings);
             try
@@ -2240,6 +2143,34 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         {
             IsBackupBusy = false;
         }
+    }
+
+    /// <summary>The settings entry of a backup is read on a worker and applied live: no set-aside,
+    /// no restart, history and token index stay as they are.</summary>
+    private async Task RestoreSettingsOnlyAsync(string backupPath)
+    {
+        var json = await Task.Run(() => BackupService.ReadSettingsText(backupPath, MaxSettingsOnlyChars));
+        ApplySettingsOnly(json);
+    }
+
+    /// <summary>A settings file of a backup is a few KB; anything past this is not one.</summary>
+    private const int MaxSettingsOnlyChars = 1024 * 1024;
+
+    /// <summary>Takes over the settings text of a backup the way a restore would, minus everything that
+    /// only means something on this PC (<see cref="WithoutMachineLocalState"/>). A text that fails the
+    /// gate of <see cref="SettingsStore.Validate"/> changes nothing and shows the refusal.</summary>
+    internal void ApplySettingsOnly(string? json)
+    {
+        var loc = LocalizationService.Instance;
+        var loaded = json is { Length: <= MaxSettingsOnlyChars } ? SettingsStore.Validate(json).Settings : null;
+        if (loaded is null)
+        {
+            _showMessage(loc["Settings.ImportRefused"]);
+            return;
+        }
+
+        ApplyLoaded(WithoutMachineLocalState(loaded), keepLocalAccountSettings: true);
+        _showMessage(loc["Settings.ImportDone"]);
     }
 
     private static bool ShowRealRiskyFolderConfirm(string folder)
@@ -2281,14 +2212,18 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             created, from.ToLocalTime().ToString("d", culture), to.ToLocalTime().ToString("d", culture), accounts);
     }
 
-    private static bool ShowRealRestoreConfirm(string setAsideFolder, string previewLine)
+    private static RestoreChoice ShowRealRestoreConfirm(string setAsideFolder, string previewLine)
     {
         var loc = LocalizationService.Instance;
         var question = loc.Format("Settings.Backup.RestoreConfirm", setAsideFolder);
         var dialog = new Views.ConfirmWindow(AppInfo.ProductName, previewLine.Length == 0 ? question : previewLine + "\n\n" + question,
-            loc["Settings.Backup.RestoreButton"], loc["Action.Cancel"]);
+            loc["Settings.Backup.RestoreButton"], loc["Action.Cancel"],
+            showExtraOption: true, extraOptionText: loc["Settings.Backup.SettingsOnly"]);
         Views.OwnerWindowResolver.ApplyOwner(dialog, null);
-        return dialog.ShowDialog() == true;
+        if (dialog.ShowDialog() != true)
+            return RestoreChoice.Cancel;
+
+        return dialog.ExtraOptionChecked ? RestoreChoice.SettingsOnly : RestoreChoice.Everything;
     }
 
     /// <summary>Starts this program again the way a portable update does (the new copy waits for this
@@ -2463,7 +2398,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// Copies every preference <paramref name="source"/> carries into the live <see cref="AppSettings"/>
     /// and re-applies each one to the running app immediately, then saves - the one code path behind
     /// both <see cref="ResetToDefaults"/> (source is a brand new <see cref="AppSettings"/>) and
-    /// <see cref="ImportSettingsAsync"/> (source is whatever <see cref="SettingsStore.Validate"/> just
+    /// <see cref="ApplySettingsOnly"/> (source is whatever <see cref="SettingsStore.Validate"/> just
     /// accepted), so neither can leave the window and the settings file disagreeing with each other.
     /// <see cref="Models.AppSettings.Window"/> is deliberately never copied: a rectangle from a fresh
     /// default or from another machine is the one value that is certainly wrong for this one, so the

@@ -69,11 +69,10 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     private (SettingsViewModel Vm, AppSettings Settings) Build(AppSettings? settings = null, bool fakeAutostartEnabled = false,
-        Func<string, string?>? askForSettingsExportPath = null, Func<string?>? askForSettingsImportPath = null,
         Func<CancellationToken, Task<UpdateCheck.Release?>>? fetchLatestRelease = null,
         IReadOnlyList<FakeProvider>? providers = null, Action<string>? showMessage = null, string? historyDirectory = null,
         string? dataDirectory = null, Func<string, string?>? askForBackupSavePath = null, Func<string?>? askForBackupOpenPath = null,
-        Func<string, string, bool>? confirmRestore = null, Func<bool>? restartApp = null, Stats.StatsStore? statsStore = null,
+        Func<string, string, RestoreChoice>? confirmRestore = null, Func<bool>? restartApp = null, Stats.StatsStore? statsStore = null,
         SettingsStore? settingsStore = null)
     {
         settings ??= new AppSettings();
@@ -93,8 +92,6 @@ public partial class SettingsViewModelTests : IDisposable
             // leave every other test in the same run reading English or German by execution order.
             applyLanguage: _ => { },
             loadThemeDictionary: LoadThemeFixture,
-            askForSettingsExportPath: askForSettingsExportPath,
-            askForSettingsImportPath: askForSettingsImportPath,
             // Never the real MessageBox.Show here - it would pop a real, blocking dialog with no
             // Application around to own it and hang the test run.
             showMessage: showMessage ?? (_ => { }),
@@ -102,13 +99,20 @@ public partial class SettingsViewModelTests : IDisposable
             // Never a real dialog, a real restart or the real data folder's index here either.
             askForBackupSavePath: askForBackupSavePath ?? (_ => null),
             askForBackupOpenPath: askForBackupOpenPath ?? (() => null),
-            confirmRestore: confirmRestore ?? ((_, _) => false),
+            confirmRestore: confirmRestore ?? ((_, _) => RestoreChoice.Cancel),
             restartApp: restartApp ?? (() => false),
             statsStore: statsStore ?? new Stats.StatsStore(dataDirectory ?? TempDirectory()));
         // The list of other PCs fills in from a pool thread; a test that records changes must not race it.
         vm.ImportedPcsLoadTask.GetAwaiter().GetResult();
+        LiveSettings.Add(vm, settings);
         return (vm, settings);
     }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<SettingsViewModel, AppSettings> LiveSettings = new();
+
+    /// <summary>The settings text a backup of this view model's PC would hold (what a settings-only restore reads).</summary>
+    private static string ExportedSettingsText(SettingsViewModel vm) =>
+        System.Text.Json.JsonSerializer.Serialize(LiveSettings.TryGetValue(vm, out var live) ? live : throw new InvalidOperationException(), SettingsStore.JsonOptions);
 
     /// <summary>Records the property names the view model raises. The view model's history-size load
     /// raises HistorySizeText from a pool thread once it finishes, which would append to the list
@@ -360,19 +364,18 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task ImportingAnotherCustomThresholdMovesTheBarMarkerAtOnce()
+    public void ImportingAnotherCustomThresholdMovesTheBarMarkerAtOnce()
     {
         var sourceSettings = new AppSettings();
         sourceSettings.Providers["codex"].ThresholdOverrides = [new ThresholdOverride { Kind = nameof(WindowKind.FiveHour), Percent = 55 }];
-        var exportPath = Path.Combine(TempDirectory(), "export-settings.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var (sourceVm, _) = Build(sourceSettings);
+        var exportedText = ExportedSettingsText(sourceVm);
 
-        var (targetVm, _) = Build(askForSettingsImportPath: () => exportPath);
+        var (targetVm, _) = Build();
         var tile = targetVm.Main.Tiles.Single(t => t.ProviderId == "codex");
         tile.Apply(FiveHourSnapshot(), Now, kind => kind == WindowKind.FiveHour ? 85 : null);
 
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.Equal(55, tile.Rows.Single().ThresholdPercent);
     }
@@ -766,20 +769,19 @@ public partial class SettingsViewModelTests : IDisposable
     // Only the user's own flip of the switch resumes a signed-out account; an import or reset that
     // sets the value must not.
     [Fact]
-    public async Task ImportingLocalOnlyKeepsASignedOutAccountSignedOut()
+    public void ImportingLocalOnlyKeepsASignedOutAccountSignedOut()
     {
         var sourceSettings = new AppSettings();
         sourceSettings.Providers["codex"] = new ProviderSettings { LocalOnly = true };
-        var exportPath = Path.Combine(TempDirectory(), "export-local-only.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath,
+        var (sourceVm, _) = Build(sourceSettings,
             providers: [new("codex", canSkipWebSession: true)]);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var exportedText = ExportedSettingsText(sourceVm);
 
         var targetSettings = new AppSettings();
         targetSettings.Providers["codex"] = new ProviderSettings { Disconnected = true };
-        var (targetVm, _) = Build(targetSettings, askForSettingsImportPath: () => exportPath,
+        var (targetVm, _) = Build(targetSettings,
             providers: [new("codex", canSkipWebSession: true)]);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.True(targetSettings.Providers["codex"].LocalOnly);
         Assert.True(targetSettings.Providers["codex"].Disconnected);
@@ -788,17 +790,16 @@ public partial class SettingsViewModelTests : IDisposable
 
     // A stray LocalOnly on an account that cannot skip its web session must not reach the tile.
     [Fact]
-    public async Task ImportingLocalOnlyForAnAccountThatCannotSkipTheWebSessionLeavesTheTileOff()
+    public void ImportingLocalOnlyForAnAccountThatCannotSkipTheWebSessionLeavesTheTileOff()
     {
         var sourceSettings = new AppSettings();
         sourceSettings.Providers["claude"] = new ProviderSettings { LocalOnly = true };
-        var exportPath = Path.Combine(TempDirectory(), "export-local-only-cannot-skip.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath,
+        var (sourceVm, _) = Build(sourceSettings,
             providers: [new("claude", canSkipWebSession: true)]);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var exportedText = ExportedSettingsText(sourceVm);
 
-        var (targetVm, _) = Build(askForSettingsImportPath: () => exportPath, providers: [new("claude")]);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        var (targetVm, _) = Build(providers: [new("claude")]);
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.False(targetVm.Main.Tiles.Single(t => t.ProviderId == "claude").LocalOnly);
     }
@@ -988,43 +989,21 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public void ExportSettingsNeverWritesIntoAnExistingFileInPlace()
-    {
-        var exportPath = Path.Combine(TempDirectory(), "export-settings.json");
-        File.WriteAllText(exportPath, "earlier export");
-        var (vm, _) = Build(askForSettingsExportPath: _ => exportPath, showMessage: _ => { });
-
-        // An open reader that allows writes and deletes: an in-place write would change what it sees,
-        // a swap through a temp file leaves the earlier export intact when the swap is refused.
-        using (var reader = new FileStream(exportPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-        {
-            vm.ExportSettingsCommand.Execute(null);
-
-            reader.Position = 0;
-            Assert.Equal("earlier export", new StreamReader(reader).ReadToEnd());
-        }
-
-        Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(exportPath)!, "*.tmp"));
-    }
-
-    [Fact]
-    public async Task ExportSettingsThenImportRoundTripsEveryNonWindowSetting()
+    public void A_settings_only_restore_takes_over_every_non_window_setting()
     {
         var sourceSettings = new AppSettings { RefreshSeconds = 300, Language = "en", DefaultThreshold = 77, HistoryRetentionDays = 90 };
         sourceSettings.DefaultThresholdWeekly = 64;
         sourceSettings.DefaultThresholdOther = 93;
         sourceSettings.Providers["claude"].ThresholdOverrides = [new ThresholdOverride { Kind = nameof(WindowKind.FiveHour), Percent = 60 }];
-        var exportPath = Path.Combine(TempDirectory(), "export-settings.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
+        var (sourceVm, _) = Build(sourceSettings);
 
-        sourceVm.ExportSettingsCommand.Execute(null);
-        Assert.True(File.Exists(exportPath));
+        var exportedText = ExportedSettingsText(sourceVm);
 
         var targetSettings = new AppSettings();
-        targetSettings.Window.Left = 555; // deliberately not what the exported file carries
-        var (targetVm, _) = Build(targetSettings, askForSettingsImportPath: () => exportPath);
+        targetSettings.Window.Left = 555; // deliberately not what the backup's file carries
+        var (targetVm, _) = Build(targetSettings);
 
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.Equal(300, targetSettings.RefreshSeconds);
         Assert.Equal("en", targetSettings.Language);
@@ -1060,46 +1039,47 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task ExportedSettingsCarryNoMachineLocalState()
+    public void Restoring_settings_only_keeps_machine_local_state()
     {
         var sourceSettings = new AppSettings { RefreshSeconds = 300, DefaultThreshold = 77 };
         sourceSettings.Window.MonitorDeviceName = "DISPLAY7-monitor";
         sourceSettings.Window.Left = 4321;
-        sourceSettings.MachineId = "machine-id-of-this-pc";
+        sourceSettings.MachineId = "machine-id-of-the-other-pc";
         sourceSettings.ImportedMachines.Add(new ImportedMachine { Id = "other", Name = "OFFICE-PC-42", Imported = DateTimeOffset.UnixEpoch });
         sourceSettings.WebUsagePaths["claude"] = "/api/organizations/org-secret-id/usage";
         sourceSettings.CopilotAccountLogins["copilot#2"] = "someone-else";
-        var exportPath = Path.Combine(TempDirectory(), "export-no-local.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
+        var (sourceVm, _) = Build(sourceSettings);
+        var text = ExportedSettingsText(sourceVm);
 
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var targetSettings = new AppSettings { MachineId = "machine-id-of-this-pc" };
+        targetSettings.Window.Left = 555;
+        targetSettings.StatsExtraFolders = [@"E:\old-pc-sessions"];
+        var (targetVm, _) = Build(targetSettings);
+        targetVm.ApplySettingsOnly(text);
 
-        var json = File.ReadAllText(exportPath);
-        Assert.DoesNotContain("DISPLAY7-monitor", json);
-        Assert.DoesNotContain("OFFICE-PC-42", json);
-        Assert.DoesNotContain("org-secret-id", json);
-        Assert.DoesNotContain("machine-id-of-this-pc", json);
-        Assert.DoesNotContain("someone-else", json);
-        Assert.Equal(4321, sourceSettings.Window.Left);
-        Assert.Single(sourceSettings.ImportedMachines);
-
-        var (targetVm, targetSettings) = Build(askForSettingsImportPath: () => exportPath);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
         Assert.Equal(300, targetSettings.RefreshSeconds);
         Assert.Equal(77, targetSettings.DefaultThreshold);
+        Assert.Equal("machine-id-of-this-pc", targetSettings.MachineId);
+        Assert.Equal(555, targetSettings.Window.Left);
+        Assert.NotEqual("DISPLAY7-monitor", targetSettings.Window.MonitorDeviceName);
+        Assert.Empty(targetSettings.ImportedMachines);
+        Assert.Empty(targetSettings.WebUsagePaths);
+        Assert.Empty(targetSettings.CopilotAccountLogins);
+        Assert.Equal([@"E:\old-pc-sessions"], targetSettings.StatsExtraFolders);
+        Assert.Equal(4321, sourceSettings.Window.Left);
+        Assert.Single(sourceSettings.ImportedMachines);
     }
 
     [Fact]
-    public async Task TheOwnReadIntervalOfAProviderTravelsThroughExportAndImportAndResetClearsIt()
+    public void TheOwnReadIntervalOfAProviderTravelsThroughASettingsOnlyRestoreAndResetClearsIt()
     {
         var sourceSettings = new AppSettings { RemoteRefreshMinutes = 20 };
         sourceSettings.Providers["gemini"].RefreshMinutes = 30;
-        var exportPath = Path.Combine(TempDirectory(), "export-read-interval.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var (sourceVm, _) = Build(sourceSettings);
+        var exportedText = ExportedSettingsText(sourceVm);
 
-        var (targetVm, targetSettings) = Build(askForSettingsImportPath: () => exportPath);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        var (targetVm, targetSettings) = Build();
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.Equal(30, targetSettings.Providers["gemini"].RefreshMinutes);
         var tile = targetVm.Main.Tiles.Single(t => t.ProviderId == "gemini");
@@ -1115,17 +1095,16 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task TheBarColorModeOfATileTravelsThroughExportAndImportAndResetClearsIt()
+    public void TheBarColorModeOfATileTravelsThroughExportAndImportAndResetClearsIt()
     {
         var sourceSettings = new AppSettings();
         sourceSettings.Providers["claude"].BarColorMode = BarColorModes.Agent;
         sourceSettings.Providers["codex"].BarColorMode = BarColorModes.Model;
-        var exportPath = Path.Combine(TempDirectory(), "export-bar-color.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var (sourceVm, _) = Build(sourceSettings);
+        var exportedText = ExportedSettingsText(sourceVm);
 
-        var (targetVm, targetSettings) = Build(askForSettingsImportPath: () => exportPath);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        var (targetVm, targetSettings) = Build();
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.Equal(BarColorModes.Agent, targetSettings.Providers["claude"].BarColorMode);
         Assert.Equal(BarColorModes.Model, targetSettings.Providers["codex"].BarColorMode);
@@ -1141,17 +1120,16 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task TheLocalOnlySwitchTravelsThroughExportAndImportAndResetClearsIt()
+    public void TheLocalOnlySwitchTravelsThroughExportAndImportAndResetClearsIt()
     {
         var sourceSettings = new AppSettings();
         sourceSettings.Providers["codex"].LocalOnly = true;
-        var exportPath = Path.Combine(TempDirectory(), "export-local-only.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var (sourceVm, _) = Build(sourceSettings);
+        var exportedText = ExportedSettingsText(sourceVm);
 
-        var (targetVm, targetSettings) = Build(askForSettingsImportPath: () => exportPath,
+        var (targetVm, targetSettings) = Build(
             providers: [new("claude"), new("codex", canSkipWebSession: true)]);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.True(targetSettings.Providers["codex"].LocalOnly);
         var tile = targetVm.Main.Tiles.Single(t => t.ProviderId == "codex");
@@ -1173,7 +1151,7 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task TheTimeMarkerSwitchHidesTheMarkerOnEveryTileAtOnceAndTravelsThroughExportImportAndReset()
+    public void TheTimeMarkerSwitchHidesTheMarkerOnEveryTileAtOnceAndTravelsThroughExportImportAndReset()
     {
         var (vm, settings) = Build();
         foreach (var tile in vm.Main.Tiles)
@@ -1187,13 +1165,12 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.All(vm.Main.Tiles, tile => Assert.All(tile.Rows, row => Assert.Null(row.PacePercent)));
         Assert.All(vm.Main.Tiles, tile => Assert.All(tile.Rows, row => Assert.Equal("", row.BarTooltipText)));
 
-        var exportPath = Path.Combine(TempDirectory(), "export-time-marker.json");
-        var (sourceVm, _) = Build(new AppSettings { ShowPaceMarker = false }, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
-        var (targetVm, targetSettings) = Build(askForSettingsImportPath: () => exportPath);
+        var (sourceVm, _) = Build(new AppSettings { ShowPaceMarker = false });
+        var exportedText = ExportedSettingsText(sourceVm);
+        var (targetVm, targetSettings) = Build();
         foreach (var tile in targetVm.Main.Tiles)
             tile.Apply(FiveHourSnapshot(tile.ProviderId), DateTimeOffset.Now);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.False(targetSettings.ShowPaceMarker);
         Assert.False(targetVm.ShowPaceMarker);
@@ -1206,7 +1183,7 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task TheBelowHintSwitchDropsThatSentenceOnEveryTileAtOnceAndTravelsThroughExportImportAndReset()
+    public void TheBelowHintSwitchDropsThatSentenceOnEveryTileAtOnceAndTravelsThroughExportImportAndReset()
     {
         var (vm, settings) = Build();
         foreach (var tile in vm.Main.Tiles)
@@ -1220,13 +1197,12 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.All(vm.Main.Tiles, tile => Assert.All(tile.Rows, row => Assert.Equal("", row.PaceText)));
         Assert.All(vm.Main.Tiles, tile => Assert.All(tile.Rows, row => Assert.NotNull(row.PacePercent)));
 
-        var exportPath = Path.Combine(TempDirectory(), "export-below-hint.json");
-        var (sourceVm, _) = Build(new AppSettings { ShowPaceBelowHint = false }, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
-        var (targetVm, targetSettings) = Build(askForSettingsImportPath: () => exportPath);
+        var (sourceVm, _) = Build(new AppSettings { ShowPaceBelowHint = false });
+        var exportedText = ExportedSettingsText(sourceVm);
+        var (targetVm, targetSettings) = Build();
         foreach (var tile in targetVm.Main.Tiles)
             tile.Apply(FiveHourSnapshot(tile.ProviderId), DateTimeOffset.Now);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.False(targetSettings.ShowPaceBelowHint);
         Assert.False(targetVm.ShowPaceBelowHint);
@@ -1261,15 +1237,14 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task TheForecastLeadTravelsThroughExportAndImport()
+    public void TheForecastLeadTravelsThroughExportAndImport()
     {
         var sourceSettings = new AppSettings { ForecastLeadMinutes = 45 };
-        var exportPath = Path.Combine(TempDirectory(), "export-forecast-lead.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var (sourceVm, _) = Build(sourceSettings);
+        var exportedText = ExportedSettingsText(sourceVm);
 
-        var (targetVm, targetSettings) = Build(askForSettingsImportPath: () => exportPath);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        var (targetVm, targetSettings) = Build();
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.Equal(45, targetSettings.ForecastLeadMinutes);
         Assert.Equal(45, targetVm.SelectedForecastLeadChoice!.Value);
@@ -1311,15 +1286,14 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task TheQuietDaysTravelThroughExportAndImportAndResetChecksAllDaysAgain()
+    public void TheQuietDaysTravelThroughExportAndImportAndResetChecksAllDaysAgain()
     {
         var sourceSettings = new AppSettings { AllDaysAllowed = false, QuietDays = ["Saturday", "Sunday"] };
-        var exportPath = Path.Combine(TempDirectory(), "export-quiet-days.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var (sourceVm, _) = Build(sourceSettings);
+        var exportedText = ExportedSettingsText(sourceVm);
 
-        var (targetVm, targetSettings) = Build(askForSettingsImportPath: () => exportPath);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        var (targetVm, targetSettings) = Build();
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.False(targetSettings.AllDaysAllowed);
         Assert.Equal(["Saturday", "Sunday"], targetSettings.QuietDays);
@@ -1386,22 +1360,21 @@ public partial class SettingsViewModelTests : IDisposable
         [new("codex"), new("claude"), new("claude", "claude#2"), new("gemini"), new("copilot")];
 
     [Fact]
-    public async Task ImportingKeepsThisPcsExtraAccountSettingsAndDropsTheOtherPcsAccountKeys()
+    public void ImportingKeepsThisPcsExtraAccountSettingsAndDropsTheOtherPcsAccountKeys()
     {
         var sourceSettings = new AppSettings();
         sourceSettings.Accounts["claude#3"] = "claude";
         sourceSettings.Providers["claude#3"] = new ProviderSettings { AccountName = "Foreign", Order = 0 };
         sourceSettings.Providers["codex"].ThresholdOverrides = [new ThresholdOverride { Kind = nameof(WindowKind.FiveHour), Percent = 55 }];
-        var exportPath = Path.Combine(TempDirectory(), "export-foreign-account.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var (sourceVm, _) = Build(sourceSettings);
+        var exportedText = ExportedSettingsText(sourceVm);
 
         var targetSettings = new AppSettings();
         targetSettings.Accounts["claude#2"] = "claude";
         targetSettings.Providers["claude#2"] = new ProviderSettings { AccountName = "Work" };
-        var (targetVm, _) = Build(targetSettings, providers: ProvidersWithSecondClaude(), askForSettingsImportPath: () => exportPath);
+        var (targetVm, _) = Build(targetSettings, providers: ProvidersWithSecondClaude());
 
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.Equal(55, Assert.Single(targetSettings.Providers["codex"].ThresholdOverrides).Percent);
         Assert.Equal("Work", targetSettings.Providers["claude#2"].AccountName);
@@ -1412,36 +1385,34 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task ImportingAnotherTileOrderReordersTheTilesAtOnce()
+    public void ImportingAnotherTileOrderReordersTheTilesAtOnce()
     {
         var sourceSettings = new AppSettings();
         foreach (var (id, order) in new[] { ("copilot", 0), ("gemini", 1), ("codex", 2), ("claude", 3), ("cursor", 4) })
             sourceSettings.Providers[id].Order = order;
-        var exportPath = Path.Combine(TempDirectory(), "export-tile-order.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var (sourceVm, _) = Build(sourceSettings);
+        var exportedText = ExportedSettingsText(sourceVm);
 
-        var (targetVm, _) = Build(askForSettingsImportPath: () => exportPath);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        var (targetVm, _) = Build();
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.Equal(["copilot", "gemini", "codex", "claude", "daygrid"], RowIds(targetVm.Main));
         Assert.Equal(["copilot", "gemini", "codex", "claude"], targetVm.Main.Tiles.Select(tile => tile.ProviderId));
     }
 
     [Fact]
-    public async Task ImportedStatsWindowArrangementIsApplied()
+    public void ImportedStatsWindowArrangementIsApplied()
     {
         var sourceSettings = new AppSettings
         {
             StatsSectionLayout = [new Stats.StatsLayoutRow { Left = ["projects"], Right = ["figures"] }],
         };
         sourceSettings.StatsSectionsCollapsed["breakdown"] = true;
-        var exportPath = Path.Combine(TempDirectory(), "export-stats-layout.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var (sourceVm, _) = Build(sourceSettings);
+        var exportedText = ExportedSettingsText(sourceVm);
 
-        var (targetVm, targetSettings) = Build(new AppSettings(), askForSettingsImportPath: () => exportPath);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        var (targetVm, targetSettings) = Build(new AppSettings());
+        targetVm.ApplySettingsOnly(exportedText);
 
         var row = Assert.Single(targetSettings.StatsSectionLayout!);
         Assert.Equal(["projects"], row.Left);
@@ -1450,7 +1421,7 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Reset_and_import_carry_the_token_usage_view_choices()
+    public void Reset_and_import_carry_the_token_usage_view_choices()
     {
         var sourceSettings = new AppSettings
         {
@@ -1461,12 +1432,11 @@ public partial class SettingsViewModelTests : IDisposable
             StatsCustomFrom = new DateOnly(2026, 3, 1),
             StatsCustomTo = new DateOnly(2026, 3, 20),
         };
-        var exportPath = Path.Combine(TempDirectory(), "export-stats-view.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var (sourceVm, _) = Build(sourceSettings);
+        var exportedText = ExportedSettingsText(sourceVm);
 
-        var (targetVm, targetSettings) = Build(new AppSettings(), askForSettingsImportPath: () => exportPath);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        var (targetVm, targetSettings) = Build(new AppSettings());
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.Equal("Month", targetSettings.StatsRange);
         Assert.Equal("Model", targetSettings.StatsGrouping);
@@ -1487,41 +1457,35 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Reset_and_a_successful_import_each_raise_SettingsReplaced_once_a_refused_import_none()
+    public void Reset_and_a_successful_settings_only_restore_each_raise_SettingsReplaced_once_a_refused_one_none()
     {
         var sourceSettings = new AppSettings { StatsGrouping = "Model" };
-        var exportPath = Path.Combine(TempDirectory(), "export-replaced.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var (sourceVm, _) = Build(sourceSettings);
+        var exportedText = ExportedSettingsText(sourceVm);
 
-        var badPath = Path.Combine(TempDirectory(), "not-settings.json");
-        File.WriteAllText(badPath, "{ not json");
-        var importPath = exportPath;
-        var (targetVm, _) = Build(new AppSettings(), askForSettingsImportPath: () => importPath, showMessage: _ => { });
+        var (targetVm, _) = Build(new AppSettings(), showMessage: _ => { });
         var raised = 0;
         targetVm.SettingsReplaced += (_, _) => raised++;
 
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        targetVm.ApplySettingsOnly(exportedText);
         Assert.Equal(1, raised);
 
         targetVm.ResetToDefaults();
         Assert.Equal(2, raised);
 
-        importPath = badPath;
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        targetVm.ApplySettingsOnly("{ not json");
         Assert.Equal(2, raised);
     }
 
     [Fact]
-    public async Task AnImportedThemeNameInAnyLetterCaseIsAppliedLive()
+    public void AnImportedThemeNameInAnyLetterCaseIsAppliedLive()
     {
         var sourceSettings = new AppSettings { Theme = "light" };
-        var exportPath = Path.Combine(TempDirectory(), "export-theme.json");
-        var (sourceVm, _) = Build(sourceSettings, askForSettingsExportPath: _ => exportPath);
-        sourceVm.ExportSettingsCommand.Execute(null);
+        var (sourceVm, _) = Build(sourceSettings);
+        var exportedText = ExportedSettingsText(sourceVm);
 
-        var (targetVm, targetSettings) = Build(new AppSettings { Theme = "Dark" }, askForSettingsImportPath: () => exportPath);
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        var (targetVm, targetSettings) = Build(new AppSettings { Theme = "Dark" });
+        targetVm.ApplySettingsOnly(exportedText);
 
         Assert.Equal(AppTheme.Light, targetVm.ThemeChoices.Single(c => c.IsSelected).Value);
         Assert.Equal("Light", targetSettings.Theme);
@@ -2066,31 +2030,18 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task ImportSettingsLeavesEverythingUnchangedWhenTheFileIsNotUsable()
+    public void A_settings_only_restore_leaves_everything_unchanged_when_the_text_is_not_usable()
     {
         var targetSettings = new AppSettings { RefreshSeconds = 123 };
-        var badPath = Path.Combine(TempDirectory(), "not-settings.json");
-        File.WriteAllText(badPath, "{not valid json");
-        var (targetVm, _) = Build(targetSettings, askForSettingsImportPath: () => badPath);
-
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
-
-        Assert.Equal(123, targetSettings.RefreshSeconds);
-    }
-
-    [Fact]
-    public async Task ImportSettingsRefusesAFileOverOneMegabyte()
-    {
-        var targetSettings = new AppSettings { RefreshSeconds = 123 };
-        var bigPath = Path.Combine(TempDirectory(), "big.json");
-        File.WriteAllText(bigPath, "{\"RefreshSeconds\":45,\"pad\":\"" + new string('x', SettingsViewModel.MaxImportBytes) + "\"}");
         var messages = new List<string>();
-        var (targetVm, _) = Build(targetSettings, askForSettingsImportPath: () => bigPath, showMessage: messages.Add);
+        var (targetVm, _) = Build(targetSettings, showMessage: messages.Add);
 
-        await targetVm.ImportSettingsCommand.ExecuteAsync(null);
+        targetVm.ApplySettingsOnly("{not valid json");
+        targetVm.ApplySettingsOnly(null);
+        targetVm.ApplySettingsOnly("{\"RefreshSeconds\":45,\"pad\":\"" + new string('x', 1024 * 1024) + "\"}");
 
         Assert.Equal(123, targetSettings.RefreshSeconds);
-        Assert.Equal([LocalizationService.Instance["Settings.ImportRefused"]], messages);
+        Assert.Equal(Enumerable.Repeat(Loc("Settings.ImportRefused"), 3), messages);
     }
 
     [Fact]
@@ -2641,7 +2592,7 @@ public partial class SettingsViewModelTests : IDisposable
         var asked = false;
         var restarted = false;
         var (vm, _) = Build(dataDirectory: data, askForBackupOpenPath: () => junk, showMessage: messages.Add,
-            confirmRestore: (_, _) => asked = true, restartApp: () => restarted = true);
+            confirmRestore: (_, _) => { asked = true; return RestoreChoice.Everything; }, restartApp: () => restarted = true);
 
         await vm.RestoreBackupCommand.ExecuteAsync(null);
 
@@ -2661,7 +2612,7 @@ public partial class SettingsViewModelTests : IDisposable
         var restarts = 0;
         string? offered = null;
         var (vm, _) = Build(dataDirectory: data, askForBackupOpenPath: () => zip,
-            confirmRestore: (folder, _) => { offered = folder; return confirm; }, restartApp: () => { restarts++; return true; });
+            confirmRestore: (folder, _) => { offered = folder; return confirm ? RestoreChoice.Everything : RestoreChoice.Cancel; }, restartApp: () => { restarts++; return true; });
 
         await vm.RestoreBackupCommand.ExecuteAsync(null);
         Assert.False(File.Exists(Path.Combine(data, "restore-pending.txt")));
@@ -2687,7 +2638,7 @@ public partial class SettingsViewModelTests : IDisposable
         var zip = Path.Combine(TempDirectory(), "b.zip");
         BackupService.Create(SeededDataFolder(OtherPc, 99), zip, "1", OtherPc, "PC", DateTimeOffset.UtcNow, TempDirectory());
         var messages = new List<string>();
-        var (vm, _) = Build(dataDirectory: data, askForBackupOpenPath: () => zip, confirmRestore: (_, _) => true,
+        var (vm, _) = Build(dataDirectory: data, askForBackupOpenPath: () => zip, confirmRestore: (_, _) => RestoreChoice.Everything,
             restartApp: () => false, showMessage: messages.Add);
 
         await vm.RestoreBackupCommand.ExecuteAsync(null);
@@ -2704,7 +2655,7 @@ public partial class SettingsViewModelTests : IDisposable
         var data = SeededDataFolder(OtherPc, 10);
         var zip = Path.Combine(TempDirectory(), "b.zip");
         BackupService.Create(SeededDataFolder(OtherPc, 99), zip, "1", OtherPc, "PC", DateTimeOffset.UtcNow, TempDirectory());
-        var (vm, _) = Build(dataDirectory: data, askForBackupOpenPath: () => zip, confirmRestore: (_, _) => true, restartApp: () => true);
+        var (vm, _) = Build(dataDirectory: data, askForBackupOpenPath: () => zip, confirmRestore: (_, _) => RestoreChoice.Everything, restartApp: () => true);
 
         await vm.RestoreBackupCommand.ExecuteAsync(null);
 
@@ -2733,13 +2684,90 @@ public partial class SettingsViewModelTests : IDisposable
         var zip = Path.Combine(TempDirectory(), "b.zip");
         BackupService.Create(SeededDataFolder(OtherPc, 99), zip, "1", OtherPc, "PC", DateTimeOffset.UtcNow, TempDirectory());
         var messages = new List<string>();
-        var (vm, _) = Build(dataDirectory: data, askForBackupOpenPath: () => zip, confirmRestore: (_, _) => true, restartApp: () => false, showMessage: messages.Add);
+        var (vm, _) = Build(dataDirectory: data, askForBackupOpenPath: () => zip, confirmRestore: (_, _) => RestoreChoice.Everything, restartApp: () => false, showMessage: messages.Add);
 
         await vm.RestoreBackupCommand.ExecuteAsync(null);
 
         Assert.False(File.Exists(Path.Combine(data, "restore-pending.txt")));
         Assert.False(File.Exists(Path.Combine(data, "restore-source.zip")));
         Assert.Single(messages);
+    }
+
+    private string BackupWithSettings(AppSettings backedUp, long tokens)
+    {
+        var folder = TempDirectory();
+        File.WriteAllText(Path.Combine(folder, "settings.json"), System.Text.Json.JsonSerializer.Serialize(backedUp, SettingsStore.JsonOptions));
+        new Stats.StatsStore(folder).AddDelta([new Stats.StatsRecord("claude", new DateOnly(2026, 5, 1), "modelA", "projA", tokens, 0, 0, 0)]);
+        IndexPools.Release(folder);
+        var zip = Path.Combine(TempDirectory(), "b.zip");
+        BackupService.Create(folder, zip, "1", OtherPc, "PC", DateTimeOffset.UtcNow, TempDirectory());
+        return zip;
+    }
+
+    [Fact]
+    public async Task Restoring_settings_only_applies_the_backups_settings_without_restart()
+    {
+        var data = SeededDataFolder(OwnPc, 10);
+        var zip = BackupWithSettings(new AppSettings { MachineId = OtherPc, RefreshSeconds = 300, DefaultThreshold = 77 }, 99);
+        var messages = new List<string>();
+        var restarts = 0;
+        var (vm, settings) = Build(new AppSettings { MachineId = OwnPc }, dataDirectory: data, askForBackupOpenPath: () => zip,
+            confirmRestore: (_, _) => RestoreChoice.SettingsOnly, restartApp: () => { restarts++; return true; }, showMessage: messages.Add);
+        var replaced = 0;
+        vm.SettingsReplaced += (_, _) => replaced++;
+
+        await vm.RestoreBackupCommand.ExecuteAsync(null);
+
+        Assert.Equal(300, settings.RefreshSeconds);
+        Assert.Equal(77, settings.DefaultThreshold);
+        Assert.Equal(1, replaced);
+        Assert.Equal([Loc("Settings.ImportDone")], messages);
+        Assert.Equal(0, restarts);
+        Assert.False(File.Exists(Path.Combine(data, "restore-pending.txt")));
+        Assert.False(File.Exists(Path.Combine(data, "restore-source.zip")));
+        // History and token index stay exactly as they were.
+        Assert.Equal(10, new Stats.StatsStore(data).LoadAll().Single().InputTokens);
+        IndexPools.Release(data);
+    }
+
+    [Fact]
+    public async Task Restoring_settings_only_keeps_this_pcs_own_machine_state()
+    {
+        var data = SeededDataFolder(OwnPc, 10);
+        var backedUp = new AppSettings { MachineId = OtherPc, RefreshSeconds = 300 };
+        backedUp.ImportedMachines.Add(new ImportedMachine { Id = "x", Name = "OFFICE-PC-42", Imported = DateTimeOffset.UnixEpoch });
+        backedUp.Window.Left = 4321;
+        var zip = BackupWithSettings(backedUp, 99);
+        var (vm, settings) = Build(new AppSettings { MachineId = OwnPc }, dataDirectory: data, askForBackupOpenPath: () => zip,
+            confirmRestore: (_, _) => RestoreChoice.SettingsOnly, showMessage: _ => { });
+        settings.Window.Left = 555;
+
+        await vm.RestoreBackupCommand.ExecuteAsync(null);
+
+        Assert.Equal(300, settings.RefreshSeconds);
+        Assert.Equal(OwnPc, settings.MachineId);
+        Assert.Equal(555, settings.Window.Left);
+        Assert.Empty(settings.ImportedMachines);
+        IndexPools.Release(data);
+    }
+
+    [Fact]
+    public void Restoring_settings_only_from_a_backup_without_usable_settings_shows_the_refusal()
+    {
+        var messages = new List<string>();
+        var restarts = 0;
+        var (vm, settings) = Build(new AppSettings { RefreshSeconds = 123 }, restartApp: () => { restarts++; return true; }, showMessage: messages.Add);
+        var replaced = 0;
+        vm.SettingsReplaced += (_, _) => replaced++;
+
+        // A settings entry from a newer program than this one: the gate of every load refuses it.
+        vm.ApplySettingsOnly(System.Text.Json.JsonSerializer.Serialize(
+            new AppSettings { SchemaVersion = AppSettings.CurrentSchemaVersion + 1, RefreshSeconds = 300 }, SettingsStore.JsonOptions));
+
+        Assert.Equal(123, settings.RefreshSeconds);
+        Assert.Equal([Loc("Settings.ImportRefused")], messages);
+        Assert.Equal(0, replaced);
+        Assert.Equal(0, restarts);
     }
 
     /// <summary>Blocks the first history read until released and notes the thread it ran on.</summary>
@@ -3070,7 +3098,7 @@ public partial class SettingsViewModelTests : IDisposable
         BackupService.Create(source, zip, "1", OtherPc, "PC", created, TempDirectory());
         string? line = null;
         var (vm, _) = Build(dataDirectory: data, askForBackupOpenPath: () => zip,
-            confirmRestore: (_, preview) => { line = preview; return false; });
+            confirmRestore: (_, preview) => { line = preview; return RestoreChoice.Cancel; });
 
         await vm.RestoreBackupCommand.ExecuteAsync(null);
 
@@ -3090,7 +3118,7 @@ public partial class SettingsViewModelTests : IDisposable
         BackupService.Create(SeededDataFolder(OtherPc, 99), zip, "1", OtherPc, "PC", created, TempDirectory());
         string? line = null;
         var (vm, _) = Build(dataDirectory: data, askForBackupOpenPath: () => zip,
-            confirmRestore: (_, preview) => { line = preview; return false; });
+            confirmRestore: (_, preview) => { line = preview; return RestoreChoice.Cancel; });
 
         await vm.RestoreBackupCommand.ExecuteAsync(null);
 

@@ -358,8 +358,6 @@
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Bu hesap için kendi adınız; kutucuğunda sağlayıcı adının yanında görünür.</value></data>
   <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Ayarlarınızı, geçmişi ve token dizinini tek bir zip dosyasına kaydeder.</value></data>
   <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Ayarlarınızı, geçmişi ve token dizinini bir yedektekilerle değiştirir. Bir sonraki başlatmada uygulanır.</value></data>
-  <data name="Tip.Settings.Export" xml:space="preserve"><value>Ayarlarınızı başka bir bilgisayarda içe aktarabileceğiniz bir dosyaya kaydeder.</value></data>
-  <data name="Tip.Settings.Import" xml:space="preserve"><value>Ayarlarınızı dışa aktarılmış bir dosyadakilerle değiştirir. Pencere konumu ve boyutu aynı kalır.</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>Tüm ayarları varsayılan değerlerine döndürür. Önce onay ister.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini satır {0}: {1} yok sayıldı, eski değer kalıyor.</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>Geçmişi CSV olarak kaydet</value></data>
@@ -368,10 +366,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>Ayarları sıfırla</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Sıfırla</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Kaydedilmiş geçmişi de sil</value></data>
-  <data name="Settings.Export" xml:space="preserve"><value>Dışa aktar</value></data>
-  <data name="Settings.Import" xml:space="preserve"><value>İçe aktar</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Ayarlar uygulandı. Pencere konumu ve boyutu korundu.</value></data>
-  <data name="Settings.ImportRefused" xml:space="preserve"><value>Bu dosya kullanılabilir bir ayar dosyası değil.</value></data>
+  <data name="Settings.ImportRefused" xml:space="preserve"><value>Bu yedek kullanılabilir ayar içermiyor.</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>Veri klasörü</value></data>
   <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>Klasör seç</value></data>
   <data name="Settings.MovingData" xml:space="preserve"><value>Veriler taşınıyor…</value></data>
@@ -665,7 +661,6 @@
   <data name="Stats.Range.NextMonth" xml:space="preserve"><value>Sonraki ay</value></data>
   <data name="Settings.Group.Data" xml:space="preserve"><value>Veri</value></data>
   <data name="Settings.Backup.Heading" xml:space="preserve"><value>Yedek</value></data>
-  <data name="Settings.Transfer.Heading" xml:space="preserve"><value>Ayarlar</value></data>
   <data name="Settings.Backup.Create" xml:space="preserve"><value>Oluştur</value></data>
   <data name="Settings.Backup.Restore" xml:space="preserve"><value>Geri yükle</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>AI-Usage yedeği (*.zip)|*.zip</value></data>
@@ -674,6 +669,7 @@
   <data name="Settings.Machine.Unknown" xml:space="preserve"><value>Bilinmeyen bilgisayar</value></data>
   <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>Geri yükleme, tüm geçerli ayarları, geçmişi ve token dizinini yedekle değiştirir. Yedekten daha yeni olan her şey {0} klasörüne ayrılır ve artık gösterilmez.</value></data>
   <data name="Settings.Backup.RestoreButton" xml:space="preserve"><value>Geri yükle</value></data>
+  <data name="Settings.Backup.SettingsOnly" xml:space="preserve"><value>Yalnızca ayarları al</value></data>
   <data name="Settings.Backup.Saved" xml:space="preserve"><value>Yedek kaydedildi.</value></data>
   <data name="Settings.Backup.Refused" xml:space="preserve"><value>Bu dosya bir AI-Usage yedeği değil ya da daha yeni bir sürümden.</value></data>
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>Geri yükleme hazırlanamadı. Mevcut verilerin değişmedi.</value></data>

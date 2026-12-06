@@ -358,8 +358,6 @@
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>このアカウントの独自の名前。タイルのプロバイダー名の横に表示されます。</value></data>
   <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>設定、履歴、トークンインデックスを 1 つの zip ファイルに保存します。</value></data>
   <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>設定、履歴、トークンインデックスをバックアップの内容で置き換えます。次回の起動時に適用されます。</value></data>
-  <data name="Tip.Settings.Export" xml:space="preserve"><value>設定をファイルに保存します。別の PC でインポートできます。</value></data>
-  <data name="Tip.Settings.Import" xml:space="preserve"><value>設定をエクスポートしたファイルの内容で置き換えます。ウィンドウの位置とサイズはそのままです。</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>すべての設定を既定値に戻します。実行前に確認します。</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini の {0} 行目: {1} は無視され、以前の値のままです。</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>履歴をCSVで保存</value></data>
@@ -368,10 +366,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>設定をリセット</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>リセット</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>記録された履歴も削除する</value></data>
-  <data name="Settings.Export" xml:space="preserve"><value>エクスポート</value></data>
-  <data name="Settings.Import" xml:space="preserve"><value>インポート</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>設定を適用しました。ウィンドウの位置とサイズは維持されます。</value></data>
-  <data name="Settings.ImportRefused" xml:space="preserve"><value>このファイルは使用できる設定ファイルではありません。</value></data>
+  <data name="Settings.ImportRefused" xml:space="preserve"><value>このバックアップには使用できる設定が含まれていません。</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>データフォルダー</value></data>
   <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>フォルダーを選択</value></data>
   <data name="Settings.MovingData" xml:space="preserve"><value>データを移動中…</value></data>
@@ -665,7 +661,6 @@
   <data name="Stats.Range.NextMonth" xml:space="preserve"><value>次の月</value></data>
   <data name="Settings.Group.Data" xml:space="preserve"><value>データ</value></data>
   <data name="Settings.Backup.Heading" xml:space="preserve"><value>バックアップ</value></data>
-  <data name="Settings.Transfer.Heading" xml:space="preserve"><value>設定</value></data>
   <data name="Settings.Backup.Create" xml:space="preserve"><value>作成</value></data>
   <data name="Settings.Backup.Restore" xml:space="preserve"><value>復元</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>AI-Usageバックアップ (*.zip)|*.zip</value></data>
@@ -674,6 +669,7 @@
   <data name="Settings.Machine.Unknown" xml:space="preserve"><value>不明なPC</value></data>
   <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>復元すると、現在の設定、履歴、トークンインデックスがすべてバックアップの内容に置き換わります。バックアップより新しいデータはフォルダー {0} に退避され、表示されなくなります。</value></data>
   <data name="Settings.Backup.RestoreButton" xml:space="preserve"><value>復元</value></data>
+  <data name="Settings.Backup.SettingsOnly" xml:space="preserve"><value>設定のみを引き継ぐ</value></data>
   <data name="Settings.Backup.Saved" xml:space="preserve"><value>バックアップを保存しました。</value></data>
   <data name="Settings.Backup.Refused" xml:space="preserve"><value>このファイルはAI-Usageのバックアップではないか、新しいバージョンのものです。</value></data>
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>復元を準備できませんでした。現在のデータは変更されていません。</value></data>

@@ -358,8 +358,6 @@
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>为此账户自定的名称，显示在其磁贴上的提供商名称旁边。</value></data>
   <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>将设置、历史记录和令牌索引保存到一个 zip 文件中。</value></data>
   <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>用备份中的内容替换设置、历史记录和令牌索引。下次启动时生效。</value></data>
-  <data name="Tip.Settings.Export" xml:space="preserve"><value>将设置保存到文件中，可在另一台电脑上导入。</value></data>
-  <data name="Tip.Settings.Import" xml:space="preserve"><value>用导出文件中的设置替换当前设置。窗口位置和大小保持不变。</value></data>
   <data name="Tip.Settings.Reset" xml:space="preserve"><value>将所有设置恢复为默认值。操作前会先确认。</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini 第 {0} 行：{1} 已忽略，保留原值。</value></data>
   <data name="Settings.ExportHistory" xml:space="preserve"><value>将历史另存为 CSV</value></data>
@@ -368,10 +366,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>重置设置</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>重置</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>同时删除已记录的历史</value></data>
-  <data name="Settings.Export" xml:space="preserve"><value>导出</value></data>
-  <data name="Settings.Import" xml:space="preserve"><value>导入</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>设置已应用。窗口位置和大小已保留。</value></data>
-  <data name="Settings.ImportRefused" xml:space="preserve"><value>此文件不是可用的设置文件。</value></data>
+  <data name="Settings.ImportRefused" xml:space="preserve"><value>此备份不包含可用的设置。</value></data>
   <data name="Settings.DataFolder" xml:space="preserve"><value>数据文件夹</value></data>
   <data name="Settings.ChooseDataFolder" xml:space="preserve"><value>选择文件夹</value></data>
   <data name="Settings.MovingData" xml:space="preserve"><value>正在移动数据…</value></data>
@@ -665,7 +661,6 @@
   <data name="Stats.Range.NextMonth" xml:space="preserve"><value>下一个月</value></data>
   <data name="Settings.Group.Data" xml:space="preserve"><value>数据</value></data>
   <data name="Settings.Backup.Heading" xml:space="preserve"><value>备份</value></data>
-  <data name="Settings.Transfer.Heading" xml:space="preserve"><value>设置</value></data>
   <data name="Settings.Backup.Create" xml:space="preserve"><value>创建</value></data>
   <data name="Settings.Backup.Restore" xml:space="preserve"><value>恢复</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>AI-Usage 备份 (*.zip)|*.zip</value></data>
@@ -674,6 +669,7 @@
   <data name="Settings.Machine.Unknown" xml:space="preserve"><value>未知电脑</value></data>
   <data name="Settings.Backup.RestoreConfirm" xml:space="preserve"><value>恢复会用备份替换当前所有设置、历史和令牌索引。比备份更新的内容会被放到文件夹 {0} 中,不再显示。</value></data>
   <data name="Settings.Backup.RestoreButton" xml:space="preserve"><value>恢复</value></data>
+  <data name="Settings.Backup.SettingsOnly" xml:space="preserve"><value>仅应用设置</value></data>
   <data name="Settings.Backup.Saved" xml:space="preserve"><value>备份已保存。</value></data>
   <data name="Settings.Backup.Refused" xml:space="preserve"><value>此文件不是 AI-Usage 备份,或来自更新的版本。</value></data>
   <data name="Settings.RestoreNotScheduled" xml:space="preserve"><value>无法准备还原。您当前的数据未更改。</value></data>
