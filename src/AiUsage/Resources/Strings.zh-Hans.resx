@@ -663,8 +663,6 @@
   <data name="Stats.Range.Apply" xml:space="preserve"><value>应用</value></data>
   <data name="Stats.Range.PreviousMonth" xml:space="preserve"><value>上一个月</value></data>
   <data name="Stats.Range.NextMonth" xml:space="preserve"><value>下一个月</value></data>
-  <data name="Settings.Group.Data" xml:space="preserve"><value>数据</value></data>
-  <data name="Settings.Backup.Heading" xml:space="preserve"><value>备份</value></data>
   <data name="Settings.Backup.Create" xml:space="preserve"><value>创建</value></data>
   <data name="Settings.Backup.Restore" xml:space="preserve"><value>恢复</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>AI-Usage 备份 (*.zip)|*.zip</value></data>
@@ -755,6 +753,11 @@
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>无法读取该文件夹。请检查它是否仍然存在，以及你是否有权限打开它。</value></data>
   <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>统计数据仍在修正，正在等待一个正被占用的会话文件。尚未读取任何内容。请稍后再试导入。</value></data>
   <data name="Settings.Section.Stats" xml:space="preserve"><value>令牌用量</value></data>
+  <data name="Settings.Section.Data" xml:space="preserve"><value>数据</value></data>
+  <data name="Settings.Group.Location" xml:space="preserve"><value>存储位置</value></data>
+  <data name="Settings.Group.BackupRestore" xml:space="preserve"><value>备份与还原</value></data>
+  <data name="Settings.Group.OtherPcs" xml:space="preserve"><value>其他电脑</value></data>
+  <data name="Settings.Group.Cleanup" xml:space="preserve"><value>清理</value></data>
   <data name="Settings.Stats.OpenRange" xml:space="preserve"><value>打开时的时间段</value></data>
   <data name="Settings.Stats.OpenRange.Last" xml:space="preserve"><value>上次使用的</value></data>
   <data name="Settings.Stats.WeekStart" xml:space="preserve"><value>每周开始于</value></data>

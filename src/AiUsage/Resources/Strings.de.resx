@@ -681,8 +681,6 @@
   <data name="Stats.Range.Apply" xml:space="preserve"><value>Übernehmen</value></data>
   <data name="Stats.Range.PreviousMonth" xml:space="preserve"><value>Voriger Monat</value></data>
   <data name="Stats.Range.NextMonth" xml:space="preserve"><value>Nächster Monat</value></data>
-  <data name="Settings.Group.Data" xml:space="preserve"><value>Daten</value></data>
-  <data name="Settings.Backup.Heading" xml:space="preserve"><value>Sicherung</value></data>
   <data name="Settings.Backup.Create" xml:space="preserve"><value>Erstellen</value></data>
   <data name="Settings.Backup.Restore" xml:space="preserve"><value>Einspielen</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>AI-Usage-Sicherung (*.zip)|*.zip</value></data>
@@ -775,6 +773,11 @@
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>Der Ordner konnte nicht gelesen werden. Prüfe, ob er noch da ist und du ihn öffnen darfst.</value></data>
   <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>Die Statistik wird noch korrigiert und wartet auf eine Sitzungsdatei, die gerade in Benutzung ist. Es wurde nichts gelesen. Versuche den Import später noch einmal.</value></data>
   <data name="Settings.Section.Stats" xml:space="preserve"><value>Tokenverbrauch</value></data>
+  <data name="Settings.Section.Data" xml:space="preserve"><value>Daten</value></data>
+  <data name="Settings.Group.Location" xml:space="preserve"><value>Speicherort</value></data>
+  <data name="Settings.Group.BackupRestore" xml:space="preserve"><value>Sichern und Wiederherstellen</value></data>
+  <data name="Settings.Group.OtherPcs" xml:space="preserve"><value>Andere PCs</value></data>
+  <data name="Settings.Group.Cleanup" xml:space="preserve"><value>Aufräumen</value></data>
   <data name="Settings.Stats.OpenRange" xml:space="preserve"><value>Zeitraum beim Öffnen</value></data>
   <data name="Settings.Stats.OpenRange.Last" xml:space="preserve"><value>Zuletzt genutzt</value></data>
   <data name="Settings.Stats.WeekStart" xml:space="preserve"><value>Wochenbeginn</value></data>

@@ -141,6 +141,7 @@ public class WindowChromeTests
     [InlineData("Updates")]
     [InlineData("Notifications")]
     [InlineData("Providers")]
+    [InlineData("Data")]
     [InlineData("System")]
     [InlineData("About")]
     public void NoSettingsLabelReachesPastTheWindowEdge(string category)
@@ -189,7 +190,7 @@ public class WindowChromeTests
                     now, now, ProviderStatus.Ok, null, [], "Beispiel Person, Beispielfirma GmbH"), now);
 
             var result = new Dictionary<string, double>();
-            foreach (var category in new[] { "Display", "Updates", "Notifications", "Providers", "Stats", "System", "About" })
+            foreach (var category in new[] { "Display", "Updates", "Notifications", "Providers", "Stats", "Data", "System", "About" })
             {
                 context.Settings.SelectedCategory = category;
                 var window = new SettingsWindow(context.Settings);

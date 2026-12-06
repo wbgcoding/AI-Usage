@@ -682,8 +682,6 @@
   <data name="Stats.Range.Apply" xml:space="preserve"><value>Toepassen</value></data>
   <data name="Stats.Range.PreviousMonth" xml:space="preserve"><value>Vorige maand</value></data>
   <data name="Stats.Range.NextMonth" xml:space="preserve"><value>Volgende maand</value></data>
-  <data name="Settings.Group.Data" xml:space="preserve"><value>Gegevens</value></data>
-  <data name="Settings.Backup.Heading" xml:space="preserve"><value>Back-up</value></data>
   <data name="Settings.Backup.Create" xml:space="preserve"><value>Maken</value></data>
   <data name="Settings.Backup.Restore" xml:space="preserve"><value>Terugzetten</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>AI-Usage-back-up (*.zip)|*.zip</value></data>
@@ -776,6 +774,11 @@
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>De map kon niet worden gelezen. Controleer of hij nog bestaat en of je hem mag openen.</value></data>
   <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>De statistieken worden nog gecorrigeerd en wachten op een sessiebestand dat in gebruik is. Er is niets gelezen. Probeer de import later opnieuw.</value></data>
   <data name="Settings.Section.Stats" xml:space="preserve"><value>Tokengebruik</value></data>
+  <data name="Settings.Section.Data" xml:space="preserve"><value>Gegevens</value></data>
+  <data name="Settings.Group.Location" xml:space="preserve"><value>Opslaglocatie</value></data>
+  <data name="Settings.Group.BackupRestore" xml:space="preserve"><value>Back-up en herstel</value></data>
+  <data name="Settings.Group.OtherPcs" xml:space="preserve"><value>Andere pc’s</value></data>
+  <data name="Settings.Group.Cleanup" xml:space="preserve"><value>Opruimen</value></data>
   <data name="Settings.Stats.OpenRange" xml:space="preserve"><value>Periode bij openen</value></data>
   <data name="Settings.Stats.OpenRange.Last" xml:space="preserve"><value>Laatst gebruikt</value></data>
   <data name="Settings.Stats.WeekStart" xml:space="preserve"><value>Week begint op</value></data>

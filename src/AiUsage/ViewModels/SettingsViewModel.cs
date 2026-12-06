@@ -70,7 +70,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<Choice<AppTheme>> ThemeChoices { get; }
 
-    /// <summary>The sidebar's seven rows, fixed order. <see cref="SelectedCategory"/> holds the
+    /// <summary>The sidebar's eight rows, fixed order. <see cref="SelectedCategory"/> holds the
     /// matching <see cref="Choice{TValue}.Value"/> and is session only - never read from or written
     /// to <see cref="AppSettings"/>, so the window always opens back on the first category.</summary>
     public ObservableCollection<Choice<string>> Categories { get; } =
@@ -80,6 +80,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         new("Settings.Section.Notifications", "Notifications"),
         new("Settings.Section.Providers", "Providers"),
         new("Settings.Section.Stats", "Stats"),
+        new("Settings.Section.Data", "Data"),
         new("Settings.Section.System", "System"),
         new("Settings.Section.About", "About"),
     ];

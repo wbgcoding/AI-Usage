@@ -53,21 +53,21 @@ internal static class ReviewSettings
             second.NotifyOnResetEnabled = false;
         }, context.OutputPath(id));
 
-    /// <summary>The System page while a data folder move is running (button disabled, status text next
+    /// <summary>The Data page while a data folder move is running (button disabled, status text next
     /// to it).</summary>
     internal static void RenderMoving(SurfaceContext context, string id) =>
         Render(context, viewModel =>
         {
-            viewModel.SelectedCategory = "System";
+            viewModel.SelectedCategory = "Data";
             viewModel.IsMovingData = true;
         }, context.OutputPath(id));
 
-    /// <summary>The token usage page with stored deletions listed (one of them also blocking new data)
+    /// <summary>The Data page with stored deletions listed (one of them also blocking new data)
     /// and the undo button shown.</summary>
     internal static void RenderTrimList(SurfaceContext context, string id) =>
         Render(context, viewModel =>
         {
-            viewModel.SelectedCategory = "Stats";
+            viewModel.SelectedCategory = "Data";
             var created = new DateTimeOffset(2026, 9, 14, 9, 30, 0, TimeSpan.Zero);
             viewModel.ShowTrimRules(
             [

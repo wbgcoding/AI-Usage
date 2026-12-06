@@ -682,8 +682,6 @@
   <data name="Stats.Range.Apply" xml:space="preserve"><value>Appliquer</value></data>
   <data name="Stats.Range.PreviousMonth" xml:space="preserve"><value>Mois précédent</value></data>
   <data name="Stats.Range.NextMonth" xml:space="preserve"><value>Mois suivant</value></data>
-  <data name="Settings.Group.Data" xml:space="preserve"><value>Données</value></data>
-  <data name="Settings.Backup.Heading" xml:space="preserve"><value>Sauvegarde</value></data>
   <data name="Settings.Backup.Create" xml:space="preserve"><value>Créer</value></data>
   <data name="Settings.Backup.Restore" xml:space="preserve"><value>Restaurer</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>Sauvegarde AI-Usage (*.zip)|*.zip</value></data>
@@ -776,6 +774,11 @@
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>Le dossier n'a pas pu être lu. Vérifie qu'il existe toujours et que tu peux l'ouvrir.</value></data>
   <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>Les statistiques sont encore en cours de correction et attendent un fichier de session utilisé. Rien n'a été lu. Réessaie l'import plus tard.</value></data>
   <data name="Settings.Section.Stats" xml:space="preserve"><value>Usage des tokens</value></data>
+  <data name="Settings.Section.Data" xml:space="preserve"><value>Données</value></data>
+  <data name="Settings.Group.Location" xml:space="preserve"><value>Emplacement de stockage</value></data>
+  <data name="Settings.Group.BackupRestore" xml:space="preserve"><value>Sauvegarde et restauration</value></data>
+  <data name="Settings.Group.OtherPcs" xml:space="preserve"><value>Autres PC</value></data>
+  <data name="Settings.Group.Cleanup" xml:space="preserve"><value>Nettoyage</value></data>
   <data name="Settings.Stats.OpenRange" xml:space="preserve"><value>Période à l'ouverture</value></data>
   <data name="Settings.Stats.OpenRange.Last" xml:space="preserve"><value>Dernière utilisée</value></data>
   <data name="Settings.Stats.WeekStart" xml:space="preserve"><value>La semaine commence le</value></data>

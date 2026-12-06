@@ -78,7 +78,7 @@ internal static class LayoutAudit
     internal static IReadOnlyCollection<string> ThemeNames { get; set; } = [];
 
     /// <summary>The parts of a review picture's file name, <c>surface-theme-language-size.png</c>. Both
-    /// the surface id (settings.system-moving) and the language (pt-BR, zh-Hans) may hold a dash, so
+    /// the surface id (settings.data-moving) and the language (pt-BR, zh-Hans) may hold a dash, so
     /// the first part that names a theme splits them.</summary>
     internal sealed record Picture(string Surface, string Size, string Locale, string Theme)
     {

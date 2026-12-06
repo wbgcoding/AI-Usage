@@ -219,7 +219,7 @@ public class LayoutAuditTests
     [InlineData("widget.full-Dark-de-min.png", "widget.full", "min", "de", "Dark")]
     [InlineData("stats.window-HighContrast-pt-BR-default.png", "stats.window", "default", "pt-BR", "HighContrast")]
     [InlineData("settings.general-Light-zh-Hans-default.png", "settings.general", "default", "zh-Hans", "Light")]
-    [InlineData("settings.system-moving-Nebula-pt-BR-min.png", "settings.system-moving", "min", "pt-BR", "Nebula")]
+    [InlineData("settings.data-moving-Nebula-pt-BR-min.png", "settings.data-moving", "min", "pt-BR", "Nebula")]
     public void A_line_names_surface_size_locale_and_theme_from_the_picture(string file, string surface, string size, string locale, string theme)
     {
         var picture = LayoutAudit.Picture.FromFile(@"C:\out\" + file, ["Dark", "Light", "Nebula", "Terminal", "HighContrast"]);

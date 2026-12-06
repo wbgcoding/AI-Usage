@@ -663,8 +663,6 @@
   <data name="Stats.Range.Apply" xml:space="preserve"><value>適用</value></data>
   <data name="Stats.Range.PreviousMonth" xml:space="preserve"><value>前の月</value></data>
   <data name="Stats.Range.NextMonth" xml:space="preserve"><value>次の月</value></data>
-  <data name="Settings.Group.Data" xml:space="preserve"><value>データ</value></data>
-  <data name="Settings.Backup.Heading" xml:space="preserve"><value>バックアップ</value></data>
   <data name="Settings.Backup.Create" xml:space="preserve"><value>作成</value></data>
   <data name="Settings.Backup.Restore" xml:space="preserve"><value>復元</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>AI-Usageバックアップ (*.zip)|*.zip</value></data>
@@ -755,6 +753,11 @@
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>フォルダーを読み取れませんでした。フォルダーがまだあるか、また、開く権限があるかを確認してください。</value></data>
   <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>統計はまだ修正中で、使用中のセッションファイルを待っています。何も読み込まれていません。後でもう一度インポートしてください。</value></data>
   <data name="Settings.Section.Stats" xml:space="preserve"><value>トークン使用量</value></data>
+  <data name="Settings.Section.Data" xml:space="preserve"><value>データ</value></data>
+  <data name="Settings.Group.Location" xml:space="preserve"><value>保存場所</value></data>
+  <data name="Settings.Group.BackupRestore" xml:space="preserve"><value>バックアップと復元</value></data>
+  <data name="Settings.Group.OtherPcs" xml:space="preserve"><value>他のPC</value></data>
+  <data name="Settings.Group.Cleanup" xml:space="preserve"><value>整理</value></data>
   <data name="Settings.Stats.OpenRange" xml:space="preserve"><value>開いたときの期間</value></data>
   <data name="Settings.Stats.OpenRange.Last" xml:space="preserve"><value>前回の期間</value></data>
   <data name="Settings.Stats.WeekStart" xml:space="preserve"><value>週の開始日</value></data>

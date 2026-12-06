@@ -682,8 +682,6 @@
   <data name="Stats.Range.Apply" xml:space="preserve"><value>Apply</value></data>
   <data name="Stats.Range.PreviousMonth" xml:space="preserve"><value>Previous month</value></data>
   <data name="Stats.Range.NextMonth" xml:space="preserve"><value>Next month</value></data>
-  <data name="Settings.Group.Data" xml:space="preserve"><value>Data</value></data>
-  <data name="Settings.Backup.Heading" xml:space="preserve"><value>Backup</value></data>
   <data name="Settings.Backup.Create" xml:space="preserve"><value>Create</value></data>
   <data name="Settings.Backup.Restore" xml:space="preserve"><value>Restore</value></data>
   <data name="Settings.Backup.Filter" xml:space="preserve"><value>AI-Usage backup (*.zip)|*.zip</value></data>
@@ -776,6 +774,11 @@
   <data name="Settings.Stats.ImportFolderFailed" xml:space="preserve"><value>The folder could not be read. Check that it still exists and that you have permission to open it.</value></data>
   <data name="Settings.Stats.ImportFolderDeferred" xml:space="preserve"><value>The statistics are still being corrected and are waiting for a session file that is in use. Nothing was read. Try the import again later.</value></data>
   <data name="Settings.Section.Stats" xml:space="preserve"><value>Token usage</value></data>
+  <data name="Settings.Section.Data" xml:space="preserve"><value>Data</value></data>
+  <data name="Settings.Group.Location" xml:space="preserve"><value>Storage location</value></data>
+  <data name="Settings.Group.BackupRestore" xml:space="preserve"><value>Back up and restore</value></data>
+  <data name="Settings.Group.OtherPcs" xml:space="preserve"><value>Other PCs</value></data>
+  <data name="Settings.Group.Cleanup" xml:space="preserve"><value>Clean up</value></data>
   <data name="Settings.Stats.OpenRange" xml:space="preserve"><value>Period on open</value></data>
   <data name="Settings.Stats.OpenRange.Last" xml:space="preserve"><value>Last used</value></data>
   <data name="Settings.Stats.WeekStart" xml:space="preserve"><value>Week starts on</value></data>

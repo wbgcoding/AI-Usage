@@ -1054,51 +1054,91 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.Data]}" Style="{StaticResource GroupHeading}"/>
-                    <TextBlock Text="{Binding StatsIndexSizeText, Mode=OneWay}" TextWrapping="Wrap"
-                               FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
-                               Visibility="{Binding HasStatsIndexSize, Converter={StaticResource BoolToVis}}"/>
-                    <!-- Targeted deletion of stored token usage; every deletion stays listed below, newest first. -->
-                    <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Button]}" Style="{StaticResource SystemAction}"
-                            HorizontalAlignment="Left" Margin="0,8,0,8"
-                            AutomationProperties.AutomationId="TrimDataButton"
-                            AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Button]}"
-                            ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Trim.Button]}"
-                            Command="{Binding OpenTrimDialogCommand}"/>
-                    <ItemsControl ItemsSource="{Binding TrimRules}" AutomationProperties.AutomationId="TrimRuleList"
-                                  Visibility="{Binding HasTrimRules, Converter={StaticResource BoolToVis}}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel Margin="0,0,0,8" LastChildFill="True">
-                                    <Button DockPanel.Dock="Right" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Remove]}"
-                                            Style="{StaticResource AiUsageQuietButton}" Padding="8,4" Margin="8,0,0,0" VerticalAlignment="Center"
-                                            AutomationProperties.AutomationId="TrimRuleRemove"
-                                            AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Remove]}"
-                                            ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Trim.Remove]}"
-                                            Command="{Binding DataContext.RemoveTrimRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                            CommandParameter="{Binding Id}"/>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Small}"
-                                                   Foreground="{DynamicResource Text.Primary}"/>
-                                        <TextBlock Text="{Binding Meta}" TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Small}"
-                                                   Foreground="{DynamicResource Text.Secondary}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Button Content="{Binding UndoTrimText, Mode=OneWay}" Style="{StaticResource SystemAction}"
-                            HorizontalAlignment="Left" Margin="0,0,0,8"
-                            AutomationProperties.AutomationId="TrimUndoButton"
-                            AutomationProperties.Name="{Binding UndoTrimText, Mode=OneWay}"
-                            ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Trim.Undo]}"
-                            Command="{Binding UndoLastTrimCommand}"
-                            Visibility="{Binding CanUndoTrim, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedCategory}" Value="Data">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <!-- 6. Data -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Section.Data]}" Style="{StaticResource CardHeading}"/>
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.Location]}" Style="{StaticResource GroupHeading.First}"/>
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.DataFolder]}" Style="{StaticResource FieldLabel}"
+                               ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.DataFolder]}"/>
+                    <!-- Read-only TextBox, not a TextBlock, for the same reason the old About window's own
+                         DataFolderBox is one: the path is the one fact here a user might actually need
+                         to select and copy. DataFolderDisplayText shortens a long path with a middle
+                         ellipsis and the full path stays in the tooltip; at the narrowest window width
+                         even the shortened path is wider than the row, so it wraps. -->
+                    <TextBox Text="{Binding DataFolderDisplayText, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                             TextWrapping="Wrap"
+                             FontSize="{StaticResource Font.Size.Body}" Cursor="IBeam"
+                             ToolTip="{Binding DataFolderToolTip}" AutomationProperties.Name="{Binding DataFolderPath}"/>
+                    <TextBlock Text="{Binding DataFolderKindText}" FontSize="{StaticResource Font.Size.Small}"
+                               Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding DataFolderKindText}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <!-- Every action sits in a two-column grid under the heading of what it acts on. -->
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Button Grid.Row="0" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ChooseDataFolder]}" Style="{StaticResource SystemAction}" Command="{Binding ChooseDataFolderCommand}"/>
+                        <Button Grid.Row="0" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.OpenDataFolder]}" Style="{StaticResource SystemAction}" Command="{Binding OpenDataFolderCommand}"/>
+                        <Button Grid.Row="1" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.OpenLogsFolder]}" Style="{StaticResource SystemAction}" Command="{Binding OpenLogsFolderCommand}"/>
+                        <Button Grid.Row="1" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Ini.Open]}" Style="{StaticResource SystemAction}" Command="{Binding OpenSettingsIniCommand}"
+                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Ini.Open]}"/>
+                    </Grid>
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.MovingData]}" FontSize="{StaticResource Font.Size.Small}"
+                               Foreground="{DynamicResource Text.Secondary}" Margin="0,0,0,8"
+                               Visibility="{Binding IsMovingData, Converter={StaticResource BoolToVis}}"/>
+
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.BackupRestore]}" Style="{StaticResource GroupHeading}"/>
+                    <Grid Margin="0,0,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Button Grid.Row="0" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Create]}" Style="{StaticResource SystemAction}" Command="{Binding CreateBackupCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.Create]}"/>
+                        <Button Grid.Row="0" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Restore]}" Style="{StaticResource SystemAction}" Command="{Binding RestoreBackupCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.Restore]}"/>
+                    </Grid>
+
                     <CheckBox IsChecked="{Binding StatsWeeklyCopy}" Style="{StaticResource CheckBox.GapS}"
                               AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.WeeklyCopy]}"
                               ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.WeeklyCopy]}">
                         <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.WeeklyCopy]}" TextWrapping="Wrap"/>
                     </CheckBox>
+
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.OtherPcs]}" Style="{StaticResource GroupHeading}"/>
                     <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.ImportPc]}" Style="{StaticResource SystemAction}"
                             HorizontalAlignment="Left" Margin="0,16,0,8"
                             ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.ImportPc]}" Command="{Binding ImportPcCommand}"/>
@@ -1175,6 +1215,62 @@
                     <TextBlock Text="{Binding StatsFolderImportResult, Mode=OneWay}" TextWrapping="Wrap"
                                FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
                                Visibility="{Binding HasStatsFolderImportResult, Converter={StaticResource BoolToVis}}"/>
+
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.Cleanup]}" Style="{StaticResource GroupHeading}"/>
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.RetentionLabel]}" Style="{StaticResource FieldLabel}"/>
+                    <!-- The chosen span and the size on disk sit under the slider rather than beside
+                         it: the two of them together are longer than the slider itself at this window
+                         width, and a column that has to share the row with a slider can only cut them
+                         off. -->
+                    <Slider Minimum="7" Maximum="3650" Value="{Binding HistoryRetentionDays, Mode=TwoWay}" IsSnapToTickEnabled="True" Ticks="7,14,30,60,90,180,365,730,1095,1460,1825,2190,2555,2920,3285,3650" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Retention]}"
+                            AutomationProperties.Name="{Binding RetentionFullLabel}"/>
+                    <TextBlock Text="{Binding RetentionSummaryText, Mode=OneWay}" TextWrapping="Wrap"
+                               FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
+                               Margin="0,4,0,0"/>
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Retention.TokenHint]}" TextWrapping="Wrap"
+                               FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
+                               Margin="0,2,0,0"/>
+
+                    <TextBlock Text="{Binding StatsIndexSizeText, Mode=OneWay}" TextWrapping="Wrap"
+                               FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
+                               Visibility="{Binding HasStatsIndexSize, Converter={StaticResource BoolToVis}}"/>
+                    <!-- Targeted deletion of stored token usage; every deletion stays listed below, newest first. -->
+                    <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Button]}" Style="{StaticResource SystemAction}"
+                            HorizontalAlignment="Left" Margin="0,8,0,8"
+                            AutomationProperties.AutomationId="TrimDataButton"
+                            AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Button]}"
+                            ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Trim.Button]}"
+                            Command="{Binding OpenTrimDialogCommand}"/>
+                    <ItemsControl ItemsSource="{Binding TrimRules}" AutomationProperties.AutomationId="TrimRuleList"
+                                  Visibility="{Binding HasTrimRules, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,8" LastChildFill="True">
+                                    <Button DockPanel.Dock="Right" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Remove]}"
+                                            Style="{StaticResource AiUsageQuietButton}" Padding="8,4" Margin="8,0,0,0" VerticalAlignment="Center"
+                                            AutomationProperties.AutomationId="TrimRuleRemove"
+                                            AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Trim.Remove]}"
+                                            ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Trim.Remove]}"
+                                            Command="{Binding DataContext.RemoveTrimRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding Id}"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Small}"
+                                                   Foreground="{DynamicResource Text.Primary}"/>
+                                        <TextBlock Text="{Binding Meta}" TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Small}"
+                                                   Foreground="{DynamicResource Text.Secondary}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="{Binding UndoTrimText, Mode=OneWay}" Style="{StaticResource SystemAction}"
+                            HorizontalAlignment="Left" Margin="0,0,0,8"
+                            AutomationProperties.AutomationId="TrimUndoButton"
+                            AutomationProperties.Name="{Binding UndoTrimText, Mode=OneWay}"
+                            ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Trim.Undo]}"
+                            Command="{Binding UndoLastTrimCommand}"
+                            Visibility="{Binding CanUndoTrim, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ResetShort]}" Style="{StaticResource SystemAction}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="ResetSettings_Click" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Reset]}"/>
                 </StackPanel>
             </Border>
         </StackPanel>
@@ -1190,7 +1286,7 @@
                     </Style.Triggers>
                 </Style>
             </StackPanel.Style>
-            <!-- 5. System -->
+            <!-- 7. System -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Section.System]}" Style="{StaticResource CardHeading}"/>
@@ -1235,81 +1331,6 @@
                                   HorizontalAlignment="Left"/>
                     </StackPanel>
 
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.Data]}" Style="{StaticResource GroupHeading}"/>
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.RetentionLabel]}" Style="{StaticResource FieldLabel}"/>
-                    <!-- The chosen span and the size on disk sit under the slider rather than beside
-                         it: the two of them together are longer than the slider itself at this window
-                         width, and a column that has to share the row with a slider can only cut them
-                         off. -->
-                    <Slider Minimum="7" Maximum="3650" Value="{Binding HistoryRetentionDays, Mode=TwoWay}" IsSnapToTickEnabled="True" Ticks="7,14,30,60,90,180,365,730,1095,1460,1825,2190,2555,2920,3285,3650" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Retention]}"
-                            AutomationProperties.Name="{Binding RetentionFullLabel}"/>
-                    <TextBlock Text="{Binding RetentionSummaryText, Mode=OneWay}" TextWrapping="Wrap"
-                               FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
-                               Margin="0,4,0,0"/>
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Retention.TokenHint]}" TextWrapping="Wrap"
-                               FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
-                               Margin="0,2,0,0"/>
-
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.DataFolder]}" Style="{StaticResource FieldLabel}"
-                               ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.DataFolder]}"/>
-                    <!-- Read-only TextBox, not a TextBlock, for the same reason the old About window's own
-                         DataFolderBox is one: the path is the one fact here a user might actually need
-                         to select and copy. DataFolderDisplayText shortens a long path with a middle
-                         ellipsis and the full path stays in the tooltip; at the narrowest window width
-                         even the shortened path is wider than the row, so it wraps. -->
-                    <TextBox Text="{Binding DataFolderDisplayText, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
-                             TextWrapping="Wrap"
-                             FontSize="{StaticResource Font.Size.Body}" Cursor="IBeam"
-                             ToolTip="{Binding DataFolderToolTip}" AutomationProperties.Name="{Binding DataFolderPath}"/>
-                    <TextBlock Text="{Binding DataFolderKindText}" FontSize="{StaticResource Font.Size.Small}"
-                               Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding DataFolderKindText}" Value="">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                    <!-- Every action sits in a two-column grid under the heading of what it acts on. -->
-                    <Grid Margin="0,8,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="8"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Button Grid.Row="0" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ChooseDataFolder]}" Style="{StaticResource SystemAction}" Command="{Binding ChooseDataFolderCommand}"/>
-                        <Button Grid.Row="0" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.OpenDataFolder]}" Style="{StaticResource SystemAction}" Command="{Binding OpenDataFolderCommand}"/>
-                        <Button Grid.Row="1" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.OpenLogsFolder]}" Style="{StaticResource SystemAction}" Command="{Binding OpenLogsFolderCommand}"/>
-                        <Button Grid.Row="1" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Ini.Open]}" Style="{StaticResource SystemAction}" Command="{Binding OpenSettingsIniCommand}"
-                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Ini.Open]}"/>
-                    </Grid>
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.MovingData]}" FontSize="{StaticResource Font.Size.Small}"
-                               Foreground="{DynamicResource Text.Secondary}" Margin="0,0,0,8"
-                               Visibility="{Binding IsMovingData, Converter={StaticResource BoolToVis}}"/>
-
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Heading]}" Style="{StaticResource FieldLabel}"/>
-                    <Grid Margin="0,0,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="8"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Button Grid.Row="0" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Create]}" Style="{StaticResource SystemAction}" Command="{Binding CreateBackupCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.Create]}"/>
-                        <Button Grid.Row="0" Grid.Column="2" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Backup.Restore]}" Style="{StaticResource SystemAction}" Command="{Binding RestoreBackupCommand}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Backup.Restore]}"/>
-                        <Button Grid.Row="1" Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ResetShort]}" Style="{StaticResource SystemAction}" Click="ResetSettings_Click" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Reset]}"/>
-                    </Grid>
-
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine]}" Style="{StaticResource FieldLabel}"/>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -1339,7 +1360,7 @@
                     </Style.Triggers>
                 </Style>
             </StackPanel.Style>
-            <!-- 6. About -->
+            <!-- 8. About -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Section.About]}" Style="{StaticResource CardHeading}"/>

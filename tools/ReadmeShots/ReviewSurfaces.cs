@@ -167,11 +167,11 @@ internal static class ReviewSurfaces
             context => ReviewSettings.RenderNotificationDays(context, "settings.notifications-days"), HasMinSize: true));
         list.Add(new Surface("settings.notifications-own", GroupSettings,
             context => ReviewSettings.RenderOwnThresholds(context, "settings.notifications-own"), HasMinSize: true));
-        list.Add(new Surface("settings.system-moving", GroupSettings,
-            context => ReviewSettings.RenderMoving(context, "settings.system-moving"), HasMinSize: true));
+        list.Add(new Surface("settings.data-moving", GroupSettings,
+            context => ReviewSettings.RenderMoving(context, "settings.data-moving"), HasMinSize: true));
 
-        list.Add(new Surface("settings.stats-trim", GroupSettings,
-            context => ReviewSettings.RenderTrimList(context, "settings.stats-trim"), HasMinSize: true));
+        list.Add(new Surface("settings.data-trim", GroupSettings,
+            context => ReviewSettings.RenderTrimList(context, "settings.data-trim"), HasMinSize: true));
 
         list.Add(new Surface("tile.failed", GroupTiles, context => ReviewDialogs.RenderFailedTile(context, "tile.failed"), HasMinSize: true));
         list.Add(new Surface("tile.notsignedin-claude", GroupTiles, context => ReviewDialogs.RenderNotSignedInTile(context, "tile.notsignedin-claude", "claude", "Claude"), HasMinSize: true));
