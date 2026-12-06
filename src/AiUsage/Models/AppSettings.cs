@@ -507,6 +507,11 @@ public sealed class ProviderSettings
     /// <summary>How many days before the weekly reset the early notice may come (1 to 6, default 2).</summary>
     public int UnusedEarlyDays { get; set; } = Services.SettingsRanges.DefaultUnusedEarlyDays;
 
+    /// <summary>Whether this account sends a notice once an agent has been waiting for the user's
+    /// answer for two minutes. Default off; only offered where the provider can report a waiting agent,
+    /// works with the waiting mark switched off, the tile's own notification switch still gates it.</summary>
+    public bool NotifyWaitingEnabled { get; set; }
+
     /// <summary>Whether this account reads only what a tool already holds on this machine and never
     /// opens or reads the app's own web session. Default off. Only offered for the primary account of
     /// a provider that has a local source next to its web route; the browser profile is kept, so

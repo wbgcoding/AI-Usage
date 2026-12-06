@@ -534,6 +534,8 @@
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Arată sau ascunde cardul acestui furnizor în fereastra principală. Datele continuă să fie colectate în ambele cazuri.</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Arată marcajul de așteptare la</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Marchează cardul acestui furnizor când un agent așteaptă răspunsul tău de o vreme (până la 8 ore). Un clic pe marcaj îl ascunde.</value></data>
+  <data name="Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Anunță când un agent mă așteaptă, la</value></data>
+  <data name="Tip.Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Trimite o notificare când un agent așteaptă răspunsul tău de 2 minute. Doar pentru Claude, Codex și Gemini. Dezactivat implicit.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Chat</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Completări</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Cereri premium</value></data>
@@ -777,6 +779,7 @@
   <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>cu {0} zile înainte</value></data>
   <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} se resetează în {2}, iar {3} % este încă nefolosit</value></data>
   <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} se resetează în {2}. În acest ritm vei folosi până atunci doar aproximativ {3} %</value></data>
+  <data name="Notify.WaitingAgent" xml:space="preserve"><value>{0}: un agent așteaptă răspunsul tău</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Plan schimbat: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Ascunde</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Credit gratuit</value></data>

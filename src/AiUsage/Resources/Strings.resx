@@ -521,6 +521,8 @@
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Shows or hides this provider's tile in the main window. Its data keeps being collected either way.</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Show the waiting mark on</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Marks this provider's tile when an agent has been waiting for your answer for a while (up to 8 hours). A click on the mark hides it.</value></data>
+  <data name="Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Notify when an agent waits for me, on</value></data>
+  <data name="Tip.Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Sends a notification once an agent has been waiting for your answer for 2 minutes. Only for Claude, Codex and Gemini. Off by default.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Chat</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Completions</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Premium requests</value></data>
@@ -756,6 +758,7 @@
   <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>{0} days before</value></data>
   <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} resets in {2} and {3} % is still unused</value></data>
   <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} resets in {2}. At this pace you will use only about {3} % by then</value></data>
+  <data name="Notify.WaitingAgent" xml:space="preserve"><value>{0}: an agent is waiting for your answer</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Plan changed: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Free credit</value></data>

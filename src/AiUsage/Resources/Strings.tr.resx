@@ -508,6 +508,8 @@
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Bu sağlayıcının kutucuğunu ana pencerede gösterir veya gizler. Veriler her iki durumda da toplanmaya devam eder.</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Bekleme işaretini şurada göster</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Bir ajan bir süredir yanıtını beklerken (en fazla 8 saat) bu sağlayıcının kutucuğunu işaretler. İşarete tıklamak onu gizler.</value></data>
+  <data name="Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Bir ajan beni beklediğinde bildir:</value></data>
+  <data name="Tip.Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Bir ajan 2 dakikadır yanıtını bekliyorsa bildirim gönderir. Yalnızca Claude, Codex ve Gemini için. Varsayılan olarak kapalı.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Sohbet</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Tamamlamalar</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Premium istekler</value></data>
@@ -735,6 +737,7 @@
   <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>{0} gün önce</value></data>
   <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} {2} içinde sıfırlanacak ve %{3} hâlâ kullanılmadı</value></data>
   <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} {2} içinde sıfırlanacak. Bu hızla o zamana kadar yalnızca yaklaşık %{3} kullanacaksın</value></data>
+  <data name="Notify.WaitingAgent" xml:space="preserve"><value>{0}: bir ajan yanıtını bekliyor</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Plan değişti: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Gizle</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Ücretsiz kredi</value></data>

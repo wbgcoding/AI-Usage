@@ -752,6 +752,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             AttentionDisabled = providerSettings?.AttentionDisabled ?? false,
             UnusedEarlyEnabled = providerSettings?.UnusedEarlyEnabled ?? true,
             UnusedEarlyDays = providerSettings?.UnusedEarlyDays ?? SettingsRanges.DefaultUnusedEarlyDays,
+            NotifyWaitingEnabled = providerSettings?.NotifyWaitingEnabled ?? false,
             BarColorMode = providerSettings?.BarColorMode ?? BarColorModes.Level,
             ShowPaceMarker = _settings.ShowPaceMarker,
             ShowPaceBelowHint = _settings.ShowPaceBelowHint,
@@ -772,6 +773,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         tile.AttentionDisabledChanged += (_, value) => SetAttentionDisabled(tile.ProviderId, value);
         tile.UnusedEarlyEnabledChanged += (_, value) => SetUnusedEarly(tile.ProviderId, enabled: value, days: null);
         tile.UnusedEarlyDaysChanged += (_, value) => SetUnusedEarly(tile.ProviderId, enabled: null, days: value);
+        tile.NotifyWaitingEnabledChanged += (_, value) => SetNotifyWaiting(tile.ProviderId, value);
         tile.SetPlanChange(providerSettings?.PlanChange, DateTimeOffset.UtcNow);
         RegisterProvider(provider);
         if (provider is ClaudeProvider)
@@ -1173,6 +1175,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _scheduler.Tick(IsTileHidden, RefreshAttended, IsAccountNotRead, _lifetimeCts.Token);
         RefreshWindowTokens(now);
         EvaluateUnusedQuota(now);
+        EvaluateWaitingAgents(now);
         if (OrderedByUsage)
             ApplyTileOrder();
     }
@@ -1623,6 +1626,12 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private void SetAttentionDisabled(string providerId, bool value)
     {
         GetOrCreateProviderSettings(providerId).AttentionDisabled = value;
+        _settingsStore.RequestSave(_settings);
+    }
+
+    private void SetNotifyWaiting(string providerId, bool value)
+    {
+        GetOrCreateProviderSettings(providerId).NotifyWaitingEnabled = value;
         _settingsStore.RequestSave(_settings);
     }
 

@@ -925,6 +925,22 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
         UnusedEarlyDaysChanged?.Invoke(this, clamped);
     }
 
+    /// <summary>Whether this tile sends a notice once its agent has waited two minutes for the user (see
+    /// <see cref="ProviderSettings.NotifyWaitingEnabled"/>).</summary>
+    [ObservableProperty]
+    private bool notifyWaitingEnabled;
+
+    public event EventHandler<bool>? NotifyWaitingEnabledChanged;
+
+    partial void OnNotifyWaitingEnabledChanged(bool value) => NotifyWaitingEnabledChanged?.Invoke(this, value);
+
+    /// <summary>The start of the wait the notice may be about: the snapshot's own WaitingSince while an
+    /// agent waits and that wait is not the one the user already dismissed, else null. Unlike
+    /// <see cref="IsWaitingForUser"/> it ignores <see cref="AttentionDisabled"/>, so the notice works
+    /// without the mark.</summary>
+    public DateTimeOffset? ActiveWaitSince =>
+        _lastSnapshot is { IsWaitingForUser: true, WaitingSince: { } since } && since != _dismissedWaitingAt ? since : null;
+
     /// <summary>The days picker of the early notice: one row per day from 1 to 6.</summary>
     public ObservableCollection<Choice<int>> UnusedEarlyDaysChoices { get; } = [];
 

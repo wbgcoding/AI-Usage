@@ -213,6 +213,8 @@ public static class SettingsIni
         new("unused_early_days", _ => $"Days before the weekly reset for that notice: {SettingsRanges.MinUnusedEarlyDays} to {SettingsRanges.MaxUnusedEarlyDays}",
             p => Number(p.UnusedEarlyDays),
             (p, _, v, _) => SetInt(v, SettingsRanges.MinUnusedEarlyDays, SettingsRanges.MaxUnusedEarlyDays, x => p.UnusedEarlyDays = x)),
+        new("notify_waiting", _ => "Tell when an agent has waited two minutes for your answer: on or off",
+            p => Flag(p.NotifyWaitingEnabled), (p, _, v, _) => SetFlag(v, x => p.NotifyWaitingEnabled = x)),
         new("tray_popup", _ => "Show this account in the tray popup: on or off",
             p => Flag(p.ShowInTrayPopup), (p, _, v, _) => SetFlag(v, x => p.ShowInTrayPopup = x)),
         new("bar_color", key => "Bar color by: " + string.Join(", ", BarColorModes.OfferedFor(ProviderRegistry.BaseProviderId(key))),

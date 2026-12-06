@@ -2207,6 +2207,19 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void TheWaitingNoticeSwitchOfATilePersistsToItsAccountAndIsOffByDefault()
+    {
+        var (vm, settings) = Build();
+        var tile = vm.Main.Tiles.Single(t => t.ProviderId == "claude");
+        Assert.False(tile.NotifyWaitingEnabled);
+        Assert.False(new ProviderSettings().NotifyWaitingEnabled);
+
+        tile.NotifyWaitingEnabled = true;
+
+        Assert.True(settings.Providers["claude"].NotifyWaitingEnabled);
+    }
+
+    [Fact]
     public void TheEarlyUnusedQuotaChoiceOfATilePersistsToItsAccount()
     {
         var (vm, settings) = Build();

@@ -508,6 +508,8 @@
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>メインウィンドウでこのプロバイダーのタイルを表示または非表示にします。どちらの場合もデータは収集され続けます。</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>待機マークを表示するプロバイダー</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>エージェントがしばらくあなたの返答を待っているとき(最長8時間)、このプロバイダーのタイルにマークを付けます。マークをクリックすると非表示になります。</value></data>
+  <data name="Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>エージェントが応答待ちのときに通知する対象</value></data>
+  <data name="Tip.Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>エージェントが2分間あなたの返答を待っていると通知します。Claude、Codex、Geminiのみ対象です。初期設定ではオフです。</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>チャット</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>補完</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>プレミアムリクエスト</value></data>
@@ -735,6 +737,7 @@
   <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>{0}日前</value></data>
   <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} は{2}後にリセットされ、{3}% が未使用です</value></data>
   <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} は{2}後にリセットされます。このペースだと、それまでに使うのは約{3}% だけです</value></data>
+  <data name="Notify.WaitingAgent" xml:space="preserve"><value>{0}: エージェントがあなたの返答を待っています</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>プランが変わりました: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>非表示</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>無料クレジット</value></data>

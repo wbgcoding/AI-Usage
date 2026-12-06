@@ -521,6 +521,8 @@
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Affiche ou masque la tuile de ce fournisseur dans la fenêtre principale. Ses données continuent d'être collectées dans les deux cas.</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Afficher la marque d'attente sur</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Marque la tuile de ce fournisseur quand un agent attend ta réponse depuis un moment (jusqu'à 8 heures). Un clic sur la marque la masque.</value></data>
+  <data name="Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Prévenir quand un agent m'attend, pour</value></data>
+  <data name="Tip.Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Envoie une notification quand un agent attend ta réponse depuis 2 minutes. Seulement pour Claude, Codex et Gemini. Désactivé par défaut.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Chat</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Complétions</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Requêtes premium</value></data>
@@ -756,6 +758,7 @@
   <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>{0} jours avant</value></data>
   <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0} : {1} sera réinitialisé dans {2} et {3} % ne sont pas encore utilisés</value></data>
   <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0} : {1} sera réinitialisé dans {2}. À ce rythme, tu n'en auras utilisé qu'environ {3} % d'ici là</value></data>
+  <data name="Notify.WaitingAgent" xml:space="preserve"><value>{0} : un agent attend ta réponse</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Forfait modifié : {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Masquer</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Crédit offert</value></data>

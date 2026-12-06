@@ -508,6 +508,8 @@
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>在主窗口中显示或隐藏此服务商的磁贴。无论显示与否,其数据都会继续收集。</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>显示等待标记的服务商</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>当有代理已等待你的回复一段时间(最长8小时)时,标记此服务商的磁贴。点击标记即可隐藏。</value></data>
+  <data name="Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>代理等待我回应时通知:</value></data>
+  <data name="Tip.Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>当代理已等待你的回应 2 分钟时发送通知。仅适用于 Claude、Codex 和 Gemini。默认关闭。</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>聊天</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>补全</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>高级请求</value></data>
@@ -735,6 +737,7 @@
   <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>提前 {0} 天</value></data>
   <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}:{1} 将在 {2} 后重置,仍有 {3}% 未使用</value></data>
   <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}:{1} 将在 {2} 后重置。按目前的速度,到那时你只会用掉约 {3}%</value></data>
+  <data name="Notify.WaitingAgent" xml:space="preserve"><value>{0}:代理正在等待你的回应</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>套餐已更改：{0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>隐藏</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>免费额度</value></data>

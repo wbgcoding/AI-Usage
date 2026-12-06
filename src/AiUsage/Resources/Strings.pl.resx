@@ -535,6 +535,8 @@
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Pokazuje lub ukrywa kafelek tego dostawcy w oknie głównym. Dane są zbierane w obu przypadkach.</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Pokazuj znacznik oczekiwania dla</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Oznacza kafelek tego dostawcy, gdy agent od jakiegoś czasu czeka na Twoją odpowiedź (do 8 godzin). Kliknięcie znacznika ukrywa go.</value></data>
+  <data name="Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Powiadom, gdy agent na mnie czeka, w</value></data>
+  <data name="Tip.Settings.NotifyWaitingPerProvider" xml:space="preserve"><value>Wysyła powiadomienie, gdy agent czeka na twoją odpowiedź od 2 minut. Tylko dla Claude, Codex i Gemini. Domyślnie wyłączone.</value></data>
   <data name="Window.CopilotChat" xml:space="preserve"><value>Czat</value></data>
   <data name="Window.CopilotCompletions" xml:space="preserve"><value>Uzupełnienia</value></data>
   <data name="Window.CopilotPremium" xml:space="preserve"><value>Żądania premium</value></data>
@@ -778,6 +780,7 @@
   <data name="Settings.UnusedEarlyDays.Many" xml:space="preserve"><value>{0} dni wcześniej</value></data>
   <data name="Notify.UnusedQuota" xml:space="preserve"><value>{0}: {1} zresetuje się za {2}, a {3} % jest wciąż niewykorzystane</value></data>
   <data name="Notify.UnusedQuotaEarly" xml:space="preserve"><value>{0}: {1} zresetuje się za {2}. W tym tempie do tego czasu wykorzystasz tylko około {3} %</value></data>
+  <data name="Notify.WaitingAgent" xml:space="preserve"><value>{0}: agent czeka na twoją odpowiedź</value></data>
   <data name="Tile.PlanChanged" xml:space="preserve"><value>Plan zmieniony: {0} → {1}</value></data>
   <data name="Tile.PlanChanged.Dismiss" xml:space="preserve"><value>Ukryj</value></data>
   <data name="Tile.ApiGrant.Label" xml:space="preserve"><value>Darmowe środki</value></data>

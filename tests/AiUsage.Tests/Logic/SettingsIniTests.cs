@@ -55,7 +55,7 @@ public class SettingsIniTests
         nameof(ProviderSettings.ShowWeekly), nameof(ProviderSettings.ChartHidden), nameof(ProviderSettings.AttentionDisabled),
         nameof(ProviderSettings.LocalOnly), nameof(ProviderSettings.ReadingOff), nameof(ProviderSettings.ShowInTrayPopup), nameof(ProviderSettings.HiddenWindows),
         nameof(ProviderSettings.NotificationsEnabled), nameof(ProviderSettings.NotifyOnResetEnabled), nameof(ProviderSettings.BarColorMode),
-        nameof(ProviderSettings.UnusedEarlyEnabled), nameof(ProviderSettings.UnusedEarlyDays),
+        nameof(ProviderSettings.UnusedEarlyEnabled), nameof(ProviderSettings.UnusedEarlyDays), nameof(ProviderSettings.NotifyWaitingEnabled),
     ];
 
     private static readonly string[] ProviderSettingsInternal =
@@ -108,6 +108,7 @@ public class SettingsIniTests
         ("account.claude", "notifications", "off"),
         ("account.claude", "unused_early", "off"),
         ("account.claude", "unused_early_days", "4"),
+        ("account.claude", "notify_waiting", "on"),
         ("account.claude", "threshold_other", "95"),
     ];
 

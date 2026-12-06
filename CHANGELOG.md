@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.6.0] - unreleased
 
 ### Added
+- Settings > Notifications has "Notify when an agent waits for me, on": per provider (Claude, Codex, Gemini), off by default, one notification once an agent has been waiting for your answer for 2 minutes. It works with the waiting mark switched off.
 - Settings > System has a new button, "Copy for the status line": it puts the ready entry for the `settings.json` of Claude Code on the clipboard, with this program's real path.
 - The statistics window exports through one "Export" button: a small dialog picks CSV or JSON (the same rows; JSON has the numbers as numbers and no columns to guess) and what goes into the file: totals and breakdowns, time series, sessions, single records, and the quota history (every recorded reading of the limit windows; it replaces "Save history as CSV" in Settings). The dialog starts with the range and providers set in the window and can change both for the file (a preset or its own from and to day; all providers or any of them); the model and project filters of the window apply too, except to the quota history. Format and content stay as chosen until the app closes.
 - Every setting is also in `settings.ini` in the data folder, one line each with a short note above it ("Open settings.ini" in Settings). A change saved in any text editor applies within two seconds; a line the app cannot use is named in a notification and the old value stays.
