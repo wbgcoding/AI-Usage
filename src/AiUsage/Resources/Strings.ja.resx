@@ -492,7 +492,7 @@
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>トークンが最も多いプロジェクトです。フォルダーのないセッションはまとめて表示します。</value></data>
   <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>期間全体で、トークンがどの曜日に集中しているかを示します。</value></data>
   <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>トークンが1日のどの時間帯に集中しているかを示します。</value></data>
-  <data name="Tip.Settings.Mica" xml:space="preserve"><value>MicaはWindows 11のマテリアルです。ウィンドウの背景にデスクトップの壁紙の色がうっすら映り、ウィンドウを動かすと少しずれます。テーマが「システム」で不透明度が100%のときだけ有効で、グラフィックスの負荷が少しかかります。</value></data>
+  <data name="Tip.Settings.Mica" xml:space="preserve"><value>MicaはWindows 11のマテリアルです。ウィンドウの背景にデスクトップの壁紙の色がうっすら映り、ウィンドウを動かすと少しずれます。グラフィックス性能を少し使います。</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>タイル1枚の高さを設定します。「自動」にすると、タイルがウィンドウの高さに合わせて調整されます。</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>タスクバーの通知領域のアイコンに、どのプロバイダーの使用量を表示するかを選びます。「自動」では、全タイルのうち最も高い使用量を表示します。</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>トレイアイコンから開くウィンドウに、どのアカウントの行を表示するかを選びます。</value></data>

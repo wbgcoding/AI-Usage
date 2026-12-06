@@ -492,7 +492,7 @@
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>令牌最多的项目。没有文件夹的会话合并显示。</value></data>
   <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>令牌落在星期几,按整个时段累加。</value></data>
   <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>令牌落在一天中的哪些小时。</value></data>
-  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica 是 Windows 11 的材质:窗口背景会带上桌面壁纸的柔和色调,并在你移动窗口时略有变化。仅在主题为“系统”且不透明度为 100% 时显示,并会占用少量图形性能。</value></data>
+  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica 是 Windows 11 的材质：窗口背景会带上桌面壁纸的柔和色调，并在你移动窗口时略有变化。会占用少量图形性能。</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>设置单个磁贴的高度。设为“自动”时,磁贴会适应窗口高度。</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>选择任务栏通知区域的图标显示谁的用量。设为“自动”时,显示所有磁贴中最高的用量。</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>选择从托盘图标打开的窗口中显示哪些账户的行。</value></data>

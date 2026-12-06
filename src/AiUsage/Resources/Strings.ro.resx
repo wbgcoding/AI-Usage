@@ -518,7 +518,7 @@
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>Proiectele cu cei mai mulți tokeni. Sesiunile fără folder sunt grupate.</value></data>
   <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>În ce zile ale săptămânii cad tokenii, adunați pe întreaga perioadă.</value></data>
   <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>În ce ore ale zilei cad tokenii.</value></data>
-  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica este un material Windows 11: fundalul ferestrei preia o nuanță fină din imaginea de fundal a desktopului și se deplasează ușor când muți fereastra. Se vede doar cu tema "Sistem" la opacitate completă și folosește puțină putere grafică.</value></data>
+  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica este un material Windows 11: fundalul ferestrei preia o nuanță fină din imaginea de fundal a desktopului și se deplasează ușor când muți fereastra. Folosește puțină putere grafică.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Stabilește cât de înalt este un card. La Automat, cardurile se adaptează la înălțimea ferestrei.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Alege al cui consum îl arată pictograma din zona de notificare a barei de activități. La Automat, arată cel mai mare consum dintre toate cardurile.</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Alege ce conturi au un rând în fereastra care se deschide din pictograma din zona de notificare.</value></data>

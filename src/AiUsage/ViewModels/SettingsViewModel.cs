@@ -124,6 +124,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Choice.Select(WindowLayerChoices, layer);
         OnPropertyChanged(nameof(SelectedWindowLayerChoice));
         OnPropertyChanged(nameof(WindowLayerIsOverlay));
+        OnPropertyChanged(nameof(MicaOptionVisible));
     }
 
     public ObservableCollection<Choice<string>> LayoutChoices { get; } =
@@ -404,8 +405,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool micaEnabled;
 
-    /// <summary>The Mica option is visible while the theme follows Windows.</summary>
-    public bool MicaOptionVisible => IsMicaOptionVisible(_settings.Theme);
+    /// <summary>The Mica option shows only where it has an effect: with the Windows theme, not in the
+    /// overlay level and not in high-contrast mode. The stored value stays untouched while it is hidden.</summary>
+    public bool MicaOptionVisible =>
+        IsMicaOptionVisible(_settings.Theme) && !WindowLayerIsOverlay && !SystemParameters.HighContrast;
 
     internal static bool IsMicaOptionVisible(string? theme) =>
         string.Equals(theme, nameof(AppTheme.System), StringComparison.OrdinalIgnoreCase);

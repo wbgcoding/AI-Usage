@@ -519,7 +519,7 @@
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>Projekty z największą liczbą tokenów. Sesje bez folderu są połączone.</value></data>
   <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>Na które dni tygodnia przypadają tokeny, zsumowane w całym okresie.</value></data>
   <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>Na które godziny doby przypadają tokeny.</value></data>
-  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica to materiał Windows 11: tło okna przybiera delikatny odcień tapety pulpitu i lekko się przesuwa, gdy poruszasz oknem. Widać go tylko w motywie "Systemowy" przy pełnym kryciu i zużywa trochę mocy grafiki.</value></data>
+  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica to materiał Windows 11: tło okna przybiera delikatny odcień tapety pulpitu i lekko się przesuwa, gdy poruszasz oknem. Zużywa trochę mocy grafiki.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Określa wysokość jednego kafelka. Przy ustawieniu Automatycznie kafelki dopasowują się do wysokości okna.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Wybiera, czyje użycie pokazuje ikona w obszarze powiadomień paska zadań. Przy ustawieniu Automatycznie pokazuje najwyższe użycie ze wszystkich kafelków.</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Wybiera, które konta mają wiersz w oknie otwieranym z ikony w zasobniku.</value></data>

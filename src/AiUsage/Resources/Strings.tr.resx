@@ -492,7 +492,7 @@
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>En çok token kullanan projeler. Klasörsüz oturumlar birleştirilir.</value></data>
   <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>Tokenların hangi hafta günlerine düştüğü, tüm dönem boyunca toplanmış.</value></data>
   <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>Tokenların günün hangi saatlerine düştüğü.</value></data>
-  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica bir Windows 11 malzemesidir: pencere arka planı masaüstü duvar kağıdının yumuşak bir tonunu alır ve pencereyi taşıdıkça hafifçe kayar. Yalnızca "Sistem" temasında ve tam opaklıkta görünür, biraz grafik gücü kullanır.</value></data>
+  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica bir Windows 11 malzemesidir: pencere arka planı masaüstü duvar kağıdının yumuşak bir tonunu alır ve pencereyi taşıdıkça hafifçe kayar. Biraz grafik gücü kullanır.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Bir kutucuğun yüksekliğini belirler. Otomatik seçiliyse kutucuklar pencere yüksekliğine uyar.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Görev çubuğu bildirim alanındaki simgenin kimin kullanımını göstereceğini seçer. Otomatik seçiliyse tüm kutucukların en yüksek kullanımını gösterir.</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Bildirim alanı simgesinden açılan pencerede hangi hesapların bir satırı olacağını seçer.</value></data>

@@ -505,7 +505,7 @@
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>De projecten met de meeste tokens. Sessies zonder map worden samengevoegd.</value></data>
   <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>Op welke weekdagen de tokens vallen, opgeteld over de hele periode.</value></data>
   <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>Op welke uren van de dag de tokens vallen.</value></data>
-  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica is een Windows 11-materiaal: de vensterachtergrond krijgt een zachte tint van je bureaubladachtergrond en verschuift licht als je het venster beweegt. Het is alleen zichtbaar met het thema "Systeem" bij volledige dekking en gebruikt een beetje grafisch vermogen.</value></data>
+  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica is een Windows 11-materiaal: de vensterachtergrond krijgt een zachte tint van je bureaubladachtergrond en verschuift licht als je het venster beweegt. Het gebruikt een beetje grafisch vermogen.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Bepaalt hoe hoog één tegel is. Bij Automatisch passen de tegels zich aan de vensterhoogte aan.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Kiest van wie het verbruik het pictogram in het systeemvak toont. Bij Automatisch toont het het hoogste verbruik van alle tegels.</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Kiest welke accounts een regel krijgen in het venster dat vanuit het systeemvakpictogram opent.</value></data>

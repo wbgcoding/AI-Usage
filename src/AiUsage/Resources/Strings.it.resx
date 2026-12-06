@@ -505,7 +505,7 @@
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>I progetti con più token. Le sessioni senza cartella sono raggruppate.</value></data>
   <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>In quali giorni della settimana cadono i token, sommati su tutto il periodo.</value></data>
   <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>In quali ore del giorno cadono i token.</value></data>
-  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica è un materiale di Windows 11: lo sfondo della finestra assume una leggera tinta dello sfondo del desktop e si sposta leggermente quando muovi la finestra. Si vede solo con il tema "Sistema" a piena opacità e usa un po' di potenza grafica.</value></data>
+  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica è un materiale di Windows 11: lo sfondo della finestra assume una leggera tinta dello sfondo del desktop e si sposta leggermente quando muovi la finestra. Usa un po' di potenza grafica.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Imposta l'altezza di un riquadro. Con Automatica, i riquadri si adattano all'altezza della finestra.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Sceglie di quale provider l'icona nell'area di notifica della barra delle applicazioni mostra l'utilizzo. Con Automatico mostra l'utilizzo più alto tra tutti i riquadri.</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Sceglie quali account hanno una riga nella finestra che si apre dall'icona dell'area di notifica.</value></data>

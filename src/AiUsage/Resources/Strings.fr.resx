@@ -505,7 +505,7 @@
   <data name="Tip.Stats.Chart.TopProjects" xml:space="preserve"><value>Les projets qui ont le plus de tokens. Les sessions sans dossier sont regroupées.</value></data>
   <data name="Tip.Stats.Chart.ByWeekday" xml:space="preserve"><value>Quels jours de la semaine concentrent les tokens, cumulés sur toute la période.</value></data>
   <data name="Tip.Stats.Chart.ByHour" xml:space="preserve"><value>Quelles heures de la journée concentrent les tokens.</value></data>
-  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica est un matériau de Windows 11 : l'arrière-plan de la fenêtre prend une légère teinte de ton fond d'écran et bouge un peu quand tu déplaces la fenêtre. Il n'apparaît qu'avec le thème « Système » à pleine opacité et consomme un peu de puissance graphique.</value></data>
+  <data name="Tip.Settings.Mica" xml:space="preserve"><value>Mica est un matériau de Windows 11 : l'arrière-plan de la fenêtre prend une légère teinte de ton fond d'écran et bouge un peu quand tu déplaces la fenêtre. Il consomme un peu de puissance graphique.</value></data>
   <data name="Tip.Settings.TileDensity" xml:space="preserve"><value>Définit la hauteur d'une tuile. En mode Automatique, les tuiles s'adaptent à la hauteur de la fenêtre.</value></data>
   <data name="Tip.Settings.TrayProvider" xml:space="preserve"><value>Choisit de quel fournisseur l'icône de la zone de notification affiche l'utilisation. En mode Automatique, elle affiche l'utilisation la plus élevée de toutes les tuiles.</value></data>
   <data name="Tip.Settings.TrayPopupAccounts" xml:space="preserve"><value>Choisit les comptes qui ont une ligne dans la fenêtre qui s'ouvre depuis l'icône de la zone de notification.</value></data>

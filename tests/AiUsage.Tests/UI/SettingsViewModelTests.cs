@@ -197,6 +197,27 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Switching_to_overlay_hides_the_Mica_option_and_back_shows_it()
+    {
+        var (vm, settings) = Build();
+        vm.SetThemeCommand.Execute(AppTheme.System);
+        settings.MicaEnabled = true;
+        Assert.True(vm.MicaOptionVisible);
+        var changed = RecordChanges(vm);
+
+        vm.Main.WindowLayer = WindowLayers.Overlay;
+
+        Assert.Contains(nameof(SettingsViewModel.MicaOptionVisible), changed);
+        Assert.False(vm.MicaOptionVisible);
+        Assert.True(settings.MicaEnabled);
+
+        vm.Main.WindowLayer = WindowLayers.Normal;
+
+        Assert.True(vm.MicaOptionVisible);
+        Assert.True(settings.MicaEnabled);
+    }
+
+    [Fact]
     public void TheZoomPickerOffersTheFourStepsAndStoresTheChosenOne()
     {
         var (vm, settings) = Build();
