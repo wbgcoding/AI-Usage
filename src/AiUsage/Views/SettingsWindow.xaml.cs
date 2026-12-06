@@ -467,14 +467,16 @@ public partial class SettingsWindow : Window
         var lines = ContactLines(NetworkActivityLog.Shared.Snapshot(), loc);
         foreach (var line in lines.Count == 0 ? [loc["About.Contacts.None"]] : lines)
         {
-            AboutContactsList.Children.Add(new TextBlock
+            // Resource references, not one-time lookups: a theme switch while the card is open restyles the lines.
+            var text = new TextBlock
             {
                 Text = line,
                 TextWrapping = TextWrapping.Wrap,
-                FontSize = (double)FindResource("Font.Size.Small"),
-                Foreground = (Brush)FindResource("Text.Secondary"),
                 Margin = new Thickness(0, 0, 0, 4),
-            });
+            };
+            text.SetResourceReference(TextBlock.FontSizeProperty, "Font.Size.Small");
+            text.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
+            AboutContactsList.Children.Add(text);
         }
     }
 

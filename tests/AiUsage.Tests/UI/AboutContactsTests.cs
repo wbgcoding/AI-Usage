@@ -43,6 +43,21 @@ public class AboutContactsTests
         Assert.Contains(time, lines[1], StringComparison.Ordinal);
     }
 
+    /// <summary>The lines are built in code, so their colour and size must be resource references: a one-time
+    /// lookup would keep the old theme's values when the theme changes while the card is open.</summary>
+    [Fact]
+    public void The_lines_follow_a_theme_switch_through_resource_references()
+    {
+        var code = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "SettingsWindow.xaml.cs"));
+        var start = code.IndexOf("private void FillAboutContacts()", StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        var body = code[start..code.IndexOf("internal static IReadOnlyList<string> ContactLines(", start, StringComparison.Ordinal)];
+
+        Assert.Contains("SetResourceReference(TextBlock.ForegroundProperty, \"Text.Secondary\")", body, StringComparison.Ordinal);
+        Assert.Contains("SetResourceReference(TextBlock.FontSizeProperty, \"Font.Size.Small\")", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("FindResource", body, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_list_is_not_part_of_the_copied_support_details()
     {
