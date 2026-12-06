@@ -1924,6 +1924,7 @@ public partial class MainWindow : Window, IDisposable
             _settingsViewModel = settingsViewModel;
             _settingsWindow = new SettingsWindow(settingsViewModel);
             OwnerWindowResolver.ApplyOwner(_settingsWindow, this);
+            _settingsWindow.ShowWelcomeRequested += (_, _) => ShowWelcome();
             _settingsWindow.Closed += (_, _) =>
             {
                 settingsViewModel.Dispose(); // unsubscribes from LocalizationService
@@ -1935,6 +1936,24 @@ public partial class MainWindow : Window, IDisposable
         if (accountKey is not null)
             _settingsWindow.ShowAccount(accountKey);
         WindowActivation.TryActivate(_settingsWindow.Activate);
+    }
+
+    private WelcomeWindow? _welcomeWindow;
+
+    /// <summary>Shows the welcome window again (Settings > About). One at a time: a second request
+    /// brings the open one forward. It is only a repeat of the explanation, so the "shown once"
+    /// flag of the first start stays as it is.</summary>
+    private void ShowWelcome()
+    {
+        if (_welcomeWindow is null)
+        {
+            var welcome = new WelcomeWindow(ViewModel.Tiles.Where(tile => !tile.IsHidden));
+            _welcomeWindow = welcome;
+            OwnerWindowResolver.ApplyOwner(welcome, this);
+            welcome.Closed += (_, _) => _welcomeWindow = null;
+        }
+        _welcomeWindow.Show();
+        WindowActivation.TryActivate(_welcomeWindow.Activate);
     }
 
     private void EmptyStateSettings_Click(object sender, RoutedEventArgs e) =>

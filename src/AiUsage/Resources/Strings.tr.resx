@@ -649,6 +649,7 @@
   <data name="Welcome.Found" xml:space="preserve"><value>Bulundu</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>Oturum açmış GitHub CLI (gh) gerekir: gh auth login çalıştır.</value></data>
   <data name="About.Help" xml:space="preserve"><value>Yardım ve SSS</value></data>
+  <data name="About.ShowWelcome" xml:space="preserve"><value>Tanıtımı göster</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>Yardım</value></data>
   <data name="Stats.ByWeekday" xml:space="preserve"><value>Hafta günü</value></data>
   <data name="Stats.ByHour" xml:space="preserve"><value>Saat</value></data>

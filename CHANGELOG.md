@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The taskbar button of the widget can be set to Automatic, Show or Hide in Settings. Automatic shows it only while the widget is a normal window; without a button, minimize sends the widget to the tray.
 - Account settings entry in the tile menu: opens the Providers settings and marks that account for a moment
 - Hiding a provider from its tile menu asks once whether to also stop reading it; the answer can be remembered and changed in Settings under Providers
+- Settings > About has a "Show introduction" button that opens the welcome window again
 
 ### Changed
 - With no internet connection the window shows one line at the top ("No internet connection. Showing the last known values.") and the tiles keep their last values, instead of each tile showing its own network error.

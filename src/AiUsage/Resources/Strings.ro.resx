@@ -683,6 +683,7 @@
   <data name="Welcome.Found" xml:space="preserve"><value>Găsit</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>Necesită GitHub CLI (gh) conectat: rulează gh auth login.</value></data>
   <data name="About.Help" xml:space="preserve"><value>Ajutor și întrebări frecvente</value></data>
+  <data name="About.ShowWelcome" xml:space="preserve"><value>Afișează introducerea</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>Ajutor</value></data>
   <data name="Stats.ByWeekday" xml:space="preserve"><value>Zi a săptămânii</value></data>
   <data name="Stats.ByHour" xml:space="preserve"><value>Oră</value></data>

@@ -70,6 +70,31 @@ public class WelcomeRowTests
     }
 
     [Fact]
+    public void A_reopened_welcome_window_builds_the_same_rows_and_the_main_window_leaves_the_shown_flag_alone()
+    {
+        var tiles = new[] { TileWith("claude", ProviderStatus.Ok), TileWith("codex", ProviderStatus.NotSignedIn) };
+
+        var counts = StaTestRunner.Run(() =>
+        {
+            var first = new WelcomeWindow(tiles);
+            var second = new WelcomeWindow(tiles);
+            var result = (Count(first), Count(second));
+            first.Close();
+            second.Close();
+            return result;
+        });
+
+        Assert.Equal((2, 2), counts);
+        var source = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "MainWindow.xaml.cs"));
+        var start = source.IndexOf("private void ShowWelcome()", StringComparison.Ordinal);
+        Assert.True(start > 0);
+        Assert.DoesNotContain("WelcomeShown", source.Substring(start, source.IndexOf("private void EmptyStateSettings_Click", start, StringComparison.Ordinal) - start));
+
+        static int Count(WelcomeWindow window) =>
+            ((System.Collections.ICollection)((System.Windows.Controls.ItemsControl)window.FindName("ProviderList")).ItemsSource).Count;
+    }
+
+    [Fact]
     public void A_copilot_row_without_numbers_shows_no_empty_button()
     {
         var now = DateTimeOffset.UtcNow;

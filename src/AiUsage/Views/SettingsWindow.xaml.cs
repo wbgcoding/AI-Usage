@@ -480,6 +480,12 @@ public partial class SettingsWindow : Window
         ShellOpen.TryOpen(AppInfo.HelpUrl);
     }
 
+    /// <summary>The About card's "Show introduction" button: the main window shows the welcome window again.</summary>
+    public event EventHandler? ShowWelcomeRequested;
+
+    private void AboutShowWelcome_Click(object sender, RoutedEventArgs e) =>
+        ShowWelcomeRequested?.Invoke(this, EventArgs.Empty);
+
     private void CopyStatusLine_Click(object sender, RoutedEventArgs e)
     {
         if (Environment.ProcessPath is { } exePath)

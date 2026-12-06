@@ -649,6 +649,7 @@
   <data name="Welcome.Found" xml:space="preserve"><value>已找到</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>需要已登录的 GitHub CLI(gh):运行 gh auth login。</value></data>
   <data name="About.Help" xml:space="preserve"><value>帮助和常见问题</value></data>
+  <data name="About.ShowWelcome" xml:space="preserve"><value>显示简介</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>帮助</value></data>
   <data name="Stats.ByWeekday" xml:space="preserve"><value>星期</value></data>
   <data name="Stats.ByHour" xml:space="preserve"><value>小时</value></data>

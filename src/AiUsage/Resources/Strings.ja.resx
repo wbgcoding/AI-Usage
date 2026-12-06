@@ -649,6 +649,7 @@
   <data name="Welcome.Found" xml:space="preserve"><value>検出</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>GitHub CLI(gh)にサインインしている必要があります。gh auth login を実行してください。</value></data>
   <data name="About.Help" xml:space="preserve"><value>ヘルプとFAQ</value></data>
+  <data name="About.ShowWelcome" xml:space="preserve"><value>紹介を表示</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>ヘルプ</value></data>
   <data name="Stats.ByWeekday" xml:space="preserve"><value>曜日</value></data>
   <data name="Stats.ByHour" xml:space="preserve"><value>時間帯</value></data>

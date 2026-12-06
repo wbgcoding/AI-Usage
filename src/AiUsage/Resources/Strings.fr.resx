@@ -666,6 +666,7 @@
   <data name="Welcome.Found" xml:space="preserve"><value>Trouvé</value></data>
   <data name="Welcome.CopilotHint" xml:space="preserve"><value>Nécessite la CLI GitHub (gh) connectée : exécute gh auth login.</value></data>
   <data name="About.Help" xml:space="preserve"><value>Aide et FAQ</value></data>
+  <data name="About.ShowWelcome" xml:space="preserve"><value>Afficher l'introduction</value></data>
   <data name="Tile.Menu.Help" xml:space="preserve"><value>Aide</value></data>
   <data name="Stats.ByWeekday" xml:space="preserve"><value>Jour de semaine</value></data>
   <data name="Stats.ByHour" xml:space="preserve"><value>Heure</value></data>

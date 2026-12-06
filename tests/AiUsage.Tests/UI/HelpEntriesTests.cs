@@ -26,6 +26,19 @@ public class HelpEntriesTests
     }
 
     [Fact]
+    public void The_about_section_offers_the_introduction_again_and_raises_one_event_for_it()
+    {
+        var document = Load("src", "AiUsage", "Views", "SettingsWindow.xaml");
+
+        var button = document.Descendants(Presentation + "Button")
+            .Single(b => (string?)b.Attribute(Xaml + "Name") == "AboutShowWelcomeButton");
+        Assert.Contains("About.ShowWelcome", (string?)button.Attribute("Content"), StringComparison.Ordinal);
+        Assert.Equal("AboutShowWelcome_Click", (string?)button.Attribute("Click"));
+        Assert.Contains("ShowWelcomeRequested?.Invoke", File.ReadAllText(
+            Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "SettingsWindow.xaml.cs")), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_tile_menu_offers_help_only_for_failed_blocked_and_unavailable_tiles()
     {
         var document = Load("src", "AiUsage", "Views", "Controls", "ProviderTile.xaml");
