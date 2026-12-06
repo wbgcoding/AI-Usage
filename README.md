@@ -31,6 +31,8 @@ charts. No accounts to create, no API keys to paste.
 | `AI-Usage.exe`, `AI-Usage-arm64.exe` | Portable for x64 or ARM64, no installation |
 | `SHA256SUMS.txt`, `*.exe.sig` | Checksums, and the signatures the in-app update checks |
 
+**Portable data folder:** create a folder named `data` next to the portable exe and that copy keeps its settings and history there, so the whole folder can move to another PC. The sign-in profiles of the built-in browser stay on the PC, outside that folder. An installed copy ignores it.
+
 **Requirements:** Windows 11 (22H2 or later), x64 or ARM64, and the .NET 10 Desktop Runtime (the
 installer sets it up; the portable exe shows a download link). Browser sign-in uses the WebView2
 runtime, which the app offers to install when missing. Copilot needs `gh` signed in.

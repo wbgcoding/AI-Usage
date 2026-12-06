@@ -951,4 +951,6 @@
   <data name="About.Contacts.Note" xml:space="preserve"><value>Apenas endereços são listados, nunca conteúdos. A lista é apagada quando o programa é encerrado.</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: não foi possível ler</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: é preciso entrar</value></data>
+  <data name="About.DataFolder.Portable" xml:space="preserve"><value>Pasta de dados portátil ao lado do programa</value></data>
+  <data name="About.DataFolder.PortableNote" xml:space="preserve"><value>Os perfis de login do navegador integrado ficam neste PC, fora desta pasta.</value></data>
 </root>

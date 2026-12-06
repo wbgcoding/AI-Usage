@@ -928,4 +928,6 @@
   <data name="About.Contacts.Note" xml:space="preserve"><value>表示されるのはアドレスだけで、内容は含まれません。この一覧はプログラムの終了時に消去されます。</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: 読み取れませんでした</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: サインインが必要です</value></data>
+  <data name="About.DataFolder.Portable" xml:space="preserve"><value>プログラムの隣にあるポータブル用データフォルダー</value></data>
+  <data name="About.DataFolder.PortableNote" xml:space="preserve"><value>内蔵ブラウザーのサインイン情報は、このフォルダーの外にあるこの PC 内に残ります。</value></data>
 </root>

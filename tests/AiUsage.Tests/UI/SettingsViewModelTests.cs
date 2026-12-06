@@ -1833,6 +1833,20 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.Contains(@"E:\AI-Usage", SettingsViewModel.DescribeDataFolder(AppPaths.DataFolderKind.Default, @"E:\AI-Usage"));
         Assert.Equal("", SettingsViewModel.DescribeDataFolder(AppPaths.DataFolderKind.Default, null));
         Assert.Equal(loc["About.DataFolder.Chosen"], SettingsViewModel.DescribeDataFolder(AppPaths.DataFolderKind.Chosen, null));
+        Assert.Equal(loc["About.DataFolder.Portable"] + " " + loc["About.DataFolder.PortableNote"],
+            SettingsViewModel.DescribeDataFolder(AppPaths.DataFolderKind.PortableBeside, null));
+    }
+
+    [Fact]
+    public void The_move_action_is_offered_unless_the_data_sits_beside_a_portable_exe_and_the_xaml_hides_it_then()
+    {
+        // The test run keeps its data in its own folder, never beside the exe, so the action is on offer.
+        var vm = new SettingsViewModel(new MainViewModel(new SettingsStore(TempDirectory()), new AppSettings(),
+            [new FakeProvider("codex")], new HistoryStore(TempDirectory(), () => Now)), new AppSettings(), new SettingsStore(TempDirectory()));
+        Assert.True(vm.CanMoveDataFolder);
+
+        var xaml = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "SettingsWindow.xaml"));
+        Assert.Contains("Visibility=\"{Binding CanMoveDataFolder, Converter={StaticResource BoolToVis}}\"", xaml, StringComparison.Ordinal);
     }
 
     [Fact]

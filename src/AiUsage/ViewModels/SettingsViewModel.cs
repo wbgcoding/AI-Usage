@@ -592,6 +592,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Justification = "Bound from XAML against this instance; classifies the live AppPaths.DataDirectory, not per-instance state.")]
     public string DataFolderKindText => DescribeDataFolder(AppPaths.ClassifyDataDirectory(), AppPaths.UnreachableDataFolder);
 
+    /// <summary>False while a portable copy keeps its data in the "data" folder beside its exe: that
+    /// folder is the whole point of the copy, so the action that moves the data elsewhere is hidden.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static",
+        Justification = "Bound from XAML against this instance; reads the live AppPaths.DataDirectory, not per-instance state.")]
+    public bool CanMoveDataFolder => !AppPaths.IsPortableBeside;
+
     /// <summary>The note under the data folder path: the chosen folder that is not available wins over
     /// the kind of the folder in use, since the default folder shown then is not what the user chose.</summary>
     internal static string DescribeDataFolder(AppPaths.DataFolderKind kind, string? unreachableFolder)
@@ -604,6 +610,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         {
             AppPaths.DataFolderKind.Chosen => loc["About.DataFolder.Chosen"],
             AppPaths.DataFolderKind.Fallback => loc["About.DataFolder.Fallback"],
+            AppPaths.DataFolderKind.PortableBeside => loc["About.DataFolder.Portable"] + " " + loc["About.DataFolder.PortableNote"],
             _ => "",
         };
     }
@@ -2021,7 +2028,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     }
 
     // A move, a backup or restore and the data work each change the folder the others read or write.
-    private bool CanChooseDataFolder() => !IsMovingData && !IsBackupBusy && !IsDataWorkBusy;
+    private bool CanChooseDataFolder() => !IsMovingData && !IsBackupBusy && !IsDataWorkBusy && CanMoveDataFolder;
 
     internal static void CopyIndexFiles(string source, string destination)
     {

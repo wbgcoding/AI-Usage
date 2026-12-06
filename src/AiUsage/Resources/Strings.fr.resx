@@ -951,4 +951,6 @@
   <data name="About.Contacts.Note" xml:space="preserve"><value>Seules les adresses sont listées, jamais les contenus. La liste est effacée à la fermeture du programme.</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0} : lecture impossible</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0} : connexion requise</value></data>
+  <data name="About.DataFolder.Portable" xml:space="preserve"><value>Dossier de données portable à côté du programme</value></data>
+  <data name="About.DataFolder.PortableNote" xml:space="preserve"><value>Les profils de connexion du navigateur intégré restent sur ce PC, en dehors de ce dossier.</value></data>
 </root>

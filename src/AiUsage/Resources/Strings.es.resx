@@ -951,4 +951,6 @@
   <data name="About.Contacts.Note" xml:space="preserve"><value>Solo se muestran direcciones, nunca contenidos. La lista se borra al cerrar el programa.</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: no se pudo leer</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: hace falta iniciar sesión</value></data>
+  <data name="About.DataFolder.Portable" xml:space="preserve"><value>Carpeta de datos portátil junto al programa</value></data>
+  <data name="About.DataFolder.PortableNote" xml:space="preserve"><value>Los perfiles de inicio de sesión del navegador integrado se quedan en este PC, fuera de esta carpeta.</value></data>
 </root>

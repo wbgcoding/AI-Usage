@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Help and FAQ" in About and the tile menu now opens a help page inside the app, without any network access. It is written in English and German; other languages show the English text. The tile menu opens it at the answer that fits the tile.
 - Settings > About has "Contacted today": the addresses the app talked to since midnight, how often and when last (host names only, kept in memory, cleared when the program ends).
 - Screen readers now hear when a provider needs a sign-in or could not be read ("Claude: sign-in needed"), once per provider and at most every ten minutes; quiet states and hidden tiles say nothing.
+- A portable copy keeps its settings and history in a folder named `data` next to the exe when that folder exists, so the copy can move as a whole. Sign-in profiles of the built-in browser stay on the PC; an installed copy ignores the folder.
 
 ### Changed
 - With no internet connection the window shows one line at the top ("No internet connection. Showing the last known values.") and the tiles keep their last values, instead of each tile showing its own network error.

@@ -47,20 +47,6 @@ public class AppPathsTests : IDisposable
     }
 
     [Fact]
-    public void ResolveDataDirectory_ignores_a_data_folder_next_to_the_running_copy()
-    {
-        // A copy started from its own folder used to keep its data beside itself. Such a folder can
-        // still be lying around from an older build; it must not pull the app away from the profile.
-        var appDataRoot = TempDirectory();
-        var tempRoot = TempDirectory();
-        Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "data"));
-
-        var resolved = AppPaths.ResolveDataDirectory(appDataRoot, tempRoot);
-
-        Assert.Equal(Path.Combine(appDataRoot, "AI-Usage"), resolved);
-    }
-
-    [Fact]
     public void ResolveDataDirectory_falls_back_to_temp_when_the_profile_folder_is_not_writable()
     {
         // A file standing in for "AppData" makes that candidate fail regardless of the running
@@ -436,6 +422,105 @@ public class AppPathsTests : IDisposable
         AppPaths.EnsureDataMarker(Path.Combine(blocker, "data"), appDataRoot, tempRoot);
 
         Assert.False(Directory.Exists(Path.Combine(blocker, "data")));
+    }
+
+    private (string AppData, string Temp, string Exe) PortableLayout(bool withDataFolder = true)
+    {
+        var exe = TempDirectory();
+        if (withDataFolder)
+            Directory.CreateDirectory(Path.Combine(exe, "data"));
+        return (TempDirectory(), TempDirectory(), exe);
+    }
+
+    [Fact]
+    public void A_portable_copy_with_a_data_folder_beside_its_exe_uses_it_and_writes_nothing_below_the_profile()
+    {
+        var (appDataRoot, tempRoot, exe) = PortableLayout();
+        // A pointer file is not read while the folder beside the exe is in use.
+        Directory.CreateDirectory(Path.Combine(appDataRoot, "AI-Usage"));
+        var pointed = TempDirectory();
+        File.WriteAllText(Path.Combine(appDataRoot, "AI-Usage", "location.txt"), pointed);
+        var profileEntriesBefore = Directory.GetFileSystemEntries(appDataRoot, "*", SearchOption.AllDirectories).Length;
+
+        var resolved = AppPaths.ResolveDataDirectory(appDataRoot, tempRoot, out var unreachable, exe, installed: false, secondInstance: false);
+
+        Assert.Equal(Path.Combine(exe, "data"), resolved);
+        Assert.Null(unreachable);
+        Assert.Equal(profileEntriesBefore, Directory.GetFileSystemEntries(appDataRoot, "*", SearchOption.AllDirectories).Length);
+        Assert.Empty(Directory.GetFileSystemEntries(pointed));
+    }
+
+    [Fact]
+    public void An_installed_copy_ignores_a_data_folder_beside_its_exe()
+    {
+        var (appDataRoot, tempRoot, exe) = PortableLayout();
+
+        var resolved = AppPaths.ResolveDataDirectory(appDataRoot, tempRoot, out _, exe, installed: true, secondInstance: false);
+
+        Assert.Equal(Path.Combine(appDataRoot, "AI-Usage"), resolved);
+    }
+
+    [Fact]
+    public void A_portable_copy_without_a_data_folder_keeps_using_the_profile_folder_and_creates_none_beside_the_exe()
+    {
+        var (appDataRoot, tempRoot, exe) = PortableLayout(withDataFolder: false);
+
+        var resolved = AppPaths.ResolveDataDirectory(appDataRoot, tempRoot, out _, exe, installed: false, secondInstance: false);
+
+        Assert.Equal(Path.Combine(appDataRoot, "AI-Usage"), resolved);
+        Assert.False(Directory.Exists(Path.Combine(exe, "data")));
+    }
+
+    [Fact]
+    public void The_second_instance_does_not_pick_up_the_data_folder_beside_the_exe()
+    {
+        var (appDataRoot, tempRoot, exe) = PortableLayout();
+
+        var resolved = AppPaths.ResolveDataDirectory(appDataRoot, tempRoot, out _, exe, installed: false, secondInstance: true);
+
+        Assert.Equal(Path.Combine(appDataRoot, "AI-Usage"), resolved);
+    }
+
+    [Fact]
+    public void An_unwritable_data_folder_beside_the_exe_falls_back_to_the_profile_and_says_so_once_in_its_log()
+    {
+        var (appDataRoot, tempRoot, exe) = PortableLayout();
+        var data = new DirectoryInfo(Path.Combine(exe, "data"));
+        var user = WindowsIdentity.GetCurrent().User!;
+        var deny = new FileSystemAccessRule(user, FileSystemRights.CreateFiles | FileSystemRights.WriteData,
+            AccessControlType.Deny);
+        var security = data.GetAccessControl();
+        security.AddAccessRule(deny);
+        data.SetAccessControl(security);
+        try
+        {
+            var resolved = AppPaths.ResolveDataDirectory(appDataRoot, tempRoot, out _, exe, installed: false, secondInstance: false);
+
+            Assert.Equal(Path.Combine(appDataRoot, "AI-Usage"), resolved);
+            var logs = Directory.GetFiles(Path.Combine(appDataRoot, "AI-Usage", "logs"));
+            Assert.Single(logs);
+            Assert.Contains("not writable", File.ReadAllText(logs[0]), StringComparison.Ordinal);
+        }
+        finally
+        {
+            security = data.GetAccessControl();
+            security.RemoveAccessRule(deny);
+            data.SetAccessControl(security);
+        }
+    }
+
+    [Fact]
+    public void The_data_folder_beside_the_exe_is_classified_as_portable()
+    {
+        var (appDataRoot, tempRoot, exe) = PortableLayout();
+        var data = Path.Combine(exe, "data");
+
+        Assert.Equal(AppPaths.DataFolderKind.PortableBeside,
+            AppPaths.ClassifyDataDirectory(data + Path.DirectorySeparatorChar, appDataRoot, tempRoot, data));
+        Assert.Equal(AppPaths.DataFolderKind.Default,
+            AppPaths.ClassifyDataDirectory(Path.Combine(appDataRoot, "AI-Usage"), appDataRoot, tempRoot, data));
+        Assert.Equal(AppPaths.DataFolderKind.Chosen,
+            AppPaths.ClassifyDataDirectory(data, appDataRoot, tempRoot));
     }
 
     private readonly List<DisposableTestDirectory> _tempDirectories = [];

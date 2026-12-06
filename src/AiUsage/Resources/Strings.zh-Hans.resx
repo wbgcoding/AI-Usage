@@ -928,4 +928,6 @@
   <data name="About.Contacts.Note" xml:space="preserve"><value>只列出地址，从不包含内容。程序退出时此列表会被清除。</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}：无法读取</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}：需要登录</value></data>
+  <data name="About.DataFolder.Portable" xml:space="preserve"><value>程序旁边的便携数据文件夹</value></data>
+  <data name="About.DataFolder.PortableNote" xml:space="preserve"><value>内置浏览器的登录配置文件保留在这台电脑上，不在此文件夹中。</value></data>
 </root>

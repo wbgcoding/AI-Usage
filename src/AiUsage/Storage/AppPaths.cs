@@ -4,9 +4,10 @@ using AiUsage.Services;
 namespace AiUsage.Storage;
 
 /// <summary>
-/// Resolves where this app's own data lives: always in the user profile, whether the app was
-/// installed or copied somewhere as a single file. Never throws: a permission problem just falls
-/// back to the next candidate, down to %TEMP%.
+/// Resolves where this app's own data lives: in the user profile, whether the app was installed or
+/// copied somewhere as a single file; only a portable copy with a "data" folder beside its exe keeps
+/// its data there instead. Never throws: a permission problem just falls back to the next candidate,
+/// down to %TEMP%.
 /// </summary>
 public static class AppPaths
 {
@@ -26,7 +27,8 @@ public static class AppPaths
     {
         var directory = ResolveDataDirectory(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            Path.GetTempPath(), out var unreachable);
+            Path.GetTempPath(), out var unreachable,
+            RunningExeFolder, AiUsage.Services.AppInfo.IsInstalled, _secondInstancePointer);
         _unreachableAtStart = unreachable;
         return directory;
     });
@@ -143,14 +145,18 @@ public static class AppPaths
     /// <summary>Which of the three cases <see cref="DataDirectory"/> currently is, for
     /// <see cref="Views.SettingsWindow"/> to say alongside the path itself - see
     /// <see cref="ClassifyDataDirectory(string,string,string)"/> for how the three are told apart.</summary>
-    public enum DataFolderKind { Default, Chosen, Fallback }
+    public enum DataFolderKind { Default, Chosen, Fallback, PortableBeside }
 
     /// <summary>Classifies <see cref="DataDirectory"/> against the real ApplicationData and Temp
     /// folders.</summary>
     public static DataFolderKind ClassifyDataDirectory() => ClassifyDataDirectory(
         DataDirectory,
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        Path.GetTempPath());
+        Path.GetTempPath(),
+        AiUsage.Services.AppInfo.IsInstalled ? null : PortableDataFolder(RunningExeFolder));
+
+    /// <summary>True while this portable copy keeps its data in the "data" folder next to its exe.</summary>
+    internal static bool IsPortableBeside => ClassifyDataDirectory() == DataFolderKind.PortableBeside;
 
     /// <summary>
     /// Exposed for testing the decision itself against fake roots, without touching the real
@@ -159,8 +165,11 @@ public static class AppPaths
     /// a pointer file sent it there, so it counts as chosen even though nothing here reads the pointer
     /// file itself.
     /// </summary>
-    internal static DataFolderKind ClassifyDataDirectory(string dataDirectory, string appDataRoot, string tempRoot)
+    internal static DataFolderKind ClassifyDataDirectory(
+        string dataDirectory, string appDataRoot, string tempRoot, string? portableFolder = null)
     {
+        if (portableFolder is not null && SameDirectory(dataDirectory, portableFolder))
+            return DataFolderKind.PortableBeside;
         if (SameDirectory(dataDirectory, Path.Combine(tempRoot, AppFolderName)))
             return DataFolderKind.Fallback;
         if (SameDirectory(dataDirectory, Path.Combine(appDataRoot, AppFolderName)))
@@ -341,10 +350,48 @@ public static class AppPaths
 
     /// <summary><paramref name="unreachablePointerTarget"/> is the folder the pointer file named when
     /// that folder could not be used (it is logged once, the path without the user's name), else null.</summary>
-    internal static string ResolveDataDirectory(string appDataRoot, string tempRoot, out string? unreachablePointerTarget)
+    internal static string ResolveDataDirectory(string appDataRoot, string tempRoot, out string? unreachablePointerTarget) =>
+        ResolveDataDirectory(appDataRoot, tempRoot, out unreachablePointerTarget, exeFolder: null, installed: true, secondInstance: false);
+
+    /// <summary>Name of the folder that makes a portable copy keep its data beside its exe.</summary>
+    internal const string PortableFolderName = "data";
+
+    private static string? RunningExeFolder =>
+        Environment.ProcessPath is { Length: > 0 } exe ? Path.GetDirectoryName(exe) : null;
+
+    /// <summary>The "data" folder next to the exe when it exists and this copy may use it: a portable
+    /// copy only (an installed one never picks it up) and not the second instance, which keeps its own
+    /// folder below the profile. Null otherwise. Nothing is created; the folder must already be there.</summary>
+    internal static string? PortableDataFolder(string? exeFolder)
+    {
+        if (string.IsNullOrEmpty(exeFolder))
+            return null;
+        var folder = Path.Combine(exeFolder, PortableFolderName);
+        return Directory.Exists(folder) ? folder : null;
+    }
+
+    /// <summary>
+    /// The same decision with the running exe's folder, whether this copy is installed and whether it is
+    /// the second instance as parameters. A portable, first-instance copy with a writable "data" folder
+    /// next to its exe uses that folder before anything else: the pointer file is not read and nothing
+    /// is written below the profile. A "data" folder that cannot be written is logged once into the
+    /// profile folder and the usual rules apply.
+    /// </summary>
+    internal static string ResolveDataDirectory(
+        string appDataRoot, string tempRoot, out string? unreachablePointerTarget,
+        string? exeFolder, bool installed, bool secondInstance)
     {
         unreachablePointerTarget = null;
         var appDataCandidate = Path.Combine(appDataRoot, AppFolderName);
+
+        if (!installed && !secondInstance && PortableDataFolder(exeFolder) is { } beside)
+        {
+            if (TryEnsureWritableDirectory(beside))
+                return beside;
+            LogService.AppendTo(Path.Combine(appDataCandidate, "logs"),
+                "The data folder next to the program is not writable; this session uses the profile folder.");
+        }
+
         switch (ResolvePointer(Path.Combine(appDataCandidate, PointerFileName), tempRoot, probeWritable: true, out var pointedDirectory))
         {
             case PointerUse.Usable:

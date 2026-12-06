@@ -928,4 +928,6 @@
   <data name="About.Contacts.Note" xml:space="preserve"><value>Yalnızca adresler listelenir, içerikler asla. Liste, program kapandığında silinir.</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: okunamadı</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: oturum açmak gerekiyor</value></data>
+  <data name="About.DataFolder.Portable" xml:space="preserve"><value>Programın yanındaki taşınabilir veri klasörü</value></data>
+  <data name="About.DataFolder.PortableNote" xml:space="preserve"><value>Yerleşik tarayıcının oturum profilleri bu bilgisayarda, bu klasörün dışında kalır.</value></data>
 </root>
