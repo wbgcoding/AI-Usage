@@ -276,6 +276,22 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
+                    <!-- Stands in for the balance text when that no longer fits beside the name: the
+                         wallet alone, with the same words in its tooltip and automation name. -->
+                    <Path Data="{StaticResource Icon.Wallet}" Width="14" Height="14" Stretch="Uniform"
+                          Fill="{DynamicResource Text.Muted}" VerticalAlignment="Center"
+                          controls:FitOrHidePanel.IsFallback="True"
+                          ToolTip="{Binding ApiCreditToolTip}" AutomationProperties.Name="{Binding ApiCreditText}">
+                        <Path.Style>
+                            <Style TargetType="Path">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HeaderCreditText}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Path.Style>
+                    </Path>
                 </controls:FitOrHidePanel>
                 <!-- The gap ahead of this panel's own first child (the age line when shown, the waiting
                      mark or the sign-in button otherwise) lives on the panel itself, not on either child - the plan/account

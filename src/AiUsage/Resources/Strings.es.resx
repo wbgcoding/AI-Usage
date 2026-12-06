@@ -748,10 +748,10 @@
   <data name="Settings.Backup.Preview.NoHistory" xml:space="preserve"><value>Copia del {0}. Sin historial de cuota.</value></data>
   <data name="Tile.ReadChange.Notice" xml:space="preserve"><value>El proveedor cambió algo; los valores pueden estar incompletos.</value></data>
   <data name="Tile.ReadChange.OpenLog" xml:space="preserve"><value>Abrir registro</value></data>
-  <data name="Tile.ApiCredit.Label" xml:space="preserve"><value>Créditos de API</value></data>
+  <data name="Tile.ApiCredit.Label" xml:space="preserve"><value>Saldo de API</value></data>
   <data name="Tile.ApiCredit.Free" xml:space="preserve"><value>gratuito: {0}</value></data>
   <data name="Tile.ApiCredit.Bought" xml:space="preserve"><value>comprado: {0}</value></data>
-  <data name="Tile.HeaderCredit" xml:space="preserve"><value>• {0}</value></data>
+  <data name="Tile.HeaderCredit" xml:space="preserve"><value>Saldo de API {0}</value></data>
   <data name="Tile.ApiCredit.Expired" xml:space="preserve"><value>Sesión de Console caducada</value></data>
   <data name="Tile.ApiCredit.ExpiredHint" xml:space="preserve"><value>La sesión de Claude Console ha caducado, por lo que ya no se lee el saldo. Vuelve a iniciar sesión en Ajustes, en Claude Console (crédito de API).</value></data>
   <data name="Tile.ConsoleExpired.Notice" xml:space="preserve"><value>La sesión de Console ha caducado, no se lee el saldo de la API.</value></data>

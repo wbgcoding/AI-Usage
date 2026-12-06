@@ -18,6 +18,9 @@
     <!-- Three slider tracks with offset knobs: the "providers and layout" menu's button (Icon.Eye stays the per-provider on/off toggle). Tracks and knobs all wind clockwise, so the nonzero fill joins them instead of cutting holes. -->
     <Geometry x:Key="Icon.Layout">F1 M3,5 L21,5 A1,1 0 0 1 21,7 L3,7 A1,1 0 0 1 3,5 Z M3,11 L21,11 A1,1 0 0 1 21,13 L3,13 A1,1 0 0 1 3,11 Z M3,17 L21,17 A1,1 0 0 1 21,19 L3,19 A1,1 0 0 1 3,17 Z M12.25,6 A2.75,2.75 0 1 1 17.75,6 A2.75,2.75 0 1 1 12.25,6 Z M5.25,12 A2.75,2.75 0 1 1 10.75,12 A2.75,2.75 0 1 1 5.25,12 Z M14.25,18 A2.75,2.75 0 1 1 19.75,18 A2.75,2.75 0 1 1 14.25,18 Z</Geometry>
 
+    <!-- A wallet: the body as an outline (even-odd leaves the inside open), a card edge above it, and a clasp on the right with a round hole. -->
+    <Geometry x:Key="Icon.Wallet">F0 M 2,8.6 C 2,7.2 3.1,6 4.6,6 L 19.4,6 C 20.9,6 22,7.2 22,8.6 L 22,18.4 C 22,19.8 20.9,21 19.4,21 L 4.6,21 C 3.1,21 2,19.8 2,18.4 Z M 4,8 L 4,19 L 20,19 L 20,8 Z M 5,2.8 L 17,2.8 L 17,4.4 L 5,4.4 Z M 14,11 L 20,11 L 20,16 L 14,16 C 12.9,16 12,15.1 12,14 L 12,13 C 12,11.9 12.9,11 14,11 Z M 14.6,13.5 A 1,1 0 1 0 16.6,13.5 A 1,1 0 1 0 14.6,13.5 Z</Geometry>
+
     <!-- Same eye plus a diagonal bar; where the bar crosses the outline or the pupil the even-odd
          rule turns the overlap back into a gap, which is exactly the cut-out a slashed icon needs. -->
     <Geometry x:Key="Icon.EyeOff">F0 M 1.5,12 C 4.5,6.2 8.1,3.4 12,3.4 C 15.9,3.4 19.5,6.2 22.5,12 C 19.5,17.8 15.9,20.6 12,20.6 C 8.1,20.6 4.5,17.8 1.5,12 Z M 4.2,12 C 6.6,7.7 9.2,5.6 12,5.6 C 14.8,5.6 17.4,7.7 19.8,12 C 17.4,16.3 14.8,18.4 12,18.4 C 9.2,18.4 6.6,16.3 4.2,12 Z M 9,12 A 3,3 0 1 0 15,12 A 3,3 0 1 0 9,12 Z M 3.9,2.5 L 21.5,20.1 L 20.1,21.5 L 2.5,3.9 Z</Geometry>

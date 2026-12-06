@@ -22,6 +22,17 @@ public sealed class FitOrHidePanel : Panel
         set => SetValue(GapProperty, value);
     }
 
+    public static readonly DependencyProperty IsFallbackProperty = DependencyProperty.RegisterAttached(
+        "IsFallback", typeof(bool), typeof(FitOrHidePanel),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsParentMeasure));
+
+    /// <summary>A fallback child stands in for the child right before it: it shows only when that
+    /// one is not empty but did not fit (and is hidden), and the fallback itself fits whole. While the
+    /// child before it fits, the fallback stays hidden. Ignored on the first child.</summary>
+    public static bool GetIsFallback(DependencyObject element) => (bool)element.GetValue(IsFallbackProperty);
+
+    public static void SetIsFallback(DependencyObject element, bool value) => element.SetValue(IsFallbackProperty, value);
+
     // Each child's untrimmed width from the last measure pass, reused by arrange.
     private double[] _natural = [];
 
@@ -39,7 +50,7 @@ public sealed class FitOrHidePanel : Panel
         }
 
         _natural = desired;
-        var (shown, width) = Fit(desired, availableSize.Width, Gap);
+        var (shown, width) = Fit(desired, FallbackFlags(), availableSize.Width, Gap);
         var height = 0.0;
         for (var i = 0; i < children.Count; i++)
         {
@@ -66,7 +77,7 @@ public sealed class FitOrHidePanel : Panel
     {
         var children = InternalChildren;
         var desired = _natural.Length == children.Count ? _natural : new double[children.Count];
-        var (shown, _) = Fit(desired, finalSize.Width, Gap);
+        var (shown, _) = Fit(desired, FallbackFlags(), finalSize.Width, Gap);
         // A smaller text beside the label sits on the label's baseline, not on its bottom edge.
         double? labelBaseline = children.Count > 0 && children[0] is TextBlock label
             ? finalSize.Height - Math.Min(label.DesiredSize.Height, finalSize.Height) + TextBaseline.Of(label)
@@ -98,8 +109,17 @@ public sealed class FitOrHidePanel : Panel
         return finalSize;
     }
 
+    private bool[] FallbackFlags()
+    {
+        var children = InternalChildren;
+        var flags = new bool[children.Count];
+        for (var i = 1; i < flags.Length; i++)
+            flags[i] = GetIsFallback(children[i]);
+        return flags;
+    }
+
     /// <summary>Which children show, and the width the shown ones take together (gaps included).</summary>
-    private static (bool[] Shown, double Width) Fit(double[] desired, double available, double gap)
+    private static (bool[] Shown, double Width) Fit(double[] desired, bool[] fallback, double available, double gap)
     {
         var shown = new bool[desired.Length];
         if (desired.Length == 0)
@@ -111,6 +131,9 @@ public sealed class FitOrHidePanel : Panel
         {
             // An empty (collapsed) child takes no gap either.
             if (desired[i] <= 0)
+                continue;
+            // A fallback replaces a child that is there but did not fit; it never shows beside one that did.
+            if (fallback[i] && (shown[i - 1] || desired[i - 1] <= 0))
                 continue;
             var needed = used + gap + desired[i];
             if (needed > available)

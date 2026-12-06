@@ -135,7 +135,7 @@ public class ClaudeApiCreditTileTests
 
         tile.Apply(Snapshot(new ClaudeApiCredit(18.40m, "USD")), Now);
 
-        Assert.Equal("\u2022\u2002" + amount, tile.HeaderCreditText);
+        Assert.Equal(LocalizationService.Instance["Tile.ApiCredit.Label"] + " " + amount, tile.HeaderCreditText);
         Assert.Contains(tile.ApiCreditText, tile.NameTooltipText, StringComparison.Ordinal);
         Assert.Equal(tile.ApiCreditText, tile.ApiCreditToolTip);
 

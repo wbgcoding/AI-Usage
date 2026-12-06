@@ -25,7 +25,10 @@ public class FitOrHidePanelTests
 
     private sealed record Layout(Size Desired, Rect[] Slots, bool LayoutSettled);
 
-    private static Layout Run(double availableWidth, params (double W, double H)[] sizes)
+    private static Layout Run(double availableWidth, params (double W, double H)[] sizes) =>
+        RunWithFallbacks(availableWidth, [], sizes);
+
+    private static Layout RunWithFallbacks(double availableWidth, int[] fallbackIndexes, params (double W, double H)[] sizes)
     {
         Layout? result = null;
         Exception? failure = null;
@@ -37,6 +40,8 @@ public class FitOrHidePanelTests
                 var panel = new FitOrHidePanel();
                 foreach (var (w, h) in sizes)
                     panel.Children.Add(new Box(w, h));
+                foreach (var index in fallbackIndexes)
+                    FitOrHidePanel.SetIsFallback(panel.Children[index], true);
 
                 panel.Measure(new Size(availableWidth, double.PositiveInfinity));
                 var desired = panel.DesiredSize;
@@ -100,6 +105,64 @@ public class FitOrHidePanelTests
         var layout = Run(available, (100, 16), (50, 12), (60, 12));
 
         Assert.True(layout.LayoutSettled);
+    }
+
+    [Fact]
+    public void A_fallback_stays_hidden_while_the_child_before_it_fits()
+    {
+        // 100 + 6 + 60 fits in 200; the 14 px fallback would fit too but has nothing to stand in for.
+        var layout = RunWithFallbacks(200, [2], (100, 16), (60, 12), (14, 14));
+
+        Assert.Equal(60, layout.Slots[1].Width);
+        Assert.Equal(0, layout.Slots[2].Width);
+    }
+
+    [Fact]
+    public void A_fallback_shows_when_the_child_before_it_does_not_fit_but_it_does()
+    {
+        // 100 + 6 + 90 > 150, so the label is dropped; 100 + 6 + 14 = 120 fits.
+        var layout = RunWithFallbacks(150, [2], (100, 16), (90, 12), (14, 14));
+
+        Assert.Equal(0, layout.Slots[1].Width);
+        Assert.Equal(14, layout.Slots[2].Width);
+        Assert.Equal(100 + Gap, layout.Slots[2].X);
+        Assert.True(layout.LayoutSettled);
+    }
+
+    [Fact]
+    public void Both_are_hidden_when_neither_the_child_nor_its_fallback_fits()
+    {
+        // 100 + 6 + 14 = 120 > 110.
+        var layout = RunWithFallbacks(110, [2], (100, 16), (90, 12), (14, 14));
+
+        Assert.Equal(0, layout.Slots[1].Width);
+        Assert.Equal(0, layout.Slots[2].Width);
+    }
+
+    [Fact]
+    public void A_fallback_does_not_show_for_an_empty_child_before_it()
+    {
+        var layout = RunWithFallbacks(150, [2], (100, 16), (0, 0), (14, 14));
+
+        Assert.Equal(0, layout.Slots[2].Width);
+    }
+
+    [Fact]
+    public void Without_the_property_the_panel_behaves_as_before()
+    {
+        // Same sizes as the fallback case, no flag: the third child is just a later child that fits.
+        var layout = Run(150, (100, 16), (90, 12), (14, 14));
+
+        Assert.Equal(0, layout.Slots[1].Width);
+        Assert.Equal(14, layout.Slots[2].Width);
+    }
+
+    [Fact]
+    public void The_first_child_never_counts_as_a_fallback()
+    {
+        var layout = RunWithFallbacks(50, [0], (100, 16), (14, 14));
+
+        Assert.Equal(50, layout.Slots[0].Width);
     }
 
     [Fact]
