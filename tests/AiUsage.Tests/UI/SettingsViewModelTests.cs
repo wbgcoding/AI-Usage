@@ -2202,6 +2202,37 @@ public partial class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void ShowAccountOpensTheProvidersCategoryAndMarksOnlyThatAccount()
+    {
+        var (vm, _) = Build();
+
+        var shown = vm.ShowAccount("claude");
+
+        Assert.True(shown);
+        Assert.Equal("Providers", vm.SelectedCategory);
+        Assert.Equal(["claude"], vm.Main.Tiles.Where(t => t.IsHighlighted).Select(t => t.ProviderId));
+
+        vm.ShowAccount("gemini");
+        Assert.Equal(["gemini"], vm.Main.Tiles.Where(t => t.IsHighlighted).Select(t => t.ProviderId));
+
+        vm.ClearAccountHighlight();
+        Assert.DoesNotContain(vm.Main.Tiles, t => t.IsHighlighted);
+    }
+
+    [Fact]
+    public void ShowAccountForAnUnknownAccountChangesNothing()
+    {
+        var (vm, _) = Build();
+        vm.SelectedCategory = "System";
+
+        var shown = vm.ShowAccount("claude#9");
+
+        Assert.False(shown);
+        Assert.Equal("System", vm.SelectedCategory);
+        Assert.DoesNotContain(vm.Main.Tiles, t => t.IsHighlighted);
+    }
+
+    [Fact]
     public void SwitchingCategoryChangesTheShownContentKey()
     {
         var (vm, _) = Build();

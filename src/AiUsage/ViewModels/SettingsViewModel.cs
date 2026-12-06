@@ -88,6 +88,28 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string selectedCategory = "Display";
 
+    /// <summary>The tile menu's "Settings for this account": selects the Providers category and flags
+    /// exactly that account's block (see <see cref="ProviderTileViewModel.IsHighlighted"/>). False,
+    /// changing nothing, when the account is no longer in the list.</summary>
+    public bool ShowAccount(string accountKey)
+    {
+        var tile = Main.Tiles.FirstOrDefault(t => t.ProviderId == accountKey);
+        if (tile is null)
+            return false;
+
+        SelectedCategory = "Providers";
+        foreach (var other in Main.Tiles)
+            other.IsHighlighted = ReferenceEquals(other, tile);
+        return true;
+    }
+
+    /// <summary>Ends the highlight <see cref="ShowAccount"/> set.</summary>
+    public void ClearAccountHighlight()
+    {
+        foreach (var tile in Main.Tiles)
+            tile.IsHighlighted = false;
+    }
+
     /// <summary>Built straight from <see cref="LocalizationService.Languages"/>, which already keeps
     /// the required order (System first, English second, the rest alphabetical by their own
     /// name) - adding a language needs no second list here to stay in sync.</summary>

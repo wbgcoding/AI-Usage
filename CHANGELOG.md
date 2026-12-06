@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - While the widget is collapsed, the title bar shows the top value, for example the provider, percent, window and time left.
 - Ctrl + mouse wheel over the widget changes its size in the steps of the settings (90, 100, 125, 150 percent).
 - The taskbar button of the widget can be set to Automatic, Show or Hide in Settings. Automatic shows it only while the widget is a normal window; without a button, minimize sends the widget to the tray.
+- Account settings entry in the tile menu: opens the Providers settings and marks that account for a moment
 
 ### Changed
 - With no internet connection the window shows one line at the top ("No internet connection. Showing the last known values.") and the tiles keep their last values, instead of each tile showing its own network error.

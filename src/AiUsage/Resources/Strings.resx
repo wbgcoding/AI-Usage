@@ -203,6 +203,7 @@
   <data name="Stats.Effort.Max" xml:space="preserve"><value>Max</value></data>
   <data name="Stats.Effort.Minimal" xml:space="preserve"><value>Minimal</value></data>
   <data name="Tile.Hide" xml:space="preserve"><value>Hide this provider</value></data>
+  <data name="Tile.Settings" xml:space="preserve"><value>Settings for this account</value></data>
   <data name="Tile.Show" xml:space="preserve"><value>Show this provider</value></data>
   <data name="Tile.SourceTip" xml:space="preserve"><value>Source: {0}</value></data>
   <data name="Tile.BarSegment" xml:space="preserve"><value>{0} · {1}</value></data>

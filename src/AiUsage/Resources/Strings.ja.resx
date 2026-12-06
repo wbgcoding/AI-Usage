@@ -198,6 +198,7 @@
   <data name="Stats.Effort.Max" xml:space="preserve"><value>最大</value></data>
   <data name="Stats.Effort.Minimal" xml:space="preserve"><value>最小</value></data>
   <data name="Tile.Hide" xml:space="preserve"><value>このプロバイダーを非表示</value></data>
+  <data name="Tile.Settings" xml:space="preserve"><value>このアカウントの設定</value></data>
   <data name="Tile.Show" xml:space="preserve"><value>このプロバイダーを表示</value></data>
   <data name="Tile.SourceTip" xml:space="preserve"><value>ソース: {0}</value></data>
   <data name="Tile.BarSegment" xml:space="preserve"><value>{0} · {1}</value></data>

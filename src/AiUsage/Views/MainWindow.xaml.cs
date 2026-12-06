@@ -210,6 +210,7 @@ public partial class MainWindow : Window, IDisposable
         _tray.SettingsRequested += (_, _) => TitleBarControl_SettingsRequested(this, EventArgs.Empty);
         _tray.StatsRequested += (_, _) => TitleBarControl_StatsRequested(this, EventArgs.Empty);
         ViewModel.TokenStatsRequested += (_, providerId) => OpenStats(providerId);
+        ViewModel.ProviderSettingsRequested += (_, accountKey) => OpenSettings(accountKey);
         _tray.ResetPositionRequested += (_, _) => ResetPosition();
         _tray.ExitRequested += (_, _) => ShutdownFromTray();
         _tray.WindowLayerChanged += (_, layer) => ViewModel.WindowLayer = layer;
@@ -1880,8 +1881,16 @@ public partial class MainWindow : Window, IDisposable
 
     private SettingsWindow? _settingsWindow;
 
-    private void TitleBarControl_SettingsRequested(object? sender, EventArgs e)
+    private void TitleBarControl_SettingsRequested(object? sender, EventArgs e) => OpenSettings(accountKey: null);
+
+    /// <summary>Opens the settings window, or brings the open one forward; with an account key it also
+    /// goes to that account in the Providers category (the tile menu's "Settings for this account").</summary>
+    private void OpenSettings(string? accountKey)
     {
+        // An account that was just removed has nothing to show: no window, no error.
+        if (accountKey is not null && ViewModel.Tiles.All(tile => tile.ProviderId != accountKey))
+            return;
+
         if (_settingsWindow is null)
         {
             var settingsViewModel = CreateSettingsViewModel();
@@ -1896,6 +1905,8 @@ public partial class MainWindow : Window, IDisposable
             };
         }
         _settingsWindow.Show();
+        if (accountKey is not null)
+            _settingsWindow.ShowAccount(accountKey);
         WindowActivation.TryActivate(_settingsWindow.Activate);
     }
 

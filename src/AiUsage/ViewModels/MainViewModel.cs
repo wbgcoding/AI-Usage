@@ -251,6 +251,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
     /// opens the statistics window limited to that provider for this one open.</summary>
     public event EventHandler<string>? TokenStatsRequested;
 
+    /// <summary>Forwarded from a tile's "Settings for this account" menu entry with its account key -
+    /// MainWindow opens (or focuses) the settings window at that account.</summary>
+    public event EventHandler<string>? ProviderSettingsRequested;
+
     /// <summary>Drives the title bar's own refresh button spinner - true while any tile is fetching,
     /// not only the one a per-tile button started. Re-raised from each tile's own PropertyChanged
     /// (wired up next to the HideRequested/RefreshRequested subscriptions below), since IsFetching
@@ -830,6 +834,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
         tile.InstallUpdateRequested += (_, _) => InstallUpdateRequested?.Invoke(this, EventArgs.Empty);
         tile.ReadChangeFixVersion = Update.AvailableVersion;
         tile.TokenStatsRequested += (_, _) => TokenStatsRequested?.Invoke(this, tile.RealProviderId);
+        tile.SettingsRequested += (_, _) => ProviderSettingsRequested?.Invoke(this, tile.ProviderId);
         tile.ShowFiveHourChanged += (_, value) => SetShowFiveHour(tile.ProviderId, value);
         tile.ShowWeeklyChanged += (_, value) => SetShowWeekly(tile.ProviderId, value);
         tile.ChartHiddenChanged += (_, value) => SetChartHidden(tile.ProviderId, value);

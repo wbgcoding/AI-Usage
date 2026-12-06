@@ -1621,6 +1621,18 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     [RelayCommand]
     private void Hide() => HideRequested?.Invoke(this, EventArgs.Empty);
 
+    /// <summary>Raised by the tile menu's "Settings for this account"; MainViewModel forwards it with this
+    /// tile's account key so the settings window opens at this account.</summary>
+    public event EventHandler? SettingsRequested;
+
+    [RelayCommand]
+    private void OpenSettings() => SettingsRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>True for a moment after the tile menu sent the user to this account's block in the
+    /// settings window, which then draws it with an accent border; set and cleared by that window.</summary>
+    [ObservableProperty]
+    private bool isHighlighted;
+
     // When the sign-in window last reported a finished sign-in; see MarkSignedIn.
     private DateTimeOffset? _signInMarkedAt;
 

@@ -86,7 +86,7 @@ public class ContextMenuOrderTests
             "{Binding RefreshCommand}", "{Binding OpenUsagePageCommand}", "{Binding OpenStatusPageCommand}",
             "{Binding ShowTokenStatsCommand}", "{Binding ToggleDetailsCommand}",
             "{Binding CopyDetailsCommand}", "{Binding ToggleChartCommand}", "(submenu)", "(click)",
-            "{Binding HideCommand}", "{Binding SignOutCommand}",
+            "{Binding OpenSettingsCommand}", "{Binding HideCommand}", "{Binding SignOutCommand}",
         ], commands);
     }
 }

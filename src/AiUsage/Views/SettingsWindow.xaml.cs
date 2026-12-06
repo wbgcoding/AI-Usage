@@ -66,7 +66,39 @@ public partial class SettingsWindow : Window
             LocalizationService.Instance.PropertyChanged -= OnLocalizationChanged;
             ThemeService.Applied -= OnAboutInputsChanged;
             _viewModel.Main.Update.PropertyChanged -= OnUpdateNoticeChanged;
+            _highlightTimer?.Stop();
+            _viewModel.ClearAccountHighlight();
         };
+    }
+
+    /// <summary>How long the account block keeps its accent border after the tile menu sent the user to it.</summary>
+    internal static readonly TimeSpan AccountHighlightDuration = TimeSpan.FromSeconds(2);
+
+    private System.Windows.Threading.DispatcherTimer? _highlightTimer;
+
+    /// <summary>Opens the Providers category at one account: scrolls its block into view and marks it for
+    /// two seconds. Does nothing for an account that is no longer listed.</summary>
+    internal void ShowAccount(string accountKey)
+    {
+        if (!_viewModel.ShowAccount(accountKey))
+            return;
+
+        // The category switch lays the Providers card out first; only then does the block have a place to scroll to.
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            if (ProviderSettingsList.ItemContainerGenerator.ContainerFromItem(
+                    _viewModel.Main.Tiles.FirstOrDefault(tile => tile.ProviderId == accountKey)) is FrameworkElement block)
+                block.BringIntoView();
+        });
+
+        _highlightTimer?.Stop();
+        _highlightTimer = new System.Windows.Threading.DispatcherTimer { Interval = AccountHighlightDuration };
+        _highlightTimer.Tick += (_, _) =>
+        {
+            _highlightTimer?.Stop();
+            _viewModel.ClearAccountHighlight();
+        };
+        _highlightTimer.Start();
     }
 
     private void OnUpdateNoticeChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

@@ -931,10 +931,22 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Section.Providers]}" Style="{StaticResource CardHeading}"/>
-                    <ItemsControl ItemsSource="{Binding Main.Tiles}">
+                    <ItemsControl x:Name="ProviderSettingsList" ItemsSource="{Binding Main.Tiles}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Style="{StaticResource Gap.Bottom8}">
+                                <!-- The border is always there, transparent, so the highlight after "Settings for this
+                                     account" (tile menu) moves nothing. -->
+                                <Border Padding="4" BorderThickness="2" CornerRadius="{StaticResource Radius.S}" BorderBrush="Transparent">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
                                     <TextBlock Text="{Binding HeaderDisplayName}" FontWeight="SemiBold"/>
                                     <TextBlock Text="{Binding SettingsRowText, Mode=OneWay}" TextWrapping="Wrap"
                                                FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"/>
@@ -1055,6 +1067,7 @@
                                                    TextWrapping="Wrap" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

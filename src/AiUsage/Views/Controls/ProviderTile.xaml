@@ -219,6 +219,8 @@
                         </Style>
                     </MenuItem.Style>
                 </MenuItem>
+                <MenuItem x:Name="AccountSettingsMenuItem" Header="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.Settings]}"
+                          Command="{Binding OpenSettingsCommand}"/>
                 <MenuItem Header="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tile.Hide]}"
                           Command="{Binding HideCommand}"/>
                 <MenuItem Header="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SignOut]}"

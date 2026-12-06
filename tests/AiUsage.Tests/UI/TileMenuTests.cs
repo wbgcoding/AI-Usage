@@ -49,6 +49,26 @@ public class TileMenuTests
     }
 
     [Fact]
+    public void The_account_settings_entry_sits_above_hide_and_raises_the_settings_request()
+    {
+        var document = XDocument.Load(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "Controls", "ProviderTile.xaml"));
+        var items = document.Descendants(Presentation + "MenuItem").ToList();
+        var entry = items.Single(e => (string?)e.Attribute(Xaml + "Name") == "AccountSettingsMenuItem");
+        Assert.Equal("{Binding OpenSettingsCommand}", (string?)entry.Attribute("Command"));
+        Assert.Contains("Tile.Settings", (string?)entry.Attribute("Header"), StringComparison.Ordinal);
+        var hide = items.Single(e => ((string?)e.Attribute("Command")) == "{Binding HideCommand}");
+        Assert.True(items.IndexOf(entry) < items.IndexOf(hide));
+
+        var tile = new ProviderTileViewModel("claude#2", "Claude", "claude");
+        var raised = 0;
+        tile.SettingsRequested += (_, _) => raised++;
+
+        tile.OpenSettingsCommand.Execute(null);
+
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
     public void The_token_entry_of_a_second_account_asks_for_its_provider()
     {
         var tile = new ProviderTileViewModel("claude#2", "Claude", "claude");

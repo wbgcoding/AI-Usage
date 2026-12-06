@@ -198,6 +198,7 @@
   <data name="Stats.Effort.Max" xml:space="preserve"><value>Maksimum</value></data>
   <data name="Stats.Effort.Minimal" xml:space="preserve"><value>Minimum</value></data>
   <data name="Tile.Hide" xml:space="preserve"><value>Bu sağlayıcıyı gizle</value></data>
+  <data name="Tile.Settings" xml:space="preserve"><value>Bu hesabın ayarları</value></data>
   <data name="Tile.Show" xml:space="preserve"><value>Bu sağlayıcıyı göster</value></data>
   <data name="Tile.SourceTip" xml:space="preserve"><value>Kaynak: {0}</value></data>
   <data name="Tile.BarSegment" xml:space="preserve"><value>{0} · {1}</value></data>

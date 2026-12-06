@@ -35,4 +35,14 @@ public class SettingsRefreshPlacementTests
         Assert.Equal("True", (string?)list.Attribute("Grid.IsSharedSizeScope"));
         Assert.Contains(list.Descendants(Wpf + "ColumnDefinition"), column => (string?)column.Attribute("SharedSizeGroup") == "ProviderRowLabel");
     }
+
+    [Fact]
+    public void The_account_list_in_the_provider_card_is_named_and_marks_the_opened_account()
+    {
+        var list = Load().Descendants(Wpf + "ItemsControl")
+            .Single(e => (string?)e.Attribute(X + "Name") == "ProviderSettingsList");
+
+        Assert.Equal("{Binding Main.Tiles}", (string?)list.Attribute("ItemsSource"));
+        Assert.Contains(list.Descendants(Wpf + "DataTrigger"), t => (string?)t.Attribute("Binding") == "{Binding IsHighlighted}");
+    }
 }
