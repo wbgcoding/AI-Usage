@@ -320,8 +320,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>自动</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>以线显示上周</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>显示图表的服务商</value></data>
-  <data name="Settings.RefreshInterval" xml:space="preserve"><value>刷新间隔</value></data>
-  <data name="Settings.RemoteInterval" xml:space="preserve"><value>联网读取最多每 {0} 分钟一次</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>上次成功更新</value></data>
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>从未</value></data>
   <data name="Settings.On" xml:space="preserve"><value>开</value></data>
@@ -701,10 +699,16 @@
   <data name="Settings.DataFolder.Replace.Body" xml:space="preserve"><value>此文件夹中有一份较旧的 AI-Usage 数据副本。用当前数据替换它吗?</value></data>
   <data name="Settings.DataFolder.Replace.Button" xml:space="preserve"><value>替换</value></data>
   <data name="Settings.ProviderRefresh" xml:space="preserve"><value>最多每隔多久读取</value></data>
+  <data name="Settings.Freshness" xml:space="preserve"><value>实时性</value></data>
+  <data name="Settings.Freshness.High" xml:space="preserve"><value>高</value></data>
+  <data name="Settings.Freshness.Normal" xml:space="preserve"><value>标准</value></data>
+  <data name="Settings.Freshness.Saver" xml:space="preserve"><value>节省</value></data>
+  <data name="Settings.Freshness.Custom" xml:space="preserve"><value>自定义值</value></data>
+  <data name="Settings.Freshness.Hint" xml:space="preserve"><value>每 {0} 读取一次本机文件，联网来源最多每 {1} 读取一次。</value></data>
   <data name="Settings.ProviderRefresh.Default" xml:space="preserve"><value>默认({0} 分钟)</value></data>
   <data name="Settings.ProviderRefresh.Minutes" xml:space="preserve"><value>{0} 分钟</value></data>
-  <data name="Tip.Settings.ProviderRefresh" xml:space="preserve"><value>AI-Usage 向此服务商查询的最短间隔。默认值跟随“刷新”下的滑块。</value></data>
-  <data name="Tip.Settings.RemoteInterval" xml:space="preserve"><value>适用于所有通过互联网读取的服务商;每个服务商可在“服务商”下单独覆盖。</value></data>
+  <data name="Tip.Settings.ProviderRefresh" xml:space="preserve"><value>AI-Usage 向此服务商查询的最短间隔。默认值跟随“刷新”下的实时性选项。</value></data>
+  <data name="Tip.Settings.Freshness" xml:space="preserve"><value>“高”读取更频繁，耗电略多。可在“服务商”下为每个服务商单独设置。</value></data>
   <data name="Toast.SignInNeeded.Title" xml:space="preserve"><value>{0}:需要登录</value></data>
   <data name="Toast.SignInNeeded.Body" xml:space="preserve"><value>登录已过期。重新登录前,数值将保持不变。</value></data>
   <data name="Toast.SignIn" xml:space="preserve"><value>登录</value></data>
@@ -779,7 +783,6 @@
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>在主窗口中显示此服务商的用量图表。</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>将小组件显示为普通窗口、始终置顶,或浮层:略微透明,位于所有窗口之上,鼠标点击会穿过它落到后面的窗口上。</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>当游戏、视频或其他应用占满整个屏幕时隐藏小组件,结束后再显示。</value></data>
-  <data name="Tip.Settings.RefreshInterval" xml:space="preserve"><value>设置从本机读取用量数据的频率。通过互联网获取的数据使用下方的设置。</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>窗口用量达到此值时通知。每个服务商可以在下方设置自己的值。</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>按当前速度可能在下方的提前时间内达到上限时发出警告。</value></data>
   <data name="Tip.Settings.ForecastLead" xml:space="preserve"><value>在预计达到上限之前多久发出警告。</value></data>

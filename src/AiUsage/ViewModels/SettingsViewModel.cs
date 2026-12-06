@@ -172,6 +172,71 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         new("Settings.AttentionMaxAge.24h", 24),
     ];
 
+    /// <summary>The freshness levels: the pair of intervals each one stands for (local reads in seconds,
+    /// online reads in minutes). The pair is what stays stored, so a level is only a shortcut to it.</summary>
+    private static readonly (string LabelKey, int Seconds, int Minutes)[] FreshnessLevels =
+    [
+        ("Settings.Freshness.High", 30, 2),
+        ("Settings.Freshness.Normal", 60, 5),
+        ("Settings.Freshness.Saver", 300, 15),
+    ];
+
+    private const int CustomFreshness = -1;
+
+    /// <summary>The "Freshness" picker of the Updates category: one row per level, plus a "Custom values"
+    /// row only while the stored pair of intervals matches no level (an edited settings file).</summary>
+    public ObservableCollection<Choice<int>> FreshnessChoices { get; } = [];
+
+    private bool _settingFreshness;
+
+    /// <summary>The picked level. A set writes both intervals through their own properties, so the
+    /// scheduler, the per-provider labels and the save follow; picking "Custom values" changes nothing.</summary>
+    public Choice<int>? SelectedFreshnessChoice
+    {
+        get => FreshnessChoices.FirstOrDefault(c => c.IsSelected);
+        set
+        {
+            if (value is null || value.Value == CustomFreshness)
+                return;
+            var level = FreshnessLevels[value.Value];
+            _settingFreshness = true;
+            try
+            {
+                RefreshSeconds = level.Seconds;
+                RemoteRefreshMinutes = level.Minutes;
+            }
+            finally
+            {
+                _settingFreshness = false;
+            }
+            RefreshFreshnessChoices();
+        }
+    }
+
+    /// <summary>Builds the level rows once, then adds or drops the "Custom values" row and moves the
+    /// selection to match the stored pair.</summary>
+    private void RefreshFreshnessChoices()
+    {
+        if (_settingFreshness)
+            return;
+
+        if (FreshnessChoices.Count == 0)
+        {
+            for (var i = 0; i < FreshnessLevels.Length; i++)
+                FreshnessChoices.Add(new Choice<int>(FreshnessLevels[i].LabelKey, i));
+        }
+
+        var match = Array.FindIndex(FreshnessLevels, l => l.Seconds == RefreshSeconds && l.Minutes == RemoteRefreshMinutes);
+        var hasCustom = FreshnessChoices.Count > FreshnessLevels.Length;
+        if (match < 0 && !hasCustom)
+            FreshnessChoices.Add(new Choice<int>("Settings.Freshness.Custom", CustomFreshness));
+        else if (match >= 0 && hasCustom)
+            FreshnessChoices.RemoveAt(FreshnessChoices.Count - 1);
+
+        Choice.Select(FreshnessChoices, match < 0 ? CustomFreshness : match);
+        OnPropertyChanged(nameof(SelectedFreshnessChoice));
+    }
+
     /// <summary>The "warning lead time" picker under the forecast check box: one row per <see
     /// cref="AppSettings.ForecastLeadChoices"/> value, labelled in minutes or whole hours.</summary>
     public ObservableCollection<Choice<int>> ForecastLeadChoices { get; } = [];
@@ -318,7 +383,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(RefreshSecondsLabel))]
+    [NotifyPropertyChangedFor(nameof(FreshnessHint))]
     private int refreshSeconds;
 
     /// <summary>Whether the token index is copied weekly into the data folder.</summary>
@@ -332,7 +397,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private int historyRetentionDays;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(RemoteIntervalLabelText))]
+    [NotifyPropertyChangedFor(nameof(FreshnessHint))]
     private int remoteRefreshMinutes;
 
     /// <summary>The Mica background option, saved to the same value the settings file carries.</summary>
@@ -565,15 +630,22 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(RetentionSummaryText))]
     private string historySizeText = "";
 
-    public string RefreshSecondsLabel => RefreshSeconds < 60
-        ? LocalizationService.Instance.Format("Duration.Seconds", RefreshSeconds)
-        : RefreshSeconds % 60 == 0
-            ? LocalizationService.Instance.Format("Duration.Minutes", RefreshSeconds / 60)
-            : LocalizationService.Instance.Format("Duration.MinutesSeconds", RefreshSeconds / 60, RefreshSeconds % 60);
-
     public string RetentionLabel => DurationFormatter.Describe(HistoryRetentionDays);
 
-    public string RemoteIntervalLabelText => LocalizationService.Instance.Format("Settings.RemoteInterval", RemoteRefreshMinutes);
+    /// <summary>The line under the freshness picker: the two real intervals behind the chosen level.</summary>
+    public string FreshnessHint
+    {
+        get
+        {
+            var loc = LocalizationService.Instance;
+            var local = RefreshSeconds < 60
+                ? loc.Format("Duration.Seconds", RefreshSeconds)
+                : RefreshSeconds % 60 == 0
+                    ? loc.Format("Duration.Minutes", RefreshSeconds / 60)
+                    : loc.Format("Duration.MinutesSeconds", RefreshSeconds / 60, RefreshSeconds % 60);
+            return loc.Format("Settings.Freshness.Hint", local, loc.Format("Duration.Minutes", RemoteRefreshMinutes));
+        }
+    }
 
     public string RetentionFullLabel => LocalizationService.Instance.Format("Settings.Retention", RetentionLabel);
 
@@ -800,6 +872,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         Choice.Select(TileOrderChoices, settings.TileOrderMode);
         Choice.Select(CostCurrencyChoices, settings.CostCurrency);
         Choice.Select(AttentionMaxAgeChoices, AttentionMaxAgeSelection(settings));
+        RefreshFreshnessChoices();
         RefreshForecastLeadChoices();
 
         if (!_forIniApply)
@@ -1157,6 +1230,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             choice.RefreshLabel();
         foreach (var choice in AttentionMaxAgeChoices)
             choice.RefreshLabel();
+        foreach (var choice in FreshnessChoices)
+            choice.RefreshLabel();
         foreach (var day in QuietDays)
             day.RefreshName();
         RefreshForecastLeadChoices();
@@ -1167,11 +1242,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             row.RefreshLabels();
         OnPropertyChanged(nameof(AddThresholdOverrideTip));
         RaiseTrayPopupSummary();
-        OnPropertyChanged(nameof(RefreshSecondsLabel));
+        OnPropertyChanged(nameof(FreshnessHint));
         OnPropertyChanged(nameof(RetentionLabel));
         OnPropertyChanged(nameof(RetentionFullLabel));
         OnPropertyChanged(nameof(RetentionSummaryText));
-        OnPropertyChanged(nameof(RemoteIntervalLabelText));
         OnPropertyChanged(nameof(DefaultThresholdLabelText));
         OnPropertyChanged(nameof(DefaultThresholdEnabledFullLabel));
         OnPropertyChanged(nameof(DefaultThresholdWeeklyLabelText));
@@ -1291,6 +1365,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             return;
         }
         Main.UpdateRefreshInterval(clamped);
+        RefreshFreshnessChoices();
     }
 
     partial void OnRemoteRefreshMinutesChanged(int value)
@@ -1304,6 +1379,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.RemoteRefreshMinutes = clamped;
         _store.RequestSave(_settings);
         Main.RefreshProviderIntervalLabels();
+        RefreshFreshnessChoices();
     }
 
     partial void OnHistoryRetentionDaysChanged(int value)

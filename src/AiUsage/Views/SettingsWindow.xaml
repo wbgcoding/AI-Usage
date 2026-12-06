@@ -494,18 +494,15 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Section.Updates]}" Style="{StaticResource CardHeading}"/>
-                    <!-- The chosen value sits right after the label, so the slider gets the full width. -->
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.RefreshInterval]}" Style="{StaticResource FieldLabel}"/>
-                        <TextBlock Text="{Binding RefreshSecondsLabel}" Style="{StaticResource FieldLabel}" Margin="8,8,0,4"
-                                   Foreground="{DynamicResource Text.Primary}" AutomationProperties.AutomationId="RefreshSecondsValue"/>
-                    </StackPanel>
-                    <Slider Minimum="15" Maximum="900" TickFrequency="15" IsSnapToTickEnabled="True" Value="{Binding RefreshSeconds, Mode=TwoWay}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.RefreshInterval]}"
-                            AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.RefreshInterval]}"/>
-                    <TextBlock Text="{Binding RemoteIntervalLabelText}" Style="{StaticResource FieldLabel}"/>
-                    <Slider Minimum="1" Maximum="60" Value="{Binding RemoteRefreshMinutes, Mode=TwoWay}"
-                            ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.RemoteInterval]}"
-                            AutomationProperties.Name="{Binding RemoteIntervalLabelText}"/>
+                    <!-- One choice for both read intervals; the line under it names the real values. -->
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Freshness]}" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="FreshnessCombo" ItemsSource="{Binding FreshnessChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Freshness]}"
+                              SelectedItem="{Binding SelectedFreshnessChoice, Mode=TwoWay}"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Freshness]}"
+                              HorizontalAlignment="Left"/>
+                    <TextBlock Text="{Binding FreshnessHint}" TextWrapping="Wrap" AutomationProperties.AutomationId="FreshnessHint"
+                               FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
+                               Margin="0,4,0,0"/>
 
                     <!-- Per account: how often at most it is read. One row of provider name + picker,
                          the pickers lined up on the widest name. -->

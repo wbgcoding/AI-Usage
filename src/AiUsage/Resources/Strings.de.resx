@@ -325,8 +325,6 @@
   <data name="Settings.TrayWindow.Auto" xml:space="preserve"><value>Automatisch</value></data>
   <data name="Settings.PreviousWeekLine" xml:space="preserve"><value>Vorwoche als Vergleichslinie zeigen</value></data>
   <data name="Settings.ChartPerProvider" xml:space="preserve"><value>Diagramm anzeigen für</value></data>
-  <data name="Settings.RefreshInterval" xml:space="preserve"><value>Aktualisierungsintervall</value></data>
-  <data name="Settings.RemoteInterval" xml:space="preserve"><value>Abrufe übers Netz höchstens alle {0} Min.</value></data>
   <data name="Settings.LastSuccessfulUpdate" xml:space="preserve"><value>Letzte erfolgreiche Aktualisierung</value></data>
   <data name="Settings.NeverUpdated" xml:space="preserve"><value>noch nie</value></data>
   <data name="Settings.On" xml:space="preserve"><value>Ein</value></data>
@@ -720,10 +718,16 @@
   <data name="Settings.DataFolder.Replace.Body" xml:space="preserve"><value>Dieser Ordner enthält eine ältere Kopie deiner AI-Usage-Daten. Durch die aktuellen Daten ersetzen?</value></data>
   <data name="Settings.DataFolder.Replace.Button" xml:space="preserve"><value>Ersetzen</value></data>
   <data name="Settings.ProviderRefresh" xml:space="preserve"><value>Höchstens abrufen alle</value></data>
+  <data name="Settings.Freshness" xml:space="preserve"><value>Aktualität</value></data>
+  <data name="Settings.Freshness.High" xml:space="preserve"><value>Hoch</value></data>
+  <data name="Settings.Freshness.Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Settings.Freshness.Saver" xml:space="preserve"><value>Sparsam</value></data>
+  <data name="Settings.Freshness.Custom" xml:space="preserve"><value>Eigene Werte</value></data>
+  <data name="Settings.Freshness.Hint" xml:space="preserve"><value>Liest die Dateien auf diesem PC alle {0} und Onlinequellen höchstens alle {1}.</value></data>
   <data name="Settings.ProviderRefresh.Default" xml:space="preserve"><value>Standard ({0} Min.)</value></data>
   <data name="Settings.ProviderRefresh.Minutes" xml:space="preserve"><value>{0} Min.</value></data>
-  <data name="Tip.Settings.ProviderRefresh" xml:space="preserve"><value>Wie oft AI-Usage diesen Anbieter höchstens abfragt. Standard folgt dem Regler unter Abruf.</value></data>
-  <data name="Tip.Settings.RemoteInterval" xml:space="preserve"><value>Gilt für jeden Abruf übers Internet; unter Anbieter lässt sich das je Anbieter ändern.</value></data>
+  <data name="Tip.Settings.ProviderRefresh" xml:space="preserve"><value>Wie oft AI-Usage diesen Anbieter höchstens abfragt. Standard folgt der Aktualität unter Abruf.</value></data>
+  <data name="Tip.Settings.Freshness" xml:space="preserve"><value>Hoch liest öfter und braucht etwas mehr Strom. Unter Anbieter lässt sich je Anbieter ein eigener Wert setzen.</value></data>
   <data name="Toast.SignInNeeded.Title" xml:space="preserve"><value>{0}: Anmeldung nötig</value></data>
   <data name="Toast.SignInNeeded.Body" xml:space="preserve"><value>Die Anmeldung ist abgelaufen. Ohne neue Anmeldung bleiben die Werte stehen.</value></data>
   <data name="Toast.SignIn" xml:space="preserve"><value>Anmelden</value></data>
@@ -799,7 +803,6 @@
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Zeigt das Verlaufsdiagramm dieses Anbieters im Hauptfenster.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Zeigt das Widget als normales Fenster, immer im Vordergrund oder als Overlay: leicht durchsichtig, vor allen Fenstern, und Mausklicks gehen an das Fenster dahinter.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Blendet das Widget aus, solange ein Spiel, Video oder eine andere App den ganzen Bildschirm füllt, und danach wieder ein.</value></data>
-  <data name="Tip.Settings.RefreshInterval" xml:space="preserve"><value>Wie oft der Verbrauch aus den Quellen auf diesem PC gelesen wird. Anbieter, die über das Internet gelesen werden, folgen der Einstellung darunter.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Meldet sich, wenn die Auslastung eines Fensters diesen Wert erreicht. Jeder Anbieter kann weiter unten einen eigenen Wert setzen.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Warnt, wenn das aktuelle Tempo ein Limit voraussichtlich innerhalb der Vorlaufzeit darunter erreicht.</value></data>
   <data name="Tip.Settings.ForecastLead" xml:space="preserve"><value>Wie lange vor dem erwarteten Limit die Warnung kommt.</value></data>
