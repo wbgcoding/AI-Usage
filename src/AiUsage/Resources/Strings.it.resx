@@ -290,6 +290,10 @@
   <data name="Settings.Group.Chart" xml:space="preserve"><value>Grafico</value></data>
   <data name="Settings.Group.Window" xml:space="preserve"><value>Finestra</value></data>
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Livello finestra</value></data>
+  <data name="Settings.TaskbarButton" xml:space="preserve"><value>Pulsante nella barra delle applicazioni</value></data>
+  <data name="Settings.TaskbarButton.Auto" xml:space="preserve"><value>Automatico</value></data>
+  <data name="Settings.TaskbarButton.Show" xml:space="preserve"><value>Mostra</value></data>
+  <data name="Settings.TaskbarButton.Hide" xml:space="preserve"><value>Nascondi</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Sempre in primo piano</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normale</value></data>
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Sovrapposizione (click passante)</value></data>
@@ -828,6 +832,7 @@
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Disegna l'utilizzo della settimana scorsa come linea sottile nel grafico, per confronto.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Mostra il grafico di utilizzo di questo provider nella finestra principale.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Mostra il widget come finestra normale, sempre in primo piano o come sovrapposizione: leggermente trasparente, sopra a tutto e con i clic del mouse che passano alla finestra dietro.</value></data>
+  <data name="Tip.Settings.TaskbarButton" xml:space="preserve"><value>Automatico nasconde il pulsante finché il widget resta in primo piano o funziona come overlay. L'icona nell'area di notifica resta sempre.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Nasconde il widget finché un gioco, un video o un'altra app occupa tutto lo schermo, e lo mostra di nuovo dopo.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Avvisa quando l'utilizzo di una finestra raggiunge questo valore. Ogni provider può impostare un proprio valore più in basso.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Avvisa quando, al ritmo attuale, un limite verrà probabilmente raggiunto entro l'anticipo indicato qui sotto.</value></data>

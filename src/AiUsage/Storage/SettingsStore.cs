@@ -855,6 +855,7 @@ public sealed partial class SettingsStore : IDisposable
         settings.StatsWeekStart = StatsDisplayChoices.NormalizeWeekStart(settings.StatsWeekStart);
         settings.StatsHiddenSections = StatsDisplayChoices.NormalizeHiddenSections(settings.StatsHiddenSections);
         settings.ZoomPercent = WindowZoom.Normalize(settings.ZoomPercent);
+        settings.TaskbarButton = TaskbarButtonPolicy.Normalize(settings.TaskbarButton);
 
         settings.TileOrderMode = string.Equals(settings.TileOrderMode, "ByUsage", StringComparison.OrdinalIgnoreCase)
             ? "ByUsage"

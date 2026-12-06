@@ -290,6 +290,10 @@
   <data name="Settings.Group.Chart" xml:space="preserve"><value>Gráfico</value></data>
   <data name="Settings.Group.Window" xml:space="preserve"><value>Janela</value></data>
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Nível da janela</value></data>
+  <data name="Settings.TaskbarButton" xml:space="preserve"><value>Botão da barra de tarefas</value></data>
+  <data name="Settings.TaskbarButton.Auto" xml:space="preserve"><value>Automático</value></data>
+  <data name="Settings.TaskbarButton.Show" xml:space="preserve"><value>Mostrar</value></data>
+  <data name="Settings.TaskbarButton.Hide" xml:space="preserve"><value>Ocultar</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Sempre no topo</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normal</value></data>
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Sobreposição (cliques atravessam)</value></data>
@@ -828,6 +832,7 @@
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Desenha o uso da semana passada como uma linha fina no gráfico, para comparar.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Mostra o gráfico de uso deste provedor na janela principal.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Mostra o widget como janela normal, sempre no topo ou como sobreposição: levemente transparente, acima de tudo e deixando os cliques do mouse passarem para a janela de trás.</value></data>
+  <data name="Tip.Settings.TaskbarButton" xml:space="preserve"><value>Automático oculta o botão enquanto o widget fica em primeiro plano ou funciona como sobreposição. O ícone da bandeja sempre permanece.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Oculta o widget enquanto um jogo, vídeo ou outro app ocupa a tela inteira e o mostra de novo depois.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Avisa quando o uso de uma janela atinge este valor. Cada provedor pode definir o próprio valor mais abaixo.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Avisa quando o ritmo atual provavelmente atingirá um limite dentro da antecedência indicada abaixo.</value></data>

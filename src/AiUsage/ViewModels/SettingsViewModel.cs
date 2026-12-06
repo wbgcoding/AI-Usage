@@ -115,6 +115,30 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>The stored taskbar button rule (one of <see cref="TaskbarButtonPolicy"/>); MainWindow
+    /// watches this property to show or hide the real button.</summary>
+    [ObservableProperty]
+    private string taskbarButton = TaskbarButtonPolicy.Auto;
+
+    /// <summary>The taskbar button rules for the picker under the window level, in the order listed.</summary>
+    public ObservableCollection<Choice<string>> TaskbarButtonChoices { get; } =
+    [
+        new("Settings.TaskbarButton.Auto", TaskbarButtonPolicy.Auto),
+        new("Settings.TaskbarButton.Show", TaskbarButtonPolicy.Show),
+        new("Settings.TaskbarButton.Hide", TaskbarButtonPolicy.Hide),
+    ];
+
+    /// <summary>Same shape as <see cref="SelectedWindowLayerChoice"/>, for the taskbar button ComboBox.</summary>
+    public Choice<string>? SelectedTaskbarButtonChoice
+    {
+        get => TaskbarButtonChoices.FirstOrDefault(c => c.IsSelected);
+        set
+        {
+            if (value is not null && value.Value != TaskbarButton)
+                TaskbarButton = value.Value;
+        }
+    }
+
     /// <summary>Whether the "the overlay ignores the mouse" hint shows under the window-level picker.</summary>
     public bool WindowLayerIsOverlay => Main.WindowLayer == WindowLayers.Overlay;
 
@@ -865,6 +889,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         saveEnergyOnBattery = settings.SaveEnergyOnBattery;
         statsWeeklyCopy = settings.StatsWeeklyCopy;
         zoomPercent = WindowZoom.Normalize(settings.ZoomPercent);
+        taskbarButton = TaskbarButtonPolicy.Normalize(settings.TaskbarButton);
+        Choice.Select(TaskbarButtonChoices, taskbarButton);
         Choice.Select(ZoomChoices, zoomPercent);
         showTooltips = settings.ShowTooltips;
         defaultThreshold = settings.DefaultThreshold;
@@ -1272,6 +1298,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             choice.RefreshLabel();
         foreach (var choice in WindowLayerChoices)
             choice.RefreshLabel();
+        foreach (var choice in TaskbarButtonChoices)
+            choice.RefreshLabel();
         foreach (var choice in TileOrderChoices)
             choice.RefreshLabel();
         foreach (var choice in NotifyPresetChoices)
@@ -1432,6 +1460,21 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         _settings.HideOnFullscreen = value;
         _store.RequestSave(_settings);
+    }
+
+    partial void OnTaskbarButtonChanged(string value)
+    {
+        var allowed = TaskbarButtonPolicy.Normalize(value);
+        if (allowed != value)
+        {
+            TaskbarButton = allowed; // re-enters this handler once more with the allowed value
+            return;
+        }
+
+        _settings.TaskbarButton = value;
+        _store.RequestSave(_settings);
+        Choice.Select(TaskbarButtonChoices, value);
+        OnPropertyChanged(nameof(SelectedTaskbarButtonChoice));
     }
 
     partial void OnZoomPercentChanged(int value)
@@ -2477,6 +2520,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.RefreshSeconds = source.RefreshSeconds;
         _settings.RemoteRefreshMinutes = source.RemoteRefreshMinutes;
         _settings.WindowLayer = source.WindowLayer;
+        _settings.TaskbarButton = TaskbarButtonPolicy.Normalize(source.TaskbarButton);
         _settings.Layout = source.Layout;
         _settings.TileOrderMode = source.TileOrderMode;
         _settings.Theme = source.Theme;
@@ -2600,6 +2644,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         SetCostCurrency(_settings.CostCurrency);
         HideOnFullscreen = _settings.HideOnFullscreen;
         ZoomPercent = _settings.ZoomPercent;
+        TaskbarButton = _settings.TaskbarButton;
         ShowTooltips = _settings.ShowTooltips;
         DefaultThreshold = _settings.DefaultThreshold;
         DefaultThresholdEnabled = _settings.DefaultThresholdEnabled;

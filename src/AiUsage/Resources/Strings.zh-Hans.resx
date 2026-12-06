@@ -284,6 +284,10 @@
   <data name="Settings.Group.Chart" xml:space="preserve"><value>图表</value></data>
   <data name="Settings.Group.Window" xml:space="preserve"><value>窗口</value></data>
   <data name="Settings.WindowLayer" xml:space="preserve"><value>窗口层级</value></data>
+  <data name="Settings.TaskbarButton" xml:space="preserve"><value>任务栏按钮</value></data>
+  <data name="Settings.TaskbarButton.Auto" xml:space="preserve"><value>自动</value></data>
+  <data name="Settings.TaskbarButton.Show" xml:space="preserve"><value>显示</value></data>
+  <data name="Settings.TaskbarButton.Hide" xml:space="preserve"><value>隐藏</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>始终置顶</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>普通</value></data>
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>浮层(鼠标穿透)</value></data>
@@ -807,6 +811,7 @@
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>在图表中用一条细线画出上周的用量,方便对比。</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>在主窗口中显示此服务商的用量图表。</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>将小组件显示为普通窗口、始终置顶,或浮层:略微透明,位于所有窗口之上,鼠标点击会穿过它落到后面的窗口上。</value></data>
+  <data name="Tip.Settings.TaskbarButton" xml:space="preserve"><value>“自动”会在小组件保持置顶或作为叠加层时隐藏任务栏按钮。托盘图标始终保留。</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>当游戏、视频或其他应用占满整个屏幕时隐藏小组件,结束后再显示。</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>窗口用量达到此值时通知。每个服务商可以在下方设置自己的值。</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>按当前速度可能在下方的提前时间内达到上限时发出警告。</value></data>

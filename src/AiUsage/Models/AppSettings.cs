@@ -68,6 +68,10 @@ public sealed class AppSettings
     /// older version), which <see cref="Storage.SettingsStore"/> resolves on load.</summary>
     public string? WindowLayer { get; set; }
 
+    /// <summary>One of <see cref="Services.TaskbarButtonPolicy"/>'s three values: whether the widget has a
+    /// taskbar button. Auto (the default) shows it only while the widget is a normal window.</summary>
+    public string TaskbarButton { get; set; } = Services.TaskbarButtonPolicy.Auto;
+
     /// <summary>The old on/off "always on top" flag, read only to migrate it into <see cref="WindowLayer"/>
     /// and then cleared, so it is never written back.</summary>
     [System.Text.Json.Serialization.JsonPropertyName("AlwaysOnTop")]

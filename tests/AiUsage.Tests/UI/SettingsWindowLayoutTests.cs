@@ -121,6 +121,23 @@ public class SettingsWindowLayoutTests
     }
 
     [Fact]
+    public void The_taskbar_button_row_sits_directly_under_the_window_level_row_and_lists_three_rules()
+    {
+        RunOnSta(window =>
+        {
+            var root = Lay(window, 560);
+
+            var level = window.WindowLayerCombo.TranslatePoint(new Point(0, 0), root);
+            var taskbar = window.TaskbarButtonCombo.TranslatePoint(new Point(0, 0), root);
+            var fullscreen = window.HideOnFullscreenCheck.TranslatePoint(new Point(0, 0), root);
+            Assert.True(taskbar.Y > level.Y + window.WindowLayerCombo.ActualHeight, "The taskbar button row must sit below the window level");
+            Assert.True(taskbar.Y < fullscreen.Y, "The taskbar button row must come before the full-screen option");
+            Assert.Equal(3, window.TaskbarButtonCombo.Items.Count);
+            Assert.Equal("Auto", ((AiUsage.ViewModels.Choice<string>)window.TaskbarButtonCombo.SelectedItem).Value);
+        });
+    }
+
+    [Fact]
     public void Order_is_as_wide_as_Arrangement()
     {
         RunOnSta(window =>

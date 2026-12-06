@@ -284,6 +284,10 @@
   <data name="Settings.Group.Chart" xml:space="preserve"><value>Grafik</value></data>
   <data name="Settings.Group.Window" xml:space="preserve"><value>Pencere</value></data>
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Pencere düzeyi</value></data>
+  <data name="Settings.TaskbarButton" xml:space="preserve"><value>Görev çubuğu düğmesi</value></data>
+  <data name="Settings.TaskbarButton.Auto" xml:space="preserve"><value>Otomatik</value></data>
+  <data name="Settings.TaskbarButton.Show" xml:space="preserve"><value>Göster</value></data>
+  <data name="Settings.TaskbarButton.Hide" xml:space="preserve"><value>Gizle</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Her zaman üstte</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normal</value></data>
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Yer paylaşımı (tıklamaları geçirir)</value></data>
@@ -807,6 +811,7 @@
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Geçen haftanın kullanımını, karşılaştırma için grafikte ince bir çizgi olarak çizer.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Bu sağlayıcının kullanım grafiğini ana pencerede gösterir.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Widget'ı normal pencere, her zaman üstte veya yer paylaşımı olarak gösterir: hafif saydam, her şeyin üstünde ve fare tıklamalarını arkasındaki pencereye geçirir.</value></data>
+  <data name="Tip.Settings.TaskbarButton" xml:space="preserve"><value>Otomatik, pencere öğesi üstte kaldığı veya bindirme olarak çalıştığı sürece düğmeyi gizler. Tepsi simgesi her zaman kalır.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Bir oyun, video veya başka bir uygulama tüm ekranı kaplarken widget'ı gizler, sonra yeniden gösterir.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Bir pencerenin kullanımı bu değere ulaştığında bildirir. Her sağlayıcı aşağıda kendi değerini belirleyebilir.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Mevcut hızla bir sınıra aşağıdaki önceden bildirim süresi içinde ulaşılacağı tahmin edildiğinde uyarır.</value></data>

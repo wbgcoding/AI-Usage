@@ -35,6 +35,29 @@ public class WindowLayerTests
         Assert.Null(settings.LegacyClickThrough);
     }
 
+    /// <summary>MainWindow cannot be built in a test (a live window), so its wiring is read from the source:
+    /// the level change and the setting change both reach the one method that sets the button, and a
+    /// minimize without a button goes to the tray, because a minimized window with no button cannot be found.</summary>
+    [Fact]
+    public void The_main_window_applies_the_taskbar_button_on_a_level_or_setting_change_and_minimizes_to_the_tray_without_it()
+    {
+        var views = Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views");
+        var code = File.ReadAllText(Path.Combine(views, "MainWindow.xaml.cs"));
+        var ini = File.ReadAllText(Path.Combine(views, "MainWindow.SettingsIni.cs"));
+
+        var layer = code.IndexOf("private void ApplyWindowLayer(", StringComparison.Ordinal);
+        Assert.True(layer >= 0);
+        Assert.Contains("ApplyTaskbarButton();", code[layer..code.IndexOf("private bool TaskbarButtonVisible", layer, StringComparison.Ordinal)], StringComparison.Ordinal);
+        Assert.Contains("nameof(SettingsViewModel.TaskbarButton)", ini, StringComparison.Ordinal);
+        Assert.Contains("ApplyTaskbarButton();", ini, StringComparison.Ordinal);
+
+        var minimize = code.IndexOf("private void TitleBarControl_MinimizeRequested(", StringComparison.Ordinal);
+        Assert.True(minimize >= 0);
+        var body = code[minimize..code.IndexOf("WindowState = WindowState.Minimized;", minimize, StringComparison.Ordinal)];
+        Assert.Contains("if (!TaskbarButtonVisible)", body, StringComparison.Ordinal);
+        Assert.Contains("HideToTray();", body, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_old_click_through_switch_is_never_written_back_and_the_overlay_survives_a_round_trip()
     {

@@ -25,6 +25,8 @@ internal static class Win32
 
     internal const int GwlExStyle = -20;
     internal const long WsExTransparent = 0x20;
+    internal const long WsExToolWindow = 0x80;
+    internal const long WsExAppWindow = 0x40000;
     internal const int SwShowNoActivate = 4;
     internal const uint EventSystemForeground = 0x0003;
     internal const uint WineventOutOfContext = 0x0000;

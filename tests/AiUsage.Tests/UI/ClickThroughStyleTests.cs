@@ -12,6 +12,19 @@ public class ClickThroughStyleTests
     private const long Transparent = 0x20;
     private const long Other = 0x100;
 
+    private const long ToolWindow = 0x80;
+    private const long AppWindow = 0x40000;
+
+    [Theory]
+    [InlineData(0L, true, AppWindow)]
+    [InlineData(Other, true, Other | AppWindow)]
+    [InlineData(ToolWindow, true, AppWindow)]
+    [InlineData(0L, false, ToolWindow)]
+    [InlineData(Other | AppWindow, false, Other | ToolWindow)]
+    [InlineData(ToolWindow | AppWindow, false, ToolWindow)]
+    public void The_taskbar_button_is_the_app_window_bit_and_never_stands_with_the_tool_window_bit(long current, bool show, long expected) =>
+        Assert.Equal(expected, NativeWindowStyle.TaskbarButtonExStyle(current, show));
+
     [Fact]
     public void Switching_on_sets_transparent_and_layered_together()
     {

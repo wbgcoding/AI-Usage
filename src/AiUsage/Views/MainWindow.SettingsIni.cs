@@ -24,6 +24,8 @@ public partial class MainWindow
                 ApplyHideOnFullscreen();
             else if (e.PropertyName == nameof(SettingsViewModel.ZoomPercent))
                 ApplyZoom();
+            else if (e.PropertyName == nameof(SettingsViewModel.TaskbarButton))
+                ApplyTaskbarButton();
         };
         return settingsViewModel;
     }

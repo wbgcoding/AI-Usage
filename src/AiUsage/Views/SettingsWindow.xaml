@@ -428,7 +428,7 @@
 
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.Window]}" Style="{StaticResource GroupHeading}"/>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.WindowLayer]}" Style="{StaticResource FieldLabel}"/>
-                    <ComboBox ItemsSource="{Binding WindowLayerChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowLayer]}"
+                    <ComboBox x:Name="WindowLayerCombo" ItemsSource="{Binding WindowLayerChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowLayer]}"
                               SelectedItem="{Binding SelectedWindowLayerChoice, Mode=TwoWay}"
                               AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.WindowLayer]}"
                               HorizontalAlignment="Left"/>
@@ -437,6 +437,11 @@
                                FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Level.Warn}"
                                TextWrapping="Wrap"
                                Visibility="{Binding WindowLayerIsOverlay, Converter={StaticResource BoolToVis}}"/>
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TaskbarButton]}" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="TaskbarButtonCombo" ItemsSource="{Binding TaskbarButtonChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.TaskbarButton]}"
+                              SelectedItem="{Binding SelectedTaskbarButtonChoice, Mode=TwoWay}"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TaskbarButton]}"
+                              HorizontalAlignment="Left"/>
                     <CheckBox x:Name="HideOnFullscreenCheck" IsChecked="{Binding HideOnFullscreen}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.HideOnFullscreen]}" VerticalAlignment="Top" Margin="0,4"
                               AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.HideOnFullscreen]}">
                         <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.HideOnFullscreen]}" TextWrapping="Wrap"/>

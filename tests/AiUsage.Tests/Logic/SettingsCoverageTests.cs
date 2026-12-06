@@ -12,7 +12,7 @@ public class SettingsCoverageTests
     private static readonly HashSet<string> CopiedByResetAndRestore =
     [
         nameof(AppSettings.RefreshSeconds), nameof(AppSettings.RemoteRefreshMinutes), nameof(AppSettings.WindowLayer),
-        nameof(AppSettings.Layout), nameof(AppSettings.TileOrderMode), nameof(AppSettings.Theme),
+        nameof(AppSettings.TaskbarButton), nameof(AppSettings.Layout), nameof(AppSettings.TileOrderMode), nameof(AppSettings.Theme),
         nameof(AppSettings.Language), nameof(AppSettings.Autostart), nameof(AppSettings.HistoryRetentionDays),
         nameof(AppSettings.MicaEnabled), nameof(AppSettings.ChartRange),
         nameof(AppSettings.ShowPreviousWeekLine), nameof(AppSettings.ShowPaceMarker), nameof(AppSettings.ShowPaceBelowHint), nameof(AppSettings.ShowCostEstimate), nameof(AppSettings.CostCurrency), nameof(AppSettings.HideOnFullscreen), nameof(AppSettings.ZoomPercent),

@@ -106,6 +106,8 @@ public static class SettingsIni
                 s => s.Layout, (s, v) => SetChoice(v, ["Vertical", "Horizontal"], x => s.Layout = x)),
             new("window_level", "Window level: " + string.Join(", ", WindowLayers.All) + " (on top, mouse clicks through)",
                 s => WindowLayers.Normalize(s.WindowLayer), (s, v) => SetChoice(v, WindowLayers.All, x => s.WindowLayer = x)),
+            new("taskbar_button", "Taskbar button: " + string.Join(", ", TaskbarButtonPolicy.All) + " (Auto: only while the window level is Normal)",
+                s => TaskbarButtonPolicy.Normalize(s.TaskbarButton).ToLowerInvariant(), (s, v) => SetChoice(v, TaskbarButtonPolicy.All, x => s.TaskbarButton = x)),
             new("zoom", "Widget size in percent: " + string.Join(", ", WindowZoom.AllowedPercents),
                 s => Number(s.ZoomPercent), (s, v) => SetIntChoice(v, WindowZoom.AllowedPercents, x => s.ZoomPercent = x)),
             new("density", "Tile detail: Auto, " + string.Join(", ", Enum.GetNames<TileDensity>()),

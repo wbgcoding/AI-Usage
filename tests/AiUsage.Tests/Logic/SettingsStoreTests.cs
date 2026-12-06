@@ -247,6 +247,30 @@ public class SettingsStoreTests : IDisposable
         Assert.Equal(4, settings.Providers["copilot"].Order);
     }
 
+    [Theory]
+    [InlineData("Show", "Show")]
+    [InlineData("hide", "Hide")]
+    [InlineData("Sometimes", "Auto")]
+    [InlineData("", "Auto")]
+    public void An_unknown_taskbar_button_value_loads_as_Auto(string stored, string expected)
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(Path.Combine(directory, "settings.json"), "{\"schemaVersion\":1,\"taskbarButton\":\"" + stored + "\"}");
+        using var store = new SettingsStore(directory);
+
+        Assert.Equal(expected, store.Load().TaskbarButton);
+    }
+
+    [Fact]
+    public void A_file_without_a_taskbar_button_value_loads_as_Auto()
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(Path.Combine(directory, "settings.json"), "{\"schemaVersion\":1}");
+        using var store = new SettingsStore(directory);
+
+        Assert.Equal(TaskbarButtonPolicy.Auto, store.Load().TaskbarButton);
+    }
+
     [Fact]
     public void SaveNow_then_Load_round_trips_every_field()
     {
@@ -257,6 +281,7 @@ public class SettingsStoreTests : IDisposable
         {
             RefreshSeconds = 30,
             WindowLayer = WindowLayers.Overlay,
+            TaskbarButton = TaskbarButtonPolicy.Hide,
             Layout = "Horizontal",
             Theme = "Terminal",
             Language = "de",
@@ -278,6 +303,7 @@ public class SettingsStoreTests : IDisposable
 
         Assert.Equal(30, loaded.RefreshSeconds);
         Assert.Equal(WindowLayers.Overlay, loaded.WindowLayer);
+        Assert.Equal(TaskbarButtonPolicy.Hide, loaded.TaskbarButton);
         Assert.Equal("Horizontal", loaded.Layout);
         Assert.Equal("Terminal", loaded.Theme);
         Assert.Equal("de", loaded.Language);

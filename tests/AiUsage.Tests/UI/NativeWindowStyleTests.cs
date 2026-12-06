@@ -141,6 +141,39 @@ public class NativeWindowStyleTests
         Assert.True(middle);
     }
 
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
+
+    /// <summary>The taskbar button changes on the very same native window (WPF's own ShowInTaskbar would
+    /// build a new one): the handle stays, the tool-window and app-window bits swap, and a second call
+    /// with the same wish writes nothing.</summary>
+    [Fact]
+    public void SetTaskbarButton_swaps_the_style_bits_on_the_same_window()
+    {
+        var steps = RunOnStaThread(() =>
+        {
+            var window = new Window { Width = 300, Height = 200, WindowStyle = WindowStyle.None };
+            var hwnd = new WindowInteropHelper(window).EnsureHandle();
+            long Style() => GetWindowLongPtr(hwnd, -20).ToInt64();
+            try
+            {
+                var hidden = NativeWindowStyle.SetTaskbarButton(hwnd, showButton: false, onScreen: false);
+                var afterHide = Style();
+                var again = NativeWindowStyle.SetTaskbarButton(hwnd, showButton: false, onScreen: false);
+                var shown = NativeWindowStyle.SetTaskbarButton(hwnd, showButton: true, onScreen: false);
+                var afterShow = Style();
+                return (hidden, (afterHide & 0x80) != 0, (afterHide & 0x40000) == 0, again, shown, (afterShow & 0x80) == 0, (afterShow & 0x40000) != 0,
+                    new WindowInteropHelper(window).Handle == hwnd);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        Assert.Equal((true, true, true, false, true, true, true, true), steps);
+    }
+
     private static string FindSrcDir([System.Runtime.CompilerServices.CallerFilePath] string here = "") =>
         Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(here))))!, "src", "AiUsage");
 

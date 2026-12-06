@@ -1460,6 +1460,28 @@ public partial class MainWindow : Window, IDisposable
     {
         Topmost = layer != WindowLayers.Normal;
         ApplyOverlay(layer == WindowLayers.Overlay);
+        ApplyTaskbarButton();
+    }
+
+    /// <summary>Whether the taskbar button shows now: the setting and the window level decide.</summary>
+    private bool TaskbarButtonVisible =>
+        TaskbarButtonPolicy.IsVisible(_settings.TaskbarButton, ViewModel.WindowLayer);
+
+    /// <summary>Puts the taskbar button on the rule of the setting. Runs with every window level change
+    /// and every change of the setting, and once at start before the window first shows. It changes
+    /// the style of the existing native window instead of <see cref="Window.ShowInTaskbar"/>, which would
+    /// have WPF build a new one: the message hook, the global hotkey and the backdrop stay on it.</summary>
+    private void ApplyTaskbarButton()
+    {
+        if (WindowChromeNative.SourceOf(this) is not { } hwndSource)
+            return;
+
+        var onScreen = IsVisible && WindowState != WindowState.Minimized && !_hiddenByFullscreen;
+        if (!NativeWindowStyle.SetTaskbarButton(hwndSource.Handle, TaskbarButtonVisible, onScreen))
+            return;
+
+        if (onScreen)
+            RepaintAfterNativeShow(hwndSource.Handle);
     }
 
     /// <summary>Applies the overlay both ways: the extended window style that lets clicks through, and
@@ -1996,6 +2018,14 @@ public partial class MainWindow : Window, IDisposable
 
     private void TitleBarControl_MinimizeRequested(object? sender, EventArgs e)
     {
+        // Without a taskbar button a minimized window could not be found again: it goes to the tray,
+        // which brings it back with a click.
+        if (!TaskbarButtonVisible)
+        {
+            HideToTray();
+            return;
+        }
+
         WindowState = WindowState.Minimized;
     }
 

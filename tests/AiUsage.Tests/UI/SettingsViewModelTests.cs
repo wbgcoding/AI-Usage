@@ -281,6 +281,33 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.False(vm.WindowLayerIsOverlay);
     }
 
+    [Fact]
+    public void TheTaskbarButtonPickerStartsOnAutoAndWritesTheRuleToTheSettings()
+    {
+        var (vm, settings) = Build();
+        Assert.Equal(TaskbarButtonPolicy.Auto, vm.SelectedTaskbarButtonChoice?.Value);
+        Assert.Equal([TaskbarButtonPolicy.Auto, TaskbarButtonPolicy.Show, TaskbarButtonPolicy.Hide], vm.TaskbarButtonChoices.Select(c => c.Value));
+
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        vm.SelectedTaskbarButtonChoice = vm.TaskbarButtonChoices.Single(c => c.Value == TaskbarButtonPolicy.Hide);
+
+        Assert.Equal(TaskbarButtonPolicy.Hide, settings.TaskbarButton);
+        Assert.Equal(TaskbarButtonPolicy.Hide, vm.SelectedTaskbarButtonChoice?.Value);
+        Assert.Contains(nameof(SettingsViewModel.TaskbarButton), changed);
+    }
+
+    [Fact]
+    public void AnUnknownTaskbarButtonValueFallsBackToAuto()
+    {
+        var (vm, settings) = Build();
+
+        vm.TaskbarButton = "Sometimes";
+
+        Assert.Equal(TaskbarButtonPolicy.Auto, vm.TaskbarButton);
+        Assert.Equal(TaskbarButtonPolicy.Auto, settings.TaskbarButton);
+    }
+
     [Theory]
     [InlineData(14, 15)]
     [InlineData(16 * 60, 15 * 60)]

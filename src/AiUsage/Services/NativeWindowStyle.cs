@@ -52,6 +52,33 @@ internal static class NativeWindowStyle
     }
 
 
+    /// <summary>The extended style of a window with its taskbar button <paramref name="showButton"/>: the
+    /// app-window bit puts the button there, the tool-window bit keeps the window off the taskbar (and
+    /// Alt+Tab); the two never stand together. Pure.</summary>
+    public static long TaskbarButtonExStyle(long currentExStyle, bool showButton) => showButton
+        ? (currentExStyle | Win32.WsExAppWindow) & ~Win32.WsExToolWindow
+        : (currentExStyle | Win32.WsExToolWindow) & ~Win32.WsExAppWindow;
+
+    /// <summary>Shows or hides the taskbar button of the window with one style write, on the same native
+    /// window (a changed <see cref="Window.ShowInTaskbar"/> makes WPF build a new one, which would lose the
+    /// hook, the hotkey and the backdrop). The taskbar only notices the new style when the window is shown
+    /// again, so a window that is on screen is hidden and shown without taking the focus. Returns whether
+    /// the style changed.</summary>
+    public static bool SetTaskbarButton(IntPtr hwnd, bool showButton, bool onScreen)
+    {
+        var current = Win32.GetWindowLongPtr(hwnd, Win32.GwlExStyle).ToInt64();
+        var updated = TaskbarButtonExStyle(current, showButton);
+        if (updated == current)
+            return false;
+
+        if (onScreen)
+            HideNative(hwnd);
+        Win32.SetWindowLongPtr(hwnd, Win32.GwlExStyle, new IntPtr(updated));
+        if (onScreen)
+            ShowNativeNoActivate(hwnd);
+        return true;
+    }
+
     private const int SwHide = 0;
 
     /// <summary>Hides the native window without touching what WPF knows about it, so the shown or

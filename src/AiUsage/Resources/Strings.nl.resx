@@ -290,6 +290,10 @@
   <data name="Settings.Group.Chart" xml:space="preserve"><value>Grafiek</value></data>
   <data name="Settings.Group.Window" xml:space="preserve"><value>Venster</value></data>
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Vensterniveau</value></data>
+  <data name="Settings.TaskbarButton" xml:space="preserve"><value>Taakbalkknop</value></data>
+  <data name="Settings.TaskbarButton.Auto" xml:space="preserve"><value>Automatisch</value></data>
+  <data name="Settings.TaskbarButton.Show" xml:space="preserve"><value>Tonen</value></data>
+  <data name="Settings.TaskbarButton.Hide" xml:space="preserve"><value>Verbergen</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Altijd bovenop</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normaal</value></data>
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Overlay (doorklikken)</value></data>
@@ -828,6 +832,7 @@
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Tekent het verbruik van vorige week als dunne lijn in de grafiek, ter vergelijking.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Toont de verbruiksgrafiek van deze aanbieder in het hoofdvenster.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Toont de widget als normaal venster, altijd bovenop of als overlay: licht doorzichtig, boven alles en met muisklikken die door naar het venster erachter gaan.</value></data>
+  <data name="Tip.Settings.TaskbarButton" xml:space="preserve"><value>Automatisch verbergt de knop zolang de widget op de voorgrond blijft of als overlay werkt. Het systeemvakpictogram blijft altijd.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Verbergt de widget zolang een spel, video of andere app het hele scherm vult, en toont hem daarna weer.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Meldt wanneer het verbruik van een venster deze waarde bereikt. Elke aanbieder kan verderop een eigen waarde instellen.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Waarschuwt wanneer het huidige tempo een limiet waarschijnlijk bereikt binnen de voorsprong hieronder.</value></data>

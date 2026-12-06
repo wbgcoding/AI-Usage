@@ -289,6 +289,10 @@
   <data name="Settings.Group.Chart" xml:space="preserve"><value>Diagramm</value></data>
   <data name="Settings.Group.Window" xml:space="preserve"><value>Fenster</value></data>
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Fensterebene</value></data>
+  <data name="Settings.TaskbarButton" xml:space="preserve"><value>Taskleistenschaltfläche</value></data>
+  <data name="Settings.TaskbarButton.Auto" xml:space="preserve"><value>Automatisch</value></data>
+  <data name="Settings.TaskbarButton.Show" xml:space="preserve"><value>Anzeigen</value></data>
+  <data name="Settings.TaskbarButton.Hide" xml:space="preserve"><value>Ausblenden</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Immer im Vordergrund</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normal</value></data>
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Overlay (Klicks durchlassen)</value></data>
@@ -827,6 +831,7 @@
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Zeichnet den Verbrauch der Vorwoche als dünne Linie ins Diagramm, zum Vergleich.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Zeigt das Verlaufsdiagramm dieses Anbieters im Hauptfenster.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Zeigt das Widget als normales Fenster, immer im Vordergrund oder als Overlay: leicht durchsichtig, vor allen Fenstern, und Mausklicks gehen an das Fenster dahinter.</value></data>
+  <data name="Tip.Settings.TaskbarButton" xml:space="preserve"><value>Automatisch blendet die Schaltfläche aus, solange das Widget im Vordergrund bleibt oder als Overlay läuft. Das Infobereichssymbol bleibt immer.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Blendet das Widget aus, solange ein Spiel, Video oder eine andere App den ganzen Bildschirm füllt, und danach wieder ein.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Meldet sich, wenn die Auslastung eines Fensters diesen Wert erreicht. Jeder Anbieter kann weiter unten einen eigenen Wert setzen.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Warnt, wenn das aktuelle Tempo ein Limit voraussichtlich innerhalb der Vorlaufzeit darunter erreicht.</value></data>

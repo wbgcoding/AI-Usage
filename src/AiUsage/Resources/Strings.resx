@@ -290,6 +290,10 @@
   <data name="Settings.Group.Chart" xml:space="preserve"><value>Chart</value></data>
   <data name="Settings.Group.Window" xml:space="preserve"><value>Window</value></data>
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Window level</value></data>
+  <data name="Settings.TaskbarButton" xml:space="preserve"><value>Taskbar button</value></data>
+  <data name="Settings.TaskbarButton.Auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Settings.TaskbarButton.Show" xml:space="preserve"><value>Show</value></data>
+  <data name="Settings.TaskbarButton.Hide" xml:space="preserve"><value>Hide</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Always on top</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normal</value></data>
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Overlay (click-through)</value></data>
@@ -828,6 +832,7 @@
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Draws last week's usage as a thin line in the chart, for comparison.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Shows this provider's usage chart in the main window.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Shows the widget as a normal window, always on top, or as an overlay: slightly transparent, on top of everything and letting mouse clicks through to the window behind.</value></data>
+  <data name="Tip.Settings.TaskbarButton" xml:space="preserve"><value>Automatic hides the taskbar button while the widget stays on top or is an overlay. The tray icon always stays.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Hides the widget while a game, video or other app fills the whole screen, and shows it again afterwards.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Notifies when a window's usage reaches this value. Each provider can set its own value further down.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Warns when the current pace will likely reach a limit within the lead time below.</value></data>

@@ -297,6 +297,10 @@
   <data name="Settings.Group.Chart" xml:space="preserve"><value>Wykres</value></data>
   <data name="Settings.Group.Window" xml:space="preserve"><value>Okno</value></data>
   <data name="Settings.WindowLayer" xml:space="preserve"><value>Poziom okna</value></data>
+  <data name="Settings.TaskbarButton" xml:space="preserve"><value>Przycisk na pasku zadań</value></data>
+  <data name="Settings.TaskbarButton.Auto" xml:space="preserve"><value>Automatycznie</value></data>
+  <data name="Settings.TaskbarButton.Show" xml:space="preserve"><value>Pokaż</value></data>
+  <data name="Settings.TaskbarButton.Hide" xml:space="preserve"><value>Ukryj</value></data>
   <data name="WindowLayer.OnTop" xml:space="preserve"><value>Zawsze na wierzchu</value></data>
   <data name="WindowLayer.Normal" xml:space="preserve"><value>Normalnie</value></data>
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Nakładka (przepuszcza kliknięcia)</value></data>
@@ -850,6 +854,7 @@
   <data name="Tip.Settings.PreviousWeekLine" xml:space="preserve"><value>Rysuje użycie z zeszłego tygodnia jako cienką linię na wykresie, dla porównania.</value></data>
   <data name="Tip.Settings.ChartPerProvider" xml:space="preserve"><value>Pokazuje wykres użycia tego dostawcy w oknie głównym.</value></data>
   <data name="Tip.Settings.WindowLayer" xml:space="preserve"><value>Pokazuje widżet jako zwykłe okno, zawsze na wierzchu lub jako nakładkę: lekko przezroczystą, ponad wszystkim, przepuszczającą kliknięcia myszą do okna za nią.</value></data>
+  <data name="Tip.Settings.TaskbarButton" xml:space="preserve"><value>Automatycznie ukrywa przycisk, dopóki widżet pozostaje na wierzchu lub działa jako nakładka. Ikona w obszarze powiadomień zawsze zostaje.</value></data>
   <data name="Tip.Settings.HideOnFullscreen" xml:space="preserve"><value>Ukrywa widżet, gdy gra, film lub inna aplikacja wypełnia cały ekran, a potem pokazuje go ponownie.</value></data>
   <data name="Tip.Settings.DefaultThreshold" xml:space="preserve"><value>Powiadamia, gdy użycie okna osiągnie tę wartość. Każdy dostawca może niżej ustawić własną wartość.</value></data>
   <data name="Tip.Settings.ForecastAlert" xml:space="preserve"><value>Ostrzega, gdy przy obecnym tempie limit zostanie prawdopodobnie osiągnięty w czasie wyprzedzenia podanym poniżej.</value></data>
