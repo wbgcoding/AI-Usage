@@ -441,6 +441,7 @@
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>Limity na żywo pochodzą ze strony każdego dostawcy, przez logowanie we wbudowanej przeglądarce (Codex także z plików sesji, Copilot przez GitHub CLI). Statystyki tokenów pochodzą z plików, które te narzędzia trzymają na tym komputerze.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Dane o użyciu zostają na tym komputerze. AI-Usage łączy się tylko ze stroną użycia każdego dostawcy i z GitHubem, by sprawdzić aktualizacje. Nigdy nie wywołuje punktu czatu, więc nie może zużyć Twojego limitu.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Gotowe</value></data>
+  <data name="Welcome.Autostart" xml:space="preserve"><value>Uruchamiaj AI-Usage razem z Windows</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Wczytywanie danych…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>Zakres</value></data>
   <data name="StatsWindow.GroupingLabel" xml:space="preserve"><value>Grupuj wg</value></data>

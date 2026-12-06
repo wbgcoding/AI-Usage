@@ -259,7 +259,10 @@ public partial class App : Application, IDisposable
             // either), so it still appears the next time the window is actually shown.
             if (StartupMode.ShouldShowWelcome(settings))
             {
-                new WelcomeWindow(_mainWindow.ViewModel.Tiles.Where(tile => !tile.IsHidden)).ShowDialog();
+                var welcome = new WelcomeWindow(_mainWindow.ViewModel.Tiles.Where(tile => !tile.IsHidden), offerAutostart: !AutostartService.IsEnabled());
+                welcome.ShowDialog();
+                if (welcome.AutostartChosen && !WelcomeWindow.ApplyAutostartChoice(true, settings, Environment.ProcessPath, AutostartService.Enable))
+                    logService.LogInfo("Autostart: the welcome window's choice could not be written.");
                 settings.WelcomeShown = true;
                 settingsStore.SaveNow(settings);
             }

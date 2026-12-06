@@ -90,10 +90,22 @@
                         </ItemsControl>
                     </StackPanel>
                 </ScrollViewer>
-                <Button x:Name="StartButton" Grid.Row="1" Style="{StaticResource AiUsageButton}" Padding="16,4"
-                        HorizontalAlignment="Right" Margin="{StaticResource Space.Xl}" IsDefault="True"
-                        Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Welcome.Start]}"
-                        Click="StartButton_Click"/>
+                <Grid Grid.Row="1" Margin="{StaticResource Space.Xl}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <CheckBox x:Name="AutostartCheck" Grid.Column="0" IsChecked="True" VerticalAlignment="Center"
+                              VerticalContentAlignment="Center" Margin="0,0,16,0" Visibility="Collapsed"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Welcome.Autostart]}">
+                        <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Welcome.Autostart]}"
+                                   TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Body}"/>
+                    </CheckBox>
+                    <Button x:Name="StartButton" Grid.Column="1" Style="{StaticResource AiUsageButton}" Padding="16,4"
+                            VerticalAlignment="Center" IsDefault="True"
+                            Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Welcome.Start]}"
+                            Click="StartButton_Click"/>
+                </Grid>
             </Grid>
         </DockPanel>
     </Border>

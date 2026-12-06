@@ -433,6 +433,7 @@
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>Live-Limits kommen von der Seite des Anbieters über eine Anmeldung im eingebauten Browser (Codex auch aus seinen Sitzungsdateien, Copilot über die GitHub CLI). Die Token-Statistik kommt aus den Dateien, die diese Tools auf diesem PC ablegen.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Deine Nutzungsdaten bleiben auf diesem PC. AI-Usage spricht nur mit der Nutzungsseite des jeweiligen Anbieters und mit GitHub für die Update-Prüfung. Es ruft nie einen Chat-Endpunkt auf und kann deshalb nie etwas von deinem Kontingent verbrauchen.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Fertig</value></data>
+  <data name="Welcome.Autostart" xml:space="preserve"><value>AI-Usage mit Windows starten</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Daten werden geladen…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>Zeitraum</value></data>
   <data name="StatsWindow.GroupingLabel" xml:space="preserve"><value>Gruppieren nach</value></data>

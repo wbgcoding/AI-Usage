@@ -434,6 +434,7 @@
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>Live limits come from each provider's own page through a sign-in in the built-in browser (Codex also from its session files, Copilot through the GitHub CLI). Token statistics come from the files these tools keep on this PC.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Your usage data stays on this PC. AI-Usage only talks to each provider's own usage page and to GitHub for the update check. It never calls a chat endpoint, so it can never spend any of your quota.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Done</value></data>
+  <data name="Welcome.Autostart" xml:space="preserve"><value>Start AI-Usage with Windows</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Loading data…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>Range</value></data>
   <data name="StatsWindow.GroupingLabel" xml:space="preserve"><value>Group by</value></data>

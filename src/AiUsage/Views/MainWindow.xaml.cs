@@ -1947,10 +1947,24 @@ public partial class MainWindow : Window, IDisposable
     {
         if (_welcomeWindow is null)
         {
-            var welcome = new WelcomeWindow(ViewModel.Tiles.Where(tile => !tile.IsHidden));
+            var welcome = new WelcomeWindow(ViewModel.Tiles.Where(tile => !tile.IsHidden), offerAutostart: !AutostartService.IsEnabled());
             _welcomeWindow = welcome;
             OwnerWindowResolver.ApplyOwner(welcome, this);
-            welcome.Closed += (_, _) => _welcomeWindow = null;
+            welcome.Closed += (_, _) =>
+            {
+                _welcomeWindow = null;
+                if (!welcome.AutostartChosen)
+                    return;
+                if (!WelcomeWindow.ApplyAutostartChoice(true, _settings, Environment.ProcessPath, AutostartService.Enable))
+                {
+                    LogService.Shared.LogInfo("Autostart: the welcome window's choice could not be written.");
+                    return;
+                }
+                _settingsStore.RequestSave(_settings);
+                // An open Settings window shows the box from the system's state: bring it up to date.
+                if (_settingsViewModel is { } open)
+                    open.Autostart = true;
+            };
         }
         _welcomeWindow.Show();
         WindowActivation.TryActivate(_welcomeWindow.Activate);

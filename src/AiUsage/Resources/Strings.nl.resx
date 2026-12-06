@@ -434,6 +434,7 @@
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>Live limieten komen van de eigen pagina van elke aanbieder, via een aanmelding in de ingebouwde browser (Codex ook uit zijn sessiebestanden, Copilot via de GitHub CLI). De tokenstatistiek komt uit de bestanden die deze tools op deze pc bewaren.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Je verbruiksgegevens blijven op deze pc. AI-Usage praat alleen met de eigen verbruikspagina van elke aanbieder en met GitHub voor de updatecontrole. Het roept nooit een chat-endpoint aan, dus het kan nooit iets van je quotum verbruiken.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Klaar</value></data>
+  <data name="Welcome.Autostart" xml:space="preserve"><value>AI-Usage met Windows starten</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Gegevens laden…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>Bereik</value></data>
   <data name="StatsWindow.GroupingLabel" xml:space="preserve"><value>Groeperen op</value></data>

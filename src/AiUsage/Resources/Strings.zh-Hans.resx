@@ -428,6 +428,7 @@
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>实时限额通过内置浏览器中的登录,来自各服务商自己的页面(Codex 也来自其会话文件,Copilot 通过 GitHub CLI)。Token 统计来自这些工具保存在这台电脑上的文件。</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>你的用量数据只保存在这台电脑上。AI-Usage 只会访问各服务商自己的用量页面,以及访问 GitHub 检查更新。它从不调用聊天接口,因此绝不会消耗你的任何额度。</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>完成</value></data>
+  <data name="Welcome.Autostart" xml:space="preserve"><value>随 Windows 启动 AI-Usage</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>正在加载数据…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>范围</value></data>
   <data name="StatsWindow.GroupingLabel" xml:space="preserve"><value>分组依据</value></data>

@@ -440,6 +440,7 @@
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>Limitele live vin de pe pagina fiecărui furnizor, printr-o conectare în browserul integrat (Codex și din fișierele sale de sesiune, Copilot prin GitHub CLI). Statisticile de tokeni vin din fișierele pe care aceste instrumente le păstrează pe acest PC.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Datele tale de consum rămân pe acest PC. AI-Usage comunică doar cu pagina de consum a fiecărui furnizor și cu GitHub pentru verificarea actualizărilor. Nu apelează niciodată un endpoint de chat, deci nu poate consuma niciodată din cota ta.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Gata</value></data>
+  <data name="Welcome.Autostart" xml:space="preserve"><value>Pornește AI-Usage odată cu Windows</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Se încarcă datele…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>Interval</value></data>
   <data name="StatsWindow.GroupingLabel" xml:space="preserve"><value>Grupează după</value></data>

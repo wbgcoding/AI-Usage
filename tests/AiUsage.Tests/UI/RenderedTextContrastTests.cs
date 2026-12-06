@@ -245,7 +245,7 @@ public class RenderedTextContrastTests
         yield return ("ConfirmWindow", (UIElement)new ConfirmWindow("Titel", "Meldung", "OK", "Abbrechen").Content);
         yield return ("CrashWindow", (UIElement)new CrashWindow("details", "C:\\logs").Content);
         yield return ("SettingsWindow", (UIElement)new SettingsWindow(settingsViewModel).Content);
-        yield return ("WelcomeWindow", (UIElement)new WelcomeWindow(mainViewModel.Tiles).Content);
+        yield return ("WelcomeWindow", (UIElement)new WelcomeWindow(mainViewModel.Tiles, offerAutostart: true).Content);
     }
 
     private static ProviderTile BuildProviderTile(ProviderStatus status, TileDensity density)

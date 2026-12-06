@@ -428,6 +428,7 @@
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>ライブの上限は、内蔵ブラウザーでのサインインを通じて各プロバイダー自身のページから取得します(Codex はセッションファイルからも、Copilot は GitHub CLI 経由)。トークン統計は、これらのツールがこのPCに保存しているファイルから取得します。</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>使用状況データはこのPCから出ません。AI-Usageが通信するのは、各プロバイダー自身の使用状況ページと、更新確認のためのGitHubだけです。チャットのエンドポイントは呼び出さないため、使用枠を消費することはありません。</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>完了</value></data>
+  <data name="Welcome.Autostart" xml:space="preserve"><value>AI-Usage を Windows と同時に起動する</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>データを読み込み中…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>期間</value></data>
   <data name="StatsWindow.GroupingLabel" xml:space="preserve"><value>グループ化</value></data>

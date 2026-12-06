@@ -125,7 +125,7 @@ internal static class ReviewDialogs
                 return tile;
             })
             .ToList();
-        var window = new WelcomeWindow(tiles);
+        var window = new WelcomeWindow(tiles, offerAutostart: true);
         RenderWindowContent(window, window.Width, double.NaN, outputPath);
     }
 

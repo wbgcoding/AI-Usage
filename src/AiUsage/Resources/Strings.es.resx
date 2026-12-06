@@ -434,6 +434,7 @@
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>Los límites en vivo vienen de la propia página de cada proveedor, con un inicio de sesión en el navegador integrado (Codex también de sus archivos de sesión, Copilot a través de GitHub CLI). Las estadísticas de tokens vienen de los archivos que estas herramientas guardan en este PC.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Tus datos de uso se quedan en este PC. AI-Usage solo habla con la página de uso de cada proveedor y con GitHub para buscar actualizaciones. Nunca llama a un endpoint de chat, así que nunca puede gastar nada de tu cuota.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Listo</value></data>
+  <data name="Welcome.Autostart" xml:space="preserve"><value>Iniciar AI-Usage con Windows</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Cargando datos…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>Rango</value></data>
   <data name="StatsWindow.GroupingLabel" xml:space="preserve"><value>Agrupar por</value></data>

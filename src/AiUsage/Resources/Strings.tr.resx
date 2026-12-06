@@ -428,6 +428,7 @@
   <data name="Welcome.WhatItReads" xml:space="preserve"><value>Canlı limitler, yerleşik tarayıcıdaki bir oturum açma ile her sağlayıcının kendi sayfasından gelir (Codex ayrıca oturum dosyalarından, Copilot GitHub CLI üzerinden). Token istatistikleri, bu araçların bu bilgisayarda tuttuğu dosyalardan gelir.</value></data>
   <data name="Welcome.WhatItNever" xml:space="preserve"><value>Kullanım verilerin bu bilgisayarda kalır. AI-Usage yalnızca her sağlayıcının kendi kullanım sayfasıyla ve güncelleme denetimi için GitHub ile konuşur. Hiçbir zaman bir sohbet uç noktasını çağırmaz, bu yüzden kotanın hiçbir kısmını harcayamaz.</value></data>
   <data name="Welcome.Start" xml:space="preserve"><value>Bitti</value></data>
+  <data name="Welcome.Autostart" xml:space="preserve"><value>AI-Usage'ı Windows ile başlat</value></data>
   <data name="StatsWindow.Loading" xml:space="preserve"><value>Veriler yükleniyor…</value></data>
   <data name="StatsWindow.RangeLabel" xml:space="preserve"><value>Aralık</value></data>
   <data name="StatsWindow.GroupingLabel" xml:space="preserve"><value>Gruplama</value></data>

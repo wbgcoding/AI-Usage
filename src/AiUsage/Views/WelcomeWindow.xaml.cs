@@ -18,9 +18,13 @@ namespace AiUsage.Views;
 /// </summary>
 public partial class WelcomeWindow : Window
 {
-    public WelcomeWindow(IEnumerable<ProviderTileViewModel> tiles)
+    /// <param name="tiles">The providers to list.</param>
+    /// <param name="offerAutostart">Shows the "Start with Windows" box (ticked); pass false when the
+    /// app already starts with Windows.</param>
+    public WelcomeWindow(IEnumerable<ProviderTileViewModel> tiles, bool offerAutostart)
     {
         InitializeComponent();
+        AutostartCheck.Visibility = offerAutostart ? Visibility.Visible : Visibility.Collapsed;
         WindowChromeNative.Bootstrap(this);
         TitleBarControl.TitleText = LocalizationService.Instance["Welcome.Title"];
         var rows = tiles.Select(tile => new WelcomeRow(tile)).ToList();
@@ -67,7 +71,26 @@ public partial class WelcomeWindow : Window
 
     private void TitleBarControl_CloseRequested(object? sender, EventArgs e) => Close();
 
-    private void StartButton_Click(object sender, RoutedEventArgs e) => Close();
+    /// <summary>True when the window was closed with Done while the autostart box was offered and
+    /// ticked. The close button and Esc never choose it.</summary>
+    public bool AutostartChosen { get; private set; }
+
+    private void StartButton_Click(object sender, RoutedEventArgs e)
+    {
+        AutostartChosen = AutostartCheck.Visibility == Visibility.Visible && AutostartCheck.IsChecked == true;
+        Close();
+    }
+
+    /// <summary>Carries out the autostart choice of a closed welcome window: enables it for
+    /// <paramref name="exePath"/> and mirrors it in the settings (the registry stays the source of
+    /// truth). Returns whether autostart was switched on; a refused write leaves everything as it was.</summary>
+    internal static bool ApplyAutostartChoice(bool chosen, AppSettings settings, string? exePath, Func<string, bool> enable)
+    {
+        if (!chosen || exePath is null || !enable(exePath))
+            return false;
+        settings.Autostart = true;
+        return true;
+    }
 }
 
 /// <summary>One provider row of the welcome window: the tile itself plus what only this window adds,

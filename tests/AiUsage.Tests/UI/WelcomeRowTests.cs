@@ -76,8 +76,8 @@ public class WelcomeRowTests
 
         var counts = StaTestRunner.Run(() =>
         {
-            var first = new WelcomeWindow(tiles);
-            var second = new WelcomeWindow(tiles);
+            var first = new WelcomeWindow(tiles, offerAutostart: false);
+            var second = new WelcomeWindow(tiles, offerAutostart: true);
             var result = (Count(first), Count(second));
             first.Close();
             second.Close();
@@ -92,6 +92,53 @@ public class WelcomeRowTests
 
         static int Count(WelcomeWindow window) =>
             ((System.Collections.ICollection)((System.Windows.Controls.ItemsControl)window.FindName("ProviderList")).ItemsSource).Count;
+    }
+
+    [Fact]
+    public void The_autostart_box_shows_only_when_offered_and_closing_without_Done_chooses_nothing()
+    {
+        var tiles = new[] { TileWith("claude", ProviderStatus.Ok) };
+
+        var (offered, hidden, chosenByClose, chosenByDone, unticked) = StaTestRunner.Run(() =>
+        {
+            var withBox = new WelcomeWindow(tiles, offerAutostart: true);
+            var without = new WelcomeWindow(tiles, offerAutostart: false);
+            var closed = new WelcomeWindow(tiles, offerAutostart: true);
+            closed.Close();
+            var done = new WelcomeWindow(tiles, offerAutostart: true);
+            done.StartButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            var off = new WelcomeWindow(tiles, offerAutostart: true);
+            off.AutostartCheck.IsChecked = false;
+            off.StartButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            var result = (withBox.AutostartCheck.Visibility, without.AutostartCheck.Visibility, closed.AutostartChosen, done.AutostartChosen, off.AutostartChosen);
+            withBox.Close();
+            without.Close();
+            return result;
+        });
+
+        Assert.Equal(System.Windows.Visibility.Visible, offered);
+        Assert.Equal(System.Windows.Visibility.Collapsed, hidden);
+        Assert.False(chosenByClose);
+        Assert.True(chosenByDone);
+        Assert.False(unticked);
+    }
+
+    [Fact]
+    public void A_chosen_autostart_is_enabled_for_this_program_and_mirrored_a_refusal_changes_nothing()
+    {
+        var settings = new AppSettings();
+        string? enabledFor = null;
+
+        Assert.False(WelcomeWindow.ApplyAutostartChoice(false, settings, "app.exe", path => { enabledFor = path; return true; }));
+        Assert.Null(enabledFor);
+        Assert.False(settings.Autostart);
+
+        Assert.False(WelcomeWindow.ApplyAutostartChoice(true, settings, "app.exe", _ => false));
+        Assert.False(settings.Autostart);
+
+        Assert.True(WelcomeWindow.ApplyAutostartChoice(true, settings, "app.exe", path => { enabledFor = path; return true; }));
+        Assert.Equal("app.exe", enabledFor);
+        Assert.True(settings.Autostart);
     }
 
     [Fact]
