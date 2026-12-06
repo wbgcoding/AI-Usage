@@ -25,22 +25,45 @@ public class TileDoubleClickTests
         public CountingTile() => OpenUsagePageCommand = new RelayCommand(() => Runs++);
     }
 
-    [Theory]
-    [InlineData(2, 1)]
-    [InlineData(1, 0)]
-    public void A_double_click_on_the_tile_body_opens_the_usage_page_once(int clickCount, int expectedRuns)
+    /// <summary>The tile body carries one left double-click binding to the tile's own open-page command.
+    /// WPF matches a gesture against the real keyboard state too (a held Ctrl or Shift on the machine
+    /// running the suite would stop it), so the match is not driven through a raised event: the binding
+    /// is checked as bound, and the command it names is run directly.</summary>
+    [Fact]
+    public void The_tile_body_binds_a_plain_left_double_click_to_opening_the_usage_page()
+    {
+        var (runs, gesture, command) = StaTestRunner.Run(() =>
+        {
+            var context = new CountingTile();
+            var tile = LaidOut(new ProviderTile { DataContext = context });
+            var binding = BodyBinding(tile);
+
+            Assert.NotNull(binding.Command);
+            binding.Command!.Execute(binding.CommandParameter);
+            return (context.Runs, (MouseGesture)binding.Gesture, binding.Command == context.OpenUsagePageCommand);
+        });
+
+        Assert.Equal(1, runs);
+        Assert.Equal(MouseAction.LeftDoubleClick, gesture.MouseAction);
+        Assert.Equal(ModifierKeys.None, gesture.Modifiers);
+        Assert.True(command);
+    }
+
+    /// <summary>No key state can make a single press match a double-click gesture, so the raised event is
+    /// a safe proof here.</summary>
+    [Fact]
+    public void A_single_click_on_the_tile_body_does_not_open_the_usage_page()
     {
         var runs = StaTestRunner.Run(() =>
         {
             var context = new CountingTile();
             var tile = LaidOut(new ProviderTile { DataContext = context });
-            var body = (FrameworkElement)((Border)tile.FindName("TileRoot")).Child;
 
-            body.RaiseEvent(LeftButtonDown(clickCount));
+            ((Border)tile.FindName("TileRoot")).Child.RaiseEvent(LeftButtonDown(1));
             return context.Runs;
         });
 
-        Assert.Equal(expectedRuns, runs);
+        Assert.Equal(0, runs);
     }
 
     [Fact]
@@ -53,14 +76,14 @@ public class TileDoubleClickTests
             var button = Descendants((DependencyObject)tile.FindName("TileRoot")).OfType<Button>().First();
 
             button.RaiseEvent(LeftButtonDown(2));
-            var onButton = context.Runs;
-            // The same tile does open the page from its body, so the button case is no unbound command.
-            ((Border)tile.FindName("TileRoot")).Child.RaiseEvent(LeftButtonDown(2));
-            return (onButton, context.Runs);
+            return context.Runs;
         });
 
-        Assert.Equal((0, 1), runs);
+        Assert.Equal(0, runs);
     }
+
+    private static MouseBinding BodyBinding(ProviderTile tile) =>
+        ((Border)tile.FindName("TileRoot")).InputBindings.OfType<MouseBinding>().Single();
 
     /// <summary>A layout pass plus a drained dispatcher queue run the binding work WPF queued for the new
     /// tile (the input binding takes its data context later than the tile), as the window does before a
@@ -71,14 +94,15 @@ public class TileDoubleClickTests
         tile.Arrange(new Rect(0, 0, 340, tile.DesiredSize.Height));
         tile.UpdateLayout();
         // The input binding resolves its data context through deferred work; under load that can come
-        // later than one queue drain. Pump until the command is bound (or give up and let the test fail).
-        var binding = ((Border)tile.FindName("TileRoot")).InputBindings.OfType<MouseBinding>().Single();
+        // later than one queue drain. Pump until the command is bound, then fail loudly if it never is.
+        var binding = BodyBinding(tile);
         for (var i = 0; i < 100 && binding.Command is null; i++)
         {
             BindingOperations.GetBindingExpression(binding, InputBinding.CommandProperty)?.UpdateTarget();
             if (binding.Command is null)
                 tile.Dispatcher.Invoke(static () => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
         }
+        Assert.NotNull(binding.Command);
         return tile;
     }
 
