@@ -477,7 +477,7 @@ public partial class SettingsWindow : Window
 
     private void AboutHelp_Click(object sender, RoutedEventArgs e)
     {
-        ShellOpen.TryOpen(AppInfo.HelpUrl);
+        HelpWindow.ShowFor(this);
     }
 
     /// <summary>The About card's "Show introduction" button: the main window shows the welcome window again.</summary>

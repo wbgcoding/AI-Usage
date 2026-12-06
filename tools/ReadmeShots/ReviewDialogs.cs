@@ -129,6 +129,13 @@ internal static class ReviewDialogs
         RenderWindowContent(window, window.Width, double.NaN, outputPath);
     }
 
+    /// <summary>The help window with one answer opened (the longest one), so both the collapsed rows and a wrapped answer show.</summary>
+    internal static void RenderHelp(string outputPath)
+    {
+        var window = new HelpWindow("smartscreen");
+        RenderWindowContent(window, window.Width, double.NaN, outputPath);
+    }
+
     internal static void RenderRemoveAccountConfirm(string outputPath)
     {
         var loc = LocalizationService.Instance;

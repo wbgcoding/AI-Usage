@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The statistics can be grouped and filtered by PC (shown once more than one PC's history is imported).
 - Statistics: rename a project or merge two projects from its right-click menu; Settings lists these names and merges next to "Trim data" and lets you take them back. The stored usage stays untouched.
 - The cost estimate can show pound, yen, yuan, zloty, lira, real and leu besides dollar and euro, converted with the European Central Bank's daily rates; Automatic follows the system region when it is one of these.
+- "Help and FAQ" in About and the tile menu now opens a help page inside the app, without any network access. It is written in English and German; other languages show the English text. The tile menu opens it at the answer that fits the tile.
 
 ### Changed
 - With no internet connection the window shows one line at the top ("No internet connection. Showing the last known values.") and the tiles keep their last values, instead of each tile showing its own network error.

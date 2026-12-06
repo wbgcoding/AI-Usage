@@ -181,6 +181,7 @@ internal static class ReviewSurfaces
 
         list.Add(new Surface("dialog.signin-blocked", GroupDialogs, context => ReviewDialogs.RenderBlockedSignIn(context.OutputPath("dialog.signin-blocked"))));
         list.Add(new Surface("dialog.welcome", GroupDialogs, context => ReviewDialogs.RenderWelcome(context.Now, context.OutputPath("dialog.welcome"))));
+        list.Add(new Surface("dialog.help", GroupDialogs, context => ReviewDialogs.RenderHelp(context.OutputPath("dialog.help"))));
         list.Add(new Surface("dialog.remove-account", GroupDialogs, context => ReviewDialogs.RenderRemoveAccountConfirm(context.OutputPath("dialog.remove-account"))));
         list.Add(new Surface("dialog.hide-provider", GroupDialogs, context => ReviewDialogs.RenderHideProviderQuestion(context.OutputPath("dialog.hide-provider"))));
         list.Add(new Surface("dialog.restore-confirm", GroupDialogs, context => ReviewDialogs.RenderRestoreConfirm(context.OutputPath("dialog.restore-confirm"))));

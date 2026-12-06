@@ -26,6 +26,19 @@ public class HelpEntriesTests
     }
 
     [Fact]
+    public void The_about_link_and_the_tile_menu_open_the_help_window_not_the_browser()
+    {
+        var views = Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views");
+        var settings = File.ReadAllText(Path.Combine(views, "SettingsWindow.xaml.cs"));
+        var tile = File.ReadAllText(Path.Combine(views, "Controls", "ProviderTile.xaml.cs"));
+
+        Assert.Contains("HelpWindow.ShowFor(this)", settings, StringComparison.Ordinal);
+        Assert.Contains("HelpWindow.ShowFor(", tile, StringComparison.Ordinal);
+        Assert.DoesNotContain("AppInfo.HelpUrl", settings, StringComparison.Ordinal);
+        Assert.DoesNotContain("AppInfo.HelpUrl", tile, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_about_section_offers_the_introduction_again_and_raises_one_event_for_it()
     {
         var document = Load("src", "AiUsage", "Views", "SettingsWindow.xaml");

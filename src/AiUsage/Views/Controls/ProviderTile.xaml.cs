@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Media;
+using AiUsage.Models;
 using AiUsage.Services;
+using AiUsage.ViewModels;
 
 namespace AiUsage.Views.Controls;
 
@@ -13,11 +15,16 @@ public partial class ProviderTile : UserControl
         InitializeComponent();
     }
 
-    /// <summary>Opens the project's FAQ in the browser; with no default browser there is nothing to recover into.</summary>
+    /// <summary>Opens the in-app help at the answer that matches this tile's problem.</summary>
     private void HelpMenuItem_Click(object sender, RoutedEventArgs e)
     {
-        ShellOpen.TryOpen(AppInfo.HelpUrl);
+        HelpWindow.ShowFor(Window.GetWindow(this), HelpEntryFor((DataContext as ProviderTileViewModel)?.Status));
     }
+
+    /// <summary>The help entry for a tile status: a tile that has no numbers because nobody is signed in
+    /// leads to the sign-in answer, every other problem to the "not answering" one.</summary>
+    internal static string HelpEntryFor(ProviderStatus? status) =>
+        status is ProviderStatus.NotSignedIn or ProviderStatus.NoLocalData ? HelpContent.NoNumbers : HelpContent.NotAnswering;
 
     /// <summary>The chart's own ClipToBounds is a square, so the weekly fill would poke out past the
     /// rounded frame around it. The clip follows the frame's inner corner instead: the card radius
