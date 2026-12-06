@@ -58,6 +58,21 @@ public class WindowLayerTests
         Assert.Contains("HideToTray();", body, StringComparison.Ordinal);
     }
 
+    /// <summary>Switching the button off while the window is minimized must not leave a minimized
+    /// tool window nobody can reach: the apply method itself sends it to the tray.</summary>
+    [Fact]
+    public void Switching_the_taskbar_button_off_while_minimized_sends_the_window_to_the_tray()
+    {
+        var code = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "MainWindow.xaml.cs"));
+
+        var apply = code.IndexOf("private void ApplyTaskbarButton()", StringComparison.Ordinal);
+        Assert.True(apply >= 0);
+        var body = code[apply..code.IndexOf("private void ApplyOverlay(", apply, StringComparison.Ordinal)];
+        Assert.Contains("!TaskbarButtonVisible", body, StringComparison.Ordinal);
+        Assert.Contains("WindowState == WindowState.Minimized", body, StringComparison.Ordinal);
+        Assert.Contains("HideToTray();", body, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_old_click_through_switch_is_never_written_back_and_the_overlay_survives_a_round_trip()
     {

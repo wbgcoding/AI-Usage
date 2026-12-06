@@ -1496,11 +1496,12 @@ public partial class MainWindow : Window, IDisposable
             return;
 
         var onScreen = IsVisible && WindowState != WindowState.Minimized && !_hiddenByFullscreen;
-        if (!NativeWindowStyle.SetTaskbarButton(hwndSource.Handle, TaskbarButtonVisible, onScreen))
-            return;
-
-        if (onScreen)
+        if (NativeWindowStyle.SetTaskbarButton(hwndSource.Handle, TaskbarButtonVisible, onScreen) && onScreen)
             RepaintAfterNativeShow(hwndSource.Handle);
+
+        // A minimized tool window without a button cannot be found again: it goes to the tray.
+        if (!TaskbarButtonVisible && IsVisible && WindowState == WindowState.Minimized)
+            HideToTray();
     }
 
     /// <summary>Applies the overlay both ways: the extended window style that lets clicks through, and
