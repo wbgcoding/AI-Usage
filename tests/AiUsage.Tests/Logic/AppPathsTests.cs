@@ -465,6 +465,23 @@ public class AppPathsTests : IDisposable
     }
 
     [Fact]
+    public void Resolving_and_marking_the_data_folder_of_the_running_copy_never_creates_a_data_folder_beside_it()
+    {
+        // The test host runs from the test output folder, so that is the "exe folder" here. The app only
+        // ever uses a data folder the user put beside the exe; asking for the data folder, its kind and
+        // its marker must leave the exe folder as it was.
+        var beside = Path.Combine(AppContext.BaseDirectory, AppPaths.PortableFolderName);
+        var existedBefore = Directory.Exists(beside);
+
+        _ = AppPaths.DataDirectory;
+        _ = AppPaths.ClassifyDataDirectory();
+        AppPaths.EnsureDataMarker();
+        AppPaths.TryCreatePrivateDirectory(Path.Combine(TempDirectory(), "x"));
+
+        Assert.Equal(existedBefore, Directory.Exists(beside));
+    }
+
+    [Fact]
     public void An_installed_copy_ignores_a_data_folder_beside_its_exe()
     {
         var (appDataRoot, tempRoot, exe) = PortableLayout();

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using AiUsage.Models;
 using AiUsage.Services;
+using AiUsage.Storage;
 
 namespace AiUsage.Tests;
 
@@ -12,7 +13,27 @@ public sealed class StatusEntryPointTests : IDisposable
 {
     private readonly DisposableTestDirectory _home = TestPaths.CreateDisposableDirectory("ai-usage-status-exe");
 
+    public StatusEntryPointTests() => RemoveEmptyDataFolderBesideTheExe();
+
     public void Dispose() => _home.Dispose();
+
+    /// <summary>A "data" folder beside the exe makes a portable copy keep its data there instead of
+    /// below the profile folder this test points it at. An empty one in the test output folder is only
+    /// a leftover (an older test build created it and never removed it), so it is cleared before the
+    /// exe starts; one that holds files is somebody's data and stays, and the test then fails.</summary>
+    private static void RemoveEmptyDataFolderBesideTheExe()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, AppPaths.PortableFolderName);
+        try
+        {
+            if (Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())
+                Directory.Delete(folder);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Left in place; the test then reports what the exe did with it.
+        }
+    }
 
     private string DataDirectory => Path.Combine(_home.Path, "AppData", "Roaming", "AI-Usage");
 
