@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:AiUsage.Views.Controls"
         xmlns:services="clr-namespace:AiUsage.Services"
-        Title="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Help.Title]}"
+        Title="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Help]}"
         Icon="pack://application:,,,/AI-Usage;component/Assets/app.ico"
         RenderOptions.BitmapScalingMode="HighQuality"
         WindowStyle="None"

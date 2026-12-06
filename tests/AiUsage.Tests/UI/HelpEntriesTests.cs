@@ -26,6 +26,21 @@ public class HelpEntriesTests
     }
 
     [Fact]
+    public void The_help_window_is_titled_like_the_about_link_and_the_german_answers_use_german_quotes()
+    {
+        var views = Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views");
+        var xaml = File.ReadAllText(Path.Combine(views, "HelpWindow.xaml"));
+        var code = File.ReadAllText(Path.Combine(views, "HelpWindow.xaml.cs"));
+        var content = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Services", "HelpContent.cs"));
+
+        Assert.Contains("[About.Help]", xaml, StringComparison.Ordinal);
+        Assert.Contains("[\"About.Help\"]", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("Help.Title", xaml + code, StringComparison.Ordinal);
+        Assert.Contains("„Im Akkubetrieb Strom sparen“", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("\\\"Der Computer", content, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_about_link_and_the_tile_menu_open_the_help_window_not_the_browser()
     {
         var views = Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views");

@@ -21,7 +21,7 @@ public partial class HelpWindow : Window
     {
         InitializeComponent();
         WindowChromeNative.Bootstrap(this);
-        TitleBarControl.TitleText = LocalizationService.Instance["Help.Title"];
+        TitleBarControl.TitleText = LocalizationService.Instance["About.Help"];
         EntryList.ItemsSource = _items;
         Fill(openEntryId is null ? new HashSet<string>() : [openEntryId]);
 
@@ -77,7 +77,7 @@ public partial class HelpWindow : Window
             return;
         }
 
-        TitleBarControl.TitleText = LocalizationService.Instance["Help.Title"];
+        TitleBarControl.TitleText = LocalizationService.Instance["About.Help"];
         Fill(_items.Where(i => i.IsExpanded).Select(i => i.Id).ToHashSet());
     }
 

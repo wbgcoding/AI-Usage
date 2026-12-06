@@ -52,13 +52,13 @@ public static class HelpContent
             "AI-Usage behält die letzten Zahlen, abgedunkelt, und versucht es von selbst wieder. Hält es an, öffne über den Grund auf der Kachel die Statusseite deines Agenten."),
         new("battery",
             "Die Zahlen aktualisieren sich im Akkubetrieb seltener.",
-            "Ist \"Im Akkubetrieb Strom sparen\" an, liest AI-Usage im Akkubetrieb halb so oft und im Energiesparmodus nur lokale Quellen, ohne Preisliste und ohne Update-Downloads. Schalte es unter Einstellungen > Abruf aus."),
+            "Ist „Im Akkubetrieb Strom sparen“ an, liest AI-Usage im Akkubetrieb halb so oft und im Energiesparmodus nur lokale Quellen, ohne Preisliste und ohne Update-Downloads. Schalte es unter Einstellungen > Abruf aus."),
         new("history-late",
             "Mein Tokenverlauf beginnt später als erwartet.",
             "Nur noch vorhandene Sitzungsprotokolle lassen sich lesen. Claude Code löscht sie standardmäßig nach 30 Tagen; erhöhe cleanupPeriodDays in seinen Einstellungen. Was AI-Usage einmal gelesen hat, bleibt im Index."),
         new("smartscreen",
             "Windows warnt vor dem ersten Start.",
-            "Die Downloads tragen kein bezahltes Signaturzertifikat, deshalb kann SmartScreen \"Der Computer wurde durch Windows geschützt\" zeigen. Vergleiche die Datei mit SHA256SUMS.txt und wähle dann Weitere Informationen > Trotzdem ausführen. Updates in der App werden nur mit gültiger Signatur installiert."),
+            "Die Downloads tragen kein bezahltes Signaturzertifikat, deshalb kann SmartScreen „Der Computer wurde durch Windows geschützt“ zeigen. Vergleiche die Datei mit SHA256SUMS.txt und wähle dann Weitere Informationen > Trotzdem ausführen. Updates in der App werden nur mit gültiger Signatur installiert."),
     ];
 
     /// <summary>The German list for <c>de</c>, the English one for every other language code.</summary>

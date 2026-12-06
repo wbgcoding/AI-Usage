@@ -942,7 +942,6 @@
   <data name="Trim.Summary.From" xml:space="preserve"><value>desde {0}</value></data>
   <data name="Trim.Summary.To" xml:space="preserve"><value>hasta {0}</value></data>
   <data name="Trim.Summary.Everything" xml:space="preserve"><value>Todos los datos</value></data>
-  <data name="Help.Title" xml:space="preserve"><value>Ayuda y preguntas frecuentes</value></data>
   <data name="Help.MoreOnline" xml:space="preserve"><value>Más en GitHub</value></data>
   <data name="About.Contacts.Header" xml:space="preserve"><value>Contactado hoy</value></data>
   <data name="About.Contacts.Line" xml:space="preserve"><value>{0}: {1} veces, la última a las {2}</value></data>
