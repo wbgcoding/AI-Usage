@@ -281,14 +281,16 @@ public static class AppPaths
     /// <summary>Writes the marker into <see cref="DataDirectory"/> when that is a folder the user chose.
     /// Best effort: a folder that cannot be written simply has none, and the uninstaller then leaves it alone.</summary>
     public static void EnsureDataMarker() => EnsureDataMarker(
-        DataDirectory, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Path.GetTempPath());
+        DataDirectory, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Path.GetTempPath(),
+        AiUsage.Services.AppInfo.IsInstalled ? null : PortableDataFolder(RunningExeFolder));
 
-    /// <summary>Exposed so a test can name fake roots.</summary>
-    internal static void EnsureDataMarker(string dataDirectory, string appDataRoot, string tempRoot)
+    /// <summary>Exposed so a test can name fake roots. The "data" folder beside a portable exe is not a
+    /// chosen folder (the exe's own folder owns it), so it gets no marker.</summary>
+    internal static void EnsureDataMarker(string dataDirectory, string appDataRoot, string tempRoot, string? portableFolder = null)
     {
         try
         {
-            if (ClassifyDataDirectory(dataDirectory, appDataRoot, tempRoot) != DataFolderKind.Chosen)
+            if (ClassifyDataDirectory(dataDirectory, appDataRoot, tempRoot, portableFolder) != DataFolderKind.Chosen)
                 return;
 
             var marker = Path.Combine(dataDirectory, DataMarkerFileName);

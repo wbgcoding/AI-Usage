@@ -424,6 +424,20 @@ public class AppPathsTests : IDisposable
         Assert.False(Directory.Exists(Path.Combine(blocker, "data")));
     }
 
+    [Fact]
+    public void The_data_folder_beside_a_portable_exe_gets_no_marker_but_a_chosen_folder_still_does()
+    {
+        var (appDataRoot, tempRoot, exe) = PortableLayout();
+        var beside = AppPaths.PortableDataFolder(exe)!;
+        var chosen = Path.Combine(TempDirectory(), "my-data");
+
+        AppPaths.EnsureDataMarker(beside, appDataRoot, tempRoot, beside);
+        AppPaths.EnsureDataMarker(chosen, appDataRoot, tempRoot, beside);
+
+        Assert.False(File.Exists(Path.Combine(beside, AppPaths.DataMarkerFileName)));
+        Assert.True(File.Exists(Path.Combine(chosen, AppPaths.DataMarkerFileName)));
+    }
+
     private (string AppData, string Temp, string Exe) PortableLayout(bool withDataFolder = true)
     {
         var exe = TempDirectory();
