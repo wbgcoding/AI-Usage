@@ -59,8 +59,8 @@ public static class PlanVerdict
         if (!Ladders.TryGetValue(provider, out var ladder))
             return null;
 
-        var step = Array.FindIndex(ladder, name => string.Equals(name, plan.Trim(), StringComparison.OrdinalIgnoreCase));
-        if (step < 0)
+        var rung = Array.FindIndex(ladder, name => string.Equals(name, plan.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (rung < 0)
             return null;
 
         // Several accounts on one plan would blur "weeks at the limit" into account weeks: no clear statement then.
@@ -87,8 +87,8 @@ public static class PlanVerdict
         if (weekly is { PeriodCount: < MinWeeklyPeriods })
             return null;
 
-        var larger = step + 1 < ladder.Length ? DisplayName(ladder[step + 1]) : null;
-        var smaller = step > 0 ? DisplayName(ladder[step - 1]) : null;
+        var larger = rung + 1 < ladder.Length ? DisplayName(ladder[rung + 1]) : null;
+        var smaller = rung >= 1 ? DisplayName(ladder[rung - 1]) : null;
         if (larger is not null)
         {
             if (weekly is { ReachedCount: >= UpWeeksReached })
