@@ -655,7 +655,7 @@
   <data name="Toast.ShowWidget" xml:space="preserve"><value>Widget tonen</value></data>
   <data name="Settings.SaveEnergy" xml:space="preserve"><value>Energie besparen op batterij</value></data>
   <data name="Tip.Settings.SaveEnergy" xml:space="preserve"><value>Half zo vaak ophalen, en alleen lokale bronnen, zolang de energiebesparing aan staat.</value></data>
-  <data name="Tray.Pause" xml:space="preserve"><value>Ophalen 1 uur pauzeren</value></data>
+  <data name="Tray.Pause" xml:space="preserve"><value>Ophalen pauzeren</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>Ophalen hervatten (gepauzeerd tot {0})</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>Gepauzeerd tot {0}</value></data>
   <data name="Tray.MuteAlerts" xml:space="preserve"><value>Meldingen pauzeren</value></data>

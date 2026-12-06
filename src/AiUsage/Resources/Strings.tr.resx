@@ -638,7 +638,7 @@
   <data name="Toast.ShowWidget" xml:space="preserve"><value>Pencere öğesini göster</value></data>
   <data name="Settings.SaveEnergy" xml:space="preserve"><value>Pilde enerji tasarrufu yap</value></data>
   <data name="Tip.Settings.SaveEnergy" xml:space="preserve"><value>Pil tasarrufu açıkken yarı sıklıkta ve yalnızca yerel kaynaklardan getirir.</value></data>
-  <data name="Tray.Pause" xml:space="preserve"><value>Getirmeyi 1 saat duraklat</value></data>
+  <data name="Tray.Pause" xml:space="preserve"><value>Getirmeyi duraklat</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>Getirmeyi sürdür ({0} saatine kadar duraklatıldı)</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>{0} saatine kadar duraklatıldı</value></data>
   <data name="Tray.MuteAlerts" xml:space="preserve"><value>Bildirimleri duraklat</value></data>

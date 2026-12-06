@@ -672,7 +672,7 @@
   <data name="Toast.ShowWidget" xml:space="preserve"><value>Arată widgetul</value></data>
   <data name="Settings.SaveEnergy" xml:space="preserve"><value>Economisește energie pe baterie</value></data>
   <data name="Tip.Settings.SaveEnergy" xml:space="preserve"><value>Preia de două ori mai rar și doar din surse locale cât timp economisirea energiei este activă.</value></data>
-  <data name="Tray.Pause" xml:space="preserve"><value>Pune preluarea pe pauză 1 oră</value></data>
+  <data name="Tray.Pause" xml:space="preserve"><value>Pune preluarea pe pauză</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>Reia preluarea (pauză până la {0})</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>Pauză până la {0}</value></data>
   <data name="Tray.MuteAlerts" xml:space="preserve"><value>Întrerupe notificările</value></data>

@@ -1567,7 +1567,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
         _settingsStore.RequestSave(_settings);
     }
 
-    /// <summary>How long the tray's pause entry stops the network fetches.</summary>
+    /// <summary>How long the tray's "for 1 hour" entry stops the network fetches.</summary>
     internal static readonly TimeSpan PauseDuration = TimeSpan.FromHours(1);
 
     private DateTimeOffset? _pausedUntil;
@@ -1580,13 +1580,22 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
         private set => SetProperty(ref _pausedUntil, value);
     }
 
-    /// <summary>The tray's pause entry: pauses the network fetches for an hour, or ends a running pause.</summary>
-    public void TogglePause()
+    /// <summary>The tray's "for 1 hour" entry: pauses the network fetches for an hour.</summary>
+    public void PauseForAnHour() => PauseFor(PauseDuration);
+
+    /// <summary>The tray's "until tomorrow" entry: pauses the network fetches until the next local midnight.</summary>
+    public void PauseUntilTomorrow() => PauseFor(NextLocalMidnight(DateTimeOffset.Now) - DateTimeOffset.Now);
+
+    /// <summary>The tray's resume entry: ends a running pause; does nothing when none runs.</summary>
+    public void ResumeFetching()
     {
-        if (_scheduler.PausedUntil is null)
-            _scheduler.PauseFor(PauseDuration);
-        else
-            _scheduler.Resume();
+        _scheduler.Resume();
+        PausedUntil = _scheduler.PausedUntil;
+    }
+
+    private void PauseFor(TimeSpan duration)
+    {
+        _scheduler.PauseFor(duration);
         PausedUntil = _scheduler.PausedUntil;
     }
 

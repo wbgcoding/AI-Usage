@@ -638,7 +638,7 @@
   <data name="Toast.ShowWidget" xml:space="preserve"><value>显示小组件</value></data>
   <data name="Settings.SaveEnergy" xml:space="preserve"><value>使用电池时节能</value></data>
   <data name="Tip.Settings.SaveEnergy" xml:space="preserve"><value>节能模式开启时,获取频率减半,且只读取本地来源。</value></data>
-  <data name="Tray.Pause" xml:space="preserve"><value>暂停获取 1 小时</value></data>
+  <data name="Tray.Pause" xml:space="preserve"><value>暂停获取</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>恢复获取(已暂停至 {0})</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>已暂停至 {0}</value></data>
   <data name="Tray.MuteAlerts" xml:space="preserve"><value>暂停通知</value></data>

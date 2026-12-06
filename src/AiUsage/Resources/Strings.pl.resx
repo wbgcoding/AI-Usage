@@ -673,7 +673,7 @@
   <data name="Toast.ShowWidget" xml:space="preserve"><value>Pokaż widżet</value></data>
   <data name="Settings.SaveEnergy" xml:space="preserve"><value>Oszczędzaj energię na baterii</value></data>
   <data name="Tip.Settings.SaveEnergy" xml:space="preserve"><value>Pobieraj dwa razy rzadziej i tylko ze źródeł lokalnych, gdy włączony jest tryb oszczędzania baterii.</value></data>
-  <data name="Tray.Pause" xml:space="preserve"><value>Wstrzymaj pobieranie na 1 godzinę</value></data>
+  <data name="Tray.Pause" xml:space="preserve"><value>Wstrzymaj pobieranie</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>Wznów pobieranie (wstrzymane do {0})</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>Wstrzymane do {0}</value></data>
   <data name="Tray.MuteAlerts" xml:space="preserve"><value>Wstrzymaj powiadomienia</value></data>

@@ -103,13 +103,29 @@ public partial class MainViewModelTests : IDisposable
         vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
         var before = DateTimeOffset.Now;
 
-        vm.TogglePause();
+        vm.PauseForAnHour();
 
         Assert.NotNull(vm.PausedUntil);
         Assert.InRange(vm.PausedUntil!.Value - before, TimeSpan.FromMinutes(59), TimeSpan.FromMinutes(61));
         Assert.Contains(nameof(MainViewModel.PausedUntil), changed);
 
-        vm.TogglePause();
+        vm.ResumeFetching();
+
+        Assert.Null(vm.PausedUntil);
+    }
+
+    [Fact]
+    public void PausingUntilTomorrowEndsAtTheNextLocalMidnightAndResumeClearsIt()
+    {
+        var (vm, _, _) = Build(new AppSettings());
+
+        vm.PauseUntilTomorrow();
+
+        Assert.NotNull(vm.PausedUntil);
+        var expected = MainViewModel.NextLocalMidnight(DateTimeOffset.Now);
+        Assert.InRange((vm.PausedUntil!.Value - expected).Duration(), TimeSpan.Zero, TimeSpan.FromSeconds(5));
+
+        vm.ResumeFetching();
 
         Assert.Null(vm.PausedUntil);
     }
@@ -3993,12 +4009,12 @@ public partial class MainViewModelTests : IDisposable
         vm.Tick(Now);
         Assert.True(vm.Update.NetworkAllowed());
 
-        vm.TogglePause();
+        vm.PauseForAnHour();
         vm.Tick(Now);
         Assert.False(vm.Update.NetworkAllowed());
         Assert.Equal(0, resumed);
 
-        vm.TogglePause();
+        vm.ResumeFetching();
         vm.Tick(Now);
         vm.Tick(Now);
         Assert.True(vm.Update.NetworkAllowed());

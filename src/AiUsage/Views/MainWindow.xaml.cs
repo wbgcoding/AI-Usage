@@ -204,7 +204,7 @@ public partial class MainWindow : Window, IDisposable
         _tray.WidgetVisible = () => IsVisibleForTick() && !_hiddenByFullscreen;
         _tray.ShowHideRequested += (_, _) => ToggleVisibility();
         _tray.RefreshRequested += (_, _) => ViewModel.RefreshNow(userStarted: true);
-        _tray.PauseRequested += (_, _) => ViewModel.TogglePause();
+        _tray.PauseRequested += (_, choice) => PauseFetching(choice);
         _tray.AlertPauseRequested += (_, choice) => PauseAlerts(choice);
         _tray.UpdateAlertPause(ViewModel.AlertsMutedUntil);
         _tray.SettingsRequested += (_, _) => TitleBarControl_SettingsRequested(this, EventArgs.Empty);
@@ -616,6 +616,22 @@ public partial class MainWindow : Window, IDisposable
 
         if (e.PropertyName == nameof(MainViewModel.AlertsMutedUntil))
             _tray.UpdateAlertPause(ViewModel.AlertsMutedUntil);
+    }
+
+    private void PauseFetching(PauseChoice choice)
+    {
+        switch (choice)
+        {
+            case PauseChoice.Hour:
+                ViewModel.PauseForAnHour();
+                break;
+            case PauseChoice.Tomorrow:
+                ViewModel.PauseUntilTomorrow();
+                break;
+            default:
+                ViewModel.ResumeFetching();
+                break;
+        }
     }
 
     private void PauseAlerts(AlertPauseChoice choice)

@@ -106,6 +106,8 @@ public sealed class TrayService : IDisposable
     private readonly MenuItem _showHideItem;
     private readonly MenuItem _refreshItem;
     private readonly MenuItem _pauseItem;
+    private readonly MenuItem _pauseHourItem;
+    private readonly MenuItem _pauseTomorrowItem;
     private readonly MenuItem _muteAlertsItem;
     private readonly MenuItem _muteHourItem;
     private readonly MenuItem _muteTomorrowItem;
@@ -170,8 +172,9 @@ public sealed class TrayService : IDisposable
 
     public event EventHandler? ShowHideRequested;
     public event EventHandler? RefreshRequested;
-    /// <summary>The pause entry was picked: pauses fetching, or ends a running pause.</summary>
-    public event EventHandler? PauseRequested;
+    /// <summary>An entry of the "pause fetching" menu was picked: a pause length, or the resume entry
+    /// that replaces the submenu while a pause runs.</summary>
+    public event EventHandler<PauseChoice>? PauseRequested;
     /// <summary>An entry of the "pause notifications" submenu was picked.</summary>
     public event EventHandler<AlertPauseChoice>? AlertPauseRequested;
     public event EventHandler? SettingsRequested;
@@ -207,6 +210,8 @@ public sealed class TrayService : IDisposable
         _showHideItem = parts.ShowHide;
         _refreshItem = parts.Refresh;
         _pauseItem = parts.Pause;
+        _pauseHourItem = parts.PauseHour;
+        _pauseTomorrowItem = parts.PauseTomorrow;
         _muteAlertsItem = parts.MuteAlerts;
         _muteHourItem = parts.MuteHour;
         _muteTomorrowItem = parts.MuteTomorrow;
@@ -221,7 +226,10 @@ public sealed class TrayService : IDisposable
         _windowLayerMenu.Chosen += (_, layer) => WindowLayerChanged?.Invoke(this, layer);
         _showHideItem.Click += (_, _) => ShowHideRequested?.Invoke(this, EventArgs.Empty);
         _refreshItem.Click += (_, _) => RefreshRequested?.Invoke(this, EventArgs.Empty);
-        _pauseItem.Click += (_, _) => PauseRequested?.Invoke(this, EventArgs.Empty);
+        // The entry only receives a click while it has no submenu, which is while a pause runs.
+        _pauseItem.Click += (_, _) => PauseRequested?.Invoke(this, PauseChoice.Resume);
+        _pauseHourItem.Click += (_, _) => PauseRequested?.Invoke(this, PauseChoice.Hour);
+        _pauseTomorrowItem.Click += (_, _) => PauseRequested?.Invoke(this, PauseChoice.Tomorrow);
         _muteHourItem.Click += (_, _) => AlertPauseRequested?.Invoke(this, AlertPauseChoice.Hour);
         _muteTomorrowItem.Click += (_, _) => AlertPauseRequested?.Invoke(this, AlertPauseChoice.Tomorrow);
         _muteResumeItem.Click += (_, _) => AlertPauseRequested?.Invoke(this, AlertPauseChoice.Resume);
@@ -255,7 +263,7 @@ public sealed class TrayService : IDisposable
         RefreshMenuText(
             new MenuParts(_menu, _showHideItem, _refreshItem, _pauseItem, _windowLayerMenu,
                 _settingsItem, _statsItem, _resetPositionItem, _widgetItem, _exitItem,
-                _muteAlertsItem, _muteHourItem, _muteTomorrowItem, _muteResumeItem),
+                _muteAlertsItem, _muteHourItem, _muteTomorrowItem, _muteResumeItem, _pauseHourItem, _pauseTomorrowItem),
             _hotkeyShortcutText, _pausedUntil, WidgetVisible?.Invoke() ?? true, _alertsMutedUntil);
 
     private static void RefreshMenuText(MenuParts parts, string? hotkeyShortcutText, DateTimeOffset? pausedUntil, bool widgetVisible,
@@ -265,9 +273,18 @@ public sealed class TrayService : IDisposable
         parts.ShowHide.Header = loc[widgetVisible ? "Tray.Hide" : "Tray.Show"];
         parts.ShowHide.InputGestureText = GlobalHotkey.FormatForDisplay(hotkeyShortcutText);
         parts.Refresh.Header = loc["Action.RefreshNow"];
-        parts.Pause.Header = pausedUntil is { } until
-            ? loc.Format("Tray.Resume", TrayTooltipBuilder.ShortTime(until))
-            : loc["Tray.Pause"];
+        // Idle: a submenu with the two lengths. Paused: one plain entry that resumes and names the end.
+        parts.Pause.Items.Clear();
+        if (pausedUntil is { } until)
+            parts.Pause.Header = loc.Format("Tray.Resume", TrayTooltipBuilder.ShortTime(until));
+        else
+        {
+            parts.Pause.Header = loc["Tray.Pause"];
+            parts.Pause.Items.Add(parts.PauseHour);
+            parts.Pause.Items.Add(parts.PauseTomorrow);
+        }
+        parts.PauseHour.Header = loc["Tray.MuteAlerts.Hour"];
+        parts.PauseTomorrow.Header = loc["Tray.MuteAlerts.Tomorrow"];
         parts.MuteAlerts.Header = loc["Tray.MuteAlerts"];
         parts.MuteHour.Header = loc["Tray.MuteAlerts.Hour"];
         parts.MuteTomorrow.Header = loc["Tray.MuteAlerts.Tomorrow"];
@@ -288,7 +305,8 @@ public sealed class TrayService : IDisposable
     private sealed record MenuParts(
         ContextMenu Menu, MenuItem ShowHide, MenuItem Refresh, MenuItem Pause, WindowLayerMenu WindowLayer,
         MenuItem Settings, MenuItem Stats, MenuItem ResetPosition, MenuItem Widget, MenuItem Exit,
-        MenuItem MuteAlerts, MenuItem MuteHour, MenuItem MuteTomorrow, MenuItem MuteResume);
+        MenuItem MuteAlerts, MenuItem MuteHour, MenuItem MuteTomorrow, MenuItem MuteResume,
+        MenuItem PauseHour, MenuItem PauseTomorrow);
 
     /// <summary>The right-click menu with its texts in the current language and the window level
     /// checked, without any click handler. Separate from the constructor so a tool can draw the menu
@@ -306,6 +324,8 @@ public sealed class TrayService : IDisposable
             new MenuItem(),
             new MenuItem(),
             new WindowLayerMenu(windowLayer),
+            new MenuItem(),
+            new MenuItem(),
             new MenuItem(),
             new MenuItem(),
             new MenuItem(),
@@ -716,6 +736,14 @@ public sealed class TrayService : IDisposable
             DestroyIcon(_renderedIconHandle);
         }
     }
+}
+
+/// <summary>The entries of the tray's "pause fetching" menu.</summary>
+public enum PauseChoice
+{
+    Hour,
+    Tomorrow,
+    Resume,
 }
 
 /// <summary>The entries of the tray's "pause notifications" submenu.</summary>

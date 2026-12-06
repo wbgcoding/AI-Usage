@@ -638,7 +638,7 @@
   <data name="Toast.ShowWidget" xml:space="preserve"><value>ウィジェットを表示</value></data>
   <data name="Settings.SaveEnergy" xml:space="preserve"><value>バッテリー駆動時は省電力</value></data>
   <data name="Tip.Settings.SaveEnergy" xml:space="preserve"><value>省エネモードがオンの間は、取得頻度を半分にし、ローカルのソースだけを読み取ります。</value></data>
-  <data name="Tray.Pause" xml:space="preserve"><value>取得を1時間停止</value></data>
+  <data name="Tray.Pause" xml:space="preserve"><value>取得を停止</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>取得を再開({0}まで停止中)</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>{0}まで停止中</value></data>
   <data name="Tray.MuteAlerts" xml:space="preserve"><value>通知を一時停止</value></data>

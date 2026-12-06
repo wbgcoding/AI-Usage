@@ -654,7 +654,7 @@
   <data name="Toast.ShowWidget" xml:space="preserve"><value>Widget zeigen</value></data>
   <data name="Settings.SaveEnergy" xml:space="preserve"><value>Im Akkubetrieb Strom sparen</value></data>
   <data name="Tip.Settings.SaveEnergy" xml:space="preserve"><value>Halb so oft abrufen, im Energiesparmodus nur lokale Quellen.</value></data>
-  <data name="Tray.Pause" xml:space="preserve"><value>Abrufe 1 Stunde pausieren</value></data>
+  <data name="Tray.Pause" xml:space="preserve"><value>Abrufe pausieren</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>Abrufe fortsetzen (pausiert bis {0})</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>Pausiert bis {0}</value></data>
   <data name="Tray.MuteAlerts" xml:space="preserve"><value>Meldungen pausieren</value></data>

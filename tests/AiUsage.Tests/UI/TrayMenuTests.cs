@@ -51,6 +51,34 @@ public class TrayMenuTests
     }
 
     [Fact]
+    public void The_fetch_pause_is_a_submenu_with_an_hour_and_tomorrow_while_none_runs()
+    {
+        var headers = StaTestRunner.Run(() =>
+        {
+            var menu = TrayService.BuildMenu(WindowLayers.Normal, hotkeyShortcutText: null);
+            var pause = menu.Items.Cast<MenuItem>().Single(item => (string)item.Header == Text("Tray.Pause"));
+            return pause.Items.Cast<MenuItem>().Select(item => (string)item.Header).ToArray();
+        });
+
+        Assert.Equal([Text("Tray.MuteAlerts.Hour"), Text("Tray.MuteAlerts.Tomorrow")], headers);
+    }
+
+    [Fact]
+    public void While_fetching_is_paused_one_plain_resume_entry_replaces_the_submenu()
+    {
+        var until = DateTimeOffset.Now.AddHours(2);
+        var (header, children) = StaTestRunner.Run(() =>
+        {
+            var menu = TrayService.BuildMenu(WindowLayers.Normal, hotkeyShortcutText: null, pausedUntil: until);
+            var pause = menu.Items.Cast<MenuItem>().Single(item => ((string)item.Header).StartsWith(Text("Tray.Resume").Split('{')[0], StringComparison.Ordinal));
+            return ((string)pause.Header, pause.Items.Count);
+        });
+
+        Assert.Equal(LocalizationService.Instance.Format("Tray.Resume", TrayTooltipBuilder.ShortTime(until)), header);
+        Assert.Equal(0, children);
+    }
+
+    [Fact]
     public void The_notification_pause_submenu_offers_an_hour_and_tomorrow_and_hides_resume_while_none_runs()
     {
         var entries = StaTestRunner.Run(() =>

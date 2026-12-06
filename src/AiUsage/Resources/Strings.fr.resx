@@ -655,7 +655,7 @@
   <data name="Toast.ShowWidget" xml:space="preserve"><value>Afficher le widget</value></data>
   <data name="Settings.SaveEnergy" xml:space="preserve"><value>Économiser l'énergie sur batterie</value></data>
   <data name="Tip.Settings.SaveEnergy" xml:space="preserve"><value>Actualise deux fois moins souvent, et seulement les sources locales, quand l'économiseur de batterie est actif.</value></data>
-  <data name="Tray.Pause" xml:space="preserve"><value>Suspendre la lecture pendant 1 heure</value></data>
+  <data name="Tray.Pause" xml:space="preserve"><value>Suspendre la lecture</value></data>
   <data name="Tray.Resume" xml:space="preserve"><value>Reprendre la lecture (suspendue jusqu'à {0})</value></data>
   <data name="Tray.PausedUntil" xml:space="preserve"><value>Suspendu jusqu'à {0}</value></data>
   <data name="Tray.MuteAlerts" xml:space="preserve"><value>Suspendre les notifications</value></data>
