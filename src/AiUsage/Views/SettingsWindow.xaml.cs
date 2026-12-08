@@ -611,6 +611,23 @@ public partial class SettingsWindow : Window
     private void AboutShowWelcome_Click(object sender, RoutedEventArgs e) =>
         ShowWelcomeRequested?.Invoke(this, EventArgs.Empty);
 
+    private void TilePickerRow_SizeChanged(object sender, SizeChangedEventArgs e) => FitTilePickerColumns();
+
+    /// <summary>Three equal columns for arrangement, density and order while each keeps its value whole;
+    /// a narrower window gets two or one, so no picker cuts its value short.</summary>
+    internal void FitTilePickerColumns()
+    {
+        var widest = 0.0;
+        foreach (UIElement child in TilePickerRow.Children)
+        {
+            child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            widest = Math.Max(widest, child.DesiredSize.Width);
+        }
+        var columns = Math.Clamp((int)(TilePickerRow.ActualWidth / Math.Max(1, widest)), 1, 3);
+        if (TilePickerRow.Columns != columns)
+            TilePickerRow.Columns = columns;
+    }
+
     private void CopyStatusLine_Click(object sender, RoutedEventArgs e)
     {
         if (Environment.ProcessPath is { } exePath)

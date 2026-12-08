@@ -142,23 +142,41 @@ public class SettingsWindowLayoutTests
     {
         RunOnSta(window =>
         {
-            foreach (var width in new[] { 560d, 480d })
-            {
-                var root = Lay(window, width);
-                var layout = window.LayoutCombo.TranslatePoint(new Point(0, 0), root);
-                var density = window.DensityCombo.TranslatePoint(new Point(0, 0), root);
-                var order = window.TileOrderCombo.TranslatePoint(new Point(0, 0), root);
+            var root = Lay(window, 560);
+            var layout = window.LayoutCombo.TranslatePoint(new Point(0, 0), root);
+            var density = window.DensityCombo.TranslatePoint(new Point(0, 0), root);
+            var order = window.TileOrderCombo.TranslatePoint(new Point(0, 0), root);
 
-                Assert.Equal(layout.Y, density.Y, 0.5);
-                Assert.Equal(layout.Y, order.Y, 0.5);
-                Assert.True(layout.X < density.X && density.X < order.X, "order must be Arrangement, density, order");
-                Assert.Equal(window.LayoutCombo.ActualWidth, window.DensityCombo.ActualWidth, 0.5);
-                Assert.Equal(window.LayoutCombo.ActualWidth, window.TileOrderCombo.ActualWidth, 0.5);
-                var viewport = window.ContentScroll.ViewportWidth;
-                var right = window.TileOrderCombo.TranslatePoint(new Point(window.TileOrderCombo.ActualWidth, 0), window.ContentScroll).X;
-                Assert.True(right <= viewport + 0.5, $"order picker reaches {right}, viewport {viewport}");
+            Assert.Equal(layout.Y, density.Y, 0.5);
+            Assert.Equal(layout.Y, order.Y, 0.5);
+            Assert.True(layout.X < density.X && density.X < order.X, "order must be Arrangement, density, order");
+            AssertInsideViewport(window, window.TileOrderCombo);
+        });
+    }
+
+    /// <summary>The narrowest window wraps the row rather than cutting a picker's value short
+    /// ("Automatisch" needs more than a third of it).</summary>
+    [Fact]
+    public void The_tile_pickers_keep_their_values_whole_in_the_narrowest_window()
+    {
+        RunOnSta(window =>
+        {
+            Lay(window, 480);
+            foreach (var combo in new[] { window.LayoutCombo, window.DensityCombo, window.TileOrderCombo })
+            {
+                combo.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                Assert.True(combo.ActualWidth + 0.5 >= combo.DesiredSize.Width,
+                    $"{combo.Name} has {combo.ActualWidth}, needs {combo.DesiredSize.Width}");
+                AssertInsideViewport(window, combo);
             }
         });
+    }
+
+    private static void AssertInsideViewport(SettingsWindow window, FrameworkElement element)
+    {
+        var viewport = window.ContentScroll.ViewportWidth;
+        var right = element.TranslatePoint(new Point(element.ActualWidth, 0), window.ContentScroll).X;
+        Assert.True(right <= viewport + 0.5, $"{element.Name} reaches {right}, viewport {viewport}");
     }
 
     [Fact]

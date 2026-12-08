@@ -291,21 +291,18 @@
 
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.Tiles]}" Style="{StaticResource GroupHeading}"/>
                     <!-- Arrangement, tile density and order sit in one row: three short pickers that belong
-                         to the same decision, and stacking them cost rows of the card for nothing. -->
-                    <Grid Margin="0,0,-8,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" Margin="0,4,8,0">
+                         to the same decision, and stacking them cost rows of the card for nothing. A
+                         window too narrow for three whole values gets fewer columns (code:
+                         FitTilePickerColumns) instead of cutting "Automatisch" short. -->
+                    <UniformGrid x:Name="TilePickerRow" Columns="3" Margin="0,0,-8,0" SizeChanged="TilePickerRow_SizeChanged">
+                        <StackPanel Margin="0,4,8,0">
                             <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Layout]}" Style="{StaticResource FieldLabel.Tight}"/>
                             <ComboBox x:Name="LayoutCombo" ItemsSource="{Binding LayoutChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Layout]}"
                                       SelectedItem="{Binding SelectedLayoutChoice, Mode=TwoWay}"
                                       AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Layout]}"
                                       HorizontalAlignment="Stretch"/>
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Margin="0,4,8,0">
+                        <StackPanel Margin="0,4,8,0">
                             <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileDensity]}" Style="{StaticResource FieldLabel.Tight}"/>
                             <ComboBox x:Name="DensityCombo" ItemsSource="{Binding Main.DensityChoices}"
                                       SelectedItem="{Binding Main.SelectedDensityChoice, Mode=TwoWay}"
@@ -313,14 +310,14 @@
                                       AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileDensity]}"
                                       HorizontalAlignment="Stretch"/>
                         </StackPanel>
-                        <StackPanel Grid.Column="2" Margin="0,4,8,0">
+                        <StackPanel Margin="0,4,8,0">
                             <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileOrder]}" Style="{StaticResource FieldLabel.Tight}"/>
                             <ComboBox x:Name="TileOrderCombo" ItemsSource="{Binding TileOrderChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.TileOrder]}"
                                       SelectedItem="{Binding SelectedTileOrderChoice, Mode=TwoWay}"
                                       AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileOrder]}"
                                       HorizontalAlignment="Stretch"/>
                         </StackPanel>
-                    </Grid>
+                    </UniformGrid>
 
                     <!-- Per tile: how its bars are colored. Only providers with a local token index offer more
                          than the level colors; the others do not appear. -->
@@ -1041,32 +1038,38 @@
                                                     CommandParameter="{Binding ProviderId}"/>
                                         </StackPanel>
                                     </Grid>
-                                    <ItemsControl ItemsSource="{Binding WindowToggles}" Style="{StaticResource Gap.Top4}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <WrapPanel/>
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <CheckBox Content="{Binding DisplayText}" IsChecked="{Binding IsVisible}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowToggle]}" Margin="0,0,16,0"/>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <!-- The two read switches share one row, each in half of it; when one
-                                         label does not fit its half they stack instead. -->
-                                    <controls:HalfWidthWrapPanel Style="{StaticResource Gap.Top4}">
-                                        <!-- Every account: stops all reads of it until switched back on. -->
-                                        <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Provider.ReadingOff]}"
-                                                  IsChecked="{Binding ReadingOff}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Provider.ReadingOff]}"/>
-                                        <!-- Only the primary account of a provider that has a local source
-                                             besides its web session. The switch never touches the browser
-                                             profile, so turning it off resumes the web read without a new
-                                             sign-in. -->
-                                        <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.LocalOnly]}"
-                                                  Visibility="{Binding CanSkipWebSession, Converter={StaticResource BoolToVis}}"
-                                                  IsChecked="{Binding LocalOnly}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.LocalOnly]}"/>
-                                    </controls:HalfWidthWrapPanel>
+                                    <!-- Line 3: the windows shown, then the read switches, all under the name box
+                                         and on one line while they fit; they wrap rather than stack. -->
+                                    <Grid Style="{StaticResource Gap.Top4}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="ProviderName"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <WrapPanel Grid.Column="1">
+                                            <ItemsControl ItemsSource="{Binding WindowToggles}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <CheckBox Content="{Binding DisplayText}" IsChecked="{Binding IsVisible}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowToggle]}" Margin="0,0,16,0"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <!-- Every account: stops all reads of it until switched back on. -->
+                                            <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Provider.ReadingOff]}"
+                                                      IsChecked="{Binding ReadingOff}" Margin="0,0,16,0" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Provider.ReadingOff]}"/>
+                                            <!-- Only the primary account of a provider that has a local source
+                                                 besides its web session. The switch never touches the browser
+                                                 profile, so turning it off resumes the web read without a new
+                                                 sign-in. -->
+                                            <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.LocalOnly]}"
+                                                      Visibility="{Binding CanSkipWebSession, Converter={StaticResource BoolToVis}}"
+                                                      IsChecked="{Binding LocalOnly}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.LocalOnly]}"/>
+                                        </WrapPanel>
+                                    </Grid>
                                     <!-- Claude only: the API balance lives on the Claude Console, a second
                                          site with its own sign-in. The row is always there: its status
                                          says whether and how the balance is read, and the button next to
