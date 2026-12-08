@@ -1497,9 +1497,26 @@
                                 Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Open]}"/>
                     </Grid>
 
-                    <Button x:Name="AboutHelpButton" Style="{StaticResource AiUsageButton}" Padding="8,4" HorizontalAlignment="Left" Margin="0,8,0,0"
-                            Click="AboutHelp_Click"
-                            Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Help]}"/>
+                    <TextBlock x:Name="AboutHelpHeading" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Help]}"
+                               FontWeight="SemiBold" Margin="0,16,0,4"/>
+                    <ItemsControl x:Name="AboutHelpList" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Expander Style="{StaticResource AiUsageExpander}" IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                                          AutomationProperties.Name="{Binding Question}">
+                                    <Expander.Header>
+                                        <TextBlock Text="{Binding Question}" TextWrapping="Wrap" FontWeight="SemiBold"
+                                                   FontSize="{StaticResource Font.Size.Body}"/>
+                                    </Expander.Header>
+                                    <TextBlock Text="{Binding Answer}" TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Body}"
+                                               Foreground="{DynamicResource Text.Secondary}"/>
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button x:Name="AboutHelpMoreButton" Style="{StaticResource AiUsageButton}" Padding="8,4" HorizontalAlignment="Left" Margin="0,8,0,0"
+                            Click="AboutHelpMore_Click"
+                            Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Help.MoreOnline]}"/>
 
                     <Button x:Name="AboutShowWelcomeButton" Style="{StaticResource AiUsageButton}" Padding="8,4" HorizontalAlignment="Left" Margin="0,8,0,0"
                             Click="AboutShowWelcome_Click"

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -146,6 +147,7 @@ public partial class SettingsWindow : Window
         AboutReadLocationsPanel.Children.Clear();
         FillAboutStaticTexts();
         BuildAboutReadLocationsList();
+        FillAboutHelp();
         FillAboutContacts();
 
         var groups = AboutReadLocationsPanel.Children.OfType<System.Windows.Controls.StackPanel>().ToList();
@@ -451,6 +453,7 @@ public partial class SettingsWindow : Window
     {
         FillAboutStaticTexts();
         BuildAboutReadLocationsList();
+        FillAboutHelp();
         FillAboutContacts();
 
         _ = ShowAboutUpdateStatusAsync();
@@ -506,10 +509,48 @@ public partial class SettingsWindow : Window
         ShellOpen.TryOpen(AppInfo.ArchiveUrl);
     }
 
-    private void AboutHelp_Click(object sender, RoutedEventArgs e)
+    private readonly ObservableCollection<AboutHelpItem> _helpItems = [];
+
+    /// <summary>The questions of <see cref="HelpContent"/> in the app's language as a list of expanders,
+    /// keeping the ones that are open when the list is rebuilt (a language switch).</summary>
+    private void FillAboutHelp()
     {
-        HelpWindow.ShowFor(this);
+        AboutHelpList.ItemsSource ??= _helpItems;
+        var open = _helpItems.Where(item => item.IsExpanded).Select(item => item.Id).ToHashSet();
+        _helpItems.Clear();
+        foreach (var entry in HelpContent.ForActiveLanguage())
+            _helpItems.Add(new AboutHelpItem(entry, expanded: open.Contains(entry.Id)));
     }
+
+    /// <summary>The help entry ids that are open right now, for a test.</summary>
+    internal IReadOnlyList<string> ExpandedHelpIds => _helpItems.Where(item => item.IsExpanded).Select(item => item.Id).ToList();
+
+    internal int HelpEntryCount => _helpItems.Count;
+
+    internal string CurrentCategory => _viewModel.SelectedCategory;
+
+    /// <summary>Goes to the About page and its help list; with an entry id that answer is opened (and the
+    /// others closed) and scrolled into view, without one the list stays as it is.</summary>
+    internal void ShowHelp(string? entryId)
+    {
+        _viewModel.SelectedCategory = "About";
+        if (entryId is not null)
+        {
+            foreach (var item in _helpItems)
+                item.IsExpanded = item.Id == entryId;
+        }
+
+        var index = entryId is null ? -1 : _helpItems.ToList().FindIndex(item => item.Id == entryId);
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            if (index >= 0 && AboutHelpList.ItemContainerGenerator.ContainerFromIndex(index) is FrameworkElement row)
+                row.BringIntoView();
+            else
+                AboutHelpHeading.BringIntoView();
+        });
+    }
+
+    private void AboutHelpMore_Click(object sender, RoutedEventArgs e) => ShellOpen.TryOpen(AppInfo.HelpUrl);
 
     /// <summary>The About card's "Show introduction" button: the main window shows the welcome window again.</summary>
     public event EventHandler? ShowWelcomeRequested;

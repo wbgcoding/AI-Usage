@@ -1,16 +1,11 @@
-using System.Reflection;
-using System.Threading;
-using System.Windows;
-using System.Windows.Threading;
 using AiUsage.Models;
 using AiUsage.Services;
-using AiUsage.Views;
 using AiUsage.Views.Controls;
 using Xunit;
 
 namespace AiUsage.Tests;
 
-/// <summary>The help text lives in code (German and English only) and the window shows it off screen.</summary>
+/// <summary>The help text lives in code (German and English only); the About section shows it.</summary>
 [Collection(SharedStateTestsCollection.Name)]
 [Trait("Layer", "UI")]
 public class HelpContentTests
@@ -66,54 +61,4 @@ public class HelpContentTests
     [InlineData(ProviderStatus.NoLocalData, "no-numbers")]
     public void The_tile_menu_opens_the_entry_that_matches_the_status(ProviderStatus status, string expected) =>
         Assert.Equal(expected, ProviderTile.HelpEntryFor(status));
-
-    [Fact]
-    public void The_window_lists_every_entry_collapsed_unless_one_is_asked_for()
-    {
-        var (count, closed, opened) = RunOnSta(() =>
-        {
-            var plain = new HelpWindow();
-            var named = new HelpWindow(HelpContent.NotAnswering);
-            return (plain.EntryCount, plain.ExpandedIds.ToList(), named.ExpandedIds.ToList());
-        });
-
-        Assert.Equal(HelpContent.For(LocalizationService.Instance.ActiveCode).Count, count);
-        Assert.Empty(closed);
-        Assert.Equal([HelpContent.NotAnswering], opened);
-    }
-
-    private static T RunOnSta<T>(Func<T> work)
-    {
-        T? result = default;
-        Exception? failure = null;
-        var worker = new Thread(() =>
-        {
-            using var wpf = WpfGate.Shared();
-            using var appGate = TestApplication.BeginNew();
-            var app = TestApplication.Create();
-            app.InitializeComponent();
-            try
-            {
-                result = work();
-            }
-            catch (Exception ex)
-            {
-                failure = ex;
-            }
-            finally
-            {
-                Application.Current?.Shutdown();
-                Dispatcher.CurrentDispatcher.InvokeShutdown();
-                typeof(Application).GetField("_appInstance", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, null);
-            }
-        })
-        { IsBackground = true };
-        worker.SetApartmentState(ApartmentState.STA);
-        worker.Start();
-        if (!worker.Join(TimeSpan.FromSeconds(60)))
-            throw new TimeoutException("help window test did not finish");
-        if (failure is not null)
-            throw new InvalidOperationException("help window test failed", failure);
-        return result!;
-    }
 }

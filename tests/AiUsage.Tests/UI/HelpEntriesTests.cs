@@ -3,7 +3,7 @@ using AiUsage.Services;
 
 namespace AiUsage.Tests;
 
-/// <summary>The help entry points are markup: the About section link and the tile menu item that only
+/// <summary>The help entry points are markup: the About section list and the tile menu item that only
 /// shows when a tile has a problem, plus the two README answers they lead to.</summary>
 [Trait("Layer", "UI")]
 public class HelpEntriesTests
@@ -19,38 +19,38 @@ public class HelpEntriesTests
     {
         var document = Load("src", "AiUsage", "Views", "SettingsWindow.xaml");
 
-        var button = document.Descendants(Presentation + "Button")
-            .Single(b => (string?)b.Attribute(Xaml + "Name") == "AboutHelpButton");
-        Assert.Contains("About.Help", (string?)button.Attribute("Content"), StringComparison.Ordinal);
+        var heading = document.Descendants(Presentation + "TextBlock")
+            .Single(b => (string?)b.Attribute(Xaml + "Name") == "AboutHelpHeading");
+        Assert.Contains("About.Help", (string?)heading.Attribute("Text"), StringComparison.Ordinal);
+        var list = document.Descendants(Presentation + "ItemsControl")
+            .Single(b => (string?)b.Attribute(Xaml + "Name") == "AboutHelpList");
+        Assert.Single(list.Descendants(Presentation + "Expander"));
+        var more = document.Descendants(Presentation + "Button")
+            .Single(b => (string?)b.Attribute(Xaml + "Name") == "AboutHelpMoreButton");
+        Assert.Contains("Help.MoreOnline", (string?)more.Attribute("Content"), StringComparison.Ordinal);
         Assert.Equal("https://github.com/wbgcoding/AI-Usage#faq", AppInfo.HelpUrl);
     }
 
     [Fact]
-    public void The_help_window_is_titled_like_the_about_link_and_the_german_answers_use_german_quotes()
+    public void The_german_answers_use_german_quotes()
     {
-        var views = Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views");
-        var xaml = File.ReadAllText(Path.Combine(views, "HelpWindow.xaml"));
-        var code = File.ReadAllText(Path.Combine(views, "HelpWindow.xaml.cs"));
         var content = File.ReadAllText(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Services", "HelpContent.cs"));
 
-        Assert.Contains("[About.Help]", xaml, StringComparison.Ordinal);
-        Assert.Contains("[\"About.Help\"]", code, StringComparison.Ordinal);
-        Assert.DoesNotContain("Help.Title", xaml + code, StringComparison.Ordinal);
         Assert.Contains("„Im Akkubetrieb Strom sparen“", content, StringComparison.Ordinal);
         Assert.DoesNotContain("\\\"Der Computer", content, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void The_about_link_and_the_tile_menu_open_the_help_window_not_the_browser()
+    public void The_tile_menu_opens_settings_at_the_help_and_the_help_window_is_gone()
     {
         var views = Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views");
         var settings = File.ReadAllText(Path.Combine(views, "SettingsWindow.xaml.cs"));
         var tile = File.ReadAllText(Path.Combine(views, "Controls", "ProviderTile.xaml.cs"));
 
-        Assert.Contains("HelpWindow.ShowFor(this)", settings, StringComparison.Ordinal);
-        Assert.Contains("HelpWindow.ShowFor(", tile, StringComparison.Ordinal);
-        Assert.DoesNotContain("AppInfo.HelpUrl", settings, StringComparison.Ordinal);
-        Assert.DoesNotContain("AppInfo.HelpUrl", tile, StringComparison.Ordinal);
+        Assert.Contains("OpenSettingsHelp(", tile, StringComparison.Ordinal);
+        Assert.Contains("ShellOpen.TryOpen(AppInfo.HelpUrl)", settings, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(views, "HelpWindow.xaml")));
+        Assert.False(File.Exists(Path.Combine(views, "HelpWindow.xaml.cs")));
     }
 
     [Fact]
