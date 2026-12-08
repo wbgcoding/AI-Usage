@@ -1833,7 +1833,7 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.Contains(@"E:\AI-Usage", SettingsViewModel.DescribeDataFolder(AppPaths.DataFolderKind.Default, @"E:\AI-Usage"));
         Assert.Equal("", SettingsViewModel.DescribeDataFolder(AppPaths.DataFolderKind.Default, null));
         Assert.Equal(loc["About.DataFolder.Chosen"], SettingsViewModel.DescribeDataFolder(AppPaths.DataFolderKind.Chosen, null));
-        Assert.Equal(loc["About.DataFolder.Portable"] + " " + loc["About.DataFolder.PortableNote"],
+        Assert.Equal(loc["About.DataFolder.Portable"] + "\n" + loc["About.DataFolder.PortableNote"],
             SettingsViewModel.DescribeDataFolder(AppPaths.DataFolderKind.PortableBeside, null));
     }
 

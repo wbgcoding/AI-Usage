@@ -610,7 +610,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         {
             AppPaths.DataFolderKind.Chosen => loc["About.DataFolder.Chosen"],
             AppPaths.DataFolderKind.Fallback => loc["About.DataFolder.Fallback"],
-            AppPaths.DataFolderKind.PortableBeside => loc["About.DataFolder.Portable"] + " " + loc["About.DataFolder.PortableNote"],
+            AppPaths.DataFolderKind.PortableBeside => loc["About.DataFolder.Portable"] + "\n" + loc["About.DataFolder.PortableNote"],
             _ => "",
         };
     }
