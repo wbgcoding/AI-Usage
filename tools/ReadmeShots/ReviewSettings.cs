@@ -83,9 +83,12 @@ internal static class ReviewSettings
             viewModel.SelectedCategory = "About";
             var log = NetworkActivityLog.Shared;
             log.Record("api.github.com");
-            log.Record("claude.ai");
-            log.Record("claude.ai");
-            log.Record("chatgpt.com");
+            log.Record("api.github.com", "copilot");
+            log.Record("claude.ai", "claude");
+            log.Record("claude.ai", "claude#2");
+            log.Record("platform.claude.com", "claude~console");
+            log.Record("chatgpt.com", "codex");
+            log.Record("gemini.google.com", "gemini");
         }, context.OutputPath(id), window => window.AboutContactsExpander.IsExpanded = true);
 
     private static void Render(SurfaceContext context, Action<SettingsViewModel> prepare, string outputPath,
