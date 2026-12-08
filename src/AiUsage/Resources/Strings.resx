@@ -314,13 +314,13 @@
   <data name="Settings.Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Settings.VisibilityPerProvider" xml:space="preserve"><value>Visibility per provider</value></data>
-  <data name="Settings.AddAccount" xml:space="preserve"><value>Add another account</value></data>
-  <data name="Settings.RemoveAccount" xml:space="preserve"><value>Remove this account</value></data>
-  <data name="Settings.Via.WebSession" xml:space="preserve"><value>via the web session</value></data>
-  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>via the GitHub CLI</value></data>
-  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>via Codex session files</value></data>
-  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>via Claude Code's files</value></data>
-  <data name="Settings.Via.None" xml:space="preserve"><value>not connected yet</value></data>
+  <data name="Settings.AddAccount" xml:space="preserve"><value>Add account</value></data>
+  <data name="Settings.RemoveAccount" xml:space="preserve"><value>Remove account</value></data>
+  <data name="Settings.Via.WebSession" xml:space="preserve"><value>Web session</value></data>
+  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>GitHub CLI</value></data>
+  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>Codex files</value></data>
+  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>Claude Code files</value></data>
+  <data name="Settings.Via.None" xml:space="preserve"><value>Not connected</value></data>
   <data name="Settings.Via.WebAlsoSignedIn" xml:space="preserve"><value>web session signed in</value></data>
   <data name="Settings.Copilot.NoCandidates" xml:space="preserve"><value>Every account signed into the GitHub CLI is already added here. To add another one, run "gh auth login" in a terminal first, then try again.</value></data>
   <data name="Settings.Copilot.ConfirmLogin" xml:space="preserve"><value>Add the GitHub CLI account "{0}" as a further Copilot account?</value></data>
@@ -542,6 +542,8 @@
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Where your settings, the quota history and the token history are stored.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Opens this provider's sign-in page in a window of its own. The session stays on this PC.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Deletes this provider's saved browser session from this PC.</value></data>
+  <data name="Tip.Settings.AddAccount" xml:space="preserve"><value>Adds another account of this provider, with its own tile.</value></data>
+  <data name="Tip.Settings.RemoveAccount" xml:space="preserve"><value>Removes this additional account and its tile.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Shows or hides this provider's tile in the main window. Its data keeps being collected either way.</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Show the waiting mark on</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Marks this provider's tile when an agent has been waiting for your answer for a while (up to 8 hours). A click on the mark hides it.</value></data>
@@ -841,11 +843,11 @@
   <data name="Tip.Settings.Stats.WeekStart" xml:space="preserve"><value>Order of the weekday rows and month grids. Week totals stay Monday to Sunday.</value></data>
   <data name="Settings.Stats.Sections" xml:space="preserve"><value>Shown sections</value></data>
   <data name="Settings.Stats.IndexSize" xml:space="preserve"><value>Index entries: {0}, size: {1}</value></data>
-  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Claude Console (API credit)</value></data>
+  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>API credit</value></data>
   <data name="Settings.ConsoleStatus.SignedIn" xml:space="preserve"><value>Signed in</value></data>
-  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Signed in through the Claude sign-in</value></data>
+  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Via the Claude sign-in</value></data>
   <data name="Settings.ConsoleStatus.NoBalance" xml:space="preserve"><value>Signed in · no balance read yet</value></data>
-  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Sign-in expired · sign in again to read the balance</value></data>
+  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Sign-in expired · sign in again</value></data>
   <data name="Settings.ConsoleStatus.SignedOut" xml:space="preserve"><value>Not signed in</value></data>
   <data name="Settings.ConsoleSignOut" xml:space="preserve"><value>Sign out of Claude Console</value></data>
   <data name="Settings.ApiGrantRow" xml:space="preserve"><value>Show free credit</value></data>

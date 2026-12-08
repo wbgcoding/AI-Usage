@@ -320,13 +320,13 @@
   <data name="Settings.Theme" xml:space="preserve"><value>Temă</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>Aranjare</value></data>
   <data name="Settings.VisibilityPerProvider" xml:space="preserve"><value>Vizibilitate pe furnizor</value></data>
-  <data name="Settings.AddAccount" xml:space="preserve"><value>Adaugă alt cont</value></data>
-  <data name="Settings.RemoveAccount" xml:space="preserve"><value>Elimină acest cont</value></data>
-  <data name="Settings.Via.WebSession" xml:space="preserve"><value>prin sesiunea web</value></data>
-  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>prin GitHub CLI</value></data>
-  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>prin fișierele de sesiune Codex</value></data>
-  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>prin fișierele Claude Code</value></data>
-  <data name="Settings.Via.None" xml:space="preserve"><value>încă neconectat</value></data>
+  <data name="Settings.AddAccount" xml:space="preserve"><value>Adaugă cont</value></data>
+  <data name="Settings.RemoveAccount" xml:space="preserve"><value>Elimină cont</value></data>
+  <data name="Settings.Via.WebSession" xml:space="preserve"><value>Sesiune web</value></data>
+  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>GitHub CLI</value></data>
+  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>Fișiere Codex</value></data>
+  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>Fișiere Claude Code</value></data>
+  <data name="Settings.Via.None" xml:space="preserve"><value>Neconectat</value></data>
   <data name="Settings.Via.WebAlsoSignedIn" xml:space="preserve"><value>sesiune web conectată</value></data>
   <data name="Settings.Copilot.NoCandidates" xml:space="preserve"><value>Fiecare cont conectat în GitHub CLI este deja adăugat aici. Ca să adaugi altul, rulează mai întâi "gh auth login" într-un terminal, apoi încearcă din nou.</value></data>
   <data name="Settings.Copilot.ConfirmLogin" xml:space="preserve"><value>Adaugi contul GitHub CLI "{0}" ca alt cont Copilot?</value></data>
@@ -555,6 +555,8 @@
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Unde sunt stocate setările, istoricul de cotă și istoricul de tokeni.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Deschide pagina de conectare a acestui furnizor într-o fereastră separată. Sesiunea rămâne pe acest PC.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Șterge de pe acest PC sesiunea de browser salvată a acestui furnizor.</value></data>
+  <data name="Tip.Settings.AddAccount" xml:space="preserve"><value>Adaugă un alt cont al acestui furnizor, cu propriul card.</value></data>
+  <data name="Tip.Settings.RemoveAccount" xml:space="preserve"><value>Elimină acest cont suplimentar și cardul lui.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Arată sau ascunde cardul acestui furnizor în fereastra principală. Datele continuă să fie colectate în ambele cazuri.</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Arată marcajul de așteptare la</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Marchează cardul acestui furnizor când un agent așteaptă răspunsul tău de o vreme (până la 8 ore). Un clic pe marcaj îl ascunde.</value></data>
@@ -862,11 +864,11 @@
   <data name="Tip.Settings.Stats.WeekStart" xml:space="preserve"><value>Ordinea rândurilor cu zilele săptămânii și a grilelor lunare. Totalurile săptămânale rămân de luni până duminică.</value></data>
   <data name="Settings.Stats.Sections" xml:space="preserve"><value>Secțiuni afișate</value></data>
   <data name="Settings.Stats.IndexSize" xml:space="preserve"><value>Intrări în index: {0}, dimensiune: {1}</value></data>
-  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Claude Console (credit API)</value></data>
+  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Credit API</value></data>
   <data name="Settings.ConsoleStatus.SignedIn" xml:space="preserve"><value>Conectat</value></data>
-  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Conectat prin conectarea la Claude</value></data>
+  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Prin conectarea la Claude</value></data>
   <data name="Settings.ConsoleStatus.NoBalance" xml:space="preserve"><value>Conectat · soldul nu a fost citit încă</value></data>
-  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Autentificarea a expirat · autentifică-te din nou pentru a citi soldul</value></data>
+  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Autentificarea a expirat · autentifică-te din nou</value></data>
   <data name="Settings.ConsoleStatus.SignedOut" xml:space="preserve"><value>Neconectat</value></data>
   <data name="Settings.ConsoleSignOut" xml:space="preserve"><value>Deconectare de la Claude Console</value></data>
   <data name="Settings.ApiGrantRow" xml:space="preserve"><value>Arată creditul gratuit</value></data>

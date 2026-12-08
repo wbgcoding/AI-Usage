@@ -314,13 +314,13 @@
   <data name="Settings.Theme" xml:space="preserve"><value>Thema</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>Indeling</value></data>
   <data name="Settings.VisibilityPerProvider" xml:space="preserve"><value>Zichtbaarheid per aanbieder</value></data>
-  <data name="Settings.AddAccount" xml:space="preserve"><value>Nog een account toevoegen</value></data>
-  <data name="Settings.RemoveAccount" xml:space="preserve"><value>Dit account verwijderen</value></data>
-  <data name="Settings.Via.WebSession" xml:space="preserve"><value>via de websessie</value></data>
-  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>via de GitHub CLI</value></data>
-  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>via Codex-sessiebestanden</value></data>
-  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>via de bestanden van Claude Code</value></data>
-  <data name="Settings.Via.None" xml:space="preserve"><value>nog niet verbonden</value></data>
+  <data name="Settings.AddAccount" xml:space="preserve"><value>Account toevoegen</value></data>
+  <data name="Settings.RemoveAccount" xml:space="preserve"><value>Account verwijderen</value></data>
+  <data name="Settings.Via.WebSession" xml:space="preserve"><value>Websessie</value></data>
+  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>GitHub CLI</value></data>
+  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>Codex-bestanden</value></data>
+  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>Claude Code-bestanden</value></data>
+  <data name="Settings.Via.None" xml:space="preserve"><value>Niet verbonden</value></data>
   <data name="Settings.Via.WebAlsoSignedIn" xml:space="preserve"><value>websessie aangemeld</value></data>
   <data name="Settings.Copilot.NoCandidates" xml:space="preserve"><value>Elk account dat in de GitHub CLI is aangemeld, is hier al toegevoegd. Voer eerst "gh auth login" uit in een terminal om er nog een toe te voegen en probeer het daarna opnieuw.</value></data>
   <data name="Settings.Copilot.ConfirmLogin" xml:space="preserve"><value>Het GitHub CLI-account "{0}" als extra Copilot-account toevoegen?</value></data>
@@ -542,6 +542,8 @@
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Waar je instellingen, de quotageschiedenis en de tokengeschiedenis worden opgeslagen.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Opent de aanmeldpagina van deze aanbieder in een eigen venster. De sessie blijft op deze pc.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Wist de opgeslagen browsersessie van deze aanbieder van deze pc.</value></data>
+  <data name="Tip.Settings.AddAccount" xml:space="preserve"><value>Voegt nog een account van deze aanbieder toe, met een eigen tegel.</value></data>
+  <data name="Tip.Settings.RemoveAccount" xml:space="preserve"><value>Verwijdert dit extra account en de bijbehorende tegel.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Toont of verbergt de tegel van deze aanbieder in het hoofdvenster. De gegevens worden in beide gevallen verzameld.</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Wachtmarkering tonen bij</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Markeert de tegel van deze aanbieder wanneer een agent al een tijdje op je antwoord wacht (maximaal 8 uur). Een klik op de markering verbergt die.</value></data>
@@ -841,11 +843,11 @@
   <data name="Tip.Settings.Stats.WeekStart" xml:space="preserve"><value>Volgorde van de weekdagrijen en maandrasters. Weektotalen blijven van maandag tot zondag.</value></data>
   <data name="Settings.Stats.Sections" xml:space="preserve"><value>Getoonde secties</value></data>
   <data name="Settings.Stats.IndexSize" xml:space="preserve"><value>Items in de index: {0}, grootte: {1}</value></data>
-  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Claude Console (API-tegoed)</value></data>
+  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>API-tegoed</value></data>
   <data name="Settings.ConsoleStatus.SignedIn" xml:space="preserve"><value>Ingelogd</value></data>
-  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Ingelogd via de Claude-login</value></data>
+  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Via de Claude-login</value></data>
   <data name="Settings.ConsoleStatus.NoBalance" xml:space="preserve"><value>Ingelogd · tegoed nog niet gelezen</value></data>
-  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Aanmelding verlopen · meld je opnieuw aan om het tegoed te lezen</value></data>
+  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Aanmelding verlopen · meld je opnieuw aan</value></data>
   <data name="Settings.ConsoleStatus.SignedOut" xml:space="preserve"><value>Niet ingelogd</value></data>
   <data name="Settings.ConsoleSignOut" xml:space="preserve"><value>Uitloggen bij Claude Console</value></data>
   <data name="Settings.ApiGrantRow" xml:space="preserve"><value>Gratis tegoed tonen</value></data>

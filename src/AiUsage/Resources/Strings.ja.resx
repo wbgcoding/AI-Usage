@@ -309,11 +309,11 @@
   <data name="Settings.Layout" xml:space="preserve"><value>レイアウト</value></data>
   <data name="Settings.VisibilityPerProvider" xml:space="preserve"><value>プロバイダーごとの表示</value></data>
   <data name="Settings.AddAccount" xml:space="preserve"><value>アカウントを追加</value></data>
-  <data name="Settings.RemoveAccount" xml:space="preserve"><value>このアカウントを削除</value></data>
-  <data name="Settings.Via.WebSession" xml:space="preserve"><value>Webセッション経由</value></data>
-  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>GitHub CLI経由</value></data>
-  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>Codexのセッションファイル経由</value></data>
-  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>Claude Codeのファイル経由</value></data>
+  <data name="Settings.RemoveAccount" xml:space="preserve"><value>アカウントを削除</value></data>
+  <data name="Settings.Via.WebSession" xml:space="preserve"><value>Webセッション</value></data>
+  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>GitHub CLI</value></data>
+  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>Codexのファイル</value></data>
+  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>Claude Codeのファイル</value></data>
   <data name="Settings.Via.None" xml:space="preserve"><value>未接続</value></data>
   <data name="Settings.Via.WebAlsoSignedIn" xml:space="preserve"><value>Webセッションにサインイン済み</value></data>
   <data name="Settings.Copilot.NoCandidates" xml:space="preserve"><value>GitHub CLIにサインイン中のアカウントはすべて追加済みです。別のアカウントを追加するには、先にターミナルで「gh auth login」を実行してから、もう一度お試しください。</value></data>
@@ -529,6 +529,8 @@
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>設定、使用枠の履歴、トークン履歴の保存先です。</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>このプロバイダーのサインインページを専用のウィンドウで開きます。セッションはこのPCにだけ保存されます。</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>このプロバイダーの保存済みブラウザーセッションをこのPCから削除します。</value></data>
+  <data name="Tip.Settings.AddAccount" xml:space="preserve"><value>このプロバイダーのアカウントをもう1つ、専用のタイルと一緒に追加します。</value></data>
+  <data name="Tip.Settings.RemoveAccount" xml:space="preserve"><value>この追加アカウントとそのタイルを削除します。</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>メインウィンドウでこのプロバイダーのタイルを表示または非表示にします。どちらの場合もデータは収集され続けます。</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>待機マークを表示するプロバイダー</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>エージェントがしばらくあなたの返答を待っているとき(最長8時間)、このプロバイダーのタイルにマークを付けます。マークをクリックすると非表示になります。</value></data>
@@ -820,11 +822,11 @@
   <data name="Tip.Settings.Stats.WeekStart" xml:space="preserve"><value>曜日の行と月ごとのグリッドの並び順です。週の合計は月曜日から日曜日のままです。</value></data>
   <data name="Settings.Stats.Sections" xml:space="preserve"><value>表示するセクション</value></data>
   <data name="Settings.Stats.IndexSize" xml:space="preserve"><value>インデックス: {0} 件、{1}</value></data>
-  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Claude Console(APIクレジット)</value></data>
+  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>APIクレジット</value></data>
   <data name="Settings.ConsoleStatus.SignedIn" xml:space="preserve"><value>サインイン済み</value></data>
-  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Claudeのサインイン経由でサインイン済み</value></data>
+  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Claudeのサインイン経由</value></data>
   <data name="Settings.ConsoleStatus.NoBalance" xml:space="preserve"><value>サインイン済み · 残高はまだ読み取っていません</value></data>
-  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>サインインの期限が切れました · 残高を読み取るには再度サインインしてください</value></data>
+  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>サインインの期限切れ · 再度サインインしてください</value></data>
   <data name="Settings.ConsoleStatus.SignedOut" xml:space="preserve"><value>未サインイン</value></data>
   <data name="Settings.ConsoleSignOut" xml:space="preserve"><value>Claude Consoleからサインアウト</value></data>
   <data name="Settings.ApiGrantRow" xml:space="preserve"><value>無料クレジットを表示</value></data>

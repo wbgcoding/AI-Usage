@@ -138,7 +138,7 @@ public class AboutWindowTests
 
         Assert.NotEqual(result!.Value.Before, result.Value.After);
         // No provider is connected in this fresh setup, so the caption is the "not connected" text.
-        Assert.Equal("not connected yet", result.Value.After);
+        Assert.Equal("Not connected", result.Value.After);
     }
 
     private static (string Before, string After) SwitchLanguageWithTheWindowOpen()

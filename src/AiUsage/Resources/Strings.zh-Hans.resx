@@ -308,13 +308,13 @@
   <data name="Settings.Theme" xml:space="preserve"><value>主题</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>布局</value></data>
   <data name="Settings.VisibilityPerProvider" xml:space="preserve"><value>按服务商设置显示</value></data>
-  <data name="Settings.AddAccount" xml:space="preserve"><value>添加其他账号</value></data>
-  <data name="Settings.RemoveAccount" xml:space="preserve"><value>移除此账号</value></data>
-  <data name="Settings.Via.WebSession" xml:space="preserve"><value>通过网页会话</value></data>
-  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>通过 GitHub CLI</value></data>
-  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>通过 Codex 会话文件</value></data>
-  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>通过 Claude Code 的文件</value></data>
-  <data name="Settings.Via.None" xml:space="preserve"><value>尚未连接</value></data>
+  <data name="Settings.AddAccount" xml:space="preserve"><value>添加账号</value></data>
+  <data name="Settings.RemoveAccount" xml:space="preserve"><value>移除账号</value></data>
+  <data name="Settings.Via.WebSession" xml:space="preserve"><value>网页会话</value></data>
+  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>GitHub CLI</value></data>
+  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>Codex 文件</value></data>
+  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>Claude Code 文件</value></data>
+  <data name="Settings.Via.None" xml:space="preserve"><value>未连接</value></data>
   <data name="Settings.Via.WebAlsoSignedIn" xml:space="preserve"><value>网页会话已登录</value></data>
   <data name="Settings.Copilot.NoCandidates" xml:space="preserve"><value>已在 GitHub CLI 中登录的账号都已添加到这里。若要添加其他账号,请先在终端中运行“gh auth login”,然后重试。</value></data>
   <data name="Settings.Copilot.ConfirmLogin" xml:space="preserve"><value>将 GitHub CLI 账号“{0}”添加为另一个 Copilot 账号吗?</value></data>
@@ -529,6 +529,8 @@
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>你的设置、额度历史和令牌历史的保存位置。</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>在单独的窗口中打开此服务商的登录页面。会话只保存在这台电脑上。</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>从这台电脑上删除此服务商已保存的浏览器会话。</value></data>
+  <data name="Tip.Settings.AddAccount" xml:space="preserve"><value>为该服务商再添加一个账号，并配有独立磁贴。</value></data>
+  <data name="Tip.Settings.RemoveAccount" xml:space="preserve"><value>移除此附加账号及其磁贴。</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>在主窗口中显示或隐藏此服务商的磁贴。无论显示与否,其数据都会继续收集。</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>显示等待标记的服务商</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>当有代理已等待你的回复一段时间(最长8小时)时,标记此服务商的磁贴。点击标记即可隐藏。</value></data>
@@ -820,11 +822,11 @@
   <data name="Tip.Settings.Stats.WeekStart" xml:space="preserve"><value>星期行和月份网格的排列顺序。每周合计仍按星期一至星期日计算。</value></data>
   <data name="Settings.Stats.Sections" xml:space="preserve"><value>显示的区块</value></data>
   <data name="Settings.Stats.IndexSize" xml:space="preserve"><value>索引：{0} 条记录，{1}</value></data>
-  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Claude Console(API 额度)</value></data>
+  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>API 额度</value></data>
   <data name="Settings.ConsoleStatus.SignedIn" xml:space="preserve"><value>已登录</value></data>
-  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>已通过 Claude 登录</value></data>
+  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>通过 Claude 登录</value></data>
   <data name="Settings.ConsoleStatus.NoBalance" xml:space="preserve"><value>已登录 · 尚未读取余额</value></data>
-  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>登录已过期 · 请重新登录以读取余额</value></data>
+  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>登录已过期 · 请重新登录</value></data>
   <data name="Settings.ConsoleStatus.SignedOut" xml:space="preserve"><value>未登录</value></data>
   <data name="Settings.ConsoleSignOut" xml:space="preserve"><value>退出 Claude Console</value></data>
   <data name="Settings.ApiGrantRow" xml:space="preserve"><value>显示免费额度</value></data>
