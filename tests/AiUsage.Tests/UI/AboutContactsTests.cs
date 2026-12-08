@@ -43,6 +43,68 @@ public class AboutContactsTests
         Assert.Contains(time, lines[1], StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Contacts_are_grouped_by_provider_in_tile_order_with_the_apps_own_last()
+    {
+        var loc = LocalizationService.Instance;
+        var t = new DateTime(2026, 12, 6, 14, 5, 0);
+        var providers = new[] { ("claude", "Provider One"), ("gemini", "Provider Two"), ("copilot", "Provider Three") };
+
+        var groups = SettingsWindow.ContactGroups(
+        [
+            new ContactEntry("updates.example", 1, t.AddMinutes(9)),
+            new ContactEntry("accounts.shared.example", 2, t.AddMinutes(8), "gemini"),
+            new ContactEntry("api.one.example", 3, t.AddMinutes(7), "claude"),
+            new ContactEntry("accounts.shared.example", 4, t.AddMinutes(6), "claude"),
+            new ContactEntry("stray.example", 1, t.AddMinutes(1), "no-such-provider"),
+            new ContactEntry("updates.example", 2, t.AddMinutes(2), "no-such-provider"),
+        ], providers, loc);
+
+        Assert.Equal(["Provider One", "Provider Two", loc["About.Contacts.App"]], groups.Select(g => g.Title));
+        Assert.Equal(2, groups[0].Lines.Count);
+        Assert.Contains("api.one.example", groups[0].Lines[0], StringComparison.Ordinal);
+        Assert.Contains("accounts.shared.example", groups[1].Lines[0], StringComparison.Ordinal);
+        // The app group holds the unknown group's contacts too, a shared host once, newest first.
+        Assert.Equal(2, groups[2].Lines.Count);
+        Assert.Contains("updates.example", groups[2].Lines[0], StringComparison.Ordinal);
+        Assert.Contains("3", groups[2].Lines[0], StringComparison.Ordinal);
+        Assert.Contains("stray.example", groups[2].Lines[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_provider_without_contacts_gets_no_heading_and_nothing_means_no_groups()
+    {
+        var loc = LocalizationService.Instance;
+
+        Assert.Empty(SettingsWindow.ContactGroups([], [("claude", "Provider One")], loc));
+
+        var groups = SettingsWindow.ContactGroups([new ContactEntry("a.example", 1, DateTime.Now, "claude")], [("claude", "Provider One"), ("gemini", "Provider Two")], loc);
+        Assert.Equal(["Provider One"], groups.Select(g => g.Title));
+    }
+
+    /// <summary>The grouping must follow the real provider list, so a hard-coded host table cannot drift from it.</summary>
+    [Fact]
+    public void Every_known_provider_id_is_a_group_of_its_own()
+    {
+        var ids = AiUsage.Services.ProviderRegistry.Kinds.Select(kind => kind.Id).ToList();
+        Assert.Equal(AiUsage.Models.AppSettings.KnownProviderIds, ids);
+    }
+
+    [Fact]
+    public void The_copy_all_button_sits_in_a_collapsed_support_expander()
+    {
+        var document = XDocument.Load(Path.Combine(RepoRoot.Find(), "src", "AiUsage", "Views", "SettingsWindow.xaml"));
+
+        var expander = document.Descendants(Presentation + "Expander")
+            .Single(e => (string?)e.Attribute(Xaml + "Name") == "AboutSupportExpander");
+        var button = document.Descendants(Presentation + "Button")
+            .Single(b => (string?)b.Attribute("Click") == "AboutCopyAll_Click");
+
+        Assert.Null(expander.Attribute("IsExpanded"));
+        Assert.Contains("About.Support.Header", (string?)expander.Attribute("AutomationProperties.Name"), StringComparison.Ordinal);
+        Assert.Contains(button, expander.Descendants());
+    }
+
     /// <summary>The lines are built in code, so their colour and size must be resource references: a one-time
     /// lookup would keep the old theme's values when the theme changes while the card is open.</summary>
     [Fact]

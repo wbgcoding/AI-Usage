@@ -948,6 +948,9 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0} : une fois, à {2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>Aucun contact pour l'instant aujourd'hui.</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>Seules les adresses sont listées, jamais les contenus. La liste est effacée à la fermeture du programme.</value></data>
+  <data name="About.Support.Header" xml:space="preserve"><value>Pour l'assistance</value></data>
+  <data name="About.Support.Hint" xml:space="preserve"><value>Tout ce qu'une demande d'assistance exige en un seul texte : version, système et état de chaque fournisseur.</value></data>
+  <data name="About.Contacts.App" xml:space="preserve"><value>AI-Usage (mises à jour, listes de prix, taux de change)</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0} : lecture impossible</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0} : connexion requise</value></data>
   <data name="About.DataFolder.Portable" xml:space="preserve"><value>Dossier de données portable à côté du programme</value></data>

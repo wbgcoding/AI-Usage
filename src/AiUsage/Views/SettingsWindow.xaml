@@ -1542,7 +1542,18 @@
                         </StackPanel>
                     </Expander>
 
-                    <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.CopyAll]}" Style="{StaticResource AiUsageButton}" HorizontalAlignment="Left" Margin="0,16,0,0" Click="AboutCopyAll_Click"/>
+                    <Expander x:Name="AboutSupportExpander" Style="{StaticResource AiUsageExpander}" Margin="0,8,0,0"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Support.Header]}">
+                        <Expander.Header>
+                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Support.Header]}" FontWeight="SemiBold"/>
+                        </Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Support.Hint]}" TextWrapping="Wrap"
+                                       FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"/>
+                            <Button x:Name="AboutCopyAllButton" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.CopyAll]}"
+                                    Style="{StaticResource AiUsageButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="AboutCopyAll_Click"/>
+                        </StackPanel>
+                    </Expander>
 
                     <StackPanel x:Name="AboutUpdatePanel" Visibility="Collapsed" Margin="0,16,0,0">
                         <TextBlock x:Name="AboutUpdateStatusText" FontSize="{StaticResource Font.Size.Small}"/>

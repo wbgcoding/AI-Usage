@@ -96,7 +96,62 @@ public class NetworkActivityLogTests
     public void The_log_holds_no_member_that_could_carry_more_than_a_host()
     {
         var members = typeof(ContactEntry).GetProperties().Select(p => p.Name).Order().ToList();
-        Assert.Equal(["Count", "Host", "LastLocal"], members.Where(m => m != "EqualityContract"));
+        Assert.Equal(["Count", "Group", "Host", "LastLocal"], members.Where(m => m != "EqualityContract"));
+    }
+
+    [Theory]
+    [InlineData(null, "app")]
+    [InlineData("", "app")]
+    [InlineData("  ", "app")]
+    [InlineData("claude", "claude")]
+    [InlineData("Claude#2", "claude")]
+    [InlineData("claude#2~console", "claude")]
+    [InlineData("claude~console", "claude")]
+    [InlineData("#2", "app")]
+    public void A_group_is_the_lower_case_provider_without_account_or_console_suffix(string? input, string expected) =>
+        Assert.Equal(expected, NetworkActivityLog.NormalizeGroup(input));
+
+    [Fact]
+    public void The_same_host_is_counted_apart_per_group()
+    {
+        var clock = ClockAt("2026-12-06 10:00");
+        var log = new NetworkActivityLog(clock);
+        log.Record("accounts.google.com", "gemini");
+        log.Record("accounts.google.com", "gemini");
+        log.Record("accounts.google.com", "claude#2");
+        log.Record("accounts.google.com");
+
+        var entries = log.Snapshot();
+
+        Assert.Equal(3, entries.Count);
+        Assert.Equal(2, entries.Single(e => e.Group == "gemini").Count);
+        Assert.Equal(1, entries.Single(e => e.Group == "claude").Count);
+        Assert.Equal(1, entries.Single(e => e.Group == NetworkActivityLog.AppGroup).Count);
+    }
+
+    [Fact]
+    public async Task The_handler_files_a_request_under_the_group_it_was_made_for()
+    {
+        var log = new NetworkActivityLog(ClockAt("2026-12-06 10:00"));
+        using var client = new HttpClient(new ActivityHandler(new Answer(), log, "codex"));
+
+        using var response = await client.GetAsync("https://chatgpt.com/backend-api/me");
+
+        var entry = Assert.Single(log.Snapshot());
+        Assert.Equal("codex", entry.Group);
+        Assert.Equal("chatgpt.com", entry.Host);
+    }
+
+    [Fact]
+    public void A_browser_request_is_filed_under_its_provider_and_only_web_addresses_count()
+    {
+        var log = new NetworkActivityLog(ClockAt("2026-12-06 10:00"));
+
+        AiUsage.Web.WebActivityRecorder.RecordUri(log, "https://claude.ai/api/organizations", "claude#2");
+        AiUsage.Web.WebActivityRecorder.RecordUri(log, "about:blank", "claude#2");
+
+        var entry = Assert.Single(log.Snapshot());
+        Assert.Equal(("claude", "claude.ai"), (entry.Group, entry.Host));
     }
 
     private sealed class Answer : HttpMessageHandler

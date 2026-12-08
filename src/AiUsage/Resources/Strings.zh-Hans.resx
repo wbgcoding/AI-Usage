@@ -925,6 +925,9 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0}：1 次，在 {2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>今天还没有联系任何地址。</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>只列出地址，从不包含内容。程序退出时此列表会被清除。</value></data>
+  <data name="About.Support.Header" xml:space="preserve"><value>供支持使用</value></data>
+  <data name="About.Support.Hint" xml:space="preserve"><value>将支持请求所需的一切汇总为一段文本：版本、系统和各提供商的状态。</value></data>
+  <data name="About.Contacts.App" xml:space="preserve"><value>AI-Usage（更新、价格表、汇率）</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}：无法读取</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}：需要登录</value></data>
   <data name="About.DataFolder.Portable" xml:space="preserve"><value>程序旁边的便携数据文件夹</value></data>

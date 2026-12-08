@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
+using AiUsage.Services;
 
 namespace AiUsage.Providers.LocalLogin;
 
@@ -73,9 +74,18 @@ internal static partial class GitHubCliUsage
             environment = TokenEnvironment(token);
         }
 
+        NoteContact();
         var (outcome, output) = await RunGhAsync(ghPath, arguments, ct, environment: environment);
         return outcome == GitHubCliOutcome.Ok ? new CopilotFetch(GitHubCliOutcome.Ok, output) : new CopilotFetch(outcome, "");
     }
+
+    /// <summary>The CLI talks to GitHub's API itself (the usage read, and the token check of its status
+    /// report), outside the app's own HTTP stack, so the contact is noted here under Copilot.</summary>
+    private static void NoteContact() => NetworkActivityLog.Shared.Record(ApiHost, CopilotGroup);
+
+    internal const string ApiHost = "api.github.com";
+
+    internal const string CopilotGroup = "copilot";
 
     /// <summary>The token request for one listed account. The host is named, since only github.com
     /// accounts are listed and a CLI signed in to further hosts cannot tell which one a bare user means.</summary>
@@ -100,6 +110,7 @@ internal static partial class GitHubCliUsage
         if (FindOnPath("gh.exe") is not { } ghPath)
             return [];
 
+        NoteContact();
         var (outcome, output) = await RunGhAsync(ghPath, ["auth", "status"], ct, combineStreams: true);
         return outcome is GitHubCliOutcome.Ok or GitHubCliOutcome.NotSignedIn ? OnlyGitHubDotCom(ParseAuthStatus(output)) : [];
     }

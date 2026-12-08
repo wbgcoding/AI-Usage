@@ -89,7 +89,7 @@ public sealed class WebUsageSource
         if (options is null || !DirectReadRoutes.IsEnabled(Descriptor.ProviderId) || options.IsClosed?.Invoke() == true)
             return null;
 
-        return _session is { } session ? new DirectWebHttp(options.Reader.BaseUri, session, options.Handler) : null;
+        return _session is { } session ? new DirectWebHttp(options.Reader.BaseUri, session, options.Handler, Descriptor.ProviderId) : null;
     }
 
     /// <summary>Which provider this instance reads for - carried mainly so callers and future
@@ -583,7 +583,7 @@ public sealed class WebUsageSource
             {
                 try
                 {
-                    var directEnvelope = await direct!(directOptions.Reader, new DirectWebHttp(directOptions.Reader.BaseUri, session, directOptions.Handler), ct);
+                    var directEnvelope = await direct!(directOptions.Reader, new DirectWebHttp(directOptions.Reader.BaseUri, session, directOptions.Handler, Descriptor.ProviderId), ct);
                     LogDirectState("direct read ok");
                     _loggedFailureKind = null;
                     var direct1 = Interpret(directEnvelope);
