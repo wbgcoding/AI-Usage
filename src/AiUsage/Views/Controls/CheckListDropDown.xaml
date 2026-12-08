@@ -25,14 +25,18 @@
                                         <TextBlock x:Name="SummaryText" Grid.Column="0" Text="{Binding Summary, ElementName=Root}"
                                                    Foreground="{DynamicResource Text.Primary}" FontFamily="{DynamicResource Font.Ui}"
                                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                                        <Path Grid.Column="1" Width="10" Height="10" Stretch="Uniform" Margin="8,0,0,0" VerticalAlignment="Center"
-                                              Data="F1 M 12.983,16.313 L 11.017,17.687 L 4.017,7.687 L 5.983,6.313 Z M 11.017,16.313 L 12.983,17.687 L 19.983,7.687 L 18.017,6.313 Z"
-                                              Fill="{DynamicResource Text.Secondary}"/>
+                                        <Path x:Name="Chevron" Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource DropDownChevron}"/>
                                     </Grid>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
                                         <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource Text.Primary}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource Accent}"/>
                                     </Trigger>
                                     <Trigger Property="IsEnabled" Value="False">
                                         <Setter TargetName="Frame" Property="Opacity" Value="0.5"/>

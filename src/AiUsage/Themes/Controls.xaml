@@ -577,6 +577,26 @@
         <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
     </DataTemplate>
 
+    <!-- The drop-down arrow of every ComboBox and CheckListDropDown: a thin chevron stroked with round caps,
+         so it matches the 1.5 px line weight of the other icons instead of the old filled two-bar glyph
+         (whose overlapping halves left a notch at the tip). The 10x6 box is the stroke's own extent
+         (apex at y=5, half the stroke below it), which keeps the mark centred in its column. The
+         stroke is set here only as the resting colour; the owning template recolours it per state. -->
+    <Style x:Key="DropDownChevron" TargetType="Path">
+        <Setter Property="Data" Value="M 1,1 L 5,5 L 9,1"/>
+        <Setter Property="Width" Value="10"/>
+        <Setter Property="Height" Value="6"/>
+        <Setter Property="Stretch" Value="None"/>
+        <Setter Property="Stroke" Value="{DynamicResource Text.Secondary}"/>
+        <Setter Property="StrokeThickness" Value="1.5"/>
+        <Setter Property="StrokeStartLineCap" Value="Round"/>
+        <Setter Property="StrokeEndLineCap" Value="Round"/>
+        <Setter Property="StrokeLineJoin" Value="Round"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+
     <Style TargetType="ComboBox">
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing.Control}"/>
         <Setter Property="ItemTemplate" Value="{StaticResource ChoiceLabelTemplate}"/>
@@ -619,12 +639,17 @@
                                                               ContentStringFormat="{Binding SelectionBoxItemStringFormat, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                                               TextElement.Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                                               VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                            <Path Grid.Column="1" Width="10" Height="10" Stretch="Uniform" Margin="8,0,0,0"
-                                                  VerticalAlignment="Center"
-                                                  Data="F1 M 12.983,16.313 L 11.017,17.687 L 4.017,7.687 L 5.983,6.313 Z M 11.017,16.313 L 12.983,17.687 L 19.983,7.687 L 18.017,6.313 Z"
-                                                  Fill="{DynamicResource Text.Secondary}"/>
+                                            <Path x:Name="Chevron" Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource DropDownChevron}"/>
                                         </Grid>
                                     </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource Text.Primary}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource Accent}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
