@@ -948,6 +948,9 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: één keer, om {2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>Vandaag is nog niets benaderd.</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>Alleen adressen worden getoond, nooit inhoud. De lijst wordt gewist wanneer het programma stopt.</value></data>
+  <data name="About.Support.Header" xml:space="preserve"><value>Voor support</value></data>
+  <data name="About.Support.Hint" xml:space="preserve"><value>Alles wat een supportvraag nodig heeft in één tekst: versie, systeem en de status van elke provider.</value></data>
+  <data name="About.Contacts.App" xml:space="preserve"><value>AI-Usage (updates, prijslijsten, wisselkoers)</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: kon niet worden gelezen</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: aanmelden vereist</value></data>
   <data name="About.DataFolder.Portable" xml:space="preserve"><value>Draagbare gegevensmap naast het programma</value></data>

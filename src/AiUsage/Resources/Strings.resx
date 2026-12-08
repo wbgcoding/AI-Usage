@@ -948,6 +948,9 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: once, at {2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>Nothing contacted yet today.</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>Only addresses are listed, never contents. The list is cleared when the program ends.</value></data>
+  <data name="About.Support.Header" xml:space="preserve"><value>For support</value></data>
+  <data name="About.Support.Hint" xml:space="preserve"><value>Everything a support request needs in one text: version, system and the state of each provider.</value></data>
+  <data name="About.Contacts.App" xml:space="preserve"><value>AI-Usage (updates, price lists, exchange rate)</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: could not be read</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: sign-in needed</value></data>
   <data name="About.DataFolder.Portable" xml:space="preserve"><value>Portable data folder next to the program</value></data>

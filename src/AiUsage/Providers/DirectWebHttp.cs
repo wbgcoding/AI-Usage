@@ -77,26 +77,35 @@ internal sealed class DirectWebHttp
 {
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(20);
 
-    private static readonly Lazy<HttpClient> SharedClient = new(() => new HttpClient(new ActivityHandler(new SocketsHttpHandler
+    private static readonly Lazy<SocketsHttpHandler> SharedHandler = new(() => new SocketsHttpHandler
     {
         UseCookies = false,
         AllowAutoRedirect = false,
         AutomaticDecompression = DecompressionMethods.All,
         PooledConnectionLifetime = TimeSpan.FromMinutes(2),
-    }))
-    { Timeout = Timeout.InfiniteTimeSpan });
+    });
 
     private readonly HttpClient _client;
     private readonly Uri _baseUri;
     private readonly CapturedSession _session;
 
-    internal DirectWebHttp(Uri baseUri, CapturedSession session, HttpMessageHandler? handler = null)
+    /// <param name="group">The provider (or account key) the requests are made for, so the About page files
+    /// the contacted address under it.</param>
+    internal DirectWebHttp(Uri baseUri, CapturedSession session, HttpMessageHandler? handler = null, string? group = null)
     {
         _baseUri = baseUri;
         _session = session;
-        // A test injects a fake handler; the app shares one client (its connections are pooled per host).
-        _client = handler is null ? SharedClient.Value : new HttpClient(new ActivityHandler(handler), disposeHandler: false) { Timeout = Timeout.InfiniteTimeSpan };
+        // A test injects a fake handler; the app shares one connection pool (its connections are kept per host).
+        _client = CreateClient(handler ?? SharedHandler.Value, group);
     }
+
+    // The client is light and owns no connections (the handler does and outlives it), so it is made per read.
+    private static HttpClient CreateClient(HttpMessageHandler handler, string? group) =>
+        new(new ActivityHandler(handler, group: group), disposeHandler: false) { Timeout = Timeout.InfiniteTimeSpan };
+
+    /// <summary>The captured session these requests ride on; a held answer that belongs to one session (a
+    /// short-lived key) is only valid while this is the same object.</summary>
+    internal CapturedSession Session => _session;
 
     /// <summary>The value of one cookie of the held session that <paramref name="pattern"/> captures in its
     /// first group (a page script reads the same one from <c>document.cookie</c>); null when absent.</summary>

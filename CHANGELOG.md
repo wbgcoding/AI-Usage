@@ -37,12 +37,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The statistics can be grouped and filtered by PC (shown once more than one PC's history is imported).
 - Statistics: rename a project or merge two projects from its right-click menu; Settings lists these names and merges next to "Trim data" and lets you take them back. The stored usage stays untouched.
 - The cost estimate can show pound, yen, yuan, zloty, lira, real and leu besides dollar and euro, converted with the European Central Bank's daily rates; Automatic follows the system region when it is one of these.
-- "Help and FAQ" in About and the tile menu now opens a help page inside the app, without any network access. It is written in English and German; other languages show the English text. The tile menu opens it at the answer that fits the tile.
-- Settings > About has "Contacted today": the addresses the app talked to since midnight, how often and when last (host names only, kept in memory, cleared when the program ends).
+- "Help and FAQ" is part of Settings > About: every question is an entry that opens its answer, without any network access, and "More on GitHub" leads to the full page. It is written in English and German; other languages show the English text. The tile menu opens Settings at the answer that fits the tile.
+- Settings > About has "Contacted today": the addresses the app talked to since midnight, how often and when last (host names only, kept in memory, cleared when the program ends), sorted under the provider each contact was made for, with the app's own (updates, price lists, exchange rate) last. "Copy all details" moved into a closed "For support" section there.
 - Screen readers now hear when a provider needs a sign-in or could not be read ("Claude: sign-in needed"), once per provider and at most every ten minutes; quiet states and hidden tiles say nothing.
 - A portable copy keeps its settings and history in a folder named `data` next to the exe when that folder exists, so the copy can move as a whole. Sign-in profiles of the built-in browser stay on the PC; an installed copy ignores the folder.
 
 ### Changed
+- Fewer contacts: a Claude account without API access is checked for prepaid credit about every 6 hours instead of every 30 minutes (signing in to the console or a plan change checks at once), the background pages that Cursor, Gemini and the browser fallbacks read no longer load pictures, clips or fonts, and the fallback price table is fetched at most once a week.
 - With no internet connection the window shows one line at the top ("No internet connection. Showing the last known values.") and the tiles keep their last values, instead of each tile showing its own network error.
 - The bar colours follow your own notification value: red from the value and yellow 25 points before it. While a window keeps its built-in default value, the bar stays yellow above 60 % and red above 85 % as before.
 - In the small tile, a reset more than 24 hours away shows only the date; the full day and time are in the tooltip.

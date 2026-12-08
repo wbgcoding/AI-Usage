@@ -104,6 +104,18 @@ public class DirectReadTests
         Assert.Equal(AgentSentinel, request.Agent);
     }
 
+    [Fact]
+    public async Task A_direct_request_is_filed_in_the_contact_list_under_its_account_provider()
+    {
+        var network = new FakeNetwork(_ => Json("{}"));
+        var http = new DirectWebHttp(new Uri("https://group-probe.example"), Session, network, "claude#2");
+
+        await http.GetAsync("/api/organizations", null, CancellationToken.None);
+
+        Assert.Contains(AiUsage.Services.NetworkActivityLog.Shared.Snapshot(),
+            entry => entry is { Host: "group-probe.example", Group: "claude" });
+    }
+
     [Theory]
     [InlineData("https://elsewhere.test/api/organizations")]
     [InlineData("//elsewhere.test/api/organizations")]

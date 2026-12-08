@@ -925,6 +925,9 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: bir kez, {2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>Bugün henüz hiçbir yerle iletişim kurulmadı.</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>Yalnızca adresler listelenir, içerikler asla. Liste, program kapandığında silinir.</value></data>
+  <data name="About.Support.Header" xml:space="preserve"><value>Destek için</value></data>
+  <data name="About.Support.Hint" xml:space="preserve"><value>Bir destek talebinin ihtiyaç duyduğu her şey tek metinde: sürüm, sistem ve her sağlayıcının durumu.</value></data>
+  <data name="About.Contacts.App" xml:space="preserve"><value>AI-Usage (güncellemeler, fiyat listeleri, döviz kuru)</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: okunamadı</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: oturum açmak gerekiyor</value></data>
   <data name="About.DataFolder.Portable" xml:space="preserve"><value>Programın yanındaki taşınabilir veri klasörü</value></data>

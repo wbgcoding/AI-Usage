@@ -878,6 +878,7 @@ internal sealed class WebView2HiddenBrowserHost : IHiddenBrowserHost
     private readonly string _baseUrl;
     private readonly IReadOnlyList<string> _allowedHosts;
     private readonly string _usageOriginHost;
+    private readonly string _providerId;
     private readonly WebViewHost _host;
     private readonly FirstPerHostGate _popupLogGate = new();
     private readonly FirstPerHostGate _blockedLogGate = new();
@@ -909,6 +910,7 @@ internal sealed class WebView2HiddenBrowserHost : IHiddenBrowserHost
         _baseUrl = descriptor.BaseUrl;
         _allowedHosts = descriptor.AllowedHosts;
         _usageOriginHost = new Uri(descriptor.BaseUrl).Host;
+        _providerId = descriptor.ProviderId;
     }
 
     public async Task<bool> NavigateAsync(CancellationToken ct)
@@ -951,7 +953,7 @@ internal sealed class WebView2HiddenBrowserHost : IHiddenBrowserHost
             return false;
         }
 
-        WebActivityRecorder.Attach(webView.CoreWebView2);
+        WebActivityRecorder.Attach(webView.CoreWebView2, _providerId, skipDecoration: true);
         _browserProcessId = (int)webView.CoreWebView2.BrowserProcessId;
         webView.CoreWebView2.ProcessFailed += (_, e) =>
         {

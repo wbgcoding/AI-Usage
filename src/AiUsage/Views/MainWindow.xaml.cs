@@ -1916,6 +1916,13 @@ public partial class MainWindow : Window, IDisposable
     // Remembered until the app exits, never stored.
     private string? _lastSettingsCategory;
 
+    /// <summary>Opens Settings on About with the help list; the named answer is opened and scrolled to.</summary>
+    internal void OpenSettingsHelp(string? entryId)
+    {
+        OpenSettings(accountKey: null);
+        _settingsWindow?.ShowHelp(entryId);
+    }
+
     private void OpenSettings(string? accountKey)
     {
         // An account that was just removed has nothing to show: no window, no error.

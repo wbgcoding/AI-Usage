@@ -925,6 +925,9 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: 1回、{2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>今日はまだどこにも接続していません。</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>表示されるのはアドレスだけで、内容は含まれません。この一覧はプログラムの終了時に消去されます。</value></data>
+  <data name="About.Support.Header" xml:space="preserve"><value>サポート用</value></data>
+  <data name="About.Support.Hint" xml:space="preserve"><value>サポートへの問い合わせに必要な情報を1つのテキストにまとめます。バージョン、システム、各プロバイダーの状態です。</value></data>
+  <data name="About.Contacts.App" xml:space="preserve"><value>AI-Usage（更新、価格表、為替レート）</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: 読み取れませんでした</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: サインインが必要です</value></data>
   <data name="About.DataFolder.Portable" xml:space="preserve"><value>プログラムの隣にあるポータブル用データフォルダー</value></data>

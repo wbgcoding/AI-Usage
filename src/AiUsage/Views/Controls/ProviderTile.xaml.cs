@@ -15,10 +15,11 @@ public partial class ProviderTile : UserControl
         InitializeComponent();
     }
 
-    /// <summary>Opens the in-app help at the answer that matches this tile's problem.</summary>
+    /// <summary>Opens Settings on About at the help answer that matches this tile's problem.</summary>
     private void HelpMenuItem_Click(object sender, RoutedEventArgs e)
     {
-        HelpWindow.ShowFor(Window.GetWindow(this), HelpEntryFor((DataContext as ProviderTileViewModel)?.Status));
+        if (Window.GetWindow(this) is MainWindow main)
+            main.OpenSettingsHelp(HelpEntryFor((DataContext as ProviderTileViewModel)?.Status));
     }
 
     /// <summary>The help entry for a tile status: a tile that has no numbers because nobody is signed in

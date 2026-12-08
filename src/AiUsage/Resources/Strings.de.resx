@@ -947,6 +947,9 @@
   <data name="About.Contacts.Once" xml:space="preserve"><value>{0}: einmal, um {2}</value></data>
   <data name="About.Contacts.None" xml:space="preserve"><value>Heute noch nichts kontaktiert.</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>Es werden nur Adressen aufgeführt, nie Inhalte. Die Liste wird beim Beenden gelöscht.</value></data>
+  <data name="About.Support.Header" xml:space="preserve"><value>Für den Support</value></data>
+  <data name="About.Support.Hint" xml:space="preserve"><value>Alles, was eine Support-Anfrage braucht, in einem Text: Version, System und der Zustand jedes Anbieters.</value></data>
+  <data name="About.Contacts.App" xml:space="preserve"><value>AI-Usage (Updates, Preislisten, Wechselkurs)</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: konnte nicht gelesen werden</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: Anmeldung nötig</value></data>
   <data name="About.DataFolder.Portable" xml:space="preserve"><value>Datenordner neben der Programmdatei</value></data>

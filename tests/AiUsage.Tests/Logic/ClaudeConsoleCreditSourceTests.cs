@@ -155,7 +155,76 @@ public class ClaudeConsoleCreditSourceTests
         Assert.Equal(1, site.Calls);
     }
 
-    private const string CreditsRefused = "{\"status\":\"failed\",\"code\":\"403\"}";
+    [Fact]
+    public async Task An_account_without_an_api_organization_is_not_asked_again_for_six_hours()
+    {
+        var time = new ManualTime();
+        var site = new FakeRunner { Organizations = NoApiOrgs };
+        var console = new FakeRunner { Organizations = NotSignedIn };
+        var source = new ClaudeConsoleCreditSource(site.Run, console.AsConsole, time);
+
+        await source.RefreshIfDueAsync();
+        Assert.Equal(1, site.Calls);
+
+        time.Advance(TimeSpan.FromMinutes(35));
+        await source.RefreshIfDueAsync();
+        time.Advance(TimeSpan.FromHours(5));
+        await source.RefreshIfDueAsync();
+        Assert.Equal(1, site.Calls);
+
+        time.Advance(TimeSpan.FromHours(1));
+        await source.RefreshIfDueAsync();
+        Assert.Equal(2, site.Calls);
+    }
+
+    [Fact]
+    public async Task A_console_sign_in_or_a_plan_change_ends_the_quiet_period_at_once()
+    {
+        var time = new ManualTime();
+        var site = new FakeRunner { Organizations = NoApiOrgs };
+        var console = new FakeRunner { Organizations = NotSignedIn };
+        var source = new ClaudeConsoleCreditSource(site.Run, console.AsConsole, time);
+        await source.RefreshIfDueAsync();
+
+        time.Advance(TimeSpan.FromHours(1));
+        await source.ReadNowAsync();
+        Assert.Equal(2, site.Calls);
+
+        time.Advance(TimeSpan.FromHours(1));
+        await source.RefreshAfterPlanChangeAsync();
+        Assert.Equal(3, site.Calls);
+    }
+
+    [Fact]
+    public async Task A_route_that_failed_leaves_no_quiet_period()
+    {
+        var time = new ManualTime();
+        var site = new FakeRunner { Organizations = NoApiOrgs };
+        var console = new FakeRunner { Organizations = "{\"status\":\"failed\"}" };
+        var source = new ClaudeConsoleCreditSource(site.Run, console.AsConsole, time);
+        await source.RefreshIfDueAsync();
+
+        time.Advance(TimeSpan.FromMinutes(31));
+        await source.RefreshIfDueAsync();
+
+        Assert.Equal(2, site.Calls);
+    }
+
+    [Fact]
+    public async Task A_clock_set_back_does_not_keep_the_quiet_period_going()
+    {
+        var time = new ManualTime();
+        var site = new FakeRunner { Organizations = NoApiOrgs };
+        var source = new ClaudeConsoleCreditSource(site.Run, null, time);
+        await source.RefreshIfDueAsync();
+
+        time.Advance(TimeSpan.FromDays(-3));
+        await source.RefreshIfDueAsync();
+
+        Assert.Equal(2, site.Calls);
+    }
+
+    private const string CreditsRefused ="{\"status\":\"failed\",\"code\":\"403\"}";
 
     [Fact]
     public async Task Asks_the_console_first_once_it_was_the_route_that_delivered()

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -146,6 +147,7 @@ public partial class SettingsWindow : Window
         AboutReadLocationsPanel.Children.Clear();
         FillAboutStaticTexts();
         BuildAboutReadLocationsList();
+        FillAboutHelp();
         FillAboutContacts();
 
         var groups = AboutReadLocationsPanel.Children.OfType<System.Windows.Controls.StackPanel>().ToList();
@@ -451,6 +453,7 @@ public partial class SettingsWindow : Window
     {
         FillAboutStaticTexts();
         BuildAboutReadLocationsList();
+        FillAboutHelp();
         FillAboutContacts();
 
         _ = ShowAboutUpdateStatusAsync();
@@ -458,25 +461,45 @@ public partial class SettingsWindow : Window
 
     private void AboutContactsExpander_Expanded(object sender, RoutedEventArgs e) => FillAboutContacts();
 
-    /// <summary>The "Contacted today" list: one line per address, the most recent first. Read from the
-    /// in-memory log each time the card is opened or rebuilt, never stored.</summary>
+    /// <summary>The "Contacted today" list: under one heading per provider (in tile order, the app's own
+    /// traffic last) one line per address, the most recent first. Read from the in-memory log each time
+    /// the card is opened or rebuilt, never stored.</summary>
     private void FillAboutContacts()
     {
         AboutContactsList.Children.Clear();
         var loc = LocalizationService.Instance;
-        var lines = ContactLines(NetworkActivityLog.Shared.Snapshot(), loc);
-        foreach (var line in lines.Count == 0 ? [loc["About.Contacts.None"]] : lines)
+        var groups = ContactGroups(NetworkActivityLog.Shared.Snapshot(),
+            ProviderRegistry.Kinds.Select(kind => (kind.Id, kind.DisplayName)), loc);
+        if (groups.Count == 0)
+            groups = [new ContactGroup("", [loc["About.Contacts.None"]])];
+
+        foreach (var group in groups)
         {
-            // Resource references, not one-time lookups: a theme switch while the card is open restyles the lines.
-            var text = new TextBlock
+            if (group.Title.Length > 0)
             {
-                Text = line,
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 0, 0, 4),
-            };
-            text.SetResourceReference(TextBlock.FontSizeProperty, "Font.Size.Small");
-            text.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
-            AboutContactsList.Children.Add(text);
+                var heading = new TextBlock
+                {
+                    Text = group.Title,
+                    FontWeight = FontWeights.SemiBold,
+                    Margin = new Thickness(0, AboutContactsList.Children.Count == 0 ? 0 : 8, 0, 4),
+                };
+                heading.SetResourceReference(TextBlock.FontSizeProperty, "Font.Size.Small");
+                AboutContactsList.Children.Add(heading);
+            }
+
+            foreach (var line in group.Lines)
+            {
+                // Resource references, not one-time lookups: a theme switch while the card is open restyles the lines.
+                var text = new TextBlock
+                {
+                    Text = line,
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 0, 0, 4),
+                };
+                text.SetResourceReference(TextBlock.FontSizeProperty, "Font.Size.Small");
+                text.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
+                AboutContactsList.Children.Add(text);
+            }
         }
     }
 
@@ -484,6 +507,39 @@ public partial class SettingsWindow : Window
     internal static IReadOnlyList<string> ContactLines(IEnumerable<ContactEntry> entries, LocalizationService loc) =>
         entries.Select(entry => loc.Format(entry.Count == 1 ? "About.Contacts.Once" : "About.Contacts.Line",
             entry.Host, entry.Count, entry.LastLocal.ToString("t", System.Globalization.CultureInfo.CurrentCulture))).ToList();
+
+    /// <summary>One block of the contact list: a provider's name (or the app's own) and its lines.</summary>
+    internal sealed record ContactGroup(string Title, IReadOnlyList<string> Lines);
+
+    /// <summary>The contacts sorted under the provider they were made for: one group per provider in
+    /// <paramref name="providers"/> order (its id and display name, from the provider definitions) that has
+    /// any, then the app's own group (updates, price lists, exchange rate) with every contact filed under no
+    /// known provider. A host an app-own group and an unknown group share is listed once. Empty groups
+    /// are left out.</summary>
+    internal static IReadOnlyList<ContactGroup> ContactGroups(
+        IEnumerable<ContactEntry> entries, IEnumerable<(string Id, string Name)> providers, LocalizationService loc)
+    {
+        var all = entries.ToList();
+        var known = providers.ToList();
+        var groups = new List<ContactGroup>();
+        foreach (var (id, name) in known)
+        {
+            var own = all.Where(entry => string.Equals(entry.Group, id, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (own.Count > 0)
+                groups.Add(new ContactGroup(name, ContactLines(own, loc)));
+        }
+
+        var app = all
+            .Where(entry => !known.Any(provider => string.Equals(entry.Group, provider.Id, StringComparison.OrdinalIgnoreCase)))
+            .GroupBy(entry => entry.Host, StringComparer.Ordinal)
+            .Select(host => new ContactEntry(host.Key, host.Sum(entry => entry.Count), host.Max(entry => entry.LastLocal)))
+            .OrderByDescending(entry => entry.LastLocal)
+            .ThenBy(entry => entry.Host, StringComparer.Ordinal)
+            .ToList();
+        if (app.Count > 0)
+            groups.Add(new ContactGroup(loc["About.Contacts.App"], ContactLines(app, loc)));
+        return groups;
+    }
 
     private void FillAboutStaticTexts()
     {
@@ -506,10 +562,48 @@ public partial class SettingsWindow : Window
         ShellOpen.TryOpen(AppInfo.ArchiveUrl);
     }
 
-    private void AboutHelp_Click(object sender, RoutedEventArgs e)
+    private readonly ObservableCollection<AboutHelpItem> _helpItems = [];
+
+    /// <summary>The questions of <see cref="HelpContent"/> in the app's language as a list of expanders,
+    /// keeping the ones that are open when the list is rebuilt (a language switch).</summary>
+    private void FillAboutHelp()
     {
-        HelpWindow.ShowFor(this);
+        AboutHelpList.ItemsSource ??= _helpItems;
+        var open = _helpItems.Where(item => item.IsExpanded).Select(item => item.Id).ToHashSet();
+        _helpItems.Clear();
+        foreach (var entry in HelpContent.ForActiveLanguage())
+            _helpItems.Add(new AboutHelpItem(entry, expanded: open.Contains(entry.Id)));
     }
+
+    /// <summary>The help entry ids that are open right now, for a test.</summary>
+    internal IReadOnlyList<string> ExpandedHelpIds => _helpItems.Where(item => item.IsExpanded).Select(item => item.Id).ToList();
+
+    internal int HelpEntryCount => _helpItems.Count;
+
+    internal string CurrentCategory => _viewModel.SelectedCategory;
+
+    /// <summary>Goes to the About page and its help list; with an entry id that answer is opened (and the
+    /// others closed) and scrolled into view, without one the list stays as it is.</summary>
+    internal void ShowHelp(string? entryId)
+    {
+        _viewModel.SelectedCategory = "About";
+        if (entryId is not null)
+        {
+            foreach (var item in _helpItems)
+                item.IsExpanded = item.Id == entryId;
+        }
+
+        var index = entryId is null ? -1 : _helpItems.ToList().FindIndex(item => item.Id == entryId);
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            if (index >= 0 && AboutHelpList.ItemContainerGenerator.ContainerFromIndex(index) is FrameworkElement row)
+                row.BringIntoView();
+            else
+                AboutHelpHeading.BringIntoView();
+        });
+    }
+
+    private void AboutHelpMore_Click(object sender, RoutedEventArgs e) => ShellOpen.TryOpen(AppInfo.HelpUrl);
 
     /// <summary>The About card's "Show introduction" button: the main window shows the welcome window again.</summary>
     public event EventHandler? ShowWelcomeRequested;

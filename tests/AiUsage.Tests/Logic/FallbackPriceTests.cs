@@ -32,6 +32,19 @@ public class FallbackPriceTests
 
     private static StatsRecord Row(string model) => new("opencode", Day, model, "p", 1000, 1000, 0, 0);
 
+    [Fact]
+    public void The_downloaded_table_is_used_for_a_week_before_it_is_fetched_again()
+    {
+        var list = new FallbackPriceList(TempDirectory);
+        var fetched = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
+        list.Replace(FallbackPriceList.Parse(Fixture), fetched, persist: false);
+
+        Assert.False(list.IsStale(fetched.AddDays(1)));
+        Assert.False(list.IsStale(fetched.AddDays(6)));
+        Assert.True(list.IsStale(fetched.AddDays(7)));
+        Assert.True(list.IsStale(fetched.AddDays(-1)));
+    }
+
     // ---- table ----
 
     [Fact]
