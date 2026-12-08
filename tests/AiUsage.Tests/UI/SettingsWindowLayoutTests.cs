@@ -162,6 +162,20 @@ public class SettingsWindowLayoutTests
     }
 
     [Fact]
+    public void The_tray_popup_account_list_sits_right_of_the_tray_icon_picker()
+    {
+        RunOnSta(window =>
+        {
+            var root = Lay(window, 560);
+            var icon = window.TrayProviderCombo.TranslatePoint(new Point(0, 0), root);
+            var accounts = window.TrayPopupAccountsList.TranslatePoint(new Point(0, 0), root);
+
+            Assert.Equal(icon.Y, accounts.Y, 0.5);
+            Assert.True(accounts.X > icon.X + window.TrayProviderCombo.ActualWidth, "account list must sit right of the icon picker");
+        });
+    }
+
+    [Fact]
     public void The_fullscreen_label_stays_on_one_line_at_the_default_width_and_wraps_without_clipping_at_the_minimum()
     {
         RunOnSta(window =>

@@ -452,11 +452,15 @@
                         <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.HideOnFullscreen]}" TextWrapping="Wrap"/>
                     </CheckBox>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.Tray]}" Style="{StaticResource GroupHeading}"/>
+                    <!-- The icon's choice and the popup's account list share one row; a narrow window
+                         wraps the second block under the first. -->
+                    <WrapPanel>
+                    <StackPanel Margin="0,0,16,0">
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TrayProvider]}" Style="{StaticResource FieldLabel}"/>
                     <!-- Whose usage, then which of its windows: the second list only offers the
                          windows the first one's pick actually reports. -->
                     <WrapPanel>
-                        <ComboBox ItemsSource="{Binding Main.TrayProviderChoices}"
+                        <ComboBox x:Name="TrayProviderCombo" ItemsSource="{Binding Main.TrayProviderChoices}"
                                   SelectedItem="{Binding Main.SelectedTrayProviderChoice, Mode=TwoWay}"
                                   ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.TrayProvider]}"
                                   AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TrayProvider]}"
@@ -468,6 +472,8 @@
                                   AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TrayWindow]}"
                                   Margin="0,0,0,4"/>
                     </WrapPanel>
+                    </StackPanel>
+                    <StackPanel>
                     <!-- Which accounts get a line in the tray popup: one check box per account, the
                          closed box counts them ("All", "4 of 5", "None"). -->
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TrayPopupAccounts]}" Style="{StaticResource FieldLabel}"/>
@@ -485,6 +491,8 @@
                             </DataTemplate>
                         </controls:CheckListDropDown.ItemTemplate>
                     </controls:CheckListDropDown>
+                    </StackPanel>
+                    </WrapPanel>
                 </StackPanel>
             </Border>
         </StackPanel>
