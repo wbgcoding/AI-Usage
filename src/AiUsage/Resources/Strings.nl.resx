@@ -396,8 +396,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>Instellingen resetten</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Resetten</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Statusregel in Claude Code</value></data>
-  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Kopiëren voor de statusregel</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Plak het gekopieerde item in de settings.json van Claude Code. Kopieer het opnieuw na het verplaatsen van dit programma.</value></data>
+  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Code kopiëren</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Plak het gekopieerde item in de settings.json van Claude Code.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Zet het item met het echte pad van dit programma op het klembord. Bestanden van andere programma’s worden niet gewijzigd.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Ook de vastgelegde quotageschiedenis wissen</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Instellingen toegepast. Vensterpositie en -grootte zijn behouden.</value></data>

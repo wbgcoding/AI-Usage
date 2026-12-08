@@ -395,8 +395,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>Einstellungen zurücksetzen</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Zurücksetzen</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Statuszeile in Claude Code</value></data>
-  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Für die Statuszeile kopieren</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Füge den kopierten Eintrag in die settings.json von Claude Code ein. Nach dem Verschieben des Programms erneut kopieren.</value></data>
+  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Code kopieren</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Füge den kopierten Eintrag in die settings.json von Claude Code ein.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Legt den Eintrag mit dem echten Pfad dieses Programms in die Zwischenablage. Dateien anderer Programme werden nicht verändert.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Aufgezeichneten Kontingentverlauf ebenfalls löschen</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Einstellungen übernommen. Fensterposition und -größe wurden beibehalten.</value></data>

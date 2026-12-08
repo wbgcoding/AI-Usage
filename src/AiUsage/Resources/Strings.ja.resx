@@ -390,8 +390,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>設定をリセット</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>リセット</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Claude Codeのステータスライン</value></data>
-  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>ステータスライン用にコピー</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>コピーした項目をClaude Codeのsettings.jsonに貼り付けてください。このプログラムを移動したら、もう一度コピーしてください。</value></data>
+  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>コードをコピー</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>コピーした項目をClaude Codeのsettings.jsonに貼り付けてください。</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>このプログラムの実際のパスを含む項目をクリップボードにコピーします。他のプログラムのファイルは変更されません。</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>記録された使用枠の履歴も削除する</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>設定を適用しました。ウィンドウの位置とサイズは維持されます。</value></data>

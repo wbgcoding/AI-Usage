@@ -390,8 +390,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>重置设置</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>重置</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Claude Code 状态栏</value></data>
-  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>复制用于状态栏</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>将复制的条目粘贴到 Claude Code 的 settings.json 中。移动本程序后请重新复制。</value></data>
+  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>复制代码</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>将复制的条目粘贴到 Claude Code 的 settings.json 中。</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>将包含本程序实际路径的条目放入剪贴板。不会更改其他程序的文件。</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>同时删除已记录的额度历史</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>设置已应用。窗口位置和大小已保留。</value></data>

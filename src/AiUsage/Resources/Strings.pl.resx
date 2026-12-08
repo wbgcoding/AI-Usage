@@ -403,8 +403,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>Przywróć ustawienia</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Przywróć</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Linia stanu w Claude Code</value></data>
-  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Kopiuj dla linii stanu</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Wklej skopiowany wpis do pliku settings.json programu Claude Code. Po przeniesieniu programu skopiuj go ponownie.</value></data>
+  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Kopiuj kod</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Wklej skopiowany wpis do pliku settings.json programu Claude Code.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Umieszcza w schowku wpis z rzeczywistą ścieżką tego programu. Pliki innych programów nie są zmieniane.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Usuń także zapisaną historię limitów</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Ustawienia zastosowane. Pozycja i rozmiar okna zostały zachowane.</value></data>

@@ -396,8 +396,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>Restablecer ajustes</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Restablecer</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Línea de estado de Claude Code</value></data>
-  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Copiar para la línea de estado</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Pega la entrada copiada en el settings.json de Claude Code. Cópiala de nuevo si mueves este programa.</value></data>
+  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Copiar código</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Pega la entrada copiada en el settings.json de Claude Code.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Pone en el portapapeles la entrada con la ruta real de este programa. No se modifica ningún archivo de otros programas.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Borrar también el historial de cuota registrado</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Ajustes aplicados. Se conservaron la posición y el tamaño de la ventana.</value></data>
