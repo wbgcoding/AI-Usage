@@ -750,7 +750,7 @@ public sealed class WebUsageSource
                     return (WebUsageResult.Blocked, null);
                 case "ok":
                     var accountLabel = ReadAccountLabel(root);
-                    var envelopePlan = ReadPlan(root);
+                    var envelopePlan = _endpoint.NormalizePlan(ReadPlan(root));
                     if (root.TryGetProperty("body", out var bodyEl) && bodyEl.ValueKind == JsonValueKind.String)
                     {
                         var parsed = _endpoint.ParseBody(bodyEl.GetString() ?? "");

@@ -122,6 +122,30 @@ internal static class GeminiDiscoveryScript
         };
         """;
 
+    /// <summary>The subscription tier the signed-in page itself shows. The usage answer carries none (it
+    /// is only windows), and the app asks for nothing more: this only looks at the page already loaded.
+    /// Only an element with no children whose whole text is a tier name ("Google AI Pro") counts. A
+    /// sentence that merely mentions a tier (an upgrade offer) or a model mode called "Pro" never
+    /// matches, and a page naming two different tiers is ambiguous, so it reads as none rather than a
+    /// guess. Resolves to the matched text (at most 40 characters) or null.</summary>
+    private const string PlanFunction = """
+        const readPlan = () => {
+            try {
+                const tiers = new Map();
+                for (const el of document.body ? document.body.querySelectorAll('*') : []) {
+                    if (el.childElementCount !== 0) continue;
+                    const text = (el.textContent || '').trim().replace(/\s+/g, ' ');
+                    if (text.length > 40) continue;
+                    const m = /^Google AI (Plus|Pro|Ultra)\b/i.exec(text);
+                    if (m) tiers.set(m[1].toLowerCase(), text);
+                }
+                return tiers.size === 1 ? [...tiers.values()][0] : null;
+            } catch (e) {
+                return null;
+            }
+        };
+        """;
+
     /// <summary>Full discovery: try every candidate path in order and return every one that answers
     /// with a usage payload (the reader takes the first that parses). The answer also carries what each
     /// candidate replied with (path and status code only, never a body, a cookie or a token), so a run
@@ -134,6 +158,7 @@ internal static class GeminiDiscoveryScript
             (async () => {
                 {{ReachableFunction}}
                 {{ReadFunction}}
+                {{PlanFunction}}
                 const attempts = [];
                 try {
                     let sawAuthFailure = false;
@@ -146,7 +171,7 @@ internal static class GeminiDiscoveryScript
                         if (r.status === 'not_signed_in') { sawAuthFailure = true; reason = r.reason || reason; continue; }
                         if (r.status === 'ok') results.push({path: path, body: r.body});
                     }
-                    if (results.length > 0) return {status: 'ok', results: results, attempts: attempts};
+                    if (results.length > 0) return {status: 'ok', results: results, plan: readPlan(), attempts: attempts};
                     if (sawAuthFailure) return {status: 'not_signed_in', reason: reason, attempts: attempts};
                     return {status: 'failed', attempts: attempts};
                 } catch (e) {
@@ -171,9 +196,10 @@ internal static class GeminiDiscoveryScript
             (async () => {
                 {{ReachableFunction}}
                 {{ReadFunction}}
+                {{PlanFunction}}
                 try {
                     const r = await readUsage({{pathJson}});
-                    if (r.status === 'ok') return {status: 'ok', path: {{pathJson}}, body: r.body};
+                    if (r.status === 'ok') return {status: 'ok', path: {{pathJson}}, body: r.body, plan: readPlan()};
                     return {status: r.status, reason: r.reason};
                 } catch (e) {
                     return {status: 'failed'};

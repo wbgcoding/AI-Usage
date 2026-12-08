@@ -28,4 +28,9 @@ public interface IWebUsageEndpoint
     /// <summary>Turns one response body into windows. Never throws: an unknown shape is a failure,
     /// never a guessed number.</summary>
     WebUsageResult ParseBody(string body);
+
+    /// <summary>Checks the tier wording a script read off the signed-in page (the envelope's "plan")
+    /// and reports one the app does not know through <see cref="Services.ReadChangeLog"/>. Returns
+    /// the text to carry on as the plan. The default passes it through unchanged.</summary>
+    string? NormalizePlan(string? planText) => planText;
 }

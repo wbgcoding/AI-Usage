@@ -64,7 +64,7 @@ public sealed class GeminiProvider : IUsageProvider
         _attentionMaxAge = attentionMaxAge ?? (() => AttentionDetector.DefaultMaxAge);
         _conversationRoots = IsWebOnlyAccount ? [] : conversationRoots ?? [];
         if (webSource is not null && settings is not null && saveSettings is not null)
-            _webReader = new ThrottledWebReader(_accountKey, webSource, settings, saveSettings, showsReportedPlan: false, pausesAfterFailedDiscovery: true);
+            _webReader = new ThrottledWebReader(_accountKey, webSource, settings, saveSettings, showsReportedPlan: true, pausesAfterFailedDiscovery: true);
         // Only the primary account has the CLI's own record of its active account; a further,
         // web-only account names itself through its own web read or not at all.
         _readAccountLabel = readAccountLabel ?? (IsWebOnlyAccount ? () => null : GeminiAccountLabelReader.Read);

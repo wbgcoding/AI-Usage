@@ -41,4 +41,17 @@ public class PlanTierTests
     [InlineData("unknown")]
     public void An_unknown_tier_shows_nothing(string? raw) =>
         Assert.Null(PlanTier.Normalize(raw));
+
+    [Theory]
+    [InlineData("Google AI Premium", "Premium")]
+    [InlineData("google  ai  advanced plan", "Advanced Plan")]
+    public void A_new_Google_AI_step_stays_visible_as_its_own_name(string raw, string expected) =>
+        Assert.Equal(expected, PlanTier.Normalize(raw));
+
+    [Theory]
+    [InlineData("Google AI")]
+    [InlineData("Google")]
+    [InlineData("AI Premium")]
+    public void Only_the_full_Google_AI_wording_is_kept_raw(string raw) =>
+        Assert.Null(PlanTier.Normalize(raw));
 }
