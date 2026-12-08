@@ -290,34 +290,31 @@
                     </Grid>
 
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.Tiles]}" Style="{StaticResource GroupHeading}"/>
-                    <!-- Arrangement and tile density sit side by side: two short pickers that belong to
-                         the same decision, and stacking them cost a whole row of the card for nothing. -->
-                    <Grid Style="{StaticResource Gap.Top4}">
+                    <!-- Arrangement, tile density and order sit in one row: three short pickers that belong
+                         to the same decision, and stacking them cost rows of the card for nothing. -->
+                    <Grid Margin="0,0,-8,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <StackPanel Grid.Column="0" Margin="0,4,8,0">
                             <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Layout]}" Style="{StaticResource FieldLabel.Tight}"/>
                             <ComboBox x:Name="LayoutCombo" ItemsSource="{Binding LayoutChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Layout]}"
                                       SelectedItem="{Binding SelectedLayoutChoice, Mode=TwoWay}"
                                       AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Layout]}"
                                       HorizontalAlignment="Stretch"/>
                         </StackPanel>
-                        <StackPanel Grid.Column="1">
+                        <StackPanel Grid.Column="1" Margin="0,4,8,0">
                             <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileDensity]}" Style="{StaticResource FieldLabel.Tight}"/>
-                            <ComboBox ItemsSource="{Binding Main.DensityChoices}"
+                            <ComboBox x:Name="DensityCombo" ItemsSource="{Binding Main.DensityChoices}"
                                       SelectedItem="{Binding Main.SelectedDensityChoice, Mode=TwoWay}"
                                       ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.TileDensity]}"
                                       AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileDensity]}"
                                       HorizontalAlignment="Stretch"/>
                         </StackPanel>
-                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,0">
-                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileOrder]}" Style="{StaticResource FieldLabel}"/>
+                        <StackPanel Grid.Column="2" Margin="0,4,8,0">
+                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileOrder]}" Style="{StaticResource FieldLabel.Tight}"/>
                             <ComboBox x:Name="TileOrderCombo" ItemsSource="{Binding TileOrderChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.TileOrder]}"
                                       SelectedItem="{Binding SelectedTileOrderChoice, Mode=TwoWay}"
                                       AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileOrder]}"
@@ -455,11 +452,15 @@
                         <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.HideOnFullscreen]}" TextWrapping="Wrap"/>
                     </CheckBox>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.Tray]}" Style="{StaticResource GroupHeading}"/>
+                    <!-- The icon's choice and the popup's account list share one row; a narrow window
+                         wraps the second block under the first. -->
+                    <WrapPanel>
+                    <StackPanel Margin="0,0,16,0">
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TrayProvider]}" Style="{StaticResource FieldLabel}"/>
                     <!-- Whose usage, then which of its windows: the second list only offers the
                          windows the first one's pick actually reports. -->
                     <WrapPanel>
-                        <ComboBox ItemsSource="{Binding Main.TrayProviderChoices}"
+                        <ComboBox x:Name="TrayProviderCombo" ItemsSource="{Binding Main.TrayProviderChoices}"
                                   SelectedItem="{Binding Main.SelectedTrayProviderChoice, Mode=TwoWay}"
                                   ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.TrayProvider]}"
                                   AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TrayProvider]}"
@@ -471,6 +472,8 @@
                                   AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TrayWindow]}"
                                   Margin="0,0,0,4"/>
                     </WrapPanel>
+                    </StackPanel>
+                    <StackPanel>
                     <!-- Which accounts get a line in the tray popup: one check box per account, the
                          closed box counts them ("All", "4 of 5", "None"). -->
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TrayPopupAccounts]}" Style="{StaticResource FieldLabel}"/>
@@ -488,6 +491,8 @@
                             </DataTemplate>
                         </controls:CheckListDropDown.ItemTemplate>
                     </controls:CheckListDropDown>
+                    </StackPanel>
+                    </WrapPanel>
                 </StackPanel>
             </Border>
         </StackPanel>
@@ -941,7 +946,7 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Section.Providers]}" Style="{StaticResource CardHeading}"/>
-                    <ItemsControl x:Name="ProviderSettingsList" ItemsSource="{Binding Main.Tiles}">
+                    <ItemsControl x:Name="ProviderSettingsList" ItemsSource="{Binding Main.Tiles}" Grid.IsSharedSizeScope="True">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <!-- The border is always there, transparent, so the highlight after "Settings for this
@@ -957,16 +962,52 @@
                                     </Style>
                                 </Border.Style>
                                 <StackPanel>
-                                    <TextBlock Text="{Binding HeaderDisplayName}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{Binding SettingsRowText, Mode=OneWay}" TextWrapping="Wrap"
-                                               FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"/>
+                                    <!-- Line 1: name, where the numbers come from, sign in/out. The name column is
+                                         shared by every account (and by the rows below), so the texts start at one x. -->
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="ProviderName"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding HeaderDisplayName}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                   MaxWidth="160" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding SettingsRowText, Mode=OneWay}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                                   FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,0,8,0"/>
+                                        <!-- Sign in/out drive the exact same paths as the tile's own
+                                             header button and context-menu entry (WebSignInFlow.Open,
+                                             MainViewModel.SignOutAsync) - no second implementation, just
+                                             a second entry point into the same two calls. Visibility comes
+                                             straight from the tile's own ShowSignIn/ShowSignOut, never a
+                                             rule of this window's own. -->
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SignIn]}"
+                                                    Style="{StaticResource AiUsageQuietButton}" Padding="8,4" Margin="0,0,8,0"
+                                                    Visibility="{Binding ShowSignIn, Converter={StaticResource BoolToVis}}"
+                                                    ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.SignIn]}"
+                                                    AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SignIn]}"
+                                                    Click="SignIn_Click"/>
+                                            <controls:RefreshGlyph x:Name="SignInSpinner" Width="14" Height="14" Margin="0,0,8,0" Visibility="Collapsed"
+                                                   Fill="{DynamicResource Text.Secondary}"/>
+                                            <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SignOut]}"
+                                                    Style="{StaticResource AiUsageQuietButton}" Padding="8,4"
+                                                    Visibility="{Binding ShowSignOut, Converter={StaticResource BoolToVis}}"
+                                                    ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.SignOut]}"
+                                                    AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SignOut]}"
+                                                    Click="SignOut_Click"/>
+                                            <controls:RefreshGlyph x:Name="SignOutSpinner" Width="14" Height="14" Margin="8,0,0,0" Visibility="Collapsed"
+                                                   Fill="{DynamicResource Text.Secondary}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <!-- Line 2: own name for the account, with add/remove account on the right. -->
                                     <Grid Style="{StaticResource Gap.Top4}">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="ProviderName"/>
                                             <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AccountName]}"
-                                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                   VerticalAlignment="Center" Margin="0,0,12,0"/>
                                         <TextBox x:Name="AccountNameBox" Grid.Column="1" MaxLength="24"
                                                  Text="{Binding AccountName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                                  AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AccountName]}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.AccountName]}"/>
@@ -985,6 +1026,20 @@
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0">
+                                            <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AddAccount]}"
+                                                    Style="{StaticResource AiUsageQuietButton}" Padding="8,4"
+                                                    Visibility="{Binding SupportsAddAccount, Converter={StaticResource BoolToVis}}"
+                                                    ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.AddAccount]}"
+                                                    Command="{Binding DataContext.AddAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding RealProviderId}"/>
+                                            <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.RemoveAccount]}"
+                                                    Style="{StaticResource AiUsageQuietButton}" Padding="8,4" Margin="8,0,0,0"
+                                                    Visibility="{Binding IsExtraAccount, Converter={StaticResource BoolToVis}}"
+                                                    ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.RemoveAccount]}"
+                                                    Command="{Binding DataContext.RemoveAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding ProviderId}"/>
+                                        </StackPanel>
                                     </Grid>
                                     <ItemsControl ItemsSource="{Binding WindowToggles}" Style="{StaticResource Gap.Top4}">
                                         <ItemsControl.ItemsPanel>
@@ -994,44 +1049,10 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <CheckBox Content="{Binding DisplayText}" IsChecked="{Binding IsVisible}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowToggle]}" Margin="0,4,16,4"/>
+                                                <CheckBox Content="{Binding DisplayText}" IsChecked="{Binding IsVisible}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.WindowToggle]}" Margin="0,0,16,0"/>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <!-- Sign in/out drive the exact same paths as the tile's own
-                                         header button and context-menu entry (WebSignInFlow.Open,
-                                         MainViewModel.SignOutAsync) - no second implementation, just
-                                         a second entry point into the same two calls. Visibility comes
-                                         straight from the tile's own ShowSignIn/ShowSignOut, never a
-                                         rule of this window's own. -->
-                                    <WrapPanel Style="{StaticResource Gap.Top4}">
-                                        <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SignIn]}"
-                                                Style="{StaticResource AiUsageQuietButton}" Padding="8,4" Margin="0,0,8,0"
-                                                Visibility="{Binding ShowSignIn, Converter={StaticResource BoolToVis}}"
-                                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.SignIn]}"
-                                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SignIn]}"
-                                                Click="SignIn_Click"/>
-                                        <controls:RefreshGlyph x:Name="SignInSpinner" Width="14" Height="14" Margin="0,0,8,0" Visibility="Collapsed"
-                                               Fill="{DynamicResource Text.Secondary}"/>
-                                        <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SignOut]}"
-                                                Style="{StaticResource AiUsageQuietButton}" Padding="8,4" Margin="0,0,8,0"
-                                                Visibility="{Binding ShowSignOut, Converter={StaticResource BoolToVis}}"
-                                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.SignOut]}"
-                                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SignOut]}"
-                                                Click="SignOut_Click"/>
-                                        <controls:RefreshGlyph x:Name="SignOutSpinner" Width="14" Height="14" Margin="0,0,8,0" Visibility="Collapsed"
-                                               Fill="{DynamicResource Text.Secondary}"/>
-                                        <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.AddAccount]}"
-                                                Style="{StaticResource AiUsageQuietButton}" Padding="8,4" Margin="0,0,8,0"
-                                                Visibility="{Binding SupportsAddAccount, Converter={StaticResource BoolToVis}}"
-                                                Command="{Binding DataContext.AddAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                CommandParameter="{Binding RealProviderId}"/>
-                                        <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.RemoveAccount]}"
-                                                Style="{StaticResource AiUsageQuietButton}" Padding="8,4"
-                                                Visibility="{Binding IsExtraAccount, Converter={StaticResource BoolToVis}}"
-                                                Command="{Binding DataContext.RemoveAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                CommandParameter="{Binding ProviderId}"/>
-                                    </WrapPanel>
                                     <!-- The two read switches share one row, each in half of it; when one
                                          label does not fit its half they stack instead. -->
                                     <controls:HalfWidthWrapPanel Style="{StaticResource Gap.Top4}">
@@ -1050,32 +1071,49 @@
                                          site with its own sign-in. The row is always there: its status
                                          says whether and how the balance is read, and the button next to
                                          it signs in or, while a console session exists, signs out of the
-                                         console only (the Claude sign-in above stays). -->
-                                    <StackPanel Style="{StaticResource Gap.Top4}"
-                                                Visibility="{Binding ShowConsoleRow, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleRow.Title]}"
-                                                   FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding ConsoleStatusText}"
+                                         console only (the Claude sign-in above stays). The explanation of
+                                         what is read sits in the tooltip of the title. -->
+                                    <Grid Style="{StaticResource Gap.Top4}"
+                                          Visibility="{Binding ShowConsoleRow, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="ProviderName"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleRow.Title]}"
+                                                   FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"
+                                                   ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignIn.Note]}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding ConsoleStatusText}"
                                                    AutomationProperties.AutomationId="ConsoleStatusText"
-                                                   Foreground="{DynamicResource Text.Secondary}"
-                                                   TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                        <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignIn]}"
-                                                Style="{StaticResource AiUsageQuietButton}" Padding="8,4" HorizontalAlignment="Left" Margin="0,4,0,0"
-                                                Visibility="{Binding ShowConsoleSignIn, Converter={StaticResource BoolToVis}}"
-                                                AutomationProperties.AutomationId="ConsoleSignInButton"
-                                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignIn]}"
-                                                Click="ConsoleSignIn_Click"/>
-                                        <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SignOut]}"
-                                                Style="{StaticResource AiUsageQuietButton}" Padding="8,4" HorizontalAlignment="Left" Margin="0,4,0,0"
-                                                Visibility="{Binding ShowConsoleSignOut, Converter={StaticResource BoolToVis}}"
-                                                AutomationProperties.AutomationId="ConsoleSignOutButton"
-                                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignOut]}"
-                                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignOut]}"
-                                                Click="ConsoleSignOut_Click"/>
-                                        <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignIn.Note]}"
                                                    FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
-                                                   TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                    </StackPanel>
+                                                   TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SignIn]}"
+                                                    Style="{StaticResource AiUsageQuietButton}" Padding="8,4"
+                                                    Visibility="{Binding ShowConsoleSignIn, Converter={StaticResource BoolToVis}}"
+                                                    AutomationProperties.AutomationId="ConsoleSignInButton"
+                                                    AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignIn]}"
+                                                    ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignIn]}"
+                                                    Click="ConsoleSignIn_Click"/>
+                                            <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.SignOut]}"
+                                                    Style="{StaticResource AiUsageQuietButton}" Padding="8,4" Margin="8,0,0,0"
+                                                    Visibility="{Binding ShowConsoleSignOut, Converter={StaticResource BoolToVis}}"
+                                                    AutomationProperties.AutomationId="ConsoleSignOutButton"
+                                                    AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignOut]}"
+                                                    ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignOut]}"
+                                                    Click="ConsoleSignOut_Click"/>
+                                        </StackPanel>
+                                        <!-- Hides only the free credit bar row of the tile; the console read stays. -->
+                                        <CheckBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4,0,0"
+                                                  Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ApiGrantRow]}"
+                                                  IsChecked="{Binding ShowApiGrantRow}"
+                                                  AutomationProperties.AutomationId="ApiGrantRowCheck"
+                                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.ApiGrantRow]}"/>
+                                    </Grid>
                                 </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -1444,19 +1482,21 @@
                     </StackPanel>
 
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine]}" Style="{StaticResource FieldLabel}"/>
+                    <!-- The hint reads left of the button and takes the free width; the button keeps
+                         its own width at the right edge. -->
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="8"/>
-                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Button Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Copy]}" Style="{StaticResource SystemAction}"
+                        <TextBlock Grid.Column="0" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Hint]}" TextWrapping="Wrap"
+                                   FontSize="{StaticResource Font.Size.Body}" Foreground="{DynamicResource Text.Secondary}"
+                                   VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Copy]}" Style="{StaticResource SystemAction}"
                                 x:Name="CopyStatusLineButton" Click="CopyStatusLine_Click"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0" MinWidth="110"
                                 ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.StatusLine.Copy]}"/>
                     </Grid>
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Hint]}" TextWrapping="Wrap"
-                               FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
-                               Margin="0,4,0,0"/>
                 </StackPanel>
             </Border>
         </StackPanel>

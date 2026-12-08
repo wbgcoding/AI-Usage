@@ -313,13 +313,13 @@
   <data name="Settings.Theme" xml:space="preserve"><value>Design</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>Anordnung</value></data>
   <data name="Settings.VisibilityPerProvider" xml:space="preserve"><value>Sichtbarkeit je Anbieter</value></data>
-  <data name="Settings.AddAccount" xml:space="preserve"><value>Weiteren Zugang hinzufügen</value></data>
-  <data name="Settings.RemoveAccount" xml:space="preserve"><value>Diesen Zugang entfernen</value></data>
-  <data name="Settings.Via.WebSession" xml:space="preserve"><value>über die Websitzung</value></data>
-  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>über die GitHub-CLI</value></data>
-  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>über die Codex-Sitzungsdateien</value></data>
-  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>über die Dateien von Claude Code</value></data>
-  <data name="Settings.Via.None" xml:space="preserve"><value>noch nicht verbunden</value></data>
+  <data name="Settings.AddAccount" xml:space="preserve"><value>Zugang hinzufügen</value></data>
+  <data name="Settings.RemoveAccount" xml:space="preserve"><value>Zugang entfernen</value></data>
+  <data name="Settings.Via.WebSession" xml:space="preserve"><value>Websitzung</value></data>
+  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>GitHub-CLI</value></data>
+  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>Codex-Dateien</value></data>
+  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>Claude-Code-Dateien</value></data>
+  <data name="Settings.Via.None" xml:space="preserve"><value>Nicht verbunden</value></data>
   <data name="Settings.Via.WebAlsoSignedIn" xml:space="preserve"><value>Websitzung angemeldet</value></data>
   <data name="Settings.Copilot.NoCandidates" xml:space="preserve"><value>Jedes bei der GitHub-CLI angemeldete Konto ist hier schon hinzugefügt. Für ein weiteres führe zuerst „gh auth login“ in einem Terminal aus und versuche es dann erneut.</value></data>
   <data name="Settings.Copilot.ConfirmLogin" xml:space="preserve"><value>Das GitHub-CLI-Konto „{0}“ als weiteren Copilot-Zugang hinzufügen?</value></data>
@@ -395,8 +395,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>Einstellungen zurücksetzen</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Zurücksetzen</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Statuszeile in Claude Code</value></data>
-  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Für die Statuszeile kopieren</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Füge den kopierten Eintrag in die settings.json von Claude Code ein. Nach dem Verschieben des Programms erneut kopieren.</value></data>
+  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Code kopieren</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Füge den kopierten Eintrag in die settings.json von Claude Code ein.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Legt den Eintrag mit dem echten Pfad dieses Programms in die Zwischenablage. Dateien anderer Programme werden nicht verändert.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Aufgezeichneten Kontingentverlauf ebenfalls löschen</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Einstellungen übernommen. Fensterposition und -größe wurden beibehalten.</value></data>
@@ -541,6 +541,8 @@
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Hier liegen deine Einstellungen, der Kontingentverlauf und der Tokenverlauf.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Öffnet die Anmeldeseite dieses Anbieters in einem eigenen Fenster. Die Sitzung bleibt auf diesem PC.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Löscht die gespeicherte Browsersitzung dieses Anbieters von diesem PC.</value></data>
+  <data name="Tip.Settings.AddAccount" xml:space="preserve"><value>Fügt einen weiteren Zugang dieses Anbieters mit eigener Kachel hinzu.</value></data>
+  <data name="Tip.Settings.RemoveAccount" xml:space="preserve"><value>Entfernt diesen zusätzlichen Zugang samt Kachel.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Zeigt oder verbirgt die Kachel dieses Anbieters im Hauptfenster. Die Daten werden so oder so weiter gesammelt.</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Wartemarke zeigen bei</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Markiert die Kachel dieses Anbieters, wenn ein Agent schon eine Weile auf deine Antwort wartet (bis zu 8 Stunden). Ein Klick auf die Marke blendet sie aus.</value></data>
@@ -840,13 +842,14 @@
   <data name="Tip.Settings.Stats.WeekStart" xml:space="preserve"><value>Reihenfolge der Wochentage in Tabelle und Monatsraster. Wochensummen bleiben Montag bis Sonntag.</value></data>
   <data name="Settings.Stats.Sections" xml:space="preserve"><value>Angezeigte Abschnitte</value></data>
   <data name="Settings.Stats.IndexSize" xml:space="preserve"><value>Indexeinträge: {0}, Größe: {1}</value></data>
-  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Claude Console (API-Guthaben)</value></data>
+  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>API-Guthaben</value></data>
   <data name="Settings.ConsoleStatus.SignedIn" xml:space="preserve"><value>Angemeldet</value></data>
-  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Über die Claude-Anmeldung angemeldet</value></data>
+  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Über die Claude-Anmeldung</value></data>
   <data name="Settings.ConsoleStatus.NoBalance" xml:space="preserve"><value>Angemeldet · noch kein Guthaben gelesen</value></data>
-  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Anmeldung abgelaufen · neu anmelden, um das Guthaben zu lesen</value></data>
+  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Anmeldung abgelaufen · neu anmelden</value></data>
   <data name="Settings.ConsoleStatus.SignedOut" xml:space="preserve"><value>Nicht angemeldet</value></data>
   <data name="Settings.ConsoleSignOut" xml:space="preserve"><value>Von der Claude Console abmelden</value></data>
+  <data name="Settings.ApiGrantRow" xml:space="preserve"><value>Gratis-Guthaben zeigen</value></data>
   <data name="Settings.LocalOnly" xml:space="preserve"><value>Nur lokale Quellen nutzen</value></data>
   <data name="Text.Pair" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="Text.ListSeparator" xml:space="preserve"><value>, </value></data>
@@ -878,6 +881,7 @@
   <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>Jedes Konto hat schon für jedes Fenster eine eigene Schwelle.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Blendet den Balken dieses Fensters in der Kachel des Anbieters ein oder aus.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Liest diesen Anbieter nur aus Dateien auf diesem PC und lässt seine Websitzung aus. Ausschalten nimmt das Lesen im Web ohne neue Anmeldung wieder auf.</value></data>
+  <data name="Tip.Settings.ApiGrantRow" xml:space="preserve"><value>Zeigt das Gratis-Guthaben deiner Claude Console als Balkenzeile auf dieser Kachel. Ausschalten blendet nur die Zeile aus.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Diesen Anbieter nicht abfragen</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Stoppt jede Abfrage dieses Anbieters, bis du es wieder einschaltest. Solange gibt es keine Werte, Meldungen oder Verlauf.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>Der Zeitraum, den das Statistikfenster beim Öffnen zeigt.</value></data>

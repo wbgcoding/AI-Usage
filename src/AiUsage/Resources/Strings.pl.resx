@@ -321,13 +321,13 @@
   <data name="Settings.Theme" xml:space="preserve"><value>Motyw</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>Układ</value></data>
   <data name="Settings.VisibilityPerProvider" xml:space="preserve"><value>Widoczność dostawców</value></data>
-  <data name="Settings.AddAccount" xml:space="preserve"><value>Dodaj kolejne konto</value></data>
-  <data name="Settings.RemoveAccount" xml:space="preserve"><value>Usuń to konto</value></data>
-  <data name="Settings.Via.WebSession" xml:space="preserve"><value>przez sesję w sieci</value></data>
-  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>przez GitHub CLI</value></data>
-  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>przez pliki sesji Codex</value></data>
-  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>przez pliki Claude Code</value></data>
-  <data name="Settings.Via.None" xml:space="preserve"><value>jeszcze niepołączone</value></data>
+  <data name="Settings.AddAccount" xml:space="preserve"><value>Dodaj konto</value></data>
+  <data name="Settings.RemoveAccount" xml:space="preserve"><value>Usuń konto</value></data>
+  <data name="Settings.Via.WebSession" xml:space="preserve"><value>Sesja w sieci</value></data>
+  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>GitHub CLI</value></data>
+  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>Pliki Codex</value></data>
+  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>Pliki Claude Code</value></data>
+  <data name="Settings.Via.None" xml:space="preserve"><value>Niepołączone</value></data>
   <data name="Settings.Via.WebAlsoSignedIn" xml:space="preserve"><value>zalogowano sesję w sieci</value></data>
   <data name="Settings.Copilot.NoCandidates" xml:space="preserve"><value>Wszystkie konta zalogowane w GitHub CLI są już tutaj dodane. Aby dodać kolejne, najpierw uruchom "gh auth login" w terminalu, a potem spróbuj ponownie.</value></data>
   <data name="Settings.Copilot.ConfirmLogin" xml:space="preserve"><value>Dodać konto GitHub CLI "{0}" jako kolejne konto Copilota?</value></data>
@@ -403,8 +403,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>Przywróć ustawienia</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Przywróć</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Linia stanu w Claude Code</value></data>
-  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Kopiuj dla linii stanu</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Wklej skopiowany wpis do pliku settings.json programu Claude Code. Po przeniesieniu programu skopiuj go ponownie.</value></data>
+  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Kopiuj kod</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Wklej skopiowany wpis do pliku settings.json programu Claude Code.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Umieszcza w schowku wpis z rzeczywistą ścieżką tego programu. Pliki innych programów nie są zmieniane.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Usuń także zapisaną historię limitów</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Ustawienia zastosowane. Pozycja i rozmiar okna zostały zachowane.</value></data>
@@ -556,6 +556,8 @@
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Gdzie przechowywane są Twoje ustawienia, historia limitów i historia tokenów.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Otwiera stronę logowania tego dostawcy we własnym oknie. Sesja zostaje na tym komputerze.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Usuwa z tego komputera zapisaną sesję przeglądarki tego dostawcy.</value></data>
+  <data name="Tip.Settings.AddAccount" xml:space="preserve"><value>Dodaje kolejne konto tego dostawcy z własnym kafelkiem.</value></data>
+  <data name="Tip.Settings.RemoveAccount" xml:space="preserve"><value>Usuwa to dodatkowe konto wraz z kafelkiem.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Pokazuje lub ukrywa kafelek tego dostawcy w oknie głównym. Dane są zbierane w obu przypadkach.</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Pokazuj znacznik oczekiwania dla</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Oznacza kafelek tego dostawcy, gdy agent od jakiegoś czasu czeka na Twoją odpowiedź (do 8 godzin). Kliknięcie znacznika ukrywa go.</value></data>
@@ -863,13 +865,14 @@
   <data name="Tip.Settings.Stats.WeekStart" xml:space="preserve"><value>Kolejność wierszy dni tygodnia i siatek miesięcy. Sumy tygodniowe nadal liczą się od poniedziałku do niedzieli.</value></data>
   <data name="Settings.Stats.Sections" xml:space="preserve"><value>Wyświetlane sekcje</value></data>
   <data name="Settings.Stats.IndexSize" xml:space="preserve"><value>Wpisy w indeksie: {0}, rozmiar: {1}</value></data>
-  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Claude Console (środki API)</value></data>
+  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Środki API</value></data>
   <data name="Settings.ConsoleStatus.SignedIn" xml:space="preserve"><value>Zalogowano</value></data>
-  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Zalogowano przez logowanie do Claude</value></data>
+  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Przez logowanie do Claude</value></data>
   <data name="Settings.ConsoleStatus.NoBalance" xml:space="preserve"><value>Zalogowano · saldo jeszcze nie zostało odczytane</value></data>
-  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Logowanie wygasło · zaloguj się ponownie, aby odczytać saldo</value></data>
+  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Logowanie wygasło · zaloguj się ponownie</value></data>
   <data name="Settings.ConsoleStatus.SignedOut" xml:space="preserve"><value>Nie zalogowano</value></data>
   <data name="Settings.ConsoleSignOut" xml:space="preserve"><value>Wyloguj z Claude Console</value></data>
+  <data name="Settings.ApiGrantRow" xml:space="preserve"><value>Pokaż darmowe środki</value></data>
   <data name="Settings.LocalOnly" xml:space="preserve"><value>Używaj tylko źródeł lokalnych</value></data>
   <data name="Text.Pair" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="Text.ListSeparator" xml:space="preserve"><value>, </value></data>
@@ -901,6 +904,7 @@
   <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>Każde konto ma już własny próg dla każdego okna.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Pokazuje lub ukrywa pasek tego okna na kafelku dostawcy.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Odczytuje dane tego dostawcy tylko z plików na tym komputerze i pomija sesję internetową. Po wyłączeniu opcji odczyt przez internet wznawia się bez ponownego logowania.</value></data>
+  <data name="Tip.Settings.ApiGrantRow" xml:space="preserve"><value>Pokazuje darmowe środki Twojego Claude Console jako wiersz z paskiem na tym kafelku. Wyłączenie ukrywa tylko ten wiersz.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Nie odczytuj tego dostawcy</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Wstrzymuje każdy odczyt tego dostawcy, dopóki go ponownie nie włączysz. W tym czasie brak wartości, powiadomień i historii.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>Okres, który okno statystyk pokazuje po otwarciu.</value></data>

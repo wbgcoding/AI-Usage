@@ -825,6 +825,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
             ReadingOff = providerSettings?.ReadingOff ?? false,
             SuppressNetworkNotice = IsOffline,
             ShowInTrayPopup = providerSettings?.ShowInTrayPopup ?? true,
+            ShowApiGrantRow = providerSettings?.ShowApiGrant ?? true,
             DisconnectsLocalSignIn = provider.SupportsSignOut,
             SupportsAddAccount = provider.SupportsMultipleAccounts,
             ReadLocations = provider.ReadLocations,
@@ -870,6 +871,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
         tile.LocalOnlyChanged += (_, value) => SetLocalOnly(tile.ProviderId, value);
         tile.ReadingOffChanged += (_, value) => SetReadingOff(tile.ProviderId, value);
         tile.ShowInTrayPopupChanged += (_, value) => SetShowInTrayPopup(tile.ProviderId, value);
+        tile.ShowApiGrantRowChanged += (_, value) => SetShowApiGrant(tile.ProviderId, value);
         tile.BarColorModeChanged += (_, value) => SetBarColorMode(tile.ProviderId, value);
         tile.OtherWindowVisibilityChanged += (_, _) => SetHiddenWindows(tile.ProviderId, tile.HiddenWindows);
         tile.WindowToggles.CollectionChanged += (_, _) =>
@@ -1792,6 +1794,12 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
     private void SetShowInTrayPopup(string providerId, bool value)
     {
         GetOrCreateProviderSettings(providerId).ShowInTrayPopup = value;
+        _settingsStore.RequestSave(_settings);
+    }
+
+    private void SetShowApiGrant(string providerId, bool value)
+    {
+        GetOrCreateProviderSettings(providerId).ShowApiGrant = value;
         _settingsStore.RequestSave(_settings);
     }
 

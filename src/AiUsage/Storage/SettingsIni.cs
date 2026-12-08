@@ -227,6 +227,8 @@ public static class SettingsIni
             p => Flag(p.NotifyUnusualUsage), (p, _, v, _) => SetFlag(v, x => p.NotifyUnusualUsage = x)),
         new("tray_popup", _ => "Show this account in the tray popup: on or off",
             p => Flag(p.ShowInTrayPopup), (p, _, v, _) => SetFlag(v, x => p.ShowInTrayPopup = x)),
+        new("api_grant_row", _ => "Show the free API credit row on this Claude tile: on or off",
+            p => Flag(p.ShowApiGrant), (p, _, v, _) => SetFlag(v, x => p.ShowApiGrant = x)),
         new("bar_color", key => "Bar color by: " + string.Join(", ", BarColorModes.OfferedFor(ProviderRegistry.BaseProviderId(key))),
             p => p.BarColorMode,
             (p, key, v, _) => SetChoice(v, BarColorModes.OfferedFor(ProviderRegistry.BaseProviderId(key)), x => p.BarColorMode = x)),

@@ -314,13 +314,13 @@
   <data name="Settings.Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Settings.VisibilityPerProvider" xml:space="preserve"><value>Visibilità per provider</value></data>
-  <data name="Settings.AddAccount" xml:space="preserve"><value>Aggiungi un altro account</value></data>
-  <data name="Settings.RemoveAccount" xml:space="preserve"><value>Rimuovi questo account</value></data>
-  <data name="Settings.Via.WebSession" xml:space="preserve"><value>tramite la sessione web</value></data>
-  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>tramite la CLI di GitHub</value></data>
-  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>tramite i file di sessione di Codex</value></data>
-  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>tramite i file di Claude Code</value></data>
-  <data name="Settings.Via.None" xml:space="preserve"><value>non ancora connesso</value></data>
+  <data name="Settings.AddAccount" xml:space="preserve"><value>Aggiungi account</value></data>
+  <data name="Settings.RemoveAccount" xml:space="preserve"><value>Rimuovi account</value></data>
+  <data name="Settings.Via.WebSession" xml:space="preserve"><value>Sessione web</value></data>
+  <data name="Settings.Via.GitHubCli" xml:space="preserve"><value>CLI di GitHub</value></data>
+  <data name="Settings.Via.CodexFiles" xml:space="preserve"><value>File di Codex</value></data>
+  <data name="Settings.Via.ClaudeFiles" xml:space="preserve"><value>File di Claude Code</value></data>
+  <data name="Settings.Via.None" xml:space="preserve"><value>Non connesso</value></data>
   <data name="Settings.Via.WebAlsoSignedIn" xml:space="preserve"><value>sessione web attiva</value></data>
   <data name="Settings.Copilot.NoCandidates" xml:space="preserve"><value>Tutti gli account con accesso alla CLI di GitHub sono già stati aggiunti qui. Per aggiungerne un altro, esegui prima "gh auth login" in un terminale, poi riprova.</value></data>
   <data name="Settings.Copilot.ConfirmLogin" xml:space="preserve"><value>Aggiungere l'account della CLI di GitHub "{0}" come ulteriore account Copilot?</value></data>
@@ -396,8 +396,8 @@
   <data name="Settings.ResetButton" xml:space="preserve"><value>Ripristina impostazioni</value></data>
   <data name="Settings.ResetShort" xml:space="preserve"><value>Ripristina</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Riga di stato di Claude Code</value></data>
-  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Copia per la riga di stato</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Incolla la voce copiata nel settings.json di Claude Code. Copiala di nuovo dopo aver spostato questo programma.</value></data>
+  <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Copia codice</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Incolla la voce copiata nel settings.json di Claude Code.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Mette negli appunti la voce con il percorso reale di questo programma. Nessun file di altri programmi viene modificato.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Elimina anche la cronologia delle quote registrata</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Impostazioni applicate. Posizione e dimensione della finestra sono state mantenute.</value></data>
@@ -542,6 +542,8 @@
   <data name="Tip.Settings.DataFolder" xml:space="preserve"><value>Dove vengono salvati le impostazioni, la cronologia delle quote e la cronologia dei token.</value></data>
   <data name="Tip.Settings.SignIn" xml:space="preserve"><value>Apre la pagina di accesso di questo provider in una finestra a parte. La sessione resta su questo PC.</value></data>
   <data name="Tip.Settings.SignOut" xml:space="preserve"><value>Elimina da questo PC la sessione del browser salvata per questo provider.</value></data>
+  <data name="Tip.Settings.AddAccount" xml:space="preserve"><value>Aggiunge un altro account di questo provider, con un proprio riquadro.</value></data>
+  <data name="Tip.Settings.RemoveAccount" xml:space="preserve"><value>Rimuove questo account aggiuntivo e il suo riquadro.</value></data>
   <data name="Tip.Settings.Visibility" xml:space="preserve"><value>Mostra o nasconde il riquadro di questo provider nella finestra principale. I suoi dati continuano a essere raccolti in entrambi i casi.</value></data>
   <data name="Settings.AttentionPerProvider" xml:space="preserve"><value>Mostra il segno di attesa su</value></data>
   <data name="Tip.Settings.AttentionPerProvider" xml:space="preserve"><value>Segna il riquadro di questo provider quando un agente aspetta la tua risposta da un po' (fino a 8 ore). Un clic sul segno lo nasconde.</value></data>
@@ -841,13 +843,14 @@
   <data name="Tip.Settings.Stats.WeekStart" xml:space="preserve"><value>Ordine delle righe dei giorni e delle griglie mensili. I totali settimanali restano da lunedì a domenica.</value></data>
   <data name="Settings.Stats.Sections" xml:space="preserve"><value>Sezioni mostrate</value></data>
   <data name="Settings.Stats.IndexSize" xml:space="preserve"><value>Voci nell'indice: {0}, dimensione: {1}</value></data>
-  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Claude Console (credito API)</value></data>
+  <data name="Settings.ConsoleRow.Title" xml:space="preserve"><value>Credito API</value></data>
   <data name="Settings.ConsoleStatus.SignedIn" xml:space="preserve"><value>Accesso effettuato</value></data>
-  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Accesso effettuato tramite l'accesso a Claude</value></data>
+  <data name="Settings.ConsoleStatus.ViaClaude" xml:space="preserve"><value>Tramite l'accesso a Claude</value></data>
   <data name="Settings.ConsoleStatus.NoBalance" xml:space="preserve"><value>Accesso effettuato · saldo non ancora letto</value></data>
-  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Accesso scaduto · accedi di nuovo per leggere il saldo</value></data>
+  <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Accesso scaduto · accedi di nuovo</value></data>
   <data name="Settings.ConsoleStatus.SignedOut" xml:space="preserve"><value>Accesso non effettuato</value></data>
   <data name="Settings.ConsoleSignOut" xml:space="preserve"><value>Esci da Claude Console</value></data>
+  <data name="Settings.ApiGrantRow" xml:space="preserve"><value>Mostra credito gratuito</value></data>
   <data name="Settings.LocalOnly" xml:space="preserve"><value>Usa solo fonti locali</value></data>
   <data name="Text.Pair" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="Text.ListSeparator" xml:space="preserve"><value>, </value></data>
@@ -879,6 +882,7 @@
   <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>Ogni account ha già una soglia personalizzata per ogni finestra.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Mostra o nasconde la barra di questa finestra nel riquadro del provider.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Legge questo provider solo da file su questo PC e salta la sua sessione web. Disattivandolo, la lettura web riprende senza un nuovo accesso.</value></data>
+  <data name="Tip.Settings.ApiGrantRow" xml:space="preserve"><value>Mostra il credito gratuito della tua Claude Console come riga con barra in questo riquadro. Disattivandolo si nasconde solo la riga.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Non leggere questo provider</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Interrompe ogni lettura di questo provider finché non lo riattivi. Nel frattempo niente valori, notifiche o cronologia.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>Il periodo che la finestra delle statistiche mostra all'apertura.</value></data>

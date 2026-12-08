@@ -138,19 +138,89 @@ public class SettingsWindowLayoutTests
     }
 
     [Fact]
-    public void Order_is_as_wide_as_Arrangement()
+    public void Arrangement_density_and_order_share_one_row_left_to_right()
+    {
+        RunOnSta(window =>
+        {
+            foreach (var width in new[] { 560d, 480d })
+            {
+                var root = Lay(window, width);
+                var layout = window.LayoutCombo.TranslatePoint(new Point(0, 0), root);
+                var density = window.DensityCombo.TranslatePoint(new Point(0, 0), root);
+                var order = window.TileOrderCombo.TranslatePoint(new Point(0, 0), root);
+
+                Assert.Equal(layout.Y, density.Y, 0.5);
+                Assert.Equal(layout.Y, order.Y, 0.5);
+                Assert.True(layout.X < density.X && density.X < order.X, "order must be Arrangement, density, order");
+                Assert.Equal(window.LayoutCombo.ActualWidth, window.DensityCombo.ActualWidth, 0.5);
+                Assert.Equal(window.LayoutCombo.ActualWidth, window.TileOrderCombo.ActualWidth, 0.5);
+                var viewport = window.ContentScroll.ViewportWidth;
+                var right = window.TileOrderCombo.TranslatePoint(new Point(window.TileOrderCombo.ActualWidth, 0), window.ContentScroll).X;
+                Assert.True(right <= viewport + 0.5, $"order picker reaches {right}, viewport {viewport}");
+            }
+        });
+    }
+
+    [Fact]
+    public void The_tray_popup_account_list_sits_right_of_the_tray_icon_picker()
     {
         RunOnSta(window =>
         {
             var root = Lay(window, 560);
-            var layoutRight = window.LayoutCombo.TranslatePoint(new Point(window.LayoutCombo.ActualWidth, 0), root).X;
-            var orderRight = window.TileOrderCombo.TranslatePoint(new Point(window.TileOrderCombo.ActualWidth, 0), root).X;
-            var layoutLeft = window.LayoutCombo.TranslatePoint(new Point(0, 0), root).X;
-            var orderLeft = window.TileOrderCombo.TranslatePoint(new Point(0, 0), root).X;
+            var icon = window.TrayProviderCombo.TranslatePoint(new Point(0, 0), root);
+            var accounts = window.TrayPopupAccountsList.TranslatePoint(new Point(0, 0), root);
 
-            Assert.Equal(layoutRight, orderRight, 0.5);
-            Assert.Equal(layoutLeft, orderLeft, 0.5);
+            Assert.Equal(icon.Y, accounts.Y, 0.5);
+            Assert.True(accounts.X > icon.X + window.TrayProviderCombo.ActualWidth, "account list must sit right of the icon picker");
         });
+    }
+
+    [Fact]
+    public void Each_provider_row_shows_name_status_and_sign_in_on_one_line_and_the_columns_line_up()
+    {
+        RunOnSta(window =>
+        {
+            ((SettingsViewModel)window.DataContext).SelectedCategory = "Providers";
+            var tiles = ((SettingsViewModel)window.DataContext).Main.Tiles;
+            foreach (var width in new[] { 560d, 480d })
+            {
+                Lay(window, width);
+                var statusX = new List<double>();
+                var viewport = window.ContentScroll.ViewportWidth;
+                for (var i = 0; i < tiles.Count; i++)
+                {
+                    var block = (FrameworkElement)window.ProviderSettingsList.ItemContainerGenerator.ContainerFromIndex(i);
+                    if (block.ActualWidth <= 0)
+                        continue;
+
+                    var name = TextBlocks(block).First(t => t.Text == tiles[i].HeaderDisplayName);
+                    var status = TextBlocks(block).First(t => t.Text == tiles[i].SettingsRowText);
+                    var nameBox = name.TranslatePoint(new Point(0, 0), window.ContentScroll);
+                    var statusBox = status.TranslatePoint(new Point(0, 0), window.ContentScroll);
+
+                    Assert.True(statusBox.X >= nameBox.X + name.ActualWidth, $"{tiles[i].ProviderId}: status must sit right of the name at {width}");
+                    Assert.True(statusBox.Y < nameBox.Y + name.ActualHeight && statusBox.Y + status.ActualHeight > nameBox.Y,
+                        $"{tiles[i].ProviderId}: status must share the name's line at {width}");
+                    Assert.True(statusBox.X + status.ActualWidth <= viewport + 0.5, $"{tiles[i].ProviderId}: status reaches past the viewport at {width}");
+                    statusX.Add(statusBox.X);
+                }
+
+                Assert.NotEmpty(statusX);
+                Assert.All(statusX, x => Assert.Equal(statusX[0], x, 0.5));
+            }
+        });
+    }
+
+    private static IEnumerable<TextBlock> TextBlocks(DependencyObject root)
+    {
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is TextBlock text)
+                yield return text;
+            foreach (var inner in TextBlocks(child))
+                yield return inner;
+        }
     }
 
     [Fact]

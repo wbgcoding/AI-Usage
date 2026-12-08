@@ -564,6 +564,11 @@ public sealed class ProviderSettings
     /// number and the tooltip still count it.</summary>
     public bool ShowInTrayPopup { get; set; } = true;
 
+    /// <summary>Whether the Claude tile shows its free API credit row (the console's grants). Default
+    /// on; only meaningful for a Claude account that has a console sign-in. Off hides the row only,
+    /// the console read and the header credit stay.</summary>
+    public bool ShowApiGrant { get; set; } = true;
+
     /// <summary>Row labels (<see cref="Models.UsageWindow.Label"/>, a resource key or a literal
     /// provider-supplied name) hidden from this tile - only ever applies to <see
     /// cref="WindowKind.Other"/> rows, which is the one kind a provider can report more than one of.

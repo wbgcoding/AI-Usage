@@ -2706,6 +2706,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             Main.ApplyLocalOnlyFromSettings(tile, providerSettings.LocalOnly);
             tile.ReadingOff = providerSettings.ReadingOff;
             tile.ShowInTrayPopup = providerSettings.ShowInTrayPopup;
+            tile.ShowApiGrantRow = providerSettings.ShowApiGrant;
             tile.BarColorMode = BarColorModes.Normalize(providerSettings.BarColorMode, tile.RealProviderId);
             tile.RefreshMinutes = providerSettings.RefreshMinutes;
             tile.SetPlanChange(providerSettings.PlanChange, DateTimeOffset.UtcNow);
