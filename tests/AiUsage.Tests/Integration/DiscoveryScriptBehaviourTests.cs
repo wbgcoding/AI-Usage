@@ -19,7 +19,9 @@ public class DiscoveryScriptBehaviourTests
         globalThis.navigator = {onLine: true};
         // The Gemini script reads its anti-forgery token, build label and language from the page itself.
         globalThis.window = {WIZ_global_data: JSON.parse(process.argv[4])};
-        globalThis.document = {documentElement: {lang: 'de'}};
+        // The visible text leaves of the page (the Gemini script reads its subscription tier from them).
+        const leaves = JSON.parse(process.argv[5] || '[]').map(t => ({childElementCount: 0, textContent: t}));
+        globalThis.document = {documentElement: {lang: 'de'}, body: {querySelectorAll: () => leaves}};
         globalThis.fetch = async (path, init) => {
             // A path with extra query parameters (the Gemini RPC adds the build label and language)
             // matches the route that names its fixed start.
@@ -58,7 +60,7 @@ public class DiscoveryScriptBehaviourTests
 
     private const string SignedInPage = """{"SNlM0e":"tok","cfb2h":"boq_build"}""";
 
-    private static string RunInNode(string script, Dictionary<string, Route> routes, string pageData = SignedInPage)
+    private static string RunInNode(string script, Dictionary<string, Route> routes, string pageData = SignedInPage, string[]? pageLeaves = null)
     {
         var node = NodeLocator.Find() ?? throw new InvalidOperationException("node.exe not on PATH");
 
@@ -83,6 +85,7 @@ public class DiscoveryScriptBehaviourTests
         info.ArgumentList.Add(scriptPath);
         info.ArgumentList.Add(routesPath);
         info.ArgumentList.Add(pageData);
+        info.ArgumentList.Add(JsonSerializer.Serialize(pageLeaves ?? []));
         using var process = Process.Start(info)!;
         var output = process.StandardOutput.ReadToEnd();
         process.StandardError.ReadToEnd();
@@ -240,6 +243,48 @@ public class DiscoveryScriptBehaviourTests
     {
         Assert.Equal("not_signed_in", Status_(RunInNode(GeminiDiscoveryScript.Discover(), new() { [GeminiDiscoveryScript.CandidatePaths[0]] = Status(401) })));
         Assert.Equal("blocked", Status_(RunInNode(GeminiDiscoveryScript.Discover(), new() { [GeminiDiscoveryScript.CandidatePaths[0]] = Status(429) })));
+    }
+
+    private static string? GeminiPlanOf(string[] pageLeaves, bool direct = false)
+    {
+        var routes = new Dictionary<string, Route>
+        {
+            [GeminiDiscoveryScript.CandidatePaths[0]] = new(200, GeminiEnvelope("[2,[],false]"), "text/plain"),
+        };
+        var script = direct ? GeminiDiscoveryScript.Fetch(GeminiDiscoveryScript.CandidatePaths[0]) : GeminiDiscoveryScript.Discover();
+        using var document = JsonDocument.Parse(RunInNode(script, routes, pageLeaves: pageLeaves));
+        return document.RootElement.TryGetProperty("plan", out var plan) && plan.ValueKind == JsonValueKind.String ? plan.GetString() : null;
+    }
+
+    [NodeFact]
+    public void Gemini_discovery_and_direct_read_carry_the_tier_the_page_shows()
+    {
+        Assert.Equal("Google AI Pro", GeminiPlanOf(["Gemini", "  Google AI   Pro ", "Neuer Chat"]));
+        Assert.Equal("Google AI Ultra", GeminiPlanOf(["Google AI Ultra"], direct: true));
+    }
+
+    [NodeFact]
+    public void Gemini_tier_ignores_upgrade_offers_model_modes_and_other_Google_products()
+    {
+        Assert.Null(GeminiPlanOf(["Upgrade to Google AI Pro", "Pro", "Thinking", "Google AI Studio"]));
+    }
+
+    [NodeFact]
+    public void Gemini_page_naming_two_tiers_reads_as_no_tier_rather_than_a_guess()
+    {
+        Assert.Null(GeminiPlanOf(["Google AI Pro", "Google AI Ultra"]));
+    }
+
+    [NodeFact]
+    public void Gemini_tier_read_from_the_page_reaches_the_snapshot_as_the_plan()
+    {
+        var routes = new Dictionary<string, Route>
+        {
+            [GeminiDiscoveryScript.CandidatePaths[0]] = new(200, GeminiEnvelope("[2,[[2181,0.09,1,[[1792246090,287070000]]]],false]"), "text/plain"),
+        };
+        var envelope = RunInNode(GeminiDiscoveryScript.Discover(), routes, pageLeaves: ["Google AI Pro"]);
+        var (result, _) = NewSource(new GeminiUsageEndpoint(), "gemini", "gemini.google.com").Interpret(envelope);
+        Assert.Equal("Pro", AiUsage.Services.PlanTier.Normalize(result.PlanType));
     }
 
     private static WebUsageSource NewSource(IWebUsageEndpoint endpoint, string id, string host) =>

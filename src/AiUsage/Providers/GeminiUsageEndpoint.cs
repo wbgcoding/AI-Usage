@@ -17,6 +17,14 @@ public sealed class GeminiUsageEndpoint : IWebUsageEndpoint
 
     public bool IsAllowedUsagePath(string? path) => GeminiDiscoveryScript.IsAllowedUsagePath(path);
 
+    public string? NormalizePlan(string? planText)
+    {
+        var plan = GeminiPlanParser.Tidy(planText);
+        foreach (var note in GeminiPlanParser.ChangeNotes(plan))
+            ReadChangeLog.Report("Gemini", note);
+        return plan;
+    }
+
     public WebUsageResult ParseBody(string body)
     {
         foreach (var note in GeminiAppUsageParser.ChangeNotes(body))

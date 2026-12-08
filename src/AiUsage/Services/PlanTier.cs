@@ -56,7 +56,22 @@ public static class PlanTier
                 return name;
         }
 
-        return null;
+        return GoogleAiRemainder(tokens);
+    }
+
+    private const int MaxRawTierLength = 24;
+
+    /// <summary>A Google subscription named "Google AI &lt;something&gt;" whose something is no tier
+    /// listed above (a new step Google adds): the remainder, capitalised, so the tile still tells the
+    /// plans apart. Only this wording is kept raw; any other unknown value shows nothing.</summary>
+    private static string? GoogleAiRemainder(List<string> tokens)
+    {
+        if (tokens.Count < 3 || tokens[0] != "google" || tokens[1] != "ai")
+            return null;
+
+        var words = tokens.Skip(2).Select(t => char.ToUpperInvariant(t[0]) + t[1..]);
+        var text = string.Join(' ', words);
+        return text.Length > MaxRawTierLength ? text[..MaxRawTierLength].TrimEnd() : text;
     }
 
     private static List<string> Tokenize(string raw)

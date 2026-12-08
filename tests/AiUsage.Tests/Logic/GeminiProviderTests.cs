@@ -24,6 +24,14 @@ public class GeminiProviderTests : IDisposable
         {"status":"ok","path":"/_/BardChatUi/data/batchexecute?rpcids=jSf9Qc","body":"[2,[[2181,0.25,1,[[1792246090,0]]]],false]"}
         """;
 
+    private const string ProEnvelope = """
+        {"status":"ok","path":"/_/BardChatUi/data/batchexecute?rpcids=jSf9Qc","body":"[2,[[2181,0.25,1,[[1792246090,0]]]],false]","plan":"Google AI Pro"}
+        """;
+
+    private const string UnknownTierEnvelope = """
+        {"status":"ok","path":"/_/BardChatUi/data/batchexecute?rpcids=jSf9Qc","body":"[2,[[2181,0.25,1,[[1792246090,0]]]],false]","plan":"Google AI Premium"}
+        """;
+
     private const string TwoWindowEnvelope = """
         {"status":"ok","path":"/_/BardChatUi/data/batchexecute?rpcids=jSf9Qc","body":"[2,[[2181,0.0,1,[[1792246090,0]]],[45607,0.6,2,[[1792652890,0]]]],false]"}
         """;
@@ -71,7 +79,36 @@ public class GeminiProviderTests : IDisposable
         Assert.Equal(SourceKind.WebSession, snapshot.SourceKind);
         Assert.Equal(2, snapshot.Windows.Count);
         Assert.True(snapshot.WebSessionSignedIn);
+        // A free account's page names no tier, so no plan is shown.
         Assert.Null(snapshot.PlanType);
+    }
+
+    [Theory]
+    [InlineData("Google AI Pro", "Pro")]
+    [InlineData("Google AI Ultra", "Ultra")]
+    [InlineData("Google AI Plus", "Plus")]
+    public async Task The_tier_the_page_names_becomes_the_snapshot_plan(string pageText, string expected)
+    {
+        var envelope = ProEnvelope.Replace("Google AI Pro", pageText);
+        var provider = ProviderWithWebSession(_ => envelope, out _);
+
+        var snapshot = await provider.FetchAsync(CancellationToken.None);
+
+        Assert.Equal(ProviderStatus.Ok, snapshot.Status);
+        Assert.Equal(expected, PlanTier.Normalize(snapshot.PlanType));
+    }
+
+    [Fact]
+    public async Task An_unknown_tier_is_shown_as_written_and_reported_once()
+    {
+        using var capture = ReadChangeLog.BeginCapture();
+        var provider = ProviderWithWebSession(_ => UnknownTierEnvelope, out _);
+
+        var snapshot = await provider.FetchAsync(CancellationToken.None);
+        await provider.FetchAsync(CancellationToken.None);
+
+        Assert.Equal("Premium", PlanTier.Normalize(snapshot.PlanType));
+        Assert.Single(capture.Lines, line => line.Contains("Google AI Premium"));
     }
 
     [Fact]

@@ -95,6 +95,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The window shrinks again when a tile gets shorter (a hidden notice, a cleared error): before, the automatic height kept the old, taller window.
 - The warning mark beside a percentage sits at the height of the digits instead of slightly above them.
 - Codex Free's 30-day limit is named "Month" instead of "7 days".
+- The Gemini tile shows the subscription ("Pro", "Ultra", "Plus") taken from the signed-in Gemini page; a plan Google adds later shows under its own name, and the plan price of Plus and Pro now applies to the forecast.
 - After a click on install found an even newer release that could not be installed, the update notice still named the older one.
 - A portable copy whose program file cannot be replaced now says so, instead of reporting a failed download.
 - The welcome window and the About page say where the numbers come from: live limits through the sign-in in the built-in browser (Codex also from its session files, Copilot through the GitHub CLI), token statistics from the files the tools keep on this PC.
