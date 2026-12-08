@@ -640,10 +640,10 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// <summary>The balance line under the bars: only while numbers are on show and a balance exists.</summary>
     public bool ShowApiCredit => ShowRows && !LocalOnly && ApiCreditText.Length > 0;
 
-    /// <summary>"• $18.40" after the plan in the header: the balance needs no row of its own; the
-    /// name's tooltip says what the figure is. Shown only when it fits whole beside the name.</summary>
+    /// <summary>"$18.40" after the plan in the header, drawn beside a wallet icon: the balance needs no
+    /// row of its own; the tooltip says what the figure is. Shown only when it fits whole beside the name.</summary>
     public string HeaderCreditText => ShowApiCredit && !ShowsExpiredCredit && _apiCredit is { } credit
-        ? LocalizationService.Instance.Format("Tile.HeaderCredit", credit.FormatAmount(LocalizationService.Instance.DisplayCulture))
+        ? credit.FormatAmount(LocalizationService.Instance.DisplayCulture)
         : "";
 
     /// <summary>The console's free credit grants as one bar row like a usage window: used of granted

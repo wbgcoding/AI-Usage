@@ -288,19 +288,26 @@
                                    FontFamily="{DynamicResource Font.Ui}" FontSize="{StaticResource Font.Size.Micro}"
                                    Foreground="{DynamicResource Text.Muted}" TextWrapping="NoWrap"/>
                     </Border>
-                    <TextBlock Text="{Binding HeaderCreditText}" ToolTip="{Binding ApiCreditToolTip}" FontFamily="{DynamicResource Font.Ui}"
-                               FontSize="{StaticResource Font.Size.Title}" Foreground="{DynamicResource Text.Muted}" TextWrapping="NoWrap">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
+                    <!-- The balance is the wallet icon plus the figure, no word: the tooltip and the screen
+                         reader name carry what it is. The wallet's own drawing sits about 1 px below the grid
+                         centre, which is what puts its centre on the digits' (measured in a live render). -->
+                    <StackPanel Orientation="Horizontal" ToolTip="{Binding ApiCreditToolTip}">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding HeaderCreditText}" Value="">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                    <!-- Stands in for the balance text when that no longer fits beside the name: the
+                        </StackPanel.Style>
+                        <Path Width="14" Height="14" Stretch="Uniform" Margin="0,0,4,0" VerticalAlignment="Center"
+                              Data="{StaticResource Icon.Wallet}" Fill="{DynamicResource Text.Muted}"/>
+                        <TextBlock Text="{Binding HeaderCreditText}" FontFamily="{DynamicResource Font.Ui}"
+                                   FontSize="{StaticResource Font.Size.Title}" Foreground="{DynamicResource Text.Muted}" TextWrapping="NoWrap"
+                                   AutomationProperties.Name="{Binding ApiCreditText}"/>
+                    </StackPanel>
+                    <!-- Stands in for the balance when that no longer fits beside the name: the
                          wallet alone, with the same words in its tooltip and automation name. -->
                     <Path Data="{StaticResource Icon.Wallet}" Width="14" Height="14" Stretch="Uniform"
                           Fill="{DynamicResource Text.Muted}" VerticalAlignment="Center"
