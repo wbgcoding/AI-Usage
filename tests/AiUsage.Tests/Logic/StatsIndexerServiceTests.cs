@@ -509,12 +509,18 @@ public class StatsIndexerServiceTests
         service.StartInBackground();
         service.WaitIdle();
 
-        // 25, 50, 75, 100 while the walk ran, then one more when the value was cleared.
+        // At most every 25th file while the walk ran (a slow machine may add a step when 250 ms pass),
+        // always the last file, then one more event when the value was cleared.
         Assert.Equal((100, 100), during);
-        Assert.InRange(events.Count, 4, 6);
-        Assert.Equal([(25, 100), (50, 100), (75, 100), (100, 100)], events.Take(4).Select(e => e!.Value).ToArray());
         Assert.Null(service.Progress);
         Assert.Null(events[^1]);
+        var steps = events.Take(events.Count - 1).Select(e => e!.Value.Done).ToArray();
+        Assert.All(events.Take(events.Count - 1), e => Assert.Equal(100, e!.Value.Total));
+        Assert.Equal(100, steps[^1]);
+        Assert.True(steps.Zip(steps.Skip(1)).All(p => p.Second > p.First), "steps rise: " + string.Join(",", steps));
+        Assert.True(steps.Prepend(0).Zip(steps).All(p => p.Second - p.First <= 25), "no gap above 25: " + string.Join(",", steps));
+        if (steps.Length == 4)
+            Assert.Equal([25, 50, 75, 100], steps);
     }
 
     [Fact]
