@@ -350,10 +350,24 @@ public class UpdateSigningKeyGuardTests
         var offenders = Directory.EnumerateFiles(root, "*.*", SearchOption.AllDirectories)
             .Where(f => !f.Split(Path.DirectorySeparatorChar).Any(part => skipped.Contains(part)))
             .Where(f => Path.GetExtension(f) is ".cs" or ".bat" or ".md" or ".txt" or ".json" or ".pem" or ".xaml" or ".resx" or ".iss" or ".csproj")
-            .Where(f => File.ReadAllText(f).Contains(marker, StringComparison.Ordinal))
+            .Where(f => ReadIfPresent(f).Contains(marker, StringComparison.Ordinal))
             .Select(f => Path.GetRelativePath(root, f))
             .ToList();
 
         Assert.True(offenders.Count == 0, "Private key material in: " + string.Join(", ", offenders));
+    }
+
+    // Untracked tool caches in the working tree can be rewritten while the scan runs; a file that
+    // vanished between listing and reading holds nothing to report.
+    private static string ReadIfPresent(string path)
+    {
+        try
+        {
+            return File.ReadAllText(path);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return "";
+        }
     }
 }
