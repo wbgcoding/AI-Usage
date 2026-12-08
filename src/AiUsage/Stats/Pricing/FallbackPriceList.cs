@@ -10,11 +10,15 @@ namespace AiUsage.Stats.Pricing;
 /// for. It is a trimmed copy of a public table (providers, each with models and a price per million
 /// tokens) in the machine-local cache folder. Like the main list it is foreign text: only the ids and
 /// four price fields are read, every price must be a finite number in a sane range and anything else is
-/// dropped. It is downloaded at most once a day and only after the main list has met an unknown model.
+/// dropped. It is downloaded at most once a week and only after the main list has met an unknown model.
 /// </summary>
 internal sealed class FallbackPriceList
 {
     internal const string CacheFileName = "model-prices-extra.json";
+
+    /// <summary>How long the downloaded table is used before it is fetched again (a few megabytes, and only
+    /// for models the main list cannot price): a week, since a model the main list lacks is rarely new news here.</summary>
+    internal static readonly TimeSpan MaxAge = TimeSpan.FromDays(7);
 
     private const int MaxEntries = 100_000;
     private const int MaxIdLength = 200;
@@ -48,7 +52,7 @@ internal sealed class FallbackPriceList
     internal bool IsStale(DateTimeOffset now)
     {
         lock (_gate)
-            return _count == 0 || FetchedAt is not { } at || now - at >= ModelPriceList.MaxAge || at > now;
+            return _count == 0 || FetchedAt is not { } at || now - at >= MaxAge || at > now;
     }
 
     /// <summary>True once the main list has met a model it has no price for in this run.</summary>

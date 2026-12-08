@@ -142,6 +142,32 @@ public class NetworkActivityLogTests
         Assert.Equal("chatgpt.com", entry.Host);
     }
 
+    [Theory]
+    [InlineData(Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext.Image, true)]
+    [InlineData(Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext.Media, true)]
+    [InlineData(Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext.Font, true)]
+    [InlineData(Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext.Document, false)]
+    [InlineData(Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext.Script, false)]
+    [InlineData(Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext.Stylesheet, false)]
+    [InlineData(Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext.Fetch, false)]
+    [InlineData(Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext.XmlHttpRequest, false)]
+    [InlineData(Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext.Other, false)]
+    public void Only_pictures_clips_and_fonts_count_as_decoration(
+        Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext context, bool expected) =>
+        Assert.Equal(expected, AiUsage.Web.WebActivityRecorder.IsDecoration(context));
+
+    /// <summary>Only the hidden reader skips decoration: a person's sign-in page must look as it does.</summary>
+    [Fact]
+    public void Only_the_hidden_reader_skips_decoration()
+    {
+        var root = Path.Combine(RepoRoot.Find(), "src", "AiUsage");
+        var hidden = File.ReadAllText(Path.Combine(root, "Web", "WebSessionScriptRunner.cs"));
+        var signIn = File.ReadAllText(Path.Combine(root, "Views", "SignInWindow.xaml.cs"));
+
+        Assert.Contains("WebActivityRecorder.Attach(webView.CoreWebView2, _providerId, skipDecoration: true)", hidden, StringComparison.Ordinal);
+        Assert.DoesNotContain("skipDecoration", signIn, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_browser_request_is_filed_under_its_provider_and_only_web_addresses_count()
     {

@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A portable copy keeps its settings and history in a folder named `data` next to the exe when that folder exists, so the copy can move as a whole. Sign-in profiles of the built-in browser stay on the PC; an installed copy ignores the folder.
 
 ### Changed
+- Fewer contacts: a Claude account without API access is checked for prepaid credit about every 6 hours instead of every 30 minutes (signing in to the console or a plan change checks at once), the background pages that Cursor, Gemini and the browser fallbacks read no longer load pictures, clips or fonts, and the fallback price table is fetched at most once a week.
 - With no internet connection the window shows one line at the top ("No internet connection. Showing the last known values.") and the tiles keep their last values, instead of each tile showing its own network error.
 - The bar colours follow your own notification value: red from the value and yellow 25 points before it. While a window keeps its built-in default value, the bar stays yellow above 60 % and red above 85 % as before.
 - In the small tile, a reset more than 24 hours away shows only the date; the full day and time are in the tooltip.

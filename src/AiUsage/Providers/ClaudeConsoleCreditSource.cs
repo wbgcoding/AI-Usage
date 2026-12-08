@@ -21,6 +21,11 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
     internal static readonly TimeSpan KeepFor = TimeSpan.FromHours(2);
     internal static readonly TimeSpan ConsoleBackoff = TimeSpan.FromHours(6);
 
+    /// <summary>How long no read is made after every route said the account has no API organisation (or no
+    /// sign-in): a chat-only account does not gain one by the hour, and each round would only ask claude.ai
+    /// for its organisation list again. A console sign-in and a plan change end it at once.</summary>
+    internal static readonly TimeSpan NoApiOrganizationQuiet = TimeSpan.FromHours(6);
+
     /// <summary>A script runner on the console's own site and the thing to dispose with it.</summary>
     internal sealed record ConsoleRunner(Func<string, CancellationToken, Task<string>> Run, IAsyncDisposable Owner);
 
@@ -65,6 +70,7 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
     private bool _consoleSignInExpired;
     private DateTimeOffset? _lastAttemptAt;
     private DateTimeOffset? _consoleBlockedUntil;
+    private DateTimeOffset? _noApiOrganizationUntil;
     private ConsoleRunner? _console;
     private Task _running = Task.CompletedTask;
     private bool _disposed;
@@ -232,6 +238,8 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
             var now = _time.GetUtcNow();
             if (_lastAttemptAt is { } last && now >= last && now - last < ReadInterval)
                 return Task.CompletedTask;
+            if (NoApiOrganizationQuietAt(now))
+                return Task.CompletedTask;
             if (!_hasProfile())
                 return Task.CompletedTask;
 
@@ -270,7 +278,11 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         // before the wait would let the read started in between count as the due one.
         await pending;
         lock (_gate)
+        {
             _lastAttemptAt = null;
+            _noApiOrganizationUntil = null;
+        }
+
         await RefreshIfDueAsync();
     }
 
@@ -308,6 +320,7 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         lock (_gate)
         {
             _consoleBlockedUntil = null;
+            _noApiOrganizationUntil = null;
             _consoleOff = false;
             _lastAttemptAt = null;
             var expiredCleared = _consoleSignInExpired;
@@ -317,11 +330,18 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         }
     }
 
+    // Called under the gate (RefreshIfDueAsync). A quiet period that lies further ahead than it is long was stamped by a clock
+    // that has been set back since: it is over.
+    private bool NoApiOrganizationQuietAt(DateTimeOffset now) =>
+        _noApiOrganizationUntil is { } until && now < until && until <= now + NoApiOrganizationQuiet;
+
     private async Task ReadAsync()
     {
         // A note about the console's answer is no reason for the usage tile to say its read changed.
         using var scope = ReadChangeLog.BeginReadScope();
         var outcome = new List<string>();
+        var sawNoApiOrganization = false;
+        var onlyNoApiOrNotSignedIn = true;
         try
         {
             var ct = _lifetime.Token;
@@ -338,11 +358,24 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
                 {
                     // A slow or challenged session on one site leaves the other route its turn.
                     outcome.Add(route + " failed (" + ex.GetType().Name + ")");
+                    onlyNoApiOrNotSignedIn = false;
                     continue;
                 }
 
                 if (step is Step.Ok or Step.Blocked)
                     return;
+                if (step == Step.NoApiOrganization)
+                    sawNoApiOrganization = true;
+                else if (step != Step.NotSignedIn)
+                    onlyNoApiOrNotSignedIn = false;
+            }
+
+            // No route found an API organisation and none failed: asking again in half an hour changes nothing.
+            if (sawNoApiOrganization && onlyNoApiOrNotSignedIn)
+            {
+                lock (_gate)
+                    _noApiOrganizationUntil = _time.GetUtcNow() + NoApiOrganizationQuiet;
+                outcome.Add("quiet for " + (int)NoApiOrganizationQuiet.TotalHours + " h");
             }
         }
         catch (Exception ex)
