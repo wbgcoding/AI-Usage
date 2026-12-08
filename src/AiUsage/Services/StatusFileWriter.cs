@@ -126,6 +126,8 @@ public sealed class StatusFileWriter : IDisposable
 
     public static string BuildJson(IEnumerable<StatusEntry> entries, DateTimeOffset now)
     {
+        // The file is machine-facing: its labels are English whatever language the window shows.
+        using var english = LocalizationService.EnterEnglish();
         using var stream = new MemoryStream();
         using (var json = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
         {
@@ -144,7 +146,8 @@ public sealed class StatusFileWriter : IDisposable
                     json.WriteString("account", entry.Account);
                 json.WriteString("status", StatusWord(entry.Status));
                 json.WriteStartArray("windows");
-                foreach (var window in entry.Windows)
+                // Same order as the tile: five-hour, weekly, then the rest as the provider sent them.
+                foreach (var window in entry.Windows.OrderBy(w => w.Kind))
                 {
                     json.WriteStartObject();
                     json.WriteString("kind", KindWord(window.Kind));

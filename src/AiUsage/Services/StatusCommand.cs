@@ -203,9 +203,22 @@ public static class StatusCommand
         return TextWriter.Null;
     }
 
-    private static StreamWriter PipeWriter(IntPtr handle) => new(
-        new FileStream(new SafeFileHandle(handle, ownsHandle: false), FileAccess.Write, 1, isAsync: false),
-        AppEncoding.Utf8NoBom) { AutoFlush = true };
+    /// <summary>A pipe from Git Bash and other MSYS shells is opened for overlapped I/O, so the stream
+    /// takes the handle's own mode instead of insisting on synchronous writes; a handle no stream
+    /// accepts prints nothing rather than crashing the call.</summary>
+    internal static TextWriter PipeWriter(IntPtr handle)
+    {
+        try
+        {
+            return new StreamWriter(
+                new FileStream(new SafeFileHandle(handle, ownsHandle: false), FileAccess.Write, 1),
+                AppEncoding.Utf8NoBom) { AutoFlush = true };
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException)
+        {
+            return TextWriter.Null;
+        }
+    }
 
     private static bool IsUsable(IntPtr handle) => handle != IntPtr.Zero && handle != InvalidHandle;
 

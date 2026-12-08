@@ -418,6 +418,28 @@ public static class AppPaths
         return tempCandidate;
     }
 
+    /// <summary>The folder the headless <c>--status</c> call reads from, found without creating,
+    /// probing or logging anything, since a status line runs it on every refresh. Same order as
+    /// <see cref="ResolveDataDirectory"/>; the folder beside the exe and the pointer target count only
+    /// when they hold a status file.</summary>
+    internal static string StatusDataDirectory => FindStatusDirectory(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Path.GetTempPath(),
+        RunningExeFolder, AiUsage.Services.AppInfo.IsInstalled);
+
+    internal static string FindStatusDirectory(string appDataRoot, string tempRoot, string? exeFolder, bool installed)
+    {
+        var appDataCandidate = Path.Combine(appDataRoot, AppFolderName);
+        if (!installed && PortableDataFolder(exeFolder) is { } beside && File.Exists(AiUsage.Services.StatusFileWriter.PathIn(beside)))
+            return beside;
+        if (ResolvePointer(Path.Combine(appDataCandidate, PointerFileName), tempRoot, probeWritable: false, out var pointed) == PointerUse.Usable
+            && File.Exists(AiUsage.Services.StatusFileWriter.PathIn(pointed)))
+            return pointed;
+        if (Directory.Exists(appDataCandidate))
+            return appDataCandidate;
+        var tempCandidate = Path.Combine(tempRoot, AppFolderName);
+        return Directory.Exists(tempCandidate) ? tempCandidate : appDataCandidate;
+    }
+
     // What a pointer file amounts to: none (absent or unreadable), a target under the temp root (never
     // followed), a target no folder can be made at or written in, or a folder to use.
     private enum PointerUse { None, InTempRoot, Unwritable, Usable }

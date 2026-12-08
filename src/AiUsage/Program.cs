@@ -14,7 +14,7 @@ public static class Program
         // Headless and before everything else on purpose: no log service, no data cleanup, no
         // single-instance check, so it answers while the widget runs and when it does not.
         if (StatusCommand.IsRequested(args))
-            return StatusCommand.Run(args, AppPaths.DataDirectory, DateTimeOffset.Now, StatusCommand.OpenOutput());
+            return StatusCommand.Run(args, AppPaths.StatusDataDirectory, DateTimeOffset.Now, StatusCommand.OpenOutput());
 
         var app = new App();
         app.InitializeComponent();

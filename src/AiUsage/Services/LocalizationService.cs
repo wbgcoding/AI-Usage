@@ -154,6 +154,14 @@ public sealed class LocalizationService : INotifyPropertyChanged
     /// service and format with its regional culture, until the returned scope is disposed.</summary>
     public static IDisposable Enter(Captured captured) => new Scope(captured);
 
+    /// <summary>Like <see cref="Enter"/> with the English texts and invariant formatting, for
+    /// machine-facing output such as the status file.</summary>
+    public static IDisposable EnterEnglish()
+    {
+        var english = CultureInfo.GetCultureInfo("en");
+        return Enter(new Captured(Languages.First(l => l.Code == "en").Resources!, CultureInfo.InvariantCulture, english, english));
+    }
+
     private sealed class Scope : IDisposable
     {
         private readonly Captured? _previous = s_scope.Value;

@@ -497,4 +497,43 @@ public sealed class StatusFileTests : IDisposable
 
         Assert.Single(logged);
     }
+
+    [Fact]
+    public void LabelsAreEnglishWhateverLanguageTheWindowShows()
+    {
+        var entry = new StatusEntry("copilot", "Copilot", null, ProviderStatus.Ok,
+        [
+            new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 1, null, 300),
+            new UsageWindow("Window_CopilotCompletions", WindowKind.Other, 0, null, null),
+        ]);
+        var german = LocalizationService.ResourceManagerFor("de");
+        var culture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+
+        string json;
+        using (LocalizationService.Enter(new LocalizationService.Captured(german, culture, culture, culture)))
+            json = StatusFileWriter.BuildJson([entry], Now);
+
+        using var document = JsonDocument.Parse(json);
+        var windows = document.RootElement.GetProperty("providers")[0].GetProperty("windows");
+        Assert.Equal("5 hours", windows[0].GetProperty("label").GetString());
+        Assert.Equal("Completions", windows[1].GetProperty("label").GetString());
+    }
+
+    [Fact]
+    public void WindowsAreWrittenFiveHourFirstThenWeeklyThenTheRest()
+    {
+        var entry = new StatusEntry("gemini", "Gemini", null, ProviderStatus.Ok,
+        [
+            new UsageWindow("B", WindowKind.Other, 3, null, null),
+            new UsageWindow("Window_Weekly", WindowKind.Weekly, 2, null, 10080),
+            new UsageWindow("A", WindowKind.Other, 4, null, null),
+            new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 1, null, 300),
+        ]);
+
+        using var document = JsonDocument.Parse(StatusFileWriter.BuildJson([entry], Now));
+
+        var windows = document.RootElement.GetProperty("providers")[0].GetProperty("windows").EnumerateArray()
+            .Select(w => w.GetProperty("usedPercent").GetInt32());
+        Assert.Equal([1, 2, 3, 4], windows);
+    }
 }
