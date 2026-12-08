@@ -320,6 +320,16 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
 
     partial void OnShowInTrayPopupChanged(bool value) => ShowInTrayPopupChanged?.Invoke(this, value);
 
+    /// <summary>Whether this Claude account shows its free API credit row on the tile
+    /// (<see cref="ProviderSettings.ShowApiGrant"/>); off hides the row, nothing else.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowApiGrant))]
+    private bool showApiGrantRow = true;
+
+    public event EventHandler<bool>? ShowApiGrantRowChanged;
+
+    partial void OnShowApiGrantRowChanged(bool value) => ShowApiGrantRowChanged?.Invoke(this, value);
+
     /// <summary>Whether this tile shows a connect/disconnect pair at all - true for every provider
     /// <see cref="SupportsInAppSignIn"/> already covers, plus Copilot, which disconnects the GitHub
     /// CLI read this app makes rather than a web session of its own (see <see
@@ -644,7 +654,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     [NotifyPropertyChangedFor(nameof(ShowApiGrant))]
     private UsageRowViewModel? apiGrantRow;
 
-    public bool ShowApiGrant => ShowRows && !LocalOnly && ApiGrantRow is not null;
+    public bool ShowApiGrant => ShowRows && !LocalOnly && ShowApiGrantRow && ApiGrantRow is not null;
 
     /// <summary>The window behind <see cref="ApiGrantRow"/>: used share in percent, the earliest end as its reset.</summary>
     private static UsageWindow GrantWindow(ClaudeCreditGrant grant) =>

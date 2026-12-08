@@ -827,6 +827,7 @@
   <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>サインインの期限が切れました · 残高を読み取るには再度サインインしてください</value></data>
   <data name="Settings.ConsoleStatus.SignedOut" xml:space="preserve"><value>未サインイン</value></data>
   <data name="Settings.ConsoleSignOut" xml:space="preserve"><value>Claude Consoleからサインアウト</value></data>
+  <data name="Settings.ApiGrantRow" xml:space="preserve"><value>無料クレジットを表示</value></data>
   <data name="Settings.LocalOnly" xml:space="preserve"><value>ローカルのソースのみ使用</value></data>
   <data name="Text.Pair" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="Text.ListSeparator" xml:space="preserve"><value>、</value></data>
@@ -858,6 +859,7 @@
   <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>すべてのアカウントで、各ウィンドウの個別のしきい値が設定済みです。</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>プロバイダーのタイルにあるこのウィンドウのバーを表示または非表示にします。</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>このプロバイダーのデータをこのPC上のファイルからのみ読み取り、Webセッションは使いません。オフにすると、再サインインなしでWebからの読み取りを再開します。</value></data>
+  <data name="Tip.Settings.ApiGrantRow" xml:space="preserve"><value>Claude Consoleの無料クレジットを、このタイルのバー付きの行として表示します。オフにしても隠れるのはこの行だけです。</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>このプロバイダーを読み取らない</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>再びオンにするまで、このプロバイダーの読み取りをすべて停止します。その間は、数値・通知・履歴はありません。</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>統計ウィンドウを開いたときに表示される期間です。</value></data>

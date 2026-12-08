@@ -1460,6 +1460,23 @@ public partial class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public void The_free_credit_row_choice_is_saved_per_account_and_defaults_to_shown()
+    {
+        var (vm, settings) = BuildOrdered("Custom");
+        var claude = vm.Tiles.Single(t => t.ProviderId == "claude");
+        Assert.True(claude.ShowApiGrantRow);
+        Assert.True(new ProviderSettings().ShowApiGrant);
+
+        claude.ShowApiGrantRow = false;
+
+        Assert.False(settings.Providers["claude"].ShowApiGrant);
+
+        claude.ShowApiGrantRow = true;
+
+        Assert.True(settings.Providers["claude"].ShowApiGrant);
+    }
+
+    [Fact]
     public void A_tile_asking_for_its_token_usage_names_its_provider_to_the_window()
     {
         var (vm, _) = BuildOrdered("Custom");

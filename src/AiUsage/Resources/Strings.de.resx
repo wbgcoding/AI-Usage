@@ -847,6 +847,7 @@
   <data name="Settings.ConsoleStatus.Expired" xml:space="preserve"><value>Anmeldung abgelaufen · neu anmelden, um das Guthaben zu lesen</value></data>
   <data name="Settings.ConsoleStatus.SignedOut" xml:space="preserve"><value>Nicht angemeldet</value></data>
   <data name="Settings.ConsoleSignOut" xml:space="preserve"><value>Von der Claude Console abmelden</value></data>
+  <data name="Settings.ApiGrantRow" xml:space="preserve"><value>Gratis-Guthaben zeigen</value></data>
   <data name="Settings.LocalOnly" xml:space="preserve"><value>Nur lokale Quellen nutzen</value></data>
   <data name="Text.Pair" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="Text.ListSeparator" xml:space="preserve"><value>, </value></data>
@@ -878,6 +879,7 @@
   <data name="Tip.Settings.Threshold.AddNone" xml:space="preserve"><value>Jedes Konto hat schon für jedes Fenster eine eigene Schwelle.</value></data>
   <data name="Tip.Settings.WindowToggle" xml:space="preserve"><value>Blendet den Balken dieses Fensters in der Kachel des Anbieters ein oder aus.</value></data>
   <data name="Tip.Settings.LocalOnly" xml:space="preserve"><value>Liest diesen Anbieter nur aus Dateien auf diesem PC und lässt seine Websitzung aus. Ausschalten nimmt das Lesen im Web ohne neue Anmeldung wieder auf.</value></data>
+  <data name="Tip.Settings.ApiGrantRow" xml:space="preserve"><value>Zeigt das Gratis-Guthaben deiner Claude Console als Balkenzeile auf dieser Kachel. Ausschalten blendet nur die Zeile aus.</value></data>
   <data name="Settings.Provider.ReadingOff" xml:space="preserve"><value>Diesen Anbieter nicht abfragen</value></data>
   <data name="Tip.Settings.Provider.ReadingOff" xml:space="preserve"><value>Stoppt jede Abfrage dieses Anbieters, bis du es wieder einschaltest. Solange gibt es keine Werte, Meldungen oder Verlauf.</value></data>
   <data name="Tip.Settings.Stats.OpenRange" xml:space="preserve"><value>Der Zeitraum, den das Statistikfenster beim Öffnen zeigt.</value></data>

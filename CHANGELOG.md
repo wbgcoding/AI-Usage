@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > About has "Contacted today": the addresses the app talked to since midnight, how often and when last (host names only, kept in memory, cleared when the program ends).
 - Screen readers now hear when a provider needs a sign-in or could not be read ("Claude: sign-in needed"), once per provider and at most every ten minutes; quiet states and hidden tiles say nothing.
 - A portable copy keeps its settings and history in a folder named `data` next to the exe when that folder exists, so the copy can move as a whole. Sign-in profiles of the built-in browser stay on the PC; an installed copy ignores the folder.
+- Settings > Providers has "Show free credit" under the Claude Console: it hides the free credit row on the tile of that Claude account; the credit is still read and shown in the tile header.
 
 ### Changed
 - Settings > Display: arrangement, tile density and tile order sit in one row, and the tray popup list sits right of the tray icon choice.

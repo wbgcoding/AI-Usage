@@ -1077,6 +1077,11 @@
                                                 AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignOut]}"
                                                 ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignOut]}"
                                                 Click="ConsoleSignOut_Click"/>
+                                        <!-- Hides only the free credit bar row of the tile; the console read stays. -->
+                                        <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ApiGrantRow]}"
+                                                  IsChecked="{Binding ShowApiGrantRow}" Margin="0,4,0,0"
+                                                  AutomationProperties.AutomationId="ApiGrantRowCheck"
+                                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.ApiGrantRow]}"/>
                                         <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ConsoleSignIn.Note]}"
                                                    FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
                                                    TextWrapping="Wrap" Margin="0,4,0,0"/>

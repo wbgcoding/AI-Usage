@@ -135,6 +135,35 @@ public class ClaudeCreditGrantTests
     }
 
     [Fact]
+    public void Switching_the_free_credit_row_off_hides_it_and_switching_it_on_brings_it_back()
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        var now = DateTimeOffset.Now;
+        tile.Apply(new ProviderSnapshot(
+            ProviderId: "claude",
+            Windows: [new UsageWindow("Window_FiveHour", WindowKind.FiveHour, 40, now.AddHours(2), 300)],
+            PlanType: "Pro", SourceKind: SourceKind.WebSession, FetchedAt: now, DataTimestamp: now, Status: ProviderStatus.Ok, Error: null)
+        {
+            ApiCredit = new ClaudeApiCredit(25.40m, "USD", new ClaudeCreditGrant(200m, 120m, now.AddDays(12))),
+        }, now);
+        var raised = new List<string>();
+        tile.PropertyChanged += (_, e) => raised.Add(e.PropertyName ?? "");
+        Assert.True(tile.ShowApiGrantRow);
+        Assert.True(tile.ShowApiGrant);
+
+        tile.ShowApiGrantRow = false;
+
+        Assert.False(tile.ShowApiGrant);
+        Assert.Contains(nameof(ProviderTileViewModel.ShowApiGrant), raised);
+        Assert.NotNull(tile.ApiGrantRow);
+        Assert.True(tile.ShowRows, "only the credit row goes, not the tile's other rows");
+
+        tile.ShowApiGrantRow = true;
+
+        Assert.True(tile.ShowApiGrant);
+    }
+
+    [Fact]
     public void The_free_credit_row_says_when_it_runs_out_from_its_own_readings()
     {
         var now = DateTimeOffset.Now;
