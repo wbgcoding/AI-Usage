@@ -87,6 +87,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The tray's pause entry is now a submenu: pause fetching for 1 hour or until tomorrow
 - Settings reopens on the category it was left on until the app is closed
 - The API balance in the tile header shows a wallet icon and the amount instead of the words "API balance"; the tooltip still names it and splits free and bought credit.
+- The eye icon that shows and hides a provider (and the one in the eye menu) is redrawn: an even almond outline with a round pupil, and the crossed-out version has a clear gap around its slash.
 
 ### Removed
 - The window opacity setting is gone: the widget is always fully opaque. The click-through overlay keeps its own fixed transparency.
