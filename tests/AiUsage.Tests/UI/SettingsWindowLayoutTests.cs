@@ -138,18 +138,26 @@ public class SettingsWindowLayoutTests
     }
 
     [Fact]
-    public void Order_is_as_wide_as_Arrangement()
+    public void Arrangement_density_and_order_share_one_row_left_to_right()
     {
         RunOnSta(window =>
         {
-            var root = Lay(window, 560);
-            var layoutRight = window.LayoutCombo.TranslatePoint(new Point(window.LayoutCombo.ActualWidth, 0), root).X;
-            var orderRight = window.TileOrderCombo.TranslatePoint(new Point(window.TileOrderCombo.ActualWidth, 0), root).X;
-            var layoutLeft = window.LayoutCombo.TranslatePoint(new Point(0, 0), root).X;
-            var orderLeft = window.TileOrderCombo.TranslatePoint(new Point(0, 0), root).X;
+            foreach (var width in new[] { 560d, 480d })
+            {
+                var root = Lay(window, width);
+                var layout = window.LayoutCombo.TranslatePoint(new Point(0, 0), root);
+                var density = window.DensityCombo.TranslatePoint(new Point(0, 0), root);
+                var order = window.TileOrderCombo.TranslatePoint(new Point(0, 0), root);
 
-            Assert.Equal(layoutRight, orderRight, 0.5);
-            Assert.Equal(layoutLeft, orderLeft, 0.5);
+                Assert.Equal(layout.Y, density.Y, 0.5);
+                Assert.Equal(layout.Y, order.Y, 0.5);
+                Assert.True(layout.X < density.X && density.X < order.X, "order must be Arrangement, density, order");
+                Assert.Equal(window.LayoutCombo.ActualWidth, window.DensityCombo.ActualWidth, 0.5);
+                Assert.Equal(window.LayoutCombo.ActualWidth, window.TileOrderCombo.ActualWidth, 0.5);
+                var viewport = window.ContentScroll.ViewportWidth;
+                var right = window.TileOrderCombo.TranslatePoint(new Point(window.TileOrderCombo.ActualWidth, 0), window.ContentScroll).X;
+                Assert.True(right <= viewport + 0.5, $"order picker reaches {right}, viewport {viewport}");
+            }
         });
     }
 

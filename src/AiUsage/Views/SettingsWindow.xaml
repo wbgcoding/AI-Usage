@@ -290,17 +290,14 @@
                     </Grid>
 
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Group.Tiles]}" Style="{StaticResource GroupHeading}"/>
-                    <!-- Arrangement and tile density sit side by side: two short pickers that belong to
-                         the same decision, and stacking them cost a whole row of the card for nothing. -->
-                    <Grid Style="{StaticResource Gap.Top4}">
+                    <!-- Arrangement, tile density and order sit in one row: three short pickers that belong
+                         to the same decision, and stacking them cost rows of the card for nothing. -->
+                    <Grid Margin="0,4,-8,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
                         <StackPanel Grid.Column="0" Margin="0,0,8,0">
                             <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Layout]}" Style="{StaticResource FieldLabel.Tight}"/>
                             <ComboBox x:Name="LayoutCombo" ItemsSource="{Binding LayoutChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Layout]}"
@@ -308,16 +305,16 @@
                                       AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Layout]}"
                                       HorizontalAlignment="Stretch"/>
                         </StackPanel>
-                        <StackPanel Grid.Column="1">
+                        <StackPanel Grid.Column="1" Margin="0,0,8,0">
                             <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileDensity]}" Style="{StaticResource FieldLabel.Tight}"/>
-                            <ComboBox ItemsSource="{Binding Main.DensityChoices}"
+                            <ComboBox x:Name="DensityCombo" ItemsSource="{Binding Main.DensityChoices}"
                                       SelectedItem="{Binding Main.SelectedDensityChoice, Mode=TwoWay}"
                                       ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.TileDensity]}"
                                       AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileDensity]}"
                                       HorizontalAlignment="Stretch"/>
                         </StackPanel>
-                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,0">
-                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileOrder]}" Style="{StaticResource FieldLabel}"/>
+                        <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileOrder]}" Style="{StaticResource FieldLabel.Tight}"/>
                             <ComboBox x:Name="TileOrderCombo" ItemsSource="{Binding TileOrderChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.TileOrder]}"
                                       SelectedItem="{Binding SelectedTileOrderChoice, Mode=TwoWay}"
                                       AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.TileOrder]}"

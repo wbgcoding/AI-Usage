@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A portable copy keeps its settings and history in a folder named `data` next to the exe when that folder exists, so the copy can move as a whole. Sign-in profiles of the built-in browser stay on the PC; an installed copy ignores the folder.
 
 ### Changed
+- Settings > Display: arrangement, tile density and tile order sit in one row, and the tray popup list sits right of the tray icon choice.
 - With no internet connection the window shows one line at the top ("No internet connection. Showing the last known values.") and the tiles keep their last values, instead of each tile showing its own network error.
 - The bar colours follow your own notification value: red from the value and yellow 25 points before it. While a window keeps its built-in default value, the bar stays yellow above 60 % and red above 85 % as before.
 - In the small tile, a reset more than 24 hours away shows only the date; the full day and time are in the tooltip.
