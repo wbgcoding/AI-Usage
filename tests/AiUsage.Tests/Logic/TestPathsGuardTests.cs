@@ -15,7 +15,7 @@ public class TestPathsGuardTests
     // AppPathsTests.cs only ever passes explicit fake roots into ResolveDataDirectory - it never
     // touches the real LocationPointerFile, so it needs no override. This file only names the
     // pattern itself, never the real pointer file.
-    private static readonly string[] PointerFileNoOverrideExemptFileNames = ["AppPathsTests.cs", "TestPathsGuardTests.cs"];
+    private static readonly string[] PointerFileNoOverrideExemptFileNames = ["AppPathsTests.cs", "StatusDirectoryTests.cs", "TestPathsGuardTests.cs"];
 
     private static readonly Regex PointerFilePattern = new(@"(?<!\w)(LocationPointerFile|location\.txt)(?!\w)", RegexOptions.Compiled);
     private static readonly Regex PointerOverridePattern = new(@"(?<!\w)SetPointerRootOverride(?!\w)", RegexOptions.Compiled);

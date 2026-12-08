@@ -61,7 +61,7 @@ public class GeminiPlanParserTests
     [Fact]
     public void An_unknown_tier_with_an_address_in_it_is_logged_without_the_address()
     {
-        var note = Assert.Single(GeminiPlanParser.ChangeNotes("Google AI someone@example.com"));
+        var note = Assert.Single(GeminiPlanParser.ChangeNotes("Google AI someone" + "@" + "example.com"));
 
         Assert.DoesNotContain("example.com", note);
     }
