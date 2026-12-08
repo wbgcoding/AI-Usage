@@ -91,6 +91,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The separate weekday and hour views of the statistics; the weekday by hour grid shows both, and a window left on either opens on it.
 
 ### Fixed
+- `AI-Usage.exe --status` no longer crashes when its output goes into a pipe of Git Bash or another MSYS shell; its window names are always English and in the tile's order (5 hours, week, then the rest), and it no longer creates or probes the data folder on each call.
 - The window shrinks again when a tile gets shorter (a hidden notice, a cleared error): before, the automatic height kept the old, taller window.
 - The warning mark beside a percentage sits at the height of the digits instead of slightly above them.
 - Codex Free's 30-day limit is named "Month" instead of "7 days".
