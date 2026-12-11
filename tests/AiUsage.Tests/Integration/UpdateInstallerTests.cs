@@ -1136,7 +1136,9 @@ public class PortableSwapTests
         var start = new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c ping -n 3 127.0.0.1 >nul") { UseShellExecute = false, CreateNoWindow = true };
         using var previous = System.Diagnostics.Process.Start(start)!;
 
-        UpdateHost.WaitForPreviousCopy([UpdateHost.AfterUpdateSwitch, previous.Id.ToString()]);
+        // A long limit: on a loaded machine the short helper process can need far more than its two
+        // seconds, and the point here is only that the wait ends with the process, not the limit.
+        UpdateHost.WaitForPreviousCopy([UpdateHost.AfterUpdateSwitch, previous.Id.ToString()], TimeSpan.FromMinutes(2));
 
         Assert.True(previous.HasExited);
     }

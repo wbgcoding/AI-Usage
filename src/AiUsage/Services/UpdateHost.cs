@@ -290,7 +290,10 @@ public sealed class UpdateHost(Action exitApplication) : IUpdateHost
 
     /// <summary>The restart after a portable update: the old copy still holds the single-instance
     /// lock for a moment, so the new one waits for it to end (bounded) before asking for the lock.</summary>
-    public static void WaitForPreviousCopy(string[] args)
+    public static void WaitForPreviousCopy(string[] args) =>
+        WaitForPreviousCopy(args, TimeSpan.FromSeconds(15));
+
+    internal static void WaitForPreviousCopy(string[] args, TimeSpan limit)
     {
         var index = Array.FindIndex(args, a => string.Equals(a, AfterUpdateSwitch, StringComparison.OrdinalIgnoreCase));
         if (index < 0 || index + 1 >= args.Length || !int.TryParse(args[index + 1], out var pid))
@@ -299,7 +302,7 @@ public sealed class UpdateHost(Action exitApplication) : IUpdateHost
         try
         {
             using var previous = Process.GetProcessById(pid);
-            previous.WaitForExit(TimeSpan.FromSeconds(15));
+            previous.WaitForExit(limit);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
