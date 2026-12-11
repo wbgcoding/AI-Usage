@@ -110,6 +110,33 @@ public class GeminiDiscoveryScriptTests
         }
     }
 
+    /// <summary>The tier is read off the page that is already loaded: the plan read asks for nothing, and
+    /// both scripts hand its answer and the source it came from over in the envelope.</summary>
+    [Fact]
+    public void The_plan_read_only_looks_at_the_loaded_page_and_reports_its_source()
+    {
+        Assert.DoesNotContain("fetch(", GeminiDiscoveryScript.PlanFunction, StringComparison.Ordinal);
+        Assert.DoesNotContain("XMLHttpRequest", GeminiDiscoveryScript.PlanFunction, StringComparison.Ordinal);
+        foreach (var script in new[] { GeminiDiscoveryScript.Discover(), GeminiDiscoveryScript.Fetch(GeminiDiscoveryScript.CandidatePaths[0]) })
+        {
+            Assert.Contains("await readPlan()", script, StringComparison.Ordinal);
+            Assert.Contains("plan: plan.text", script, StringComparison.Ordinal);
+            Assert.Contains("planSource: plan.source", script, StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>The sources of the plan read: the badge next to the usage page's heading, the same word
+    /// anywhere, the long product name as text, then as a label. Their order is proven in the script
+    /// behaviour tests, which run the script against a page.</summary>
+    [Fact]
+    public void The_plan_read_names_every_source_it_looks_in()
+    {
+        var script = GeminiDiscoveryScript.PlanFunction;
+
+        Assert.All(new[] { "'usage-badge'", "'badge'", "'dom-leaf'", "'aria-label'", "header h1" },
+            name => Assert.Contains(name, script, StringComparison.Ordinal));
+    }
+
     [Fact]
     public void A_thrown_fetch_while_offline_is_not_counted_as_a_sign_in_failure_in_the_discovery()
     {

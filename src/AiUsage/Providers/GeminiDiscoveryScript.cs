@@ -124,25 +124,88 @@ internal static class GeminiDiscoveryScript
 
     /// <summary>The subscription tier the signed-in page itself shows. The usage answer carries none (it
     /// is only windows), and the app asks for nothing more: this only looks at the page already loaded.
-    /// Only an element with no children whose whole text is a tier name ("Google AI Pro") counts. A
-    /// sentence that merely mentions a tier (an upgrade offer) or a model mode called "Pro" never
-    /// matches, and a page naming two different tiers is ambiguous, so it reads as none rather than a
-    /// guess. Resolves to the matched text (at most 40 characters) or null.</summary>
-    private const string PlanFunction = """
-        const readPlan = () => {
-            try {
-                const tiers = new Map();
-                for (const el of document.body ? document.body.querySelectorAll('*') : []) {
-                    if (el.childElementCount !== 0) continue;
-                    const text = (el.textContent || '').trim().replace(/\s+/g, ' ');
-                    if (text.length > 40) continue;
-                    const m = /^Google AI (Plus|Pro|Ultra)\b/i.exec(text);
-                    if (m) tiers.set(m[1].toLowerCase(), text);
+    /// The usage page names the tier as a small badge next to its heading ("PRO" beside "Usage limits",
+    /// whatever the page language); the long wording "Google AI Pro" is not on that page at all. Sources,
+    /// strongest first, the first that finds exactly one tier wins:
+    /// <list type="number">
+    /// <item><c>usage-badge</c>: a short label in the row of the page's heading (<c>header h1</c>);</item>
+    /// <item><c>badge</c>: any element anywhere whose whole text is the upper-case tier word (a model mode
+    /// "Pro" is written in mixed case and never matches);</item>
+    /// <item><c>dom-leaf</c>: an element whose whole text is "Google AI Pro";</item>
+    /// <item><c>aria-label</c>: an aria-label or title that is exactly "Google AI Pro".</item>
+    /// </list>
+    /// A sentence that merely mentions a tier (an upgrade offer) never matches, and a page naming two
+    /// different tiers in one source is ambiguous, so that source reads as none rather than a guess. The
+    /// page renders after the usage answer, so on the usage page the heading is waited for (a few
+    /// seconds at most) and a missing badge is looked for again briefly. Resolves to
+    /// <c>{text, source}</c> (text at most 40 characters, source one of the names above) or
+    /// <c>{text: null, source: 'none'}</c>; never throws and never reads a value other than tier text.</summary>
+    internal const string PlanFunction = """
+        const readPlan = async () => {
+            const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+            const clean = (s) => String(s || '').trim().replace(/\s+/g, ' ');
+            const only = (found) => found.size === 1 ? [...found.values()][0] : null;
+            const isLeaf = (el) => el.childElementCount === 0;
+            const headings = () => document.querySelectorAll ? [...document.querySelectorAll('header h1')] : [];
+            const readUsageBadge = () => {
+                const known = new Map();
+                const other = new Map();
+                for (const h of headings()) {
+                    const row = h.parentElement;
+                    if (!row) continue;
+                    for (const el of row.querySelectorAll('*')) {
+                        if (el === h || h.contains(el) || !isLeaf(el)) continue;
+                        const text = clean(el.textContent);
+                        if (/^(Plus|Pro|Ultra)$/i.test(text)) known.set(text.toLowerCase(), text);
+                        else if (/^[A-Z0-9+ ]{2,16}$/.test(text)) other.set(text, text);
+                    }
                 }
-                return tiers.size === 1 ? [...tiers.values()][0] : null;
-            } catch (e) {
+                return only(known) || (known.size === 0 ? only(other) : null);
+            };
+            const scanBody = () => {
+                const badge = new Map();
+                const named = new Map();
+                const labelled = new Map();
+                for (const el of document.body ? document.body.querySelectorAll('*') : []) {
+                    if (el.getAttribute) {
+                        for (const name of ['aria-label', 'title']) {
+                            const value = clean(el.getAttribute(name));
+                            const m = value.length <= 40 ? /^Google AI (Plus|Pro|Ultra)$/i.exec(value) : null;
+                            if (m) labelled.set(m[1].toLowerCase(), value);
+                        }
+                    }
+                    if (!isLeaf(el)) continue;
+                    const text = clean(el.textContent);
+                    if (text.length > 40) continue;
+                    if (/^(PLUS|PRO|ULTRA)$/.test(text)) badge.set(text, text);
+                    const m = /^Google AI (Plus|Pro|Ultra)\b/i.exec(text);
+                    if (m) named.set(m[1].toLowerCase(), text);
+                }
+                return [['badge', only(badge)], ['dom-leaf', only(named)], ['aria-label', only(labelled)]];
+            };
+            const readOnce = () => {
+                const fromHeading = readUsageBadge();
+                if (fromHeading) return {text: fromHeading, source: 'usage-badge'};
+                for (const [source, text] of scanBody()) {
+                    if (text) return {text: text, source: source};
+                }
                 return null;
+            };
+            try {
+                const onUsagePage = /^\/usage(\/|$)/.test(location.pathname || '');
+                if (onUsagePage) {
+                    for (let i = 0; i < 20 && headings().length === 0; i++) await pause(200);
+                }
+                const tries = onUsagePage && headings().length > 0 ? 3 : 1;
+                for (let i = 0; i < tries; i++) {
+                    const found = readOnce();
+                    if (found) return found;
+                    if (i + 1 < tries) await pause(250);
+                }
+            } catch (e) {
+                // A page this script cannot read has no tier to report.
             }
+            return {text: null, source: 'none'};
         };
         """;
 
@@ -171,7 +234,10 @@ internal static class GeminiDiscoveryScript
                         if (r.status === 'not_signed_in') { sawAuthFailure = true; reason = r.reason || reason; continue; }
                         if (r.status === 'ok') results.push({path: path, body: r.body});
                     }
-                    if (results.length > 0) return {status: 'ok', results: results, plan: readPlan(), attempts: attempts};
+                    if (results.length > 0) {
+                        const plan = await readPlan();
+                        return {status: 'ok', results: results, plan: plan.text, planSource: plan.source, attempts: attempts};
+                    }
                     if (sawAuthFailure) return {status: 'not_signed_in', reason: reason, attempts: attempts};
                     return {status: 'failed', attempts: attempts};
                 } catch (e) {
@@ -199,7 +265,10 @@ internal static class GeminiDiscoveryScript
                 {{PlanFunction}}
                 try {
                     const r = await readUsage({{pathJson}});
-                    if (r.status === 'ok') return {status: 'ok', path: {{pathJson}}, body: r.body, plan: readPlan()};
+                    if (r.status === 'ok') {
+                        const plan = await readPlan();
+                        return {status: 'ok', path: {{pathJson}}, body: r.body, plan: plan.text, planSource: plan.source};
+                    }
                     return {status: r.status, reason: r.reason};
                 } catch (e) {
                     return {status: 'failed'};

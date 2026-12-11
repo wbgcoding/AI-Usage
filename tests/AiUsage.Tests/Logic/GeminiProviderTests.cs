@@ -98,6 +98,19 @@ public class GeminiProviderTests : IDisposable
         Assert.Equal(expected, PlanTier.Normalize(snapshot.PlanType));
     }
 
+    /// <summary>What a live Pro account's usage page gives: the bare badge word, with the source the
+    /// script found it in.</summary>
+    [Fact]
+    public async Task The_bare_badge_of_the_usage_page_becomes_the_snapshot_plan()
+    {
+        var envelope = ProEnvelope.Replace("\"plan\":\"Google AI Pro\"", "\"plan\":\"PRO\",\"planSource\":\"usage-badge\"");
+        var provider = ProviderWithWebSession(_ => envelope, out _);
+
+        var snapshot = await provider.FetchAsync(CancellationToken.None);
+
+        Assert.Equal("Pro", PlanTier.Normalize(snapshot.PlanType));
+    }
+
     [Fact]
     public async Task An_unknown_tier_is_shown_as_written_and_reported_once()
     {

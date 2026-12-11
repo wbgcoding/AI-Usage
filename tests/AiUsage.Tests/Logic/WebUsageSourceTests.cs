@@ -363,6 +363,39 @@ public class WebUsageSourceTests
         Assert.Single(lines, line => line.EndsWith("web read answered NotSignedIn (no_page_token)", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("""{"status":"ok","planSource":"usage-badge"}""", "usage-badge")]
+    [InlineData("""{"status":"ok","planSource":"none"}""", "none")]
+    [InlineData("""{"status":"ok"}""", null)]
+    [InlineData("""{"status":"ok","planSource":""}""", null)]
+    [InlineData("""{"status":"ok","planSource":"Google AI Pro"}""", null)]
+    [InlineData("""{"status":"ok","planSource":"a-very-long-source-name"}""", null)]
+    [InlineData("""{"status":"ok","planSource":7}""", null)]
+    [InlineData("not json", null)]
+    public void The_plan_source_word_of_an_answer_is_read_safely_for_the_log(string envelope, string? expected)
+    {
+        Assert.Equal(expected, WebUsageSource.ReadPlanSource(envelope));
+    }
+
+    [Fact]
+    public async Task The_plan_source_is_logged_when_it_first_appears_and_when_it_changes_only()
+    {
+        var lines = new List<string>();
+        var answers = new Queue<string>(
+        [
+            """{"status":"not_signed_in","planSource":"none"}""",
+            """{"status":"not_signed_in","planSource":"none"}""",
+            """{"status":"not_signed_in","planSource":"usage-badge"}""",
+            """{"status":"not_signed_in"}""",
+        ]);
+        var source = new WebUsageSource(Descriptor, new ClaudeUsageEndpoint(), (_, _) => Task.FromResult(answers.Dequeue()), log: lines.Add);
+
+        for (var i = 0; i < 4; i++)
+            await source.FetchAsync(new AppSettings(), _ => { }, CancellationToken.None);
+
+        Assert.Equal(["claude: plan source none", "claude: plan source usage-badge"], lines.Where(l => l.Contains("plan source")).ToList());
+    }
+
     [Fact]
     public void Interpret_rejects_a_malformed_envelope_instead_of_throwing()
     {
