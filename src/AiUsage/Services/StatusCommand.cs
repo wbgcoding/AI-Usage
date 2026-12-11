@@ -139,6 +139,7 @@ public static class StatusCommand
             name = $"{name} ({account})";
 
         var segments = new List<string>();
+        var hasWindows = false;
         if (provider.TryGetProperty("windows", out var windows) && windows.ValueKind == JsonValueKind.Array)
         {
             foreach (var window in windows.EnumerateArray())
@@ -146,6 +147,7 @@ public static class StatusCommand
                 if (!window.TryGetProperty("usedPercent", out var used) || used.ValueKind != JsonValueKind.Number || !used.TryGetInt32(out var percent))
                     continue;
 
+                hasWindows = true;
                 var kind = Text(window, "kind");
                 var part = kind switch
                 {
@@ -171,6 +173,9 @@ public static class StatusCommand
         }
 
         var status = Text(provider, "status");
+        // Windows that were read but all hidden by the options are no missing data: the name stands alone.
+        if (segments.Count == 0 && hasWindows)
+            return status == "ok" ? name : $"{name} [{StatusPhrase(status)}]";
         if (segments.Count == 0)
             return $"{name}: {StatusPhrase(status)}";
 

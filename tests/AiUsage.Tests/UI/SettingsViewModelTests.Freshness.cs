@@ -19,7 +19,8 @@ public partial class SettingsViewModelTests
         vm.RefreshSeconds = seconds;
         vm.RemoteRefreshMinutes = minutes;
 
-        Assert.Equal($"Liest die Dateien auf diesem PC alle {local} und Onlinequellen höchstens alle {online}.", vm.FreshnessHint);
+        // The abbreviated unit at the end carries the full stop: no "Min..".
+        Assert.Equal($"Liest die Dateien auf diesem PC alle {local} und Onlinequellen höchstens alle {online}", vm.FreshnessHint);
     }
 
     [Theory]

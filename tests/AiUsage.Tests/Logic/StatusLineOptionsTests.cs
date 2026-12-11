@@ -76,6 +76,17 @@ public class StatusLineOptionsTests
     }
 
     [Fact]
+    public void Hiding_every_window_leaves_the_name_instead_of_no_data()
+    {
+        var lines = StatusCommand.FormatLines(Json, Now, new StatusLineOptions
+        {
+            Hidden = [StatusLineOptions.FiveHour, StatusLineOptions.Weekly, StatusLineOptions.OtherWindows],
+        })!;
+
+        Assert.Equal(["Claude (Work)", "Codex"], lines);
+    }
+
+    [Fact]
     public void Settings_with_every_provider_ticked_name_none()
     {
         var settings = new AppSettings { StatusLineProviders = [.. AppSettings.KnownProviderIds], StatusLineHidden = ["account", "bogus"] };

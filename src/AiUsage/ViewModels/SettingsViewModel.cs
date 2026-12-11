@@ -876,7 +876,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         get
         {
             var loc = LocalizationService.Instance;
-            return loc.Format("Settings.Freshness.Hint", SecondsLabel(RefreshSeconds), loc.Format("Duration.Minutes", RemoteRefreshMinutes));
+            var hint = loc.Format("Settings.Freshness.Hint", SecondsLabel(RefreshSeconds), loc.Format("Duration.Minutes", RemoteRefreshMinutes));
+            // An abbreviated unit at the end ("5 Min.") already carries the sentence's full stop.
+            return hint.EndsWith("..", StringComparison.Ordinal) ? hint[..^1] : hint;
         }
     }
 
