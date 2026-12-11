@@ -1396,6 +1396,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LastUpdatedText))]
     [NotifyPropertyChangedFor(nameof(LastUpdatedToolTip))]
+    [NotifyPropertyChangedFor(nameof(ShowLastUpdated))]
     private DateTimeOffset? lastFetchAt;
 
     /// <summary>The tile's own "last updated" caption, in the same wording the Settings window
@@ -1421,7 +1422,23 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     /// the age of the last GOOD number matters most exactly when the current one cannot be trusted,
     /// so this does not live inside the Ok-only content block that a failure hides along with the
     /// bars.</summary>
-    public bool ShowLastUpdated => LastSuccessAt is not null && !IsMini;
+    public bool ShowLastUpdated => LastSuccessAt is not null && !IsMini && IsUpdateOverdue(DateTimeOffset.Now);
+
+    /// <summary>The age line is a warning, not a clock: it only shows once the last fetch is older than the
+    /// poll cadence (at least two minutes) plus a margin, so a read that is merely due and running never makes
+    /// it flash up for a few seconds.</summary>
+    internal static readonly TimeSpan MinimumOverdueAge = TimeSpan.FromMinutes(2);
+
+    internal static readonly TimeSpan OverdueMargin = TimeSpan.FromSeconds(10);
+
+    internal bool IsUpdateOverdue(DateTimeOffset now)
+    {
+        if ((LastFetchAt ?? LastSuccessAt) is not { } at)
+            return false;
+
+        var cadence = _lastRefreshInterval is { } interval && interval > MinimumOverdueAge ? interval : MinimumOverdueAge;
+        return now - at >= cadence + OverdueMargin;
+    }
 
     /// <summary>Timestamp of construction, then of every snapshot whose status is <see
     /// cref="ProviderStatus.Ok"/> or <see cref="ProviderStatus.Stale"/> - either one means the
@@ -2282,6 +2299,8 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
             OnPropertyChanged(nameof(LastUpdatedToolTip));
         if (LastSuccessAgeText != _raisedLastSuccessAgeText)
             OnPropertyChanged(nameof(LastSuccessAgeText));
+        if (ShowLastUpdated != _raisedShowLastUpdated)
+            OnPropertyChanged(nameof(ShowLastUpdated));
         RefreshSilentState(now);
         RefreshOutdatedState(now);
     }
@@ -2291,11 +2310,15 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
     private string? _raisedLastUpdatedText;
     private string? _raisedLastUpdatedToolTip;
     private string? _raisedLastSuccessAgeText;
+    private bool? _raisedShowLastUpdated;
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
+            case nameof(ShowLastUpdated):
+                _raisedShowLastUpdated = ShowLastUpdated;
+                break;
             case nameof(LastUpdatedText):
                 _raisedLastUpdatedText = LastUpdatedText;
                 break;

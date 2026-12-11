@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > Providers has "Show free credit" under the Claude Console: it hides the free credit row on the tile of that Claude account; the credit is still read and shown in the tile header.
 
 ### Changed
+- The "Last update ... ago" line on a tile only shows once the last fetch is overdue (the refresh interval, at least two minutes, plus ten seconds), so it appears only when a read is stuck.
 - The support copy in About no longer holds usage figures, the last update time or the data folder; it lists the recent warnings and errors from the log instead.
 - About is tidier: help, read locations, contacts and support start collapsed, and "MIT" sits next to the copyright under the version.
 - A Claude account without an API organization is no longer asked for API credit at all; a Console sign-in, a manual refresh or signing in again asks once more.
@@ -103,6 +104,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The separate weekday and hour views of the statistics; the weekday by hour grid shows both, and a window left on either opens on it.
 
 ### Fixed
+- The plan forecast leaves out the five-hour card for a plan without that window (Claude Ultra); the week card takes the full width.
 - Showing or hiding a row (for example the free credit) no longer makes the widget flash too narrow with a scroll bar before it settles.
 - The Gemini plan (Pro, Ultra) is recognized again from the badge on the usage page.
 - The status line keeps the provider name when every window is hidden instead of saying "no data".

@@ -1908,6 +1908,21 @@ public class ProviderTileViewModelTests
         Assert.Equal(lastUpdatedAfterOk, tile.LastUpdatedText); // still the Ok snapshot's timestamp, not reset to "now" or cleared
     }
 
+    [Theory]
+    [InlineData(null, 129, false)]
+    [InlineData(null, 130, true)]
+    [InlineData(30, 129, false)]
+    [InlineData(300, 300, false)]
+    [InlineData(300, 310, true)]
+    public void The_age_line_shows_only_once_the_last_fetch_is_overdue(int? intervalSeconds, int ageSeconds, bool overdue)
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        var interval = intervalSeconds is { } seconds ? TimeSpan.FromSeconds(seconds) : (TimeSpan?)null;
+        tile.Apply(Snapshot(ProviderStatus.Ok) with { FetchedAt = Now, DataTimestamp = Now }, Now, refreshInterval: interval);
+
+        Assert.Equal(overdue, tile.IsUpdateOverdue(Now.AddSeconds(ageSeconds)));
+    }
+
     [Fact]
     public void A_provider_that_answers_nothing_usable_for_24_hours_reports_it()
     {
