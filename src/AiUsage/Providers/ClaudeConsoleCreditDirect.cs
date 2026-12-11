@@ -29,7 +29,7 @@ internal static partial class ClaudeConsoleCreditDirect
 
         var (status, isJson, body) = answer.Answer;
         if (status is 401 or 403)
-            return Envelope("not_signed_in", status.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            return Envelope("not_signed_in", status.ToString(System.Globalization.CultureInfo.InvariantCulture), isJson);
         if (Refused(status, isJson) is { } refused)
             return refused;
 
@@ -78,10 +78,13 @@ internal static partial class ClaudeConsoleCreditDirect
         if (status == 429)
             return Envelope("blocked", "429");
         if (status is < 200 or >= 300)
-            return Envelope("failed", status.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            return Envelope("failed", status.ToString(System.Globalization.CultureInfo.InvariantCulture), isJson);
         return isJson ? null : Envelope("blocked", "html");
     }
 
-    private static string Envelope(string status, string code) =>
-        JsonSerializer.Serialize(new Dictionary<string, string> { ["status"] = status, ["code"] = code });
+    // clear: the site itself answered with a JSON body, not a challenge page (see ClaudeConsoleCreditScript).
+    private static string Envelope(string status, string code, bool? clear = null) =>
+        JsonSerializer.Serialize(clear is { } flag
+            ? new Dictionary<string, object> { ["status"] = status, ["code"] = code, ["clear"] = flag }
+            : new Dictionary<string, object> { ["status"] = status, ["code"] = code });
 }

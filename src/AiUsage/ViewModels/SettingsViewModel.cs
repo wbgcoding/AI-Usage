@@ -2000,6 +2000,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         foreach (var providerSettings in copy.Providers.Values)
         {
             providerSettings.ApiCredit = null;
+            providerSettings.NoApiOrganization = false;
             providerSettings.LastPlan = "";
             providerSettings.PlanChange = null;
             providerSettings.Disconnected = false;
@@ -2669,6 +2670,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
                 continue;
             // A balance read on this PC stays; one in a foreign file never comes along.
             value.ApiCredit = previous.TryGetValue(key, out var kept) ? kept.ApiCredit : null;
+            value.NoApiOrganization = kept?.NoApiOrganization ?? false;
             // The plan an account is on is read from this PC's own sign-in, never taken from a file.
             value.LastPlan = kept?.LastPlan ?? "";
             value.PlanChange = kept?.PlanChange;

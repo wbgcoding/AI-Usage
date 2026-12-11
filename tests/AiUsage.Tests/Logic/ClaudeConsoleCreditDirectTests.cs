@@ -191,7 +191,12 @@ public class ClaudeConsoleCreditDirectTests
         var network = new FakeNetwork(_ => Status(HttpStatusCode.Forbidden));
         var http = new DirectWebHttp(new Uri("https://claude.ai"), Session, network);
 
-        Assert.Equal("""{"status":"not_signed_in","code":"403"}""", await ClaudeConsoleCreditDirect.ListOrganizationsAsync(http, CancellationToken.None));
+        // A refusal without a JSON body may come from a challenge page: not a clear answer.
+        Assert.Equal("""{"status":"not_signed_in","code":"403","clear":false}""", await ClaudeConsoleCreditDirect.ListOrganizationsAsync(http, CancellationToken.None));
+
+        network.Answer = _ => new HttpResponseMessage(HttpStatusCode.Forbidden) { Content = new StringContent("""{"error":"forbidden"}""", Encoding.UTF8, "application/json") };
+        Assert.Equal("""{"status":"not_signed_in","code":"403","clear":true}""", await ClaudeConsoleCreditDirect.ListOrganizationsAsync(http, CancellationToken.None));
+        Assert.Equal("""{"status":"failed","code":"403","clear":true}""", await ClaudeConsoleCreditDirect.FetchCreditsAsync(http, CreditPath, CancellationToken.None));
 
         network.Answer = _ => Status(HttpStatusCode.TooManyRequests);
         Assert.Equal("""{"status":"blocked","code":"429"}""", await ClaudeConsoleCreditDirect.FetchCreditsAsync(http, CreditPath, CancellationToken.None));

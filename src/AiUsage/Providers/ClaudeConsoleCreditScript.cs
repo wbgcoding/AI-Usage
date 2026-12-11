@@ -34,7 +34,7 @@ internal static class ClaudeConsoleCreditScript
         (async () => {
             try {
                 const res = await fetch('{{OrganizationsPath}}', {method: 'GET', credentials: 'include', headers: {{ClientHeaders}}});
-                if (res.status === 401 || res.status === 403) return {status: 'not_signed_in', code: String(res.status)};
+                if (res.status === 401 || res.status === 403) return {status: 'not_signed_in', code: String(res.status), clear: (res.headers.get('content-type') || '').includes('json')};
                 if (res.status === 429) return {status: 'blocked', code: '429'};
                 if (!res.ok) return {status: 'failed', code: String(res.status)};
                 if (!(res.headers.get('content-type') || '').includes('json')) return {status: 'blocked', code: 'html'};
@@ -55,7 +55,8 @@ internal static class ClaudeConsoleCreditScript
     /// <summary>Reads the credit balance at <paramref name="path"/>. Throws for any path outside <see
     /// cref="IsAllowedCreditPath"/>: it runs inside a signed-in session, so the caller must never hand
     /// it an unvalidated value. A refusal here is not a sign-out: the list call before it already
-    /// proved the session, so a 401 or 403 means this organisation has no balance to show.</summary>
+    /// proved the session, so a 401 or 403 means this organisation has no balance to show. The refusal
+    /// carries <c>clear</c> when its body is JSON, so a challenge page is told from a real refusal.</summary>
     internal static string FetchCredits(string path)
     {
         if (!IsAllowedCreditPath(path))
@@ -68,7 +69,7 @@ internal static class ClaudeConsoleCreditScript
                 try {
                     const res = await fetch({{pathJson}}, {method: 'GET', credentials: 'include', headers: {{ClientHeaders}}});
                     if (res.status === 429) return {status: 'blocked', code: '429'};
-                    if (!res.ok) return {status: 'failed', code: String(res.status)};
+                    if (!res.ok) return {status: 'failed', code: String(res.status), clear: (res.headers.get('content-type') || '').includes('json')};
                     if (!(res.headers.get('content-type') || '').includes('json')) return {status: 'blocked', code: 'html'};
                     return {status: 'ok', body: await res.text()};
                 } catch (e) {

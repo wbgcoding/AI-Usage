@@ -211,6 +211,10 @@ public sealed class ClaudeProvider : IUsageProvider
     /// <summary>The user just signed in on the console: reads the balance now instead of at the next due time.</summary>
     internal Task ReadApiCreditNowAsync() => CreditSource?.ReadNowAsync() ?? Task.CompletedTask;
 
+    /// <summary>A manual refresh: an account known to have no API organization is probed again by the fetch
+    /// that follows. Nothing for any other account.</summary>
+    internal void ResumeApiCreditAfterManualRefresh() => CreditSource?.ResumeAfterManualRefresh();
+
     /// <summary>Starts the next balance read when one is due, without waiting for it: a balance that is
     /// slow or missing never delays or changes the usage read. Nothing for an account without a web
     /// session, and nothing while the network is held (pause, energy saving): the balance read is a network read.</summary>

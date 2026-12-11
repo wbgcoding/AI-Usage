@@ -156,7 +156,7 @@ public class ClaudeConsoleCreditSourceTests
     }
 
     [Fact]
-    public async Task An_account_without_an_api_organization_is_not_asked_again_for_six_hours()
+    public async Task An_account_without_an_api_organization_is_not_asked_again()
     {
         var time = new ManualTime();
         var site = new FakeRunner { Organizations = NoApiOrgs };
@@ -166,37 +166,36 @@ public class ClaudeConsoleCreditSourceTests
         await source.RefreshIfDueAsync();
         Assert.Equal(1, site.Calls);
 
-        time.Advance(TimeSpan.FromMinutes(35));
-        await source.RefreshIfDueAsync();
-        time.Advance(TimeSpan.FromHours(5));
-        await source.RefreshIfDueAsync();
-        Assert.Equal(1, site.Calls);
+        // Neither time nor a clock set back brings the read back.
+        foreach (var step in new[] { TimeSpan.FromMinutes(35), TimeSpan.FromHours(7), TimeSpan.FromDays(3), TimeSpan.FromDays(-5) })
+        {
+            time.Advance(step);
+            await source.RefreshIfDueAsync();
+        }
 
-        time.Advance(TimeSpan.FromHours(1));
-        await source.RefreshIfDueAsync();
-        Assert.Equal(2, site.Calls);
+        Assert.Equal(1, site.Calls);
     }
 
     [Fact]
-    public async Task A_console_sign_in_or_a_plan_change_ends_the_quiet_period_at_once()
+    public async Task A_console_sign_in_asks_again_but_a_plan_change_does_not()
     {
         var time = new ManualTime();
         var site = new FakeRunner { Organizations = NoApiOrgs };
         var console = new FakeRunner { Organizations = NotSignedIn };
         var source = new ClaudeConsoleCreditSource(site.Run, console.AsConsole, time);
         await source.RefreshIfDueAsync();
+
+        time.Advance(TimeSpan.FromHours(1));
+        await source.RefreshAfterPlanChangeAsync();
+        Assert.Equal(1, site.Calls);
 
         time.Advance(TimeSpan.FromHours(1));
         await source.ReadNowAsync();
         Assert.Equal(2, site.Calls);
-
-        time.Advance(TimeSpan.FromHours(1));
-        await source.RefreshAfterPlanChangeAsync();
-        Assert.Equal(3, site.Calls);
     }
 
     [Fact]
-    public async Task A_route_that_failed_leaves_no_quiet_period()
+    public async Task A_route_that_failed_leaves_the_account_asked_again()
     {
         var time = new ManualTime();
         var site = new FakeRunner { Organizations = NoApiOrgs };
@@ -205,20 +204,6 @@ public class ClaudeConsoleCreditSourceTests
         await source.RefreshIfDueAsync();
 
         time.Advance(TimeSpan.FromMinutes(31));
-        await source.RefreshIfDueAsync();
-
-        Assert.Equal(2, site.Calls);
-    }
-
-    [Fact]
-    public async Task A_clock_set_back_does_not_keep_the_quiet_period_going()
-    {
-        var time = new ManualTime();
-        var site = new FakeRunner { Organizations = NoApiOrgs };
-        var source = new ClaudeConsoleCreditSource(site.Run, null, time);
-        await source.RefreshIfDueAsync();
-
-        time.Advance(TimeSpan.FromDays(-3));
         await source.RefreshIfDueAsync();
 
         Assert.Equal(2, site.Calls);
