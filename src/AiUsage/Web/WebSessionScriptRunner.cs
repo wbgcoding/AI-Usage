@@ -422,8 +422,19 @@ public sealed class WebSessionScriptRunner : IShutdownDisposable
             WriteCacheClearedDate(today);
             if (!finished)
             {
-                _ = clear.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
                 LogService.Shared.LogInfo($"Hidden session: clearing the {_providerId} browser cache timed out.");
+                // The clear goes on in the browser; its late end tells whether it was slow or stuck.
+                var startedAt = _timeProvider.GetUtcNow() - CacheClearTimeout;
+                var providerId = _providerId;
+                _ = clear.ContinueWith(t =>
+                {
+                    if (t.IsCanceled)
+                        return;
+                    var seconds = (int)(_timeProvider.GetUtcNow() - startedAt).TotalSeconds;
+                    LogService.Shared.LogInfo(t.IsFaulted
+                        ? $"Hidden session: the late {providerId} browser cache clear failed after {seconds} s ({t.Exception?.InnerException?.GetType().Name})."
+                        : $"Hidden session: the late {providerId} browser cache clear finished after {seconds} s.");
+                }, TaskScheduler.Default);
                 return;
             }
 
