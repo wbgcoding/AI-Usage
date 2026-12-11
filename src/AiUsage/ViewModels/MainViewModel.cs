@@ -879,6 +879,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
             if (Tiles.Contains(tile))
                 RebuildTrayWindowChoices();
         };
+        WatchWholeRowVisibility(tile);
         tile.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ProviderTileViewModel.IsFetching))
@@ -1800,6 +1801,41 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
     {
         GetOrCreateProviderSettings(providerId).ShowInTrayPopup = value;
         _settingsStore.RequestSave(_settings);
+    }
+
+    /// <summary>The tile properties that show or hide a whole row inside a tile without going through
+    /// a settings setter that refits the window (the free credit row, the balance line). Their flips
+    /// are a layout change like any other: left to the scroll content's own size change, the window
+    /// only refits after a frame was drawn with a scroll bar or a window too tall for its content.</summary>
+    private static readonly string[] WholeRowVisibilityProperties =
+    [
+        nameof(ProviderTileViewModel.ShowApiGrant),
+        nameof(ProviderTileViewModel.ShowApiCredit),
+    ];
+
+    private static bool[] WholeRowVisibility(ProviderTileViewModel tile) =>
+        [tile.ShowApiGrant, tile.ShowApiCredit];
+
+    /// <summary>Raises <see cref="TileLayoutChanged"/> once when one of
+    /// <see cref="WholeRowVisibilityProperties"/> really changed its value on a shown tile, whatever
+    /// moved it (the settings switch, a balance read, a language change); the same refit path the
+    /// other row switches take, so the window changes size in one step.</summary>
+    private void WatchWholeRowVisibility(ProviderTileViewModel tile)
+    {
+        var shown = WholeRowVisibility(tile);
+        tile.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is null || Array.IndexOf(WholeRowVisibilityProperties, e.PropertyName) < 0)
+                return;
+
+            var now = WholeRowVisibility(tile);
+            if (now.AsSpan().SequenceEqual(shown))
+                return;
+
+            shown = now;
+            if (!tile.IsHidden)
+                TileLayoutChanged?.Invoke(this, EventArgs.Empty);
+        };
     }
 
     private void SetShowApiGrant(string providerId, bool value)
