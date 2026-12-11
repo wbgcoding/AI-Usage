@@ -105,7 +105,7 @@ public partial class MainWindow : Window, IDisposable
     /// the parameterless/designer constructors that have nothing already loaded. <paramref
     /// name="logService"/> is null in every test and design-time path, which keeps them silent.
     /// </summary>
-    internal MainWindow(SettingsStore settingsStore, AppSettings? settings, LogService? logService = null)
+    internal MainWindow(SettingsStore settingsStore, AppSettings? settings, LogService? logService = null, MainViewModel? viewModel = null)
     {
         InitializeComponent();
         if (logService is not null)
@@ -113,10 +113,8 @@ public partial class MainWindow : Window, IDisposable
         _settingsStore = settingsStore;
         _settings = settings ?? _settingsStore.Load();
         WindowPlacementService.ForgetManualHeights(_settings.Window);
-        ViewModel = new MainViewModel(_settingsStore, _settings, logService)
-        {
-            ShowNewerVersionWarning = _settingsStore.LastLoadWasFromNewerVersion,
-        };
+        ViewModel = viewModel ?? new MainViewModel(_settingsStore, _settings, logService);
+        ViewModel.ShowNewerVersionWarning = _settingsStore.LastLoadWasFromNewerVersion;
         DataContext = ViewModel;
         ViewModel.PropertyChanged += ViewModel_PropertyChanged;
         ViewModel.HeightAutomaticChanged += ViewModel_HeightAutomaticChanged;
@@ -126,6 +124,7 @@ public partial class MainWindow : Window, IDisposable
         ViewModel.TileLayoutChanged += (_, _) =>
         {
             UpdateDensity();
+            QueueSettlePasses();
             QueueDensityUpdate();
         };
         // The visible tile count is the one density input ViewModel_PropertyChanged does not already
@@ -575,7 +574,10 @@ public partial class MainWindow : Window, IDisposable
             ApplyContentSize();
 
         if (e.PropertyName is nameof(MainViewModel.Layout) or nameof(MainViewModel.HiddenCount) or nameof(MainViewModel.DensityMode))
+        {
             UpdateDensity();
+            QueueSettlePasses();
+        }
 
         if (e.PropertyName is nameof(MainViewModel.TrayProvider) or nameof(MainViewModel.TrayWindow))
             UpdateTray();
@@ -613,6 +615,7 @@ public partial class MainWindow : Window, IDisposable
     private void ViewModel_Tiles_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         UpdateDensity();
+        QueueSettlePasses();
         // A move hands the moved tile in NewItems too; it is wired already.
         if (e.Action == NotifyCollectionChangedAction.Move)
             return;
@@ -631,6 +634,7 @@ public partial class MainWindow : Window, IDisposable
 
         ApplyContentSize();
         UpdateDensity();
+        QueueSettlePasses();
         QueueDensityUpdate();
     }
 
@@ -1068,6 +1072,46 @@ public partial class MainWindow : Window, IDisposable
     /// <summary>A theme swap can change the title bar's height without touching the tile list's, so
     /// the content-size hook above never fires for it; the window still has to fit again.</summary>
     private void ThemeService_Applied(object? sender, EventArgs e) => QueueDensityUpdate();
+
+    // How many passes a row change gets between its own synchronous pass and the first rendered frame.
+    private const int SettlePassCount = 3;
+
+    private int _settlePassesLeft;
+    private bool _settlePassQueued;
+
+    /// <summary>
+    /// A row shown or hidden (or a tile shown, hidden, added) is fitted once synchronously, but the
+    /// rows it just created have no bound content yet: their bindings activate at data-bind priority,
+    /// one nesting level per round, and the first measurement therefore sees them empty. Left alone, the
+    /// frame in between would be drawn with the old window height and a scroll bar eating the content's
+    /// right edge, until the loaded-priority pass noticed the content grew. Data-bind ranks above the
+    /// render pass and queues behind the bindings already waiting, so these passes run after each
+    /// round of bindings and still before anything is drawn: the window changes size in one step.
+    /// </summary>
+    private void QueueSettlePasses()
+    {
+        _settlePassesLeft = SettlePassCount;
+        if (_settlePassQueued)
+            return;
+
+        _settlePassQueued = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.DataBind, RunSettlePass);
+    }
+
+    private void RunSettlePass()
+    {
+        _settlePassQueued = false;
+        if (_settlePassesLeft <= 0 || _reallyClosing)
+            return;
+
+        _settlePassesLeft--;
+        UpdateDensity();
+        if (_settlePassesLeft > 0)
+        {
+            _settlePassQueued = true;
+            Dispatcher.BeginInvoke(DispatcherPriority.DataBind, RunSettlePass);
+        }
+    }
 
     private void QueueDensityUpdate(bool followUp = false)
     {
