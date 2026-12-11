@@ -109,7 +109,7 @@
   <data name="About.Repository" xml:space="preserve"><value>GitHub</value></data>
   <data name="About.Version" xml:space="preserve"><value>Sürüm {0}</value></data>
   <data name="About.Open" xml:space="preserve"><value>Aç</value></data>
-  <data name="About.License" xml:space="preserve"><value>MIT lisansı</value></data>
+  <data name="About.License" xml:space="preserve"><value>MIT</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>Tüm ayrıntıları kopyala</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>oturum açılmış bir web oturumu</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>bu bilgisayardaki GitHub CLI girişi</value></data>
@@ -383,7 +383,7 @@
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Bu hesap için kendi adınız; kutucuğunda sağlayıcı adının yanında görünür.</value></data>
   <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Ayarlarınızı, kota geçmişini ve token geçmişini tek bir zip dosyasına kaydeder.</value></data>
   <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Ayarlarınızı, kota geçmişini ve token geçmişini bir yedektekilerle değiştirir. Bir sonraki başlatmada uygulanır.</value></data>
-  <data name="Tip.Settings.Reset" xml:space="preserve"><value>Tüm ayarları varsayılan değerlerine döndürür. Önce onay ister.</value></data>
+  <data name="Tip.Settings.Reset" xml:space="preserve"><value>Tüm ayarları varsayılan değerlerine döndürür.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini satır {0}: {1} yok sayıldı, eski değer kalıyor.</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Dosya yazılamadı. Başka bir klasör seç.</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>Bu bilgisayarın kayıtları istatistiklerden kaldırılamadı.</value></data>
@@ -391,7 +391,7 @@
   <data name="Settings.ResetShort" xml:space="preserve"><value>Sıfırla</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Claude Code durum satırı</value></data>
   <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Kodu kopyala</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Kopyalanan girdiyi Claude Code'un settings.json dosyasına yapıştır.</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Kopyalanan girdiyi Claude Code'un settings.json dosyasına yapıştır. Gösterdiklerini değiştirdikten sonra yeniden kopyala.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Bu programın gerçek yolunu içeren girdiyi panoya koyar. Başka programların dosyaları değiştirilmez.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Kaydedilmiş kota geçmişini de sil</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Ayarlar uygulandı. Pencere konumu ve boyutu korundu.</value></data>
@@ -905,7 +905,7 @@
   <data name="Tip.Trim.Pc" xml:space="preserve"><value>Silmeyi tek bir bilgisayarın verileriyle sınırlar: bu bilgisayar ya da bir yedekten veya paylaşılan klasörden içe aktarılmış bir bilgisayar.</value></data>
   <data name="Tip.Trim.Future" xml:space="preserve"><value>Bu kural var olduğu sürece seçilen sağlayıcı, proje ve modelin yeni verileri de atılır. Yeniden kaydetmek için ayarlarda kuralı kaldır.</value></data>
   <data name="Tip.Trim.Backup" xml:space="preserve"><value>Bir şey silinmeden önce verilerinin tam yedeğinin nereye kaydedileceğini sorar. Kaydedilemezse hiçbir şey silinmez.</value></data>
-  <data name="Tip.Trim.Delete" xml:space="preserve"><value>Neyin silineceğini gösterir ve bir kez daha sorar. Henüz hiçbir şey silinmez.</value></data>
+  <data name="Tip.Trim.Delete" xml:space="preserve"><value>Neyin silineceğini gösterir. Henüz hiçbir şey silinmez.</value></data>
   <data name="Trim.Preview.None" xml:space="preserve"><value>Bu seçimde veri yok</value></data>
   <data name="Trim.Preview.Days" xml:space="preserve"><value>{0} günde</value></data>
   <data name="Trim.Preview.Sessions" xml:space="preserve"><value>{0} oturum</value></data>
@@ -929,10 +929,27 @@
   <data name="About.Contacts.None" xml:space="preserve"><value>Bugün henüz hiçbir yerle iletişim kurulmadı.</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>Yalnızca adresler listelenir, içerikler asla. Liste, program kapandığında silinir.</value></data>
   <data name="About.Support.Header" xml:space="preserve"><value>Destek için</value></data>
-  <data name="About.Support.Hint" xml:space="preserve"><value>Bir destek talebinin ihtiyaç duyduğu her şey tek metinde: sürüm, sistem ve her sağlayıcının durumu.</value></data>
+  <data name="About.Support.Hint" xml:space="preserve"><value>Sürüm, sistem, her sağlayıcının durumu ve son uyarılar ile hatalar; kullanım değerleri ve hesap adları olmadan.</value></data>
   <data name="About.Contacts.App" xml:space="preserve"><value>AI-Usage (güncellemeler, fiyat listeleri, döviz kuru)</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: okunamadı</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: oturum açmak gerekiyor</value></data>
   <data name="About.DataFolder.Portable" xml:space="preserve"><value>Programın yanındaki taşınabilir veri klasörü</value></data>
   <data name="About.DataFolder.PortableNote" xml:space="preserve"><value>Yerleşik tarayıcının oturum profilleri bu bilgisayarda, bu klasörün dışında kalır.</value></data>
+  <data name="About.Support.RecentLog" xml:space="preserve"><value>Son uyarılar ve hatalar:</value></data>
+  <data name="About.Support.NoRecentLog" xml:space="preserve"><value>Günlükte uyarı veya hata yok.</value></data>
+  <data name="Settings.Freshness.Local" xml:space="preserve"><value>Bu bilgisayardaki dosyalar</value></data>
+  <data name="Settings.Freshness.Online" xml:space="preserve"><value>Çevrimiçi kaynaklar en fazla</value></data>
+  <data name="Tip.Settings.Freshness.Local" xml:space="preserve"><value>AI-Usage'ın bu bilgisayardaki araçların kullanım dosyalarını ne sıklıkla okuduğu.</value></data>
+  <data name="Tip.Settings.Freshness.Online" xml:space="preserve"><value>AI-Usage'ın sağlayıcıların web sitelerini en fazla ne sıklıkla sorguladığı. Sağlayıcılar altındaki kendi değer önceliklidir.</value></data>
+  <data name="Settings.StatusLine.Providers" xml:space="preserve"><value>Satırdaki sağlayıcılar</value></data>
+  <data name="Settings.StatusLine.Parts" xml:space="preserve"><value>Sağlayıcı başına göster</value></data>
+  <data name="Settings.StatusLine.Part.FiveHour" xml:space="preserve"><value>5 saatlik pencere</value></data>
+  <data name="Settings.StatusLine.Part.Weekly" xml:space="preserve"><value>Haftalık pencere</value></data>
+  <data name="Settings.StatusLine.Part.Other" xml:space="preserve"><value>Diğer pencereler</value></data>
+  <data name="Settings.StatusLine.Part.Reset" xml:space="preserve"><value>Sıfırlanmaya kalan süre</value></data>
+  <data name="Settings.StatusLine.Part.Account" xml:space="preserve"><value>Hesap adı</value></data>
+  <data name="Settings.StatusLine.OneLine" xml:space="preserve"><value>Hepsi tek satırda</value></data>
+  <data name="Tip.Settings.StatusLine.Provider" xml:space="preserve"><value>Bu sağlayıcıyı kopyalanan durum satırında gösterir.</value></data>
+  <data name="Tip.Settings.StatusLine.Part" xml:space="preserve"><value>Kopyalanan durum satırında her sağlayıcı için bu kısmı gösterir.</value></data>
+  <data name="Tip.Settings.StatusLine.OneLine" xml:space="preserve"><value>Her sağlayıcı için ayrı satır yerine hepsini tek satırda birleştirir.</value></data>
 </root>

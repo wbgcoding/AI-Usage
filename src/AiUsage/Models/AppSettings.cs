@@ -111,6 +111,16 @@ public sealed class AppSettings
     /// a week ago is usually the more useful reading, not an opt-in extra.</summary>
     public bool ShowPreviousWeekLine { get; set; } = true;
 
+    /// <summary>The providers the copied Claude Code status line shows; empty means all. Only the
+    /// copy button reads these: the copied command carries them as its own switches.</summary>
+    public List<string> StatusLineProviders { get; set; } = [];
+
+    /// <summary>The parts of <see cref="Services.StatusLineOptions.Parts"/> the copied status line leaves out.</summary>
+    public List<string> StatusLineHidden { get; set; } = [];
+
+    /// <summary>Whether the copied status line joins every provider into one line.</summary>
+    public bool StatusLineOneLine { get; set; }
+
     /// <summary>Whether each bar shows the short tick for how much of its time window has passed.
     /// Defaults on, also for a file written before the setting existed.</summary>
     public bool ShowPaceMarker { get; set; } = true;

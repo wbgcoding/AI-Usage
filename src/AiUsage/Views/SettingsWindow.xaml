@@ -515,6 +515,32 @@
                               SelectedItem="{Binding SelectedFreshnessChoice, Mode=TwoWay}"
                               AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Freshness]}"
                               HorizontalAlignment="Left"/>
+                    <!-- Custom values: the two intervals, each on its own picker, aligned on one label column. -->
+                    <Grid x:Name="CustomFreshnessPanel" Margin="16,8,0,0"
+                          Visibility="{Binding IsCustomFreshness, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="CustomLocalRefreshLabel" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Freshness.Local]}"/>
+                        <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Left" Margin="0,0,0,4"
+                                  ItemsSource="{Binding LocalRefreshChoices}"
+                                  SelectedItem="{Binding SelectedLocalRefreshChoice, Mode=TwoWay}"
+                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Freshness.Local]}"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=CustomLocalRefreshLabel}"/>
+                        <TextBlock x:Name="CustomOnlineRefreshLabel" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Freshness.Online]}"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Left"
+                                  ItemsSource="{Binding OnlineRefreshChoices}"
+                                  SelectedItem="{Binding SelectedOnlineRefreshChoice, Mode=TwoWay}"
+                                  ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.Freshness.Online]}"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=CustomOnlineRefreshLabel}"/>
+                    </Grid>
                     <TextBlock Text="{Binding FreshnessHint}" TextWrapping="Wrap" AutomationProperties.AutomationId="FreshnessHint"
                                FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
                                Margin="0,4,0,0"/>
@@ -1500,6 +1526,42 @@
                                 HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0" MinWidth="110"
                                 ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.StatusLine.Copy]}"/>
                     </Grid>
+                    <!-- What the copied line shows: the choices travel as switches on the copied command. -->
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Providers]}"
+                               Style="{StaticResource FieldLabel}" Margin="0,8,0,0"/>
+                    <ItemsControl ItemsSource="{Binding StatusLineProviderToggles}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsOn, Mode=TwoWay}" Margin="0,4,16,0"
+                                          ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.StatusLine.Provider]}"
+                                          AutomationProperties.Name="{Binding Label}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Parts]}"
+                               Style="{StaticResource FieldLabel}" Margin="0,8,0,0"/>
+                    <ItemsControl ItemsSource="{Binding StatusLinePartToggles}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsOn, Mode=TwoWay}" Margin="0,4,16,0"
+                                          ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.StatusLine.Part]}"
+                                          AutomationProperties.Name="{Binding Label}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.OneLine]}"
+                              IsChecked="{Binding StatusLineOneLine, Mode=TwoWay}" Margin="0,8,0,0" HorizontalAlignment="Left"
+                              ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.StatusLine.OneLine]}"/>
                 </StackPanel>
             </Border>
         </StackPanel>
@@ -1520,14 +1582,28 @@
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.Section.About]}" Style="{StaticResource CardHeading}"/>
 
+                    <!-- Identity block: mark, name, version, copyright with the licence, and the update
+                         status right beside the version it compares against. -->
                     <Image Source="{StaticResource AppMarkImage}" Width="48" Height="48" HorizontalAlignment="Center"
                            RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"/>
                     <TextBlock x:Name="AboutProductNameText" FontSize="{StaticResource Font.Size.Display}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,8,0,0"/>
                     <TextBlock x:Name="AboutVersionText" FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                    <TextBlock x:Name="AboutCopyrightText" FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}" HorizontalAlignment="Center" Margin="0,4,0,8"/>
-                    <TextBlock x:Name="AboutDeliveryFormText" FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}" HorizontalAlignment="Center" Margin="0,0,0,0" Visibility="Collapsed"/>
+                    <TextBlock x:Name="AboutCopyrightText" FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    <TextBlock x:Name="AboutDeliveryFormText" FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}" HorizontalAlignment="Center" Margin="0,4,0,0" Visibility="Collapsed"/>
 
-                    <TextBlock x:Name="AboutRepositoryLabel" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Repository]}" FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"/>
+                    <StackPanel x:Name="AboutUpdatePanel" Visibility="Collapsed" Margin="0,12,0,0" HorizontalAlignment="Center">
+                        <TextBlock x:Name="AboutUpdateStatusText" FontSize="{StaticResource Font.Size.Small}" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+                        <WrapPanel Margin="0,4,0,-4" HorizontalAlignment="Center">
+                            <Button x:Name="AboutInstallUpdateButton" Style="{StaticResource AiUsageButton}" Margin="0,0,8,4" Click="AboutInstallUpdate_Click"
+                                    AutomationProperties.AutomationId="AboutInstallUpdateButton"
+                                    IsEnabled="{Binding Main.Update.CanInstall}"
+                                    Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Update.InstallNow]}"/>
+                            <Button x:Name="AboutOpenReleasePageButton" Style="{StaticResource AiUsageButton}" Margin="0,0,0,4" Click="AboutOpenReleasePage_Click"
+                                    Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.OpenReleasePage]}"/>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <TextBlock x:Name="AboutRepositoryLabel" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Repository]}" FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,16,0,0"/>
                     <Grid Margin="0,4,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -1539,38 +1615,50 @@
                         <Button x:Name="AboutOpenArchiveButton" Grid.Column="1" Style="{StaticResource AiUsageButton}" Padding="8,4" Click="AboutOpenArchive_Click"
                                 Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Open]}"/>
                     </Grid>
-
-                    <TextBlock x:Name="AboutHelpHeading" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Help]}"
-                               FontWeight="SemiBold" Margin="0,16,0,4"/>
-                    <ItemsControl x:Name="AboutHelpList" Focusable="False">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Expander Style="{StaticResource AiUsageExpander}" IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
-                                          AutomationProperties.Name="{Binding Question}">
-                                    <Expander.Header>
-                                        <TextBlock Text="{Binding Question}" TextWrapping="Wrap" FontWeight="SemiBold"
-                                                   FontSize="{StaticResource Font.Size.Body}"/>
-                                    </Expander.Header>
-                                    <TextBlock Text="{Binding Answer}" TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Body}"
-                                               Foreground="{DynamicResource Text.Secondary}"/>
-                                </Expander>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Button x:Name="AboutHelpMoreButton" Style="{StaticResource AiUsageButton}" Padding="8,4" HorizontalAlignment="Left" Margin="0,8,0,0"
-                            Click="AboutHelpMore_Click"
-                            Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Help.MoreOnline]}"/>
-
                     <Button x:Name="AboutShowWelcomeButton" Style="{StaticResource AiUsageButton}" Padding="8,4" HorizontalAlignment="Left" Margin="0,8,0,0"
                             Click="AboutShowWelcome_Click"
                             Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.ShowWelcome]}"/>
 
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.License]}" FontSize="{StaticResource Font.Size.Micro}" Foreground="{DynamicResource Text.Muted}" Margin="0,8,0,0"/>
+                    <!-- Everything below is folded away until asked for, so the page opens short. -->
+                    <Expander x:Name="AboutHelpExpander" Style="{StaticResource AiUsageExpander}" Margin="0,16,0,0"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Help]}">
+                        <Expander.Header>
+                            <TextBlock x:Name="AboutHelpHeading" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Help]}"
+                                       FontWeight="SemiBold"/>
+                        </Expander.Header>
+                        <StackPanel>
+                            <ItemsControl x:Name="AboutHelpList" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Expander Style="{StaticResource AiUsageExpander}" IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                                                  AutomationProperties.Name="{Binding Question}">
+                                            <Expander.Header>
+                                                <TextBlock Text="{Binding Question}" TextWrapping="Wrap" FontWeight="SemiBold"
+                                                           FontSize="{StaticResource Font.Size.Body}"/>
+                                            </Expander.Header>
+                                            <TextBlock Text="{Binding Answer}" TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Body}"
+                                                       Foreground="{DynamicResource Text.Secondary}"/>
+                                        </Expander>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button x:Name="AboutHelpMoreButton" Style="{StaticResource AiUsageButton}" Padding="8,4" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                    Click="AboutHelpMore_Click"
+                                    Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Help.MoreOnline]}"/>
+                        </StackPanel>
+                    </Expander>
 
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.WhatThisReads]}" FontWeight="SemiBold" Margin="0,16,0,4"/>
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.ReadsOnly]}"
-                               FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,0,0,8"/>
-                    <StackPanel x:Name="AboutReadLocationsPanel"/>
+                    <Expander x:Name="AboutReadsExpander" Style="{StaticResource AiUsageExpander}" Margin="0,8,0,0"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.WhatThisReads]}">
+                        <Expander.Header>
+                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.WhatThisReads]}" FontWeight="SemiBold"/>
+                        </Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.ReadsOnly]}" TextWrapping="Wrap"
+                                       FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,0,0,8"/>
+                            <StackPanel x:Name="AboutReadLocationsPanel"/>
+                        </StackPanel>
+                    </Expander>
 
                     <Expander x:Name="AboutContactsExpander" Style="{StaticResource AiUsageExpander}" Margin="0,8,0,0"
                               AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.Contacts.Header]}"
@@ -1597,18 +1685,6 @@
                                     Style="{StaticResource AiUsageButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="AboutCopyAll_Click"/>
                         </StackPanel>
                     </Expander>
-
-                    <StackPanel x:Name="AboutUpdatePanel" Visibility="Collapsed" Margin="0,16,0,0">
-                        <TextBlock x:Name="AboutUpdateStatusText" FontSize="{StaticResource Font.Size.Small}"/>
-                        <WrapPanel Margin="0,4,0,-4">
-                            <Button x:Name="AboutInstallUpdateButton" Style="{StaticResource AiUsageButton}" Margin="0,0,8,4" Click="AboutInstallUpdate_Click"
-                                    AutomationProperties.AutomationId="AboutInstallUpdateButton"
-                                    IsEnabled="{Binding Main.Update.CanInstall}"
-                                    Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Update.InstallNow]}"/>
-                            <Button x:Name="AboutOpenReleasePageButton" Style="{StaticResource AiUsageButton}" Margin="0,0,0,4" Click="AboutOpenReleasePage_Click"
-                                    Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[About.OpenReleasePage]}"/>
-                        </WrapPanel>
-                    </StackPanel>
                 </StackPanel>
             </Border>
         </StackPanel>

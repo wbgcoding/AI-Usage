@@ -38,6 +38,7 @@ public class SettingsIniTests
     [
         nameof(AppSettings.SchemaVersion), nameof(AppSettings.IniHash), nameof(AppSettings.MachineId), nameof(AppSettings.ImportedMachines),
         nameof(AppSettings.DayGridShownOnce), nameof(AppSettings.TrayHintShown), nameof(AppSettings.WelcomeShown),
+        nameof(AppSettings.StatusLineProviders), nameof(AppSettings.StatusLineHidden), nameof(AppSettings.StatusLineOneLine),
         nameof(AppSettings.ClickThroughHintShown), nameof(AppSettings.WebUsagePaths), nameof(AppSettings.LastUpdateCheckUtc),
         nameof(AppSettings.KnownLatestTag), nameof(AppSettings.KnownLatestUrl), nameof(AppSettings.AlertsMutedUntil),
         nameof(AppSettings.StatsSectionsCollapsed), nameof(AppSettings.StatsProjectNames), nameof(AppSettings.StatsProjectMerges),

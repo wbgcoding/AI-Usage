@@ -546,7 +546,7 @@ public partial class SettingsWindow : Window
         var loc = LocalizationService.Instance;
         AboutProductNameText.Text = AppInfo.ProductName;
         AboutVersionText.Text = loc.Format("About.Version", AppInfo.Version);
-        AboutCopyrightText.Text = AppInfo.Copyright;
+        AboutCopyrightText.Text = $"{AppInfo.Copyright} · {loc["About.License"]}";
         // Shown only for the unusual cases - an ordinary installed copy with the plain default data
         // folder says nothing extra here at all.
         if (!AppInfo.IsInstalled)
@@ -587,6 +587,7 @@ public partial class SettingsWindow : Window
     internal void ShowHelp(string? entryId)
     {
         _viewModel.SelectedCategory = "About";
+        AboutHelpExpander.IsExpanded = true;
         if (entryId is not null)
         {
             foreach (var item in _helpItems)
@@ -631,7 +632,7 @@ public partial class SettingsWindow : Window
     private void CopyStatusLine_Click(object sender, RoutedEventArgs e)
     {
         if (Environment.ProcessPath is { } exePath)
-            ClipboardHelper.SetTextSafely(StatusCommand.StatusLineEntry(exePath));
+            ClipboardHelper.SetTextSafely(StatusCommand.StatusLineEntry(exePath, _viewModel.StatusLineOptions));
     }
 
     private void AboutCopyAll_Click(object sender, RoutedEventArgs e) =>

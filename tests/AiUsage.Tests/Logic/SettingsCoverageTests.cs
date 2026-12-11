@@ -15,6 +15,7 @@ public class SettingsCoverageTests
         nameof(AppSettings.TaskbarButton), nameof(AppSettings.HideProviderAction), nameof(AppSettings.Layout), nameof(AppSettings.TileOrderMode), nameof(AppSettings.Theme),
         nameof(AppSettings.Language), nameof(AppSettings.Autostart), nameof(AppSettings.HistoryRetentionDays),
         nameof(AppSettings.MicaEnabled), nameof(AppSettings.ChartRange),
+        nameof(AppSettings.StatusLineProviders), nameof(AppSettings.StatusLineHidden), nameof(AppSettings.StatusLineOneLine),
         nameof(AppSettings.ShowPreviousWeekLine), nameof(AppSettings.ShowPaceMarker), nameof(AppSettings.ShowPaceBelowHint), nameof(AppSettings.ShowCostEstimate), nameof(AppSettings.CostCurrency), nameof(AppSettings.HideOnFullscreen), nameof(AppSettings.ZoomPercent),
         nameof(AppSettings.ShowTooltips), nameof(AppSettings.TileDensity), nameof(AppSettings.DayGridShownOnce),
         nameof(AppSettings.DefaultThreshold), nameof(AppSettings.DefaultThresholdEnabled), nameof(AppSettings.DefaultThresholdWeekly),

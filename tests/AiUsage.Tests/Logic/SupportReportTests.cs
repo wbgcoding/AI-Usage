@@ -32,7 +32,7 @@ public class SupportReportTests
         var tile = new ProviderTileViewModel("claude", "Claude");
         tile.Apply(snapshot, Now);
 
-        var report = SupportReport.Build([tile]);
+        var report = SupportReport.Build([tile], []);
 
         Assert.DoesNotContain(label, report);
         // AppPaths.DataDirectory resolves under the real profile folder in this test process too -
@@ -58,10 +58,56 @@ public class SupportReportTests
         var tile = new ProviderTileViewModel("claude", $"Claude {token}");
         tile.Apply(snapshot, Now);
 
-        var report = SupportReport.Build([tile]);
+        var report = SupportReport.Build([tile], []);
 
         Assert.Contains("Read failed at", report);
         Assert.DoesNotContain(token, report);
         Assert.DoesNotContain(Environment.UserName, report, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Build_leaves_out_usage_figures_last_update_and_data_folder_but_lists_log_problems()
+    {
+        var snapshot = new ProviderSnapshot(
+            ProviderId: "claude",
+            Windows: [],
+            PlanType: "Plus",
+            SourceKind: SourceKind.WebSession,
+            FetchedAt: Now,
+            DataTimestamp: Now,
+            Status: ProviderStatus.Ok,
+            Error: null,
+            Diagnostics: []);
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        tile.Apply(snapshot, Now);
+        string[] log =
+        [
+            "2026-12-11 18:00:00.000 [INFO] Start: version 1.5.3, X64.",
+            "2026-12-11 18:01:00.000 [WARN] CHANGE DETECTED (Claude usage read needs adapting): new window.",
+            "2026-12-11 18:02:00.000 [ERROR] Something broke.",
+            "2026-12-11 18:03:00.000 [WARN] CHANGE DETECTED (Claude usage read needs adapting): new window.",
+        ];
+
+        var report = SupportReport.Build([tile], log);
+
+        if (tile.LastUpdatedText.Length > 0)
+            Assert.DoesNotContain(tile.LastUpdatedText, report);
+        Assert.DoesNotContain(AiUsage.Storage.AppPaths.DataDirectory, report, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Start: version", report);
+        Assert.Contains("[ERROR] Something broke.", report);
+        Assert.Contains("2026-12-11 18:03 [WARN] CHANGE DETECTED (Claude usage read needs adapting): new window. (x2)", report);
+    }
+
+    [Fact]
+    public void RecentProblems_keeps_only_the_newest_distinct_lines()
+    {
+        var log = Enumerable.Range(0, SupportReport.MaxLogLines + 10)
+            .Select(i => $"2026-12-11 18:{i % 60:00}:00.000 [WARN] problem {i}");
+
+        var problems = SupportReport.RecentProblems(log);
+
+        Assert.Equal(SupportReport.MaxLogLines, problems.Count);
+        Assert.EndsWith($"problem {SupportReport.MaxLogLines + 9}", problems[^1]);
+        Assert.EndsWith("problem 10", problems[0]);
     }
 }

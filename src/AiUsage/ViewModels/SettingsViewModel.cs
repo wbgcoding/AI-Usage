@@ -253,22 +253,49 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     private const int CustomFreshness = -1;
 
-    /// <summary>The "Freshness" picker of the Updates category: one row per level, plus a "Custom values"
-    /// row only while the stored pair of intervals matches no level (an edited settings file).</summary>
+    /// <summary>The intervals the custom local-read picker offers, in seconds.</summary>
+    internal static readonly int[] CustomLocalSeconds = [15, 30, 45, 60, 120, 300, 600, 900];
+
+    /// <summary>The intervals the custom online-read picker offers, in minutes.</summary>
+    internal static readonly int[] CustomOnlineMinutes = [1, 2, 3, 5, 10, 15, 30, 60];
+
+    /// <summary>The "Freshness" picker of the Updates category: one row per level plus "Custom values",
+    /// which opens the two interval pickers below it.</summary>
     public ObservableCollection<Choice<int>> FreshnessChoices { get; } = [];
+
+    /// <summary>The custom local-read interval rows, labelled in the app's language.</summary>
+    public ObservableCollection<Choice<int>> LocalRefreshChoices { get; } = [];
+
+    /// <summary>The custom online-read interval rows, labelled in the app's language.</summary>
+    public ObservableCollection<Choice<int>> OnlineRefreshChoices { get; } = [];
 
     private bool _settingFreshness;
 
+    // True once "Custom values" is the chosen row: the two interval pickers stay open even when their
+    // values happen to land on a level's pair, so picking a value never closes them under the mouse.
+    private bool _customFreshness;
+
+    /// <summary>Whether the two custom interval pickers show.</summary>
+    public bool IsCustomFreshness => _customFreshness;
+
     /// <summary>The picked level. A set writes both intervals through their own properties, so the
-    /// scheduler, the per-provider labels and the save follow; picking "Custom values" changes nothing.</summary>
+    /// scheduler, the per-provider labels and the save follow; "Custom values" keeps the current
+    /// intervals and opens the pickers for them.</summary>
     public Choice<int>? SelectedFreshnessChoice
     {
         get => FreshnessChoices.FirstOrDefault(c => c.IsSelected);
         set
         {
-            if (value is null || value.Value == CustomFreshness)
+            if (value is null)
                 return;
+            if (value.Value == CustomFreshness)
+            {
+                SetCustomFreshness(true);
+                RefreshFreshnessChoices();
+                return;
+            }
             var level = FreshnessLevels[value.Value];
+            SetCustomFreshness(false);
             _settingFreshness = true;
             try
             {
@@ -283,8 +310,38 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Builds the level rows once, then adds or drops the "Custom values" row and moves the
-    /// selection to match the stored pair.</summary>
+    /// <summary>The picked custom local-read interval.</summary>
+    public Choice<int>? SelectedLocalRefreshChoice
+    {
+        get => LocalRefreshChoices.FirstOrDefault(c => c.IsSelected);
+        set
+        {
+            if (value is not null && value.Value != RefreshSeconds)
+                RefreshSeconds = value.Value;
+        }
+    }
+
+    /// <summary>The picked custom online-read interval.</summary>
+    public Choice<int>? SelectedOnlineRefreshChoice
+    {
+        get => OnlineRefreshChoices.FirstOrDefault(c => c.IsSelected);
+        set
+        {
+            if (value is not null && value.Value != RemoteRefreshMinutes)
+                RemoteRefreshMinutes = value.Value;
+        }
+    }
+
+    private void SetCustomFreshness(bool custom)
+    {
+        if (_customFreshness == custom)
+            return;
+        _customFreshness = custom;
+        OnPropertyChanged(nameof(IsCustomFreshness));
+    }
+
+    /// <summary>Builds the rows once, then moves the selection to match the stored pair: the level
+    /// whose pair it is, else "Custom values". The two interval pickers follow the stored values too.</summary>
     private void RefreshFreshnessChoices()
     {
         if (_settingFreshness)
@@ -294,17 +351,56 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         {
             for (var i = 0; i < FreshnessLevels.Length; i++)
                 FreshnessChoices.Add(new Choice<int>(FreshnessLevels[i].LabelKey, i));
+            FreshnessChoices.Add(new Choice<int>("Settings.Freshness.Custom", CustomFreshness));
         }
 
         var match = Array.FindIndex(FreshnessLevels, l => l.Seconds == RefreshSeconds && l.Minutes == RemoteRefreshMinutes);
-        var hasCustom = FreshnessChoices.Count > FreshnessLevels.Length;
-        if (match < 0 && !hasCustom)
-            FreshnessChoices.Add(new Choice<int>("Settings.Freshness.Custom", CustomFreshness));
-        else if (match >= 0 && hasCustom)
-            FreshnessChoices.RemoveAt(FreshnessChoices.Count - 1);
+        if (match < 0)
+            SetCustomFreshness(true);
 
-        Choice.Select(FreshnessChoices, match < 0 ? CustomFreshness : match);
+        Choice.Select(FreshnessChoices, _customFreshness ? CustomFreshness : match);
         OnPropertyChanged(nameof(SelectedFreshnessChoice));
+        RefreshCustomIntervalChoices();
+    }
+
+    /// <summary>Fills both interval pickers (again after a language switch) and selects the stored
+    /// values; a stored value the list does not offer (an edited settings file) gets its own row.</summary>
+    private void RefreshCustomIntervalChoices()
+    {
+        var loc = LocalizationService.Instance;
+        Fill(LocalRefreshChoices, CustomLocalSeconds, RefreshSeconds, SecondsLabel);
+        Fill(OnlineRefreshChoices, CustomOnlineMinutes, RemoteRefreshMinutes, minutes => loc.Format("Duration.Minutes", minutes));
+        OnPropertyChanged(nameof(SelectedLocalRefreshChoice));
+        OnPropertyChanged(nameof(SelectedOnlineRefreshChoice));
+
+        static void Fill(ObservableCollection<Choice<int>> rows, int[] offered, int current, Func<int, string> label)
+        {
+            var values = offered.Contains(current) ? offered : [.. offered.Append(current).Order()];
+            if (!rows.Select(r => r.Value).SequenceEqual(values))
+            {
+                rows.Clear();
+                foreach (var value in values)
+                    rows.Add(Choice.WithFixedLabel(label(value), value));
+            }
+            else
+            {
+                foreach (var row in rows)
+                    row.Label = label(row.Value);
+            }
+            Choice.Select(rows, current);
+        }
+    }
+
+    /// <summary>A local-read interval as the app words it: seconds below a minute, else minutes
+    /// (with the rest in seconds).</summary>
+    private static string SecondsLabel(int seconds)
+    {
+        var loc = LocalizationService.Instance;
+        return seconds < 60
+            ? loc.Format("Duration.Seconds", seconds)
+            : seconds % 60 == 0
+                ? loc.Format("Duration.Minutes", seconds / 60)
+                : loc.Format("Duration.MinutesSeconds", seconds / 60, seconds % 60);
     }
 
     /// <summary>The preset row at the top of the notification settings: Essentials, Normal and Everything,
@@ -780,12 +876,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         get
         {
             var loc = LocalizationService.Instance;
-            var local = RefreshSeconds < 60
-                ? loc.Format("Duration.Seconds", RefreshSeconds)
-                : RefreshSeconds % 60 == 0
-                    ? loc.Format("Duration.Minutes", RefreshSeconds / 60)
-                    : loc.Format("Duration.MinutesSeconds", RefreshSeconds / 60, RefreshSeconds % 60);
-            return loc.Format("Settings.Freshness.Hint", local, loc.Format("Duration.Minutes", RemoteRefreshMinutes));
+            return loc.Format("Settings.Freshness.Hint", SecondsLabel(RefreshSeconds), loc.Format("Duration.Minutes", RemoteRefreshMinutes));
         }
     }
 
@@ -1405,6 +1496,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             row.RefreshLabels();
         OnPropertyChanged(nameof(AddThresholdOverrideTip));
         RaiseTrayPopupSummary();
+        RefreshCustomIntervalChoices();
+        RefreshStatusLineToggles();
         OnPropertyChanged(nameof(FreshnessHint));
         OnPropertyChanged(nameof(RetentionLabel));
         OnPropertyChanged(nameof(RetentionFullLabel));
@@ -2618,6 +2711,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.MicaEnabled = source.MicaEnabled;
         _settings.ChartRange = source.ChartRange;
         _settings.ShowPreviousWeekLine = source.ShowPreviousWeekLine;
+        _settings.StatusLineProviders = [.. source.StatusLineProviders];
+        _settings.StatusLineHidden = [.. source.StatusLineHidden];
+        _settings.StatusLineOneLine = source.StatusLineOneLine;
         _settings.ShowPaceMarker = source.ShowPaceMarker;
         _settings.ShowPaceBelowHint = source.ShowPaceBelowHint;
         _settings.ShowCostEstimate = source.ShowCostEstimate;
@@ -2728,6 +2824,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         MicaEnabled = _settings.MicaEnabled;
         Autostart = _settings.Autostart;
         ShowPreviousWeekLine = _settings.ShowPreviousWeekLine;
+        RefreshStatusLineToggles();
         ShowPaceMarker = _settings.ShowPaceMarker;
         Main.ApplyShowPaceMarkerToAllTiles(_settings.ShowPaceMarker);
         ShowPaceBelowHint = _settings.ShowPaceBelowHint;

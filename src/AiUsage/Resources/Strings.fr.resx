@@ -112,7 +112,7 @@
   <data name="About.Repository" xml:space="preserve"><value>GitHub</value></data>
   <data name="About.Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="About.Open" xml:space="preserve"><value>Ouvrir</value></data>
-  <data name="About.License" xml:space="preserve"><value>Licence MIT</value></data>
+  <data name="About.License" xml:space="preserve"><value>MIT</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>Copier tous les détails</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>une session web connectée</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>la connexion de la CLI GitHub sur ce PC</value></data>
@@ -389,7 +389,7 @@
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Un nom à vous pour ce compte, affiché à côté du nom du fournisseur sur sa tuile.</value></data>
   <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Enregistre vos paramètres, l'historique de quota et l'historique des tokens dans un fichier zip.</value></data>
   <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Remplace vos paramètres, l'historique de quota et l'historique des tokens par ceux d'une sauvegarde. Appliqué au prochain démarrage.</value></data>
-  <data name="Tip.Settings.Reset" xml:space="preserve"><value>Remet tous les paramètres à leur valeur par défaut. Demande d'abord confirmation.</value></data>
+  <data name="Tip.Settings.Reset" xml:space="preserve"><value>Remet tous les paramètres à leur valeur par défaut.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini ligne {0} : {1} ignoré, l'ancienne valeur reste.</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>Le fichier n'a pas pu être écrit. Choisis un autre dossier.</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>Les entrées de ce PC n'ont pas pu être retirées des statistiques.</value></data>
@@ -397,7 +397,7 @@
   <data name="Settings.ResetShort" xml:space="preserve"><value>Réinitialiser</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Ligne d'état de Claude Code</value></data>
   <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Copier le code</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Colle l'entrée copiée dans le settings.json de Claude Code.</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Colle l'entrée copiée dans le settings.json de Claude Code. Copie-la à nouveau après avoir changé ce qu'elle affiche.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Place dans le presse-papiers l'entrée avec le chemin réel de ce programme. Aucun fichier d'un autre programme n'est modifié.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Supprimer aussi l'historique de quota enregistré</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Paramètres appliqués. La position et la taille de la fenêtre ont été conservées.</value></data>
@@ -926,7 +926,7 @@
   <data name="Tip.Trim.Pc" xml:space="preserve"><value>Limite la suppression aux données d'un PC : ce PC ou un PC importé depuis une sauvegarde ou un dossier partagé.</value></data>
   <data name="Tip.Trim.Future" xml:space="preserve"><value>Les nouvelles données du fournisseur, du projet et du modèle choisis sont aussi écartées tant que cette règle existe. Révoque-la dans les réglages pour enregistrer de nouveau.</value></data>
   <data name="Tip.Trim.Backup" xml:space="preserve"><value>Demande où enregistrer une sauvegarde complète de tes données avant toute suppression. Si elle ne peut pas être enregistrée, rien n'est supprimé.</value></data>
-  <data name="Tip.Trim.Delete" xml:space="preserve"><value>Montre ce qui sera supprimé et redemande confirmation. Rien n'est encore supprimé.</value></data>
+  <data name="Tip.Trim.Delete" xml:space="preserve"><value>Montre ce qui sera supprimé. Rien n'est encore supprimé.</value></data>
   <data name="Trim.Preview.None" xml:space="preserve"><value>Aucune donnée dans cette sélection</value></data>
   <data name="Trim.Preview.Days" xml:space="preserve"><value>sur {0} jours</value></data>
   <data name="Trim.Preview.Days.One" xml:space="preserve"><value>sur {0} jour</value></data>
@@ -952,10 +952,27 @@
   <data name="About.Contacts.None" xml:space="preserve"><value>Aucun contact pour l'instant aujourd'hui.</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>Seules les adresses sont listées, jamais les contenus. La liste est effacée à la fermeture du programme.</value></data>
   <data name="About.Support.Header" xml:space="preserve"><value>Pour l'assistance</value></data>
-  <data name="About.Support.Hint" xml:space="preserve"><value>Tout ce qu'une demande d'assistance exige en un seul texte : version, système et état de chaque fournisseur.</value></data>
+  <data name="About.Support.Hint" xml:space="preserve"><value>Version, système, état de chaque fournisseur et les derniers avertissements et erreurs, sans chiffres d'utilisation ni noms de compte.</value></data>
   <data name="About.Contacts.App" xml:space="preserve"><value>AI-Usage (mises à jour, listes de prix, taux de change)</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0} : lecture impossible</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0} : connexion requise</value></data>
   <data name="About.DataFolder.Portable" xml:space="preserve"><value>Dossier de données portable à côté du programme</value></data>
   <data name="About.DataFolder.PortableNote" xml:space="preserve"><value>Les profils de connexion du navigateur intégré restent sur ce PC, en dehors de ce dossier.</value></data>
+  <data name="About.Support.RecentLog" xml:space="preserve"><value>Derniers avertissements et erreurs :</value></data>
+  <data name="About.Support.NoRecentLog" xml:space="preserve"><value>Aucun avertissement ni erreur dans le journal.</value></data>
+  <data name="Settings.Freshness.Local" xml:space="preserve"><value>Fichiers de ce PC</value></data>
+  <data name="Settings.Freshness.Online" xml:space="preserve"><value>Sources en ligne au plus</value></data>
+  <data name="Tip.Settings.Freshness.Local" xml:space="preserve"><value>La fréquence à laquelle AI-Usage lit les fichiers d'utilisation des outils de ce PC.</value></data>
+  <data name="Tip.Settings.Freshness.Online" xml:space="preserve"><value>La fréquence maximale à laquelle AI-Usage interroge les sites des fournisseurs. Une valeur propre sous Fournisseurs est prioritaire.</value></data>
+  <data name="Settings.StatusLine.Providers" xml:space="preserve"><value>Fournisseurs dans la ligne</value></data>
+  <data name="Settings.StatusLine.Parts" xml:space="preserve"><value>Afficher par fournisseur</value></data>
+  <data name="Settings.StatusLine.Part.FiveHour" xml:space="preserve"><value>Fenêtre de 5 heures</value></data>
+  <data name="Settings.StatusLine.Part.Weekly" xml:space="preserve"><value>Fenêtre hebdomadaire</value></data>
+  <data name="Settings.StatusLine.Part.Other" xml:space="preserve"><value>Autres fenêtres</value></data>
+  <data name="Settings.StatusLine.Part.Reset" xml:space="preserve"><value>Temps avant réinitialisation</value></data>
+  <data name="Settings.StatusLine.Part.Account" xml:space="preserve"><value>Nom du compte</value></data>
+  <data name="Settings.StatusLine.OneLine" xml:space="preserve"><value>Tout sur une ligne</value></data>
+  <data name="Tip.Settings.StatusLine.Provider" xml:space="preserve"><value>Affiche ce fournisseur dans la ligne d'état copiée.</value></data>
+  <data name="Tip.Settings.StatusLine.Part" xml:space="preserve"><value>Affiche cette partie pour chaque fournisseur dans la ligne d'état copiée.</value></data>
+  <data name="Tip.Settings.StatusLine.OneLine" xml:space="preserve"><value>Regroupe tous les fournisseurs sur une seule ligne au lieu d'une ligne chacun.</value></data>
 </root>

@@ -493,65 +493,6 @@ public partial class SettingsViewModelTests : IDisposable
         Assert.Equal(expected, settings.HistoryRetentionDays);
     }
 
-    [Theory]
-    [InlineData(30, 2, "30 Sek.", "2 Min.")]
-    [InlineData(60, 5, "1 Min.", "5 Min.")]
-    [InlineData(300, 15, "5 Min.", "15 Min.")]
-    [InlineData(90, 7, "1 Min. 30 Sek.", "7 Min.")]
-    public void The_freshness_hint_names_the_real_intervals(int seconds, int minutes, string local, string online)
-    {
-        var (vm, _) = Build();
-
-        vm.RefreshSeconds = seconds;
-        vm.RemoteRefreshMinutes = minutes;
-
-        Assert.Equal($"Liest die Dateien auf diesem PC alle {local} und Onlinequellen höchstens alle {online}.", vm.FreshnessHint);
-    }
-
-    [Theory]
-    [InlineData(0, 30, 2)]
-    [InlineData(1, 60, 5)]
-    [InlineData(2, 300, 15)]
-    public void Picking_a_freshness_level_sets_both_intervals(int level, int seconds, int minutes)
-    {
-        var (vm, settings) = Build(new AppSettings { RefreshSeconds = 45, RemoteRefreshMinutes = 9 });
-        Assert.Equal(["Hoch", "Normal", "Sparsam", "Eigene Werte"], vm.FreshnessChoices.Select(c => c.Label));
-
-        vm.SelectedFreshnessChoice = vm.FreshnessChoices[level];
-
-        Assert.Equal(seconds, vm.RefreshSeconds);
-        Assert.Equal(minutes, vm.RemoteRefreshMinutes);
-        Assert.Equal(seconds, settings.RefreshSeconds);
-        Assert.Equal(minutes, settings.RemoteRefreshMinutes);
-        Assert.Equal(3, vm.FreshnessChoices.Count);
-        Assert.Equal(level, vm.SelectedFreshnessChoice!.Value);
-    }
-
-    [Fact]
-    public void Stored_values_of_no_level_show_custom_values()
-    {
-        var (vm, settings) = Build(new AppSettings { RefreshSeconds = 45, RemoteRefreshMinutes = 9 });
-
-        Assert.Equal(4, vm.FreshnessChoices.Count);
-        Assert.Equal(-1, vm.SelectedFreshnessChoice!.Value);
-
-        // Picking "Custom values" changes nothing.
-        vm.SelectedFreshnessChoice = vm.FreshnessChoices[3];
-        Assert.Equal(45, settings.RefreshSeconds);
-        Assert.Equal(9, settings.RemoteRefreshMinutes);
-
-        // An edit of one interval that lands on a level's pair selects the level and drops the extra row.
-        vm.RefreshSeconds = 60;
-        vm.RemoteRefreshMinutes = 5;
-        Assert.Equal(3, vm.FreshnessChoices.Count);
-        Assert.Equal(1, vm.SelectedFreshnessChoice!.Value);
-
-        // And leaving a level's pair brings it back.
-        vm.RemoteRefreshMinutes = 6;
-        Assert.Equal(4, vm.FreshnessChoices.Count);
-        Assert.Equal(-1, vm.SelectedFreshnessChoice!.Value);
-    }
-
     [Fact]
     public void RetentionLabelIsTheBareDurationWithNoSurroundingSentence()
     {

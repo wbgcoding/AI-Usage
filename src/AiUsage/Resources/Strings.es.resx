@@ -112,7 +112,7 @@
   <data name="About.Repository" xml:space="preserve"><value>GitHub</value></data>
   <data name="About.Version" xml:space="preserve"><value>Versión {0}</value></data>
   <data name="About.Open" xml:space="preserve"><value>Abrir</value></data>
-  <data name="About.License" xml:space="preserve"><value>Licencia MIT</value></data>
+  <data name="About.License" xml:space="preserve"><value>MIT</value></data>
   <data name="About.CopyAll" xml:space="preserve"><value>Copiar todos los detalles</value></data>
   <data name="About.ReadLocationWebSession" xml:space="preserve"><value>una sesión web iniciada</value></data>
   <data name="About.ReadLocationGitHubCli" xml:space="preserve"><value>el inicio de sesión de la CLI de GitHub en este PC</value></data>
@@ -389,7 +389,7 @@
   <data name="Tip.Settings.AccountName" xml:space="preserve"><value>Un nombre propio para esta cuenta, junto al nombre del proveedor en su tarjeta.</value></data>
   <data name="Tip.Settings.Backup.Create" xml:space="preserve"><value>Guarda tus ajustes, el historial de cuota y el historial de tokens en un archivo zip.</value></data>
   <data name="Tip.Settings.Backup.Restore" xml:space="preserve"><value>Sustituye tus ajustes, el historial de cuota y el historial de tokens por los de una copia de seguridad. Se aplica en el próximo inicio.</value></data>
-  <data name="Tip.Settings.Reset" xml:space="preserve"><value>Restablece todos los ajustes a sus valores predeterminados. Pregunta antes.</value></data>
+  <data name="Tip.Settings.Reset" xml:space="preserve"><value>Restablece todos los ajustes a sus valores predeterminados.</value></data>
   <data name="Settings.Ini.Error" xml:space="preserve"><value>settings.ini línea {0}: {1} ignorado, se mantiene el valor anterior.</value></data>
   <data name="Settings.ExportFailed" xml:space="preserve"><value>No se pudo escribir el archivo. Elige otra carpeta.</value></data>
   <data name="Settings.Machine.RemoveFailed" xml:space="preserve"><value>No se pudieron quitar de las estadísticas las entradas de este PC.</value></data>
@@ -397,7 +397,7 @@
   <data name="Settings.ResetShort" xml:space="preserve"><value>Restablecer</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Línea de estado de Claude Code</value></data>
   <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Copiar código</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Pega la entrada copiada en el settings.json de Claude Code.</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Pega la entrada copiada en el settings.json de Claude Code. Vuelve a copiarla después de cambiar lo que muestra.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Pone en el portapapeles la entrada con la ruta real de este programa. No se modifica ningún archivo de otros programas.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Borrar también el historial de cuota registrado</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Ajustes aplicados. Se conservaron la posición y el tamaño de la ventana.</value></data>
@@ -926,7 +926,7 @@
   <data name="Tip.Trim.Pc" xml:space="preserve"><value>Limita la eliminación a los datos de un PC: este PC o uno importado desde una copia de seguridad o una carpeta compartida.</value></data>
   <data name="Tip.Trim.Future" xml:space="preserve"><value>Los datos nuevos del proveedor, proyecto y modelo elegidos también se descartan mientras exista esta regla. Revócala en los ajustes para volver a registrarlos.</value></data>
   <data name="Tip.Trim.Backup" xml:space="preserve"><value>Pregunta dónde guardar una copia de seguridad completa de tus datos antes de eliminar nada. Si no se puede guardar, no se elimina nada.</value></data>
-  <data name="Tip.Trim.Delete" xml:space="preserve"><value>Muestra lo que se eliminará y pregunta una vez más. Todavía no se elimina nada.</value></data>
+  <data name="Tip.Trim.Delete" xml:space="preserve"><value>Muestra lo que se eliminará. Todavía no se elimina nada.</value></data>
   <data name="Trim.Preview.None" xml:space="preserve"><value>No hay datos en esta selección</value></data>
   <data name="Trim.Preview.Days" xml:space="preserve"><value>en {0} días</value></data>
   <data name="Trim.Preview.Days.One" xml:space="preserve"><value>en {0} día</value></data>
@@ -952,10 +952,27 @@
   <data name="About.Contacts.None" xml:space="preserve"><value>Hoy todavía no se ha contactado con nada.</value></data>
   <data name="About.Contacts.Note" xml:space="preserve"><value>Solo se muestran direcciones, nunca contenidos. La lista se borra al cerrar el programa.</value></data>
   <data name="About.Support.Header" xml:space="preserve"><value>Para el soporte</value></data>
-  <data name="About.Support.Hint" xml:space="preserve"><value>Todo lo que necesita una solicitud de soporte en un solo texto: versión, sistema y estado de cada proveedor.</value></data>
+  <data name="About.Support.Hint" xml:space="preserve"><value>Versión, sistema, estado de cada proveedor y las últimas advertencias y errores, sin cifras de uso ni nombres de cuenta.</value></data>
   <data name="About.Contacts.App" xml:space="preserve"><value>AI-Usage (actualizaciones, listas de precios, tipo de cambio)</value></data>
   <data name="A11y.Status.Error" xml:space="preserve"><value>{0}: no se pudo leer</value></data>
   <data name="A11y.Status.SignIn" xml:space="preserve"><value>{0}: hace falta iniciar sesión</value></data>
   <data name="About.DataFolder.Portable" xml:space="preserve"><value>Carpeta de datos portátil junto al programa</value></data>
   <data name="About.DataFolder.PortableNote" xml:space="preserve"><value>Los perfiles de inicio de sesión del navegador integrado se quedan en este PC, fuera de esta carpeta.</value></data>
+  <data name="About.Support.RecentLog" xml:space="preserve"><value>Últimas advertencias y errores:</value></data>
+  <data name="About.Support.NoRecentLog" xml:space="preserve"><value>No hay advertencias ni errores en el registro.</value></data>
+  <data name="Settings.Freshness.Local" xml:space="preserve"><value>Archivos de este PC</value></data>
+  <data name="Settings.Freshness.Online" xml:space="preserve"><value>Fuentes en línea como máximo</value></data>
+  <data name="Tip.Settings.Freshness.Local" xml:space="preserve"><value>Con qué frecuencia AI-Usage lee los archivos de uso de las herramientas de este PC.</value></data>
+  <data name="Tip.Settings.Freshness.Online" xml:space="preserve"><value>Con qué frecuencia máxima AI-Usage consulta los sitios web de los proveedores. Un valor propio en Proveedores tiene prioridad.</value></data>
+  <data name="Settings.StatusLine.Providers" xml:space="preserve"><value>Proveedores en la línea</value></data>
+  <data name="Settings.StatusLine.Parts" xml:space="preserve"><value>Mostrar por proveedor</value></data>
+  <data name="Settings.StatusLine.Part.FiveHour" xml:space="preserve"><value>Ventana de 5 horas</value></data>
+  <data name="Settings.StatusLine.Part.Weekly" xml:space="preserve"><value>Ventana semanal</value></data>
+  <data name="Settings.StatusLine.Part.Other" xml:space="preserve"><value>Otras ventanas</value></data>
+  <data name="Settings.StatusLine.Part.Reset" xml:space="preserve"><value>Tiempo hasta el reinicio</value></data>
+  <data name="Settings.StatusLine.Part.Account" xml:space="preserve"><value>Nombre de la cuenta</value></data>
+  <data name="Settings.StatusLine.OneLine" xml:space="preserve"><value>Todo en una línea</value></data>
+  <data name="Tip.Settings.StatusLine.Provider" xml:space="preserve"><value>Muestra este proveedor en la línea de estado copiada.</value></data>
+  <data name="Tip.Settings.StatusLine.Part" xml:space="preserve"><value>Muestra esta parte para cada proveedor en la línea de estado copiada.</value></data>
+  <data name="Tip.Settings.StatusLine.OneLine" xml:space="preserve"><value>Reúne todos los proveedores en una sola línea en lugar de una por proveedor.</value></data>
 </root>

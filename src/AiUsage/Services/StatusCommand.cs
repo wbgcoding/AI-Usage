@@ -29,11 +29,13 @@ public static class StatusCommand
 
     /// <summary>The <c>"statusLine"</c> entry for the settings.json of Claude Code, ready to paste: the
     /// command is this program's path (forward slashes, wrapped in quotes when it holds a space) plus the
-    /// switch, JSON-escaped as a whole.</summary>
-    internal static string StatusLineEntry(string exePath)
+    /// switch and the <paramref name="options"/> that differ from the default, JSON-escaped as a whole.</summary>
+    internal static string StatusLineEntry(string exePath, StatusLineOptions? options = null)
     {
         var path = exePath.Replace('\\', '/');
         var command = (path.Contains(' ') ? "\"" + path + "\"" : path) + " " + Switch;
+        if ((options ?? StatusLineOptions.Default).ToArguments() is { Length: > 0 } extra)
+            command += " " + extra;
         return "\"statusLine\": { \"type\": \"command\", \"command\": " + JsonSerializer.Serialize(command, EntryJson) + " }";
     }
 
@@ -81,7 +83,7 @@ public static class StatusCommand
             return 0;
         }
 
-        var lines = FormatLines(text, now);
+        var lines = FormatLines(text, now, StatusLineOptions.Parse(args));
         if (lines is null)
         {
             output.WriteLine(UnreadableMessage);
@@ -94,9 +96,11 @@ public static class StatusCommand
     }
 
     /// <summary>One line per provider, e.g. <c>Claude 42% 5h (2h 14m) · 63% week (3d 4h)</c>; null when
-    /// the document is not a status file this version understands.</summary>
-    internal static IReadOnlyList<string>? FormatLines(string json, DateTimeOffset now)
+    /// the document is not a status file this version understands. <paramref name="options"/> picks the
+    /// providers and parts and can join everything into one line.</summary>
+    internal static IReadOnlyList<string>? FormatLines(string json, DateTimeOffset now, StatusLineOptions? options = null)
     {
+        options ??= StatusLineOptions.Default;
         try
         {
             using var document = JsonDocument.Parse(json);
@@ -114,8 +118,13 @@ public static class StatusCommand
 
             var lines = new List<string>();
             foreach (var provider in providers.EnumerateArray())
-                lines.Add(FormatProvider(provider, now) + ageNote);
-            return lines;
+            {
+                if (options.ShowsProvider(Text(provider, "id")))
+                    lines.Add(FormatProvider(provider, now, options));
+            }
+            if (options.OneLine)
+                return lines.Count == 0 ? [] : [string.Join(" | ", lines) + ageNote];
+            return [.. lines.Select(line => line + ageNote)];
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException)
         {
@@ -123,10 +132,10 @@ public static class StatusCommand
         }
     }
 
-    private static string FormatProvider(JsonElement provider, DateTimeOffset now)
+    private static string FormatProvider(JsonElement provider, DateTimeOffset now, StatusLineOptions options)
     {
         var name = Text(provider, "name");
-        if (Text(provider, "account") is { Length: > 0 } account)
+        if (options.Shows(StatusLineOptions.Account) && Text(provider, "account") is { Length: > 0 } account)
             name = $"{name} ({account})";
 
         var segments = new List<string>();
@@ -137,14 +146,23 @@ public static class StatusCommand
                 if (!window.TryGetProperty("usedPercent", out var used) || used.ValueKind != JsonValueKind.Number || !used.TryGetInt32(out var percent))
                     continue;
 
-                var label = Text(window, "kind") switch
+                var kind = Text(window, "kind");
+                var part = kind switch
+                {
+                    "fiveHour" => StatusLineOptions.FiveHour,
+                    "weekly" => StatusLineOptions.Weekly,
+                    _ => StatusLineOptions.OtherWindows,
+                };
+                if (!options.Shows(part))
+                    continue;
+                var label = kind switch
                 {
                     "fiveHour" => "5h",
                     "weekly" => "week",
                     _ => Text(window, "label"),
                 };
                 var segment = $"{percent}% {label}";
-                if (Text(window, "resetsAt") is { Length: > 0 } resetsAt
+                if (options.Shows(StatusLineOptions.ResetTime) && Text(window, "resetsAt") is { Length: > 0 } resetsAt
                     && DateTimeOffset.TryParse(resetsAt, CultureInfo.InvariantCulture, DateTimeStyles.None, out var reset)
                     && reset > now)
                     segment += $" ({FormatSpan(reset - now)})";
