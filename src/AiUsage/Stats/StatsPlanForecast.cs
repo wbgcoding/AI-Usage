@@ -113,6 +113,10 @@ public static class StatsPlanForecast
     {
         var weekly = BuildWindow(WindowKind.Weekly, all, accounts, forPlan, plan, records, pricer, now, zone);
         var fiveHour = BuildWindow(WindowKind.FiveHour, all, accounts, forPlan, plan, records, pricer, now, zone);
+        // A plan without a five-hour window (Claude Ultra) still has a few old or stray readings of one: a card that
+        // could only say "too few data" is dropped once the plan's weekly readings went on without it for a while.
+        if (fiveHour is { Result.Status: PerPercentStatus.TooFew } && weekly is not null && !HasReadingsSince(accounts, WindowKind.FiveHour, now - FiveHourAbsentFor))
+            fiveHour = null;
         if (weekly is null && fiveHour is null)
             return null;
 
@@ -199,6 +203,12 @@ public static class StatsPlanForecast
             return start == At(hour.AddHours(1)) ? start : MixedPlan;
         };
     }
+
+    /// <summary>How long a plan's readings must have gone without a five-hour window before a "too few data" card of it is left out.</summary>
+    internal static readonly TimeSpan FiveHourAbsentFor = TimeSpan.FromDays(7);
+
+    private static bool HasReadingsSince(IReadOnlyList<ForecastAccount> accounts, WindowKind kind, DateTimeOffset since) =>
+        accounts.Any(account => PointsOf(account.Points, kind).Any(point => point.Timestamp >= since));
 
     /// <summary>The generic window of a kind: points with their own label (a model-specific window) are not it.</summary>
     private static List<HistoryPoint> PointsOf(IEnumerable<HistoryPoint> points, WindowKind kind)

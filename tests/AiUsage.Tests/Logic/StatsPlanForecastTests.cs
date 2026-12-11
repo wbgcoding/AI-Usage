@@ -198,6 +198,20 @@ public class StatsPlanForecastTests
     }
 
     [Fact]
+    public void A_few_stray_five_hour_readings_of_a_plan_without_that_window_leave_no_card_once_they_are_old()
+    {
+        // Right after a switch to Ultra the site still sent a five-hour window for an hour, then never again.
+        var account = new ForecastAccount("claude", "Ultra", [.. Points(30, 0.5), .. Points(1, 2, WindowKind.FiveHour)]);
+        ProviderForecast At(TimeSpan after) => StatsPlanForecast.BuildForPlan(
+            "claude", [account], "Ultra", Records(30), Price, new DateTimeOffset(Start) + after, TimeZoneInfo.Local)!;
+
+        Assert.Equal(PerPercentStatus.TooFew, At(TimeSpan.FromDays(2)).FiveHour!.Result.Status);
+        var later = At(StatsPlanForecast.FiveHourAbsentFor + TimeSpan.FromDays(1));
+        Assert.Null(later.FiveHour);
+        Assert.Equal(PerPercentStatus.Total, later.Weekly!.Result.Status);
+    }
+
+    [Fact]
     public void Too_few_hours_give_a_too_few_window_without_figures()
     {
         var account = new ForecastAccount("claude", null, Points(10, 0.5));
