@@ -15,13 +15,28 @@ public class DiscoveryScriptBehaviourTests
     private const string Runner = """
         const fs = require('fs');
         const routes = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
-        globalThis.location = {origin: 'https://site.test', hostname: 'site.test', pathname: '/'};
+        globalThis.location = {origin: 'https://site.test', hostname: 'site.test', pathname: process.argv[7] || '/'};
         globalThis.navigator = {onLine: true};
         // The Gemini script reads its anti-forgery token, build label and language from the page itself.
         globalThis.window = {WIZ_global_data: JSON.parse(process.argv[4])};
-        // The visible text leaves of the page (the Gemini script reads its subscription tier from them).
-        const leaves = JSON.parse(process.argv[5] || '[]').map(t => ({childElementCount: 0, textContent: t}));
-        globalThis.document = {documentElement: {lang: 'de'}, body: {querySelectorAll: () => leaves}};
+        // The page the Gemini script reads its subscription tier from: its visible text leaves (a plain
+        // string, or {label} for an element that only carries an aria-label), and optionally a usage
+        // page heading whose row holds the given badge leaves (argv 6).
+        const leaf = (t) => typeof t === 'string'
+            ? {childElementCount: 0, textContent: t, getAttribute: () => null}
+            : {childElementCount: 0, textContent: '', getAttribute: (n) => n === 'aria-label' ? t.label : null};
+        const leaves = JSON.parse(process.argv[5] || '[]').map(leaf);
+        const heading = process.argv[6] ? JSON.parse(process.argv[6]) : null;
+        const h1 = leaf('Usage limits');
+        const badges = (heading || []).map(leaf);
+        const row = {querySelectorAll: () => [h1, ...badges]};
+        h1.parentElement = row;
+        h1.contains = (el) => el === h1;
+        globalThis.document = {
+            documentElement: {lang: 'de'},
+            querySelectorAll: (sel) => sel === 'header h1' && heading ? [h1] : [],
+            body: {querySelectorAll: () => [...leaves, ...(heading ? [h1, ...badges] : [])]},
+        };
         globalThis.fetch = async (path, init) => {
             // A path with extra query parameters (the Gemini RPC adds the build label and language)
             // matches the route that names its fixed start.
@@ -60,7 +75,7 @@ public class DiscoveryScriptBehaviourTests
 
     private const string SignedInPage = """{"SNlM0e":"tok","cfb2h":"boq_build"}""";
 
-    private static string RunInNode(string script, Dictionary<string, Route> routes, string pageData = SignedInPage, string[]? pageLeaves = null)
+    private static string RunInNode(string script, Dictionary<string, Route> routes, string pageData = SignedInPage, object[]? pageLeaves = null, string[]? pageHeader = null, string pathname = "/")
     {
         var node = NodeLocator.Find() ?? throw new InvalidOperationException("node.exe not on PATH");
 
@@ -86,6 +101,8 @@ public class DiscoveryScriptBehaviourTests
         info.ArgumentList.Add(routesPath);
         info.ArgumentList.Add(pageData);
         info.ArgumentList.Add(JsonSerializer.Serialize(pageLeaves ?? []));
+        info.ArgumentList.Add(pageHeader is null ? "" : JsonSerializer.Serialize(pageHeader));
+        info.ArgumentList.Add(pathname);
         using var process = Process.Start(info)!;
         var output = process.StandardOutput.ReadToEnd();
         process.StandardError.ReadToEnd();
@@ -245,15 +262,67 @@ public class DiscoveryScriptBehaviourTests
         Assert.Equal("blocked", Status_(RunInNode(GeminiDiscoveryScript.Discover(), new() { [GeminiDiscoveryScript.CandidatePaths[0]] = Status(429) })));
     }
 
-    private static string? GeminiPlanOf(string[] pageLeaves, bool direct = false)
+    private static string? GeminiPlanOf(object[] pageLeaves, bool direct = false) => GeminiPlanRead(pageLeaves, direct: direct).Plan;
+
+    private static (string? Plan, string? Source) GeminiPlanRead(
+        object[] pageLeaves, string[]? pageHeader = null, string pathname = "/", bool direct = false)
     {
         var routes = new Dictionary<string, Route>
         {
             [GeminiDiscoveryScript.CandidatePaths[0]] = new(200, GeminiEnvelope("[2,[],false]"), "text/plain"),
         };
         var script = direct ? GeminiDiscoveryScript.Fetch(GeminiDiscoveryScript.CandidatePaths[0]) : GeminiDiscoveryScript.Discover();
-        using var document = JsonDocument.Parse(RunInNode(script, routes, pageLeaves: pageLeaves));
-        return document.RootElement.TryGetProperty("plan", out var plan) && plan.ValueKind == JsonValueKind.String ? plan.GetString() : null;
+        using var document = JsonDocument.Parse(RunInNode(script, routes, pageLeaves: pageLeaves, pageHeader: pageHeader, pathname: pathname));
+        var root = document.RootElement;
+        return (
+            root.TryGetProperty("plan", out var plan) && plan.ValueKind == JsonValueKind.String ? plan.GetString() : null,
+            root.TryGetProperty("planSource", out var source) && source.ValueKind == JsonValueKind.String ? source.GetString() : null);
+    }
+
+    /// <summary>The live usage page (measured on a Pro account): the tier is a bare "PRO" badge in the row
+    /// of the page heading, and "Google AI Pro" is written nowhere on it.</summary>
+    [NodeFact]
+    public void Gemini_reads_the_badge_next_to_the_usage_page_heading()
+    {
+        var read = GeminiPlanRead(["Gemini", "Usage limits", "1 % used", "Upgrade to AI Ultra"], pageHeader: ["PRO"], pathname: "/usage");
+
+        Assert.Equal(("PRO", "usage-badge"), read);
+        Assert.Equal(("ULTRA", "usage-badge"), GeminiPlanRead([], pageHeader: ["ULTRA"], pathname: "/usage", direct: true));
+    }
+
+    [NodeFact]
+    public void Gemini_heading_badge_that_is_no_known_tier_is_passed_on_to_be_reported()
+    {
+        Assert.Equal(("MAX", "usage-badge"), GeminiPlanRead([], pageHeader: ["MAX"], pathname: "/usage"));
+        // Mixed-case words and sentences next to a heading are no badge.
+        Assert.Equal((null, "none"), GeminiPlanRead([], pageHeader: ["Beta feature info"], pathname: "/usage"));
+    }
+
+    [NodeFact]
+    public void Gemini_heading_row_with_two_different_tiers_is_ambiguous_and_falls_back_to_other_sources()
+    {
+        Assert.Equal(("Google AI Pro", "dom-leaf"), GeminiPlanRead(["Google AI Pro"], pageHeader: ["PRO", "ULTRA"], pathname: "/usage"));
+    }
+
+    [NodeFact]
+    public void Gemini_upper_case_tier_word_anywhere_counts_but_the_model_mode_Pro_does_not()
+    {
+        Assert.Equal(("PRO", "badge"), GeminiPlanRead(["Chat", "PRO"]));
+        Assert.Equal((null, "none"), GeminiPlanRead(["Fast", "Thinking", "Pro"]));
+    }
+
+    [NodeFact]
+    public void Gemini_label_that_is_exactly_the_product_name_counts_as_the_last_source()
+    {
+        Assert.Equal(("Google AI Ultra", "aria-label"), GeminiPlanRead([new { label = "Google AI Ultra" }]));
+        Assert.Equal((null, "none"), GeminiPlanRead([new { label = "Upgrade to Google AI Ultra" }]));
+    }
+
+    [NodeFact]
+    public void Gemini_page_without_a_tier_reports_source_none()
+    {
+        Assert.Equal((null, "none"), GeminiPlanRead(["Hello", "Neuer Chat"]));
+        Assert.Equal((null, "none"), GeminiPlanRead(["Usage limits"], pageHeader: [], pathname: "/usage"));
     }
 
     [NodeFact]

@@ -26,6 +26,31 @@ public class GeminiPlanParserTests
         Assert.Empty(GeminiPlanParser.ChangeNotes(tidy));
     }
 
+    /// <summary>The usage page names the tier as a bare, upper-case badge word next to its heading
+    /// (measured on a live Pro account), not as "Google AI Pro".</summary>
+    [Theory]
+    [InlineData("PRO", "Pro")]
+    [InlineData("ULTRA", "Ultra")]
+    [InlineData("PLUS", "Plus")]
+    [InlineData(" Pro ", "Pro")]
+    public void A_bare_badge_word_maps_to_the_plan_name_without_a_note(string raw, string expected)
+    {
+        var tidy = GeminiPlanParser.Tidy(raw);
+
+        Assert.Equal(expected, PlanTier.Normalize(tidy));
+        Assert.Empty(GeminiPlanParser.ChangeNotes(tidy));
+    }
+
+    [Fact]
+    public void An_unknown_bare_badge_shows_nothing_and_is_noted()
+    {
+        var tidy = GeminiPlanParser.Tidy("ELITE");
+
+        Assert.Null(PlanTier.Normalize(tidy));
+        var note = Assert.Single(GeminiPlanParser.ChangeNotes(tidy));
+        Assert.Contains("ELITE", note);
+    }
+
     [Fact]
     public void An_unknown_tier_stays_visible_as_tidy_text_and_is_noted()
     {

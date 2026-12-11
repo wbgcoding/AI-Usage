@@ -44,6 +44,8 @@ public sealed class WebUsageSource
     private string? _loggedFailureKind;
     // The outcome the last answered read was logged with; a change is logged once, not every read.
     private WebUsageOutcome? _loggedOutcome = WebUsageOutcome.Ok;
+    // Where the page script found the subscription tier on the last read that was logged.
+    private string? _loggedPlanSource;
     private readonly AccountExtrasCache _extras;
 
     // The account ids a discovered usage path carries (the Claude organisation, Cursor's account).
@@ -623,6 +625,7 @@ public sealed class WebUsageSource
         _loggedFailureKind = null;
         var interpreted = Interpret(envelopeJson);
         LogOutcomeChange(interpreted.Result.Outcome, envelopeJson);
+        LogPlanSource(envelopeJson);
         if (directOptions is not null && interpreted.Result.Outcome == WebUsageOutcome.Ok)
             await TakeOverSessionAsync(directOptions, ct);
         return (envelopeJson, interpreted);
@@ -667,6 +670,43 @@ public sealed class WebUsageSource
         _loggedOutcome = outcome;
         var reason = ReadReason(envelopeJson);
         _log($"{Descriptor.ProviderId}: web read answered {outcome}{(reason is null ? "" : " (" + reason + ")")}");
+    }
+
+    /// <summary>Writes one line when the page script says where it found the subscription tier (or that
+    /// it found none), and again only when that changes: a log that never mentions the tier cannot tell
+    /// a page that shows none from a read that never looked. The source is a short word the script
+    /// itself names, never page text; anything else is dropped.</summary>
+    private void LogPlanSource(string envelopeJson)
+    {
+        if (_log is null)
+            return;
+
+        var source = ReadPlanSource(envelopeJson);
+        if (source is null || source == _loggedPlanSource)
+            return;
+
+        _loggedPlanSource = source;
+        _log($"{Descriptor.ProviderId}: plan source {source}");
+    }
+
+    /// <summary>The optional "planSource" word of an envelope (lower-case letters and hyphens, at most 16
+    /// characters); null when there is none or it is not such a word.</summary>
+    internal static string? ReadPlanSource(string envelopeJson)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(envelopeJson);
+            if (document.RootElement.ValueKind != JsonValueKind.Object
+                || !document.RootElement.TryGetProperty("planSource", out var sourceEl) || sourceEl.ValueKind != JsonValueKind.String)
+                return null;
+
+            var source = sourceEl.GetString();
+            return source is { Length: > 0 and <= 16 } && source.All(c => c is (>= 'a' and <= 'z') or '-') ? source : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The optional "reason" word of an envelope, made safe for the log; null when there is none.</summary>
