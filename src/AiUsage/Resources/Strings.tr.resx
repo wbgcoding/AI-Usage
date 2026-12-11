@@ -840,7 +840,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Metin ve kutucuklar dahil tüm widget'ı aynı oranda ölçekler.</value></data>
-  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Pencere öğesi görünmezken her kaynağın en çok ne sıklıkla okunduğu: tepsideyken, simge durumundayken, başlık çubuğuna daraltılmışken, başka pencerelerin arkasındayken veya ekran kilitliyken ya da kapalıyken.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Pencere öğesi görünmezken her kaynağın en çok ne sıklıkla okunduğu: tepsideyken, simge durumundayken, başlık çubuğuna daraltılmışken, başka pencerelerin arkasındayken veya ekran kilitliyken ya da kapalıyken. Tepsi simgesindeki bir kullanım sayısı görünür sayılır.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Kutucukları alt alta dizer veya yan yana koyar.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Özel, belirlediğin sırayı korur. Kullanıma göre, sınırına en yakın kutucuğu en üste koyar.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Ana penceredeki grafiğin ne kadar kota geçmişi gösterdiği.</value></data>

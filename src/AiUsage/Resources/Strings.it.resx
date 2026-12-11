@@ -861,7 +861,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Ridimensiona l'intero widget, testo e riquadri allo stesso modo.</value></data>
-  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Con quale frequenza al massimo viene letta ogni fonte mentre il widget non è visibile: nell'area di notifica, ridotto a icona, compresso sulla barra del titolo, dietro altre finestre o con lo schermo bloccato o spento.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Con quale frequenza al massimo viene letta ogni fonte mentre il widget non è visibile: nell'area di notifica, ridotto a icona, compresso sulla barra del titolo, dietro altre finestre o con lo schermo bloccato o spento. Un numero di utilizzo nell'icona della barra delle applicazioni conta come visibile.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Impila i riquadri uno sotto l'altro oppure li affianca.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Personalizzato mantiene l'ordine che hai impostato. Per utilizzo mette in alto il riquadro più vicino al proprio limite.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Quanta cronologia delle quote mostra il grafico nella finestra principale.</value></data>

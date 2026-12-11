@@ -882,7 +882,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Scalează tot widgetul, text și carduri deopotrivă.</value></data>
-  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Cât de des se citește cel mult fiecare sursă cât timp widgetul nu se vede: în zona de notificare, minimizat, restrâns pe bara de titlu, în spatele altor ferestre sau cu ecranul blocat ori stins.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Cât de des se citește cel mult fiecare sursă cât timp widgetul nu se vede: în zona de notificare, minimizat, restrâns pe bara de titlu, în spatele altor ferestre sau cu ecranul blocat ori stins. Un număr de utilizare în pictograma din bara de sistem contează ca vizibil.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Așază cardurile unul sub altul sau unul lângă altul.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Personalizat păstrează ordinea setată de tine. După consum pune sus cardul cel mai apropiat de limită.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Cât istoric de cotă arată graficul din fereastra principală.</value></data>

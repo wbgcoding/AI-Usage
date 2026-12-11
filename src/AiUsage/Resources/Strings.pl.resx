@@ -883,7 +883,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Skaluje cały widżet, tekst i kafelki jednakowo.</value></data>
-  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Jak często co najwyżej odczytywane jest każde źródło, dopóki widżet jest niewidoczny: w zasobniku, zminimalizowany, zwinięty do paska tytułu, za innymi oknami albo przy zablokowanym lub wyłączonym ekranie.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Jak często co najwyżej odczytywane jest każde źródło, dopóki widżet jest niewidoczny: w zasobniku, zminimalizowany, zwinięty do paska tytułu, za innymi oknami albo przy zablokowanym lub wyłączonym ekranie. Liczba użycia w ikonie zasobnika liczy się jako widoczna.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Układa kafelki jeden pod drugim albo obok siebie.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Własna zachowuje ustawioną przez ciebie kolejność. Wg użycia stawia na górze kafelek najbliższy swojego limitu.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Ile historii limitów pokazuje wykres w oknie głównym.</value></data>

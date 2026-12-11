@@ -36,8 +36,15 @@ public sealed partial class MainViewModel
         set => WidgetVisibility.SessionLocked = value;
     }
 
-    /// <summary>What the scheduler paces by: the widget can be seen, after the debounce.</summary>
-    private bool RefreshAttended => WidgetVisibility.IsVisible;
+    /// <summary>What the scheduler paces by: the widget can be seen (after the debounce), or the tray icon draws a
+    /// usage number while the screen is on and unlocked. That number is then a live display of its own, and the
+    /// slower pace would leave it minutes behind; the plain program icon shows none.</summary>
+    private bool RefreshAttended => IsAttendedForRefresh(
+        WidgetVisibility.IsVisible, _settings.TrayProvider != TrayProviderAppIcon,
+        WidgetVisibility.SessionLocked, WidgetVisibility.DisplayOn);
+
+    internal static bool IsAttendedForRefresh(bool widgetVisible, bool trayShowsNumber, bool sessionLocked, bool displayOn) =>
+        widgetVisible || (trayShowsNumber && !sessionLocked && displayOn);
 
     /// <summary>The "when AI-Usage is not visible" setting changed.</summary>
     public void UpdateHiddenRefresh(int minutes) => _scheduler.SetNotVisibleFloor(HiddenRefresh.FloorOf(minutes));

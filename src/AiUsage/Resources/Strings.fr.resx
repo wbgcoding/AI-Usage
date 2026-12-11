@@ -861,7 +861,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Redimensionne tout le widget, texte et tuiles ensemble.</value></data>
-  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Fréquence maximale de lecture de chaque source tant que le widget n'est pas visible : dans la zone de notification, réduit, replié sur la barre de titre, derrière d'autres fenêtres ou écran verrouillé ou éteint.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Fréquence maximale de lecture de chaque source tant que le widget n'est pas visible : dans la zone de notification, réduit, replié sur la barre de titre, derrière d'autres fenêtres ou écran verrouillé ou éteint. Un chiffre d'utilisation dans l'icône de la zone de notification compte comme visible.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Empile les tuiles les unes sous les autres ou les place côte à côte.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Perso garde l'ordre que tu as défini. Par utilisation place en haut la tuile la plus proche de sa limite.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Quelle durée d'historique de quota le graphique de la fenêtre principale affiche.</value></data>

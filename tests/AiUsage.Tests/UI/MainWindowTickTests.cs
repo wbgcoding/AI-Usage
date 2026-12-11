@@ -115,6 +115,16 @@ public class MainWindowTickTests
     // not a ".git" directory - checking only Directory.Exists (as elsewhere in this test project)
     // walks straight past a worktree root and finds the main checkout's .git directory instead,
     // silently scanning the wrong copy of the source. Checking either keeps this correct in both.
+    [Theory]
+    [InlineData(true, false, false, true, true)]
+    [InlineData(false, true, false, true, true)]
+    [InlineData(false, false, false, true, false)]
+    [InlineData(false, true, true, true, false)]
+    [InlineData(false, true, false, false, false)]
+    public void A_tray_number_keeps_the_normal_cadence_while_the_widget_cannot_be_seen(
+        bool widgetVisible, bool trayShowsNumber, bool sessionLocked, bool displayOn, bool expected) =>
+        Assert.Equal(expected, MainViewModel.IsAttendedForRefresh(widgetVisible, trayShowsNumber, sessionLocked, displayOn));
+
     private static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

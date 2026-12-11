@@ -860,7 +860,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Skaliert das ganze Widget, Text und Kacheln gleichermaßen.</value></data>
-  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Wie oft höchstens jede Quelle gelesen wird, solange das Widget nicht zu sehen ist: im Tray, minimiert, auf die Titelleiste eingeklappt, hinter anderen Fenstern oder bei gesperrtem oder ausgeschaltetem Bildschirm.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Wie oft höchstens jede Quelle gelesen wird, solange das Widget nicht zu sehen ist: im Tray, minimiert, auf die Titelleiste eingeklappt, hinter anderen Fenstern oder bei gesperrtem oder ausgeschaltetem Bildschirm. Eine Zahl im Tray-Symbol zählt als sichtbar.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Stapelt die Kacheln untereinander oder stellt sie nebeneinander.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Eigene behält deine Reihenfolge. Auslastung setzt die Kachel, die ihrem Limit am nächsten ist, nach oben.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Wie viel Kontingentverlauf das Diagramm im Hauptfenster zeigt.</value></data>

@@ -861,7 +861,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Dimensiona o widget inteiro, texto e blocos por igual.</value></data>
-  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Com que frequência no máximo cada fonte é lida enquanto o widget não está à vista: na bandeja, minimizado, recolhido na barra de título, atrás de outras janelas ou com a tela bloqueada ou desligada.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Com que frequência no máximo cada fonte é lida enquanto o widget não está à vista: na bandeja, minimizado, recolhido na barra de título, atrás de outras janelas ou com a tela bloqueada ou desligada. Um número de uso no ícone da bandeja conta como visível.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Empilha os blocos um abaixo do outro ou os coloca lado a lado.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Personalizada mantém a ordem que você definiu. Por uso coloca no topo o bloco mais próximo do limite.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Quanto histórico de cota o gráfico da janela principal mostra.</value></data>

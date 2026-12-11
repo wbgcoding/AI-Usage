@@ -861,7 +861,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Scales the whole widget, text and tiles alike.</value></data>
-  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>How often at most every source is read while the widget is out of sight: in the tray, minimized, collapsed to the title bar, behind other windows, or with the screen locked or off.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>How often at most every source is read while the widget is out of sight: in the tray, minimized, collapsed to the title bar, behind other windows, or with the screen locked or off. A usage number in the tray icon counts as visible.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Stacks the tiles one below the other or places them side by side.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Custom keeps the order you set. By usage puts the tile closest to its limit on top.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>How much quota history the chart in the main window shows.</value></data>
