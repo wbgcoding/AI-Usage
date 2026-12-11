@@ -581,6 +581,13 @@ public sealed class ProviderSettings
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public StoredApiCredit? ApiCredit { get; set; }
 
+    /// <summary>True once the Claude Console clearly answered that this account has no API organization
+    /// (so no credit exists to read): the balance is then not read again, across restarts too, until the
+    /// user signs in to the Console, refreshes by hand or signs the account out and in again. Never set
+    /// by a timeout, a challenge page or any other unclear answer.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NoApiOrganization { get; set; }
+
     /// <summary>How this tile's bars are colored: one of <see cref="BarColorModes"/>. Anything else, and
     /// a mode this provider cannot offer, reads back as Level (see <see cref="BarColorModes.Normalize"/>).</summary>
     public string BarColorMode { get; set; } = BarColorModes.Level;

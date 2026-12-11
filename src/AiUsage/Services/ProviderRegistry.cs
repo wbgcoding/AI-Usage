@@ -225,7 +225,16 @@ public static class ProviderRegistry
                 saveSettings(settings);
             }
         },
-        siteDirect: webSource.HeldSessionHttp);
+        siteDirect: webSource.HeldSessionHttp,
+        loadNoApiOrganization: () => settings.Providers.TryGetValue(accountKey, out var own) && own.NoApiOrganization,
+        saveNoApiOrganization: value =>
+        {
+            if (settings.Providers.TryGetValue(accountKey, out var own))
+            {
+                own.NoApiOrganization = value;
+                saveSettings(settings);
+            }
+        });
         runner.AttachCompanion(credit);
 
         return new ClaudeProvider(accountKey, settings, saveSettings, webSource, attentionMaxAge)

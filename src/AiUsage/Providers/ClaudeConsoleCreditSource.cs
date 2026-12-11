@@ -14,6 +14,8 @@ namespace AiUsage.Providers;
 /// login may already be a console login); when that does not deliver, a second hidden session on the
 /// console's own site answers, created only then. A console that says "not signed in" is left alone
 /// for <see cref="ConsoleBackoff"/> unless <see cref="ReadNowAsync"/> says the user just signed in there.
+/// An account that is clearly known to have no API organization (see <see cref="NoApiOrganization"/>) is
+/// not read at all, also after a restart, until <see cref="ReadNowAsync"/> or <see cref="ResumeAfterManualRefresh"/>.
 /// </summary>
 internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
 {
@@ -28,9 +30,41 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
     {
         Ok,
         NotSignedIn,
+        /// <summary>The route was not asked at all (no session, no console route, signed out, shut down).</summary>
+        NotAsked,
         NoApiOrganization,
+        /// <summary>Every API organization refused the credit address with a JSON 401/403/404: nothing to read.</summary>
+        CreditRefused,
         Blocked,
         Failed,
+    }
+
+    /// <summary>A route's step and whether its answer was a clear one: a JSON body from the site itself, not
+    /// a challenge page. Only a clear answer counts towards <see cref="NoApiOrganization"/>.</summary>
+    private readonly record struct RouteResult(Step Step, bool Clear = true);
+
+    private enum Verdict
+    {
+        NotAsked,
+        Negative,
+        NotSignedIn,
+        Unclear,
+    }
+
+    /// <summary>What each route answered during one read, plus whether this read marked the Console sign-in expired.</summary>
+    private sealed class ReadVerdicts
+    {
+        public Verdict Site = Verdict.NotAsked;
+        public Verdict Console = Verdict.NotAsked;
+        public bool ExpiredMarkedNow;
+
+        public void Set(ClaudeCreditRoute route, Verdict verdict)
+        {
+            if (route == ClaudeCreditRoute.Console)
+                Console = verdict;
+            else
+                Site = verdict;
+        }
     }
 
     /// <summary>The two requests of one read: the organisation list and the credit address of one
@@ -59,6 +93,7 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
     // read still knows where to ask first.
     private ClaudeCreditRoute _preferredRoute;
     private bool _consoleOff;
+    private bool _noApiOrganization;
     private DateTimeOffset _creditReadAt;
     // The last good balance with its read time and route, kept beyond KeepFor for the status file.
     private (ClaudeApiCredit Credit, DateTimeOffset ReadAt, ClaudeCreditRoute Route)? _lastKnown;
@@ -76,13 +111,15 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
     /// only when the first route did not deliver; null when no console route exists.</param>
     /// <param name="hasProfile">False while the account has no browser profile at all: no sign-in exists on
     /// either site, so no hidden browser is started just to learn that.</param>
+    /// <param name="loadNoApiOrganization">Whether the last run concluded that the account has no API organization.</param>
+    /// <param name="saveNoApiOrganization">Hands that conclusion (or its end) to the settings.</param>
     /// <param name="siteDirect">The claude.ai session the usage read holds without a browser (see
     /// <see cref="WebUsageSource.HeldSessionHttp"/>); while it returns one, the claude.ai route asks
     /// through it and never through <paramref name="siteRun"/>, so the released browser stays closed.</param>
     internal ClaudeConsoleCreditSource(
         Func<string, CancellationToken, Task<string>>? siteRun, Func<ConsoleRunner>? createConsoleRunner, TimeProvider? time = null,
         Func<bool>? hasProfile = null, Func<StoredApiCredit?>? loadStored = null, Action<StoredApiCredit?>? saveStored = null,
-        Func<DirectWebHttp?>? siteDirect = null)
+        Func<DirectWebHttp?>? siteDirect = null, Func<bool>? loadNoApiOrganization = null, Action<bool>? saveNoApiOrganization = null)
     {
         _siteRun = siteRun;
         _siteDirect = siteDirect;
@@ -90,10 +127,43 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         _time = time ?? TimeProvider.System;
         _hasProfile = hasProfile ?? (() => true);
         _saveStored = saveStored;
+        _saveNoApiOrganization = saveNoApiOrganization;
         TakeStored(loadStored);
+        try
+        {
+            _noApiOrganization = loadNoApiOrganization?.Invoke() == true;
+        }
+        catch (Exception ex)
+        {
+            LogService.Shared.LogError($"Reading the stored API organization state failed ({ex.GetType().Name}).");
+        }
     }
 
     private readonly Action<StoredApiCredit?>? _saveStored;
+    private readonly Action<bool>? _saveNoApiOrganization;
+
+    /// <summary>True once the account was clearly found to have no API organization: no credit exists, so
+    /// none is read until the user signs in to the Console, refreshes by hand or signs the account out and in again.</summary>
+    internal bool NoApiOrganization
+    {
+        get
+        {
+            lock (_gate)
+                return _noApiOrganization;
+        }
+    }
+
+    private void PersistNoApiOrganization(bool value)
+    {
+        try
+        {
+            _saveNoApiOrganization?.Invoke(value);
+        }
+        catch (Exception ex)
+        {
+            LogService.Shared.LogError($"Storing the API organization state failed ({ex.GetType().Name}).");
+        }
+    }
 
     /// <summary>Takes over the balance of the last run: shown while it is younger than <see cref="KeepFor"/>,
     /// kept as <see cref="LastKnown"/> either way, and its route tells where to ask first. Anything unreadable is ignored.</summary>
@@ -228,6 +298,9 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         {
             if (_disposed || !_running.IsCompleted)
                 return _running;
+            // Known to have no API organization: nothing to read, no periodic retry.
+            if (_noApiOrganization)
+                return Task.CompletedTask;
             // A clock set back leaves the stamp in the future: that never holds a read off.
             var now = _time.GetUtcNow();
             if (_lastAttemptAt is { } last && now >= last && now - last < ReadInterval)
@@ -285,7 +358,9 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         // back-off again after the sign-in cleared it.
         await pending;
 
-        var expiredCleared = ForgetConsoleHold(out var started);
+        var expiredCleared = ForgetConsoleHold(out var started, out var organizationStateCleared);
+        if (organizationStateCleared)
+            PersistNoApiOrganization(false);
         if (expiredCleared)
             Changed?.Invoke();
 
@@ -295,18 +370,38 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         if (!started.IsCompleted)
         {
             await started;
-            ForgetConsoleHold(out _);
+            ForgetConsoleHold(out _, out organizationStateCleared);
+            if (organizationStateCleared)
+                PersistNoApiOrganization(false);
         }
 
         await RefreshIfDueAsync();
     }
 
-    /// <summary>Drops the console back-off, the sign-out mark and the read stamp; <paramref name="running"/>
-    /// is the read that was running at that moment.</summary>
-    private bool ForgetConsoleHold(out Task running)
+    /// <summary>The user pressed a manual refresh: an account known to have no API organization is read
+    /// again by the next fetch (once; the answer decides anew). Anything else is left as it is.</summary>
+    internal void ResumeAfterManualRefresh()
     {
         lock (_gate)
         {
+            if (_disposed || !_noApiOrganization)
+                return;
+            _noApiOrganization = false;
+            _consoleBlockedUntil = null;
+            _lastAttemptAt = null;
+        }
+
+        PersistNoApiOrganization(false);
+    }
+
+    /// <summary>Drops the console back-off, the sign-out mark, the read stamp and the no-API-organization
+    /// conclusion; <paramref name="running"/> is the read that was running at that moment.</summary>
+    private bool ForgetConsoleHold(out Task running, out bool organizationStateCleared)
+    {
+        lock (_gate)
+        {
+            organizationStateCleared = _noApiOrganization;
+            _noApiOrganization = false;
             _consoleBlockedUntil = null;
             _consoleOff = false;
             _lastAttemptAt = null;
@@ -322,28 +417,34 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         // A note about the console's answer is no reason for the usage tile to say its read changed.
         using var scope = ReadChangeLog.BeginReadScope();
         var outcome = new List<string>();
+        var verdicts = new ReadVerdicts();
+        var finished = false;
         try
         {
             var ct = _lifetime.Token;
             foreach (var route in RouteOrder())
             {
-                Step step;
+                RouteResult result;
                 try
                 {
-                    step = route == ClaudeCreditRoute.Console
-                        ? await ReadViaConsoleAsync(outcome, ct)
+                    result = route == ClaudeCreditRoute.Console
+                        ? await ReadViaConsoleAsync(outcome, verdicts, ct)
                         : await ReadViaSiteAsync(outcome, ct);
                 }
                 catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
                     // A slow or challenged session on one site leaves the other route its turn.
                     outcome.Add(route + " failed (" + ex.GetType().Name + ")");
+                    verdicts.Set(route, Verdict.Unclear);
                     continue;
                 }
 
-                if (step is Step.Ok or Step.Blocked)
+                if (result.Step is Step.Ok or Step.Blocked)
                     return;
+                verdicts.Set(route, VerdictOf(result));
             }
+
+            finished = true;
         }
         catch (Exception ex)
         {
@@ -352,8 +453,67 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         }
         finally
         {
+            Conclude(verdicts, finished, outcome);
             LogOutcome(outcome);
         }
+    }
+
+    private static Verdict VerdictOf(RouteResult result) => result.Step switch
+    {
+        Step.NoApiOrganization or Step.CreditRefused => Verdict.Negative,
+        Step.NotSignedIn when result.Clear => Verdict.NotSignedIn,
+        Step.NotAsked => Verdict.NotAsked,
+        _ => Verdict.Unclear,
+    };
+
+    /// <summary>Ends one read that delivered nothing: tells whether the account is now known to have no API
+    /// organization, and raises the one change notice this read owes. The conclusion needs a clear negative
+    /// answer and no unclear one: from the console (its own organization list holds no API organization, or
+    /// every one refused the credit address), or from claude.ai together with a console that either was not
+    /// asked or says "not signed in" without a balance ever having come through it (an expired console
+    /// sign-in of an account that had one is no such answer). A timeout, a challenge page, a refused or
+    /// changed answer never counts.</summary>
+    private void Conclude(ReadVerdicts verdicts, bool finished, List<string> outcome)
+    {
+        var noOrganization = finished && !_lifetime.IsCancellationRequested && verdicts.Site != Verdict.Unclear && verdicts.Console != Verdict.Unclear;
+        bool changed;
+        lock (_gate)
+        {
+            if (noOrganization)
+            {
+                var consoleHistory = _preferredRoute == ClaudeCreditRoute.Console || _lastKnown is { Route: ClaudeCreditRoute.Console };
+                var consoleSilent = verdicts.Console == Verdict.NotAsked || (verdicts.Console == Verdict.NotSignedIn && !consoleHistory);
+                noOrganization = verdicts.Console == Verdict.Negative || (verdicts.Site == Verdict.Negative && consoleSilent);
+            }
+
+            if (!noOrganization || _disposed)
+            {
+                // The expired mark was set during this read and nothing took it back: say so now.
+                changed = verdicts.ExpiredMarkedNow && _consoleSignInExpired;
+            }
+            else
+            {
+                // A balance that was shown is wrong now, an expired mark of an account that never had a
+                // console balance was none: both go, the credit row with them.
+                changed = _credit is not null || _lastKnown is not null || (_consoleSignInExpired && !verdicts.ExpiredMarkedNow);
+                _noApiOrganization = true;
+                _consoleSignInExpired = false;
+                _credit = null;
+                _creditRoute = ClaudeCreditRoute.None;
+                _lastKnown = null;
+                _preferredRoute = ClaudeCreditRoute.None;
+            }
+        }
+
+        if (noOrganization && !_disposed)
+        {
+            outcome.Add("no API organization, no further reads until a console sign-in or a manual refresh");
+            PersistNoApiOrganization(true);
+            Persist(null);
+        }
+
+        if (changed)
+            Changed?.Invoke();
     }
 
     /// <summary>The route that delivered last is asked first, the other one only when it did not
@@ -369,71 +529,69 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         }
     }
 
-    private async Task<Step> ReadViaSiteAsync(List<string> outcome, CancellationToken ct)
+    private async Task<RouteResult> ReadViaSiteAsync(List<string> outcome, CancellationToken ct)
     {
         // The usage read released its browser and holds the cookies: the credit is asked the same way.
         if (_siteDirect?.Invoke() is { } http)
         {
-            var (directStep, directStage) = await TryReadAsync(ViaHeldSession(http), ClaudeCreditRoute.ClaudeSignIn, ct);
-            outcome.Add("claude.ai direct " + Word(directStep) + directStage);
-            return directStep;
+            var direct = await TryReadAsync(ViaHeldSession(http), ClaudeCreditRoute.ClaudeSignIn, ct);
+            outcome.Add("claude.ai direct " + Word(direct.Step) + direct.Stage);
+            return new RouteResult(direct.Step, direct.Clear);
         }
 
         if (_siteRun is null)
-            return Step.NotSignedIn;
+            return new RouteResult(Step.NotAsked);
 
-        var (step, stage) = await TryReadAsync(ViaScripts(_siteRun), ClaudeCreditRoute.ClaudeSignIn, ct);
-        outcome.Add("claude.ai " + Word(step) + stage);
-        return step;
+        var read = await TryReadAsync(ViaScripts(_siteRun), ClaudeCreditRoute.ClaudeSignIn, ct);
+        outcome.Add("claude.ai " + Word(read.Step) + read.Stage);
+        return new RouteResult(read.Step, read.Clear);
     }
 
-    private async Task<Step> ReadViaConsoleAsync(List<string> outcome, CancellationToken ct)
+    private async Task<RouteResult> ReadViaConsoleAsync(List<string> outcome, ReadVerdicts verdicts, CancellationToken ct)
     {
         if (_createConsoleRunner is null)
-            return Step.NotSignedIn;
+            return new RouteResult(Step.NotAsked);
         if (ConsoleIsOff())
         {
             outcome.Add("console signed out");
-            return Step.NotSignedIn;
+            return new RouteResult(Step.NotAsked);
         }
         if (ConsoleIsPaused())
         {
             outcome.Add("console paused after not_signed_in");
-            return Step.NotSignedIn;
+            return new RouteResult(Step.NotSignedIn);
         }
 
         ConsoleRunner console;
         lock (_gate)
         {
             if (_disposed || _consoleOff)
-                return Step.NotSignedIn;
+                return new RouteResult(Step.NotAsked);
             console = _console ??= _createConsoleRunner();
         }
 
-        var (step, stage) = await TryReadAsync(ViaScripts(console.Run), ClaudeCreditRoute.Console, ct);
-        outcome.Add("console " + Word(step) + stage);
-        if (step == Step.NotSignedIn)
+        var read = await TryReadAsync(ViaScripts(console.Run), ClaudeCreditRoute.Console, ct);
+        outcome.Add("console " + Word(read.Step) + read.Stage);
+        if (read.Step == Step.NotSignedIn)
         {
-            var expiredNow = false;
             lock (_gate)
             {
                 _consoleBlockedUntil = _time.GetUtcNow() + ConsoleBackoff;
                 // A profile exists, so a sign-in did: its session ended. Not after a sign-out or a shutdown.
+                // The change notice waits for the end of the read (see Conclude): this account may turn out
+                // to have no API organization, and then there is no sign-in to call expired.
                 if (!_disposed && !_consoleOff && _hasProfile() && !_consoleSignInExpired)
-                    expiredNow = _consoleSignInExpired = true;
+                    verdicts.ExpiredMarkedNow = _consoleSignInExpired = true;
             }
-
-            if (expiredNow)
-                Changed?.Invoke();
         }
 
-        return step;
+        return new RouteResult(read.Step, read.Clear);
     }
 
     private static string Word(Step step) => step switch
     {
         Step.Ok => "ok",
-        Step.NotSignedIn => "not_signed_in",
+        Step.NotSignedIn or Step.NotAsked => "not_signed_in",
         Step.NoApiOrganization => "no_api_organization",
         Step.Blocked => "blocked",
         _ => "failed",
@@ -474,7 +632,7 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
 
     /// <summary>One route's answer, and for a failure which of its two requests it came from (" at
     /// organizations" or " at credits"), for the log line.</summary>
-    private async Task<(Step Step, string Stage)> TryReadAsync(
+    private async Task<(Step Step, string Stage, bool Clear)> TryReadAsync(
         Requests requests, ClaudeCreditRoute route, CancellationToken ct)
     {
         const string AtOrganizations = " at organizations";
@@ -482,27 +640,31 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
         const int MaxOrganizations = 5;
         var organizations = ReadEnvelope(await requests.ListOrganizations(ct));
         if (organizations.Step != Step.Ok)
-            return (organizations.Step, AtOrganizations + CodeSuffix(organizations.Code));
+            return (organizations.Step, AtOrganizations + CodeSuffix(organizations.Code), organizations.Clear);
 
         var pick = ClaudeConsoleCreditParser.PickOrganization(organizations.Body, organizations.LastActiveOrg);
         if (pick.Outcome == ClaudeConsoleOrgOutcome.NoApiOrganization)
-            return (Step.NoApiOrganization, "");
+            return (Step.NoApiOrganization, "", true);
         if (pick.Outcome != ClaudeConsoleOrgOutcome.Found || pick.OrganizationId is not { } organizationId)
         {
             Report(ClaudeConsoleCreditParser.ChangeNotes(organizations.Body, null));
-            return (Step.Failed, AtOrganizations);
+            return (Step.Failed, AtOrganizations, false);
         }
 
         // Every API organisation in turn, the one the console has open first: a person can belong to
         // several, and one without prepaid billing refuses the credit address.
         var ids = pick.OrganizationIds is { Count: > 0 } list ? list : [organizationId];
-        (Step Step, string Stage) last = (Step.Failed, AtCredits);
+        (Step Step, string Stage, bool Clear) last = (Step.Failed, AtCredits, false);
+        // Every organization refused the credit address with a JSON "no" (a challenge page or a server error
+        // is no such answer): the account has no balance to read.
+        var allRefused = true;
         foreach (var id in ids.Take(MaxOrganizations))
         {
             var credits = ReadEnvelope(await requests.FetchCredits(ClaudeConsoleCreditScript.CreditPath(id), ct));
             if (credits.Step != Step.Ok)
             {
-                last = (credits.Step, AtCredits + CodeSuffix(credits.Code));
+                allRefused &= credits.Step == Step.Failed && credits.Clear && credits.Code is "401" or "403" or "404";
+                last = (credits.Step, AtCredits + CodeSuffix(credits.Code), credits.Clear);
                 if (credits.Step is Step.Blocked or Step.NotSignedIn)
                     return last;
                 continue;
@@ -513,15 +675,16 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
             Report(ClaudeConsoleCreditParser.ChangeNotes(null, credits.Body));
             if (reading.Outcome != ClaudeConsoleCreditOutcome.Ok || reading.Credit is not { } credit)
             {
-                last = (Step.Failed, AtCredits);
+                allRefused = false;
+                last = (Step.Failed, AtCredits, false);
                 continue;
             }
 
             Store(credit, route);
-            return (Step.Ok, "");
+            return (Step.Ok, "", true);
         }
 
-        return last;
+        return allRefused && ids.Count > 0 ? (Step.CreditRefused, last.Stage, true) : last;
     }
 
     /// <summary>" (404)" for a failure that names its HTTP code or reason, else nothing.</summary>
@@ -571,10 +734,10 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
 
     /// <summary>The script's answer: its step, the body for "ok", the console's open organisation, and
     /// for a failure the HTTP code or reason word the script names (only short plain words pass).</summary>
-    private static (Step Step, string? Body, string? LastActiveOrg, string? Code) ReadEnvelope(string? envelopeJson)
+    private static (Step Step, string? Body, string? LastActiveOrg, string? Code, bool Clear) ReadEnvelope(string? envelopeJson)
     {
         if (string.IsNullOrWhiteSpace(envelopeJson))
-            return (Step.Failed, null, null, null);
+            return (Step.Failed, null, null, null, false);
 
         try
         {
@@ -582,28 +745,31 @@ internal sealed class ClaudeConsoleCreditSource : IShutdownDisposable
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object
                 || !root.TryGetProperty("status", out var status) || status.ValueKind != JsonValueKind.String)
-                return (Step.Failed, null, null, null);
+                return (Step.Failed, null, null, null, false);
 
             var code = root.TryGetProperty("code", out var codeEl) && codeEl.ValueKind == JsonValueKind.String
                 && EnvelopeCodePattern.IsMatch(codeEl.GetString()!) ? codeEl.GetString() : null;
+            // "clear": the site itself answered with a JSON body (a refusal by name), not a challenge page.
+            // A "not signed in" without any code comes from the app (no sign-in profile exists) and is clear too.
+            var clearFlag = root.TryGetProperty("clear", out var clearEl) && clearEl.ValueKind == JsonValueKind.True;
             switch (status.GetString())
             {
                 case "not_signed_in":
-                    return (Step.NotSignedIn, null, null, code);
+                    return (Step.NotSignedIn, null, null, code, clearFlag || code is null);
                 case "blocked":
-                    return (Step.Blocked, null, null, code);
+                    return (Step.Blocked, null, null, code, false);
                 case "ok":
                     var body = root.TryGetProperty("body", out var bodyEl) && bodyEl.ValueKind == JsonValueKind.String ? bodyEl.GetString() : null;
                     var active = root.TryGetProperty("lastActiveOrg", out var activeEl) && activeEl.ValueKind == JsonValueKind.String
                         && ClaudeConsoleCreditParser.IsOrganizationId(activeEl.GetString()) ? activeEl.GetString() : null;
-                    return body is null ? (Step.Failed, null, null, null) : (Step.Ok, body, active, null);
+                    return body is null ? (Step.Failed, null, null, null, false) : (Step.Ok, body, active, null, true);
                 default:
-                    return (Step.Failed, null, null, code);
+                    return (Step.Failed, null, null, code, clearFlag);
             }
         }
         catch (JsonException)
         {
-            return (Step.Failed, null, null, null);
+            return (Step.Failed, null, null, null, false);
         }
     }
 

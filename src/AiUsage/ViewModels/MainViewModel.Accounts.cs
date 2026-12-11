@@ -531,7 +531,10 @@ public sealed partial class MainViewModel
         {
             // The balance goes with the sign-in: the provider built next must not load it back.
             if (_settings.Providers.TryGetValue(accountKey, out var storedOf))
+            {
                 storedOf.ApiCredit = null;
+                storedOf.NoApiOrganization = false;
+            }
 
             // Only a web-backed account gets a fresh provider, and it gets one even when the teardown
             // above failed halfway: its old runner is gone either way, and a provider left on it

@@ -1183,6 +1183,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         {
             lock (_userStartedFetches)
                 _userStartedFetches.UnionWith(Tiles.Select(tile => tile.ProviderId));
+            // A person pressing refresh also asks again for an API credit that was given up as nonexistent.
+            foreach (var claude in _providersByKey.Values.OfType<ClaudeProvider>())
+                claude.ResumeApiCreditAfterManualRefresh();
         }
         try
         {
@@ -1373,6 +1376,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         lock (_userStartedFetches)
             _userStartedFetches.Add(providerId);
+        if (_providersByKey.TryGetValue(providerId, out var provider) && provider is ClaudeProvider claude)
+            claude.ResumeApiCreditAfterManualRefresh();
         try
         {
             _scheduler.RefreshNow(providerId, _lifetimeCts.Token);
