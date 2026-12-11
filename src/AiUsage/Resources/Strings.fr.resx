@@ -310,6 +310,8 @@
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Superposition (clics traversants)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Masquer en mode plein écran</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>Taille</value></data>
+  <data name="Settings.HiddenRefresh" xml:space="preserve"><value>Quand AI-Usage n'est pas visible</value></data>
+  <data name="Settings.HiddenRefresh.Same" xml:space="preserve"><value>Comme lorsqu'il est visible</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>Zone de notification</value></data>
   <data name="Settings.Theme" xml:space="preserve"><value>Thème</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>Disposition</value></data>
@@ -859,6 +861,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Redimensionne tout le widget, texte et tuiles ensemble.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Fréquence maximale de lecture de chaque source tant que le widget n'est pas visible : dans la zone de notification, réduit, replié sur la barre de titre, derrière d'autres fenêtres ou écran verrouillé ou éteint.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Empile les tuiles les unes sous les autres ou les place côte à côte.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Perso garde l'ordre que tu as défini. Par utilisation place en haut la tuile la plus proche de sa limite.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Quelle durée d'historique de quota le graphique de la fenêtre principale affiche.</value></data>

@@ -112,7 +112,7 @@ internal sealed class FullscreenWatcher : IDisposable
         if (foreground == IntPtr.Zero)
             return IsFullscreen(false, null, false, default, default, state);
 
-        _ = GetWindowThreadProcessId(foreground, out var processId);
+        _ = Win32.GetWindowThreadProcessId(foreground, out var processId);
         var monitor = MonitorBounds();
         var rect = Win32.GetWindowRect(foreground, out var window)
             ? new ScreenRect(window.Left, window.Top, window.Right, window.Bottom)
@@ -157,9 +157,6 @@ internal sealed class FullscreenWatcher : IDisposable
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
-
-    [DllImport("user32.dll")]
-    private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
 
     [DllImport("shell32.dll")]
     private static extern int SHQueryUserNotificationState(out int state);

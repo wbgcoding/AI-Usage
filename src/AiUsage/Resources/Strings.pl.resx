@@ -317,6 +317,8 @@
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Nakładka (przepuszcza kliknięcia)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Ukryj przy aplikacji pełnoekranowej</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>Rozmiar</value></data>
+  <data name="Settings.HiddenRefresh" xml:space="preserve"><value>Gdy AI-Usage nie jest widoczny</value></data>
+  <data name="Settings.HiddenRefresh.Same" xml:space="preserve"><value>Tak samo jak gdy jest widoczny</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>Obszar powiadomień</value></data>
   <data name="Settings.Theme" xml:space="preserve"><value>Motyw</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>Układ</value></data>
@@ -881,6 +883,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Skaluje cały widżet, tekst i kafelki jednakowo.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Jak często co najwyżej odczytywane jest każde źródło, dopóki widżet jest niewidoczny: w zasobniku, zminimalizowany, zwinięty do paska tytułu, za innymi oknami albo przy zablokowanym lub wyłączonym ekranie.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Układa kafelki jeden pod drugim albo obok siebie.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Własna zachowuje ustawioną przez ciebie kolejność. Wg użycia stawia na górze kafelek najbliższy swojego limitu.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Ile historii limitów pokazuje wykres w oknie głównym.</value></data>

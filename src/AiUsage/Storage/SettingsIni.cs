@@ -86,6 +86,8 @@ public static class SettingsIni
             new("remote_refresh_minutes", $"How often web sources are read, in minutes: {SettingsRanges.MinRemoteRefreshMinutes} to {SettingsRanges.MaxRemoteRefreshMinutes}",
                 s => Number(s.RemoteRefreshMinutes),
                 (s, v) => SetInt(v, SettingsRanges.MinRemoteRefreshMinutes, SettingsRanges.MaxRemoteRefreshMinutes, x => s.RemoteRefreshMinutes = x)),
+            new("hidden_refresh_minutes", "Minutes between reads while out of sight: " + string.Join(", ", HiddenRefresh.AllowedMinutes) + " (0 = normal pace)",
+                s => Number(s.HiddenRefreshMinutes), (s, v) => SetIntChoice(v, HiddenRefresh.AllowedMinutes, x => s.HiddenRefreshMinutes = x)),
             new("history_days", $"Days of usage history kept: {SettingsRanges.RetentionRungsDays[0]} to {SettingsRanges.RetentionRungsDays[^1]}, snapped to the nearest step",
                 s => Number(s.HistoryRetentionDays),
                 (s, v) => SetInt(v, SettingsRanges.RetentionRungsDays[0], SettingsRanges.RetentionRungsDays[^1], x => s.HistoryRetentionDays = SettingsRanges.SnapRetentionDays(x))),

@@ -92,3 +92,52 @@ public partial class SettingsViewModelTests
         Assert.Equal(5, vm.SelectedOnlineRefreshChoice!.Value);
     }
 }
+
+public partial class SettingsViewModelTests
+{
+    [Fact]
+    public void The_hidden_refresh_defaults_to_ten_minutes_with_the_offered_steps()
+    {
+        var (vm, settings) = Build();
+
+        Assert.Equal(10, vm.HiddenRefreshMinutes);
+        Assert.Equal(10, settings.HiddenRefreshMinutes);
+        Assert.Equal(["Wie wenn sichtbar", "5 Min.", "10 Min.", "15 Min.", "30 Min."], vm.HiddenRefreshChoices.Select(c => c.Label));
+        Assert.Equal(10, vm.SelectedHiddenRefreshChoice!.Value);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(15)]
+    [InlineData(30)]
+    public void Picking_a_hidden_refresh_choice_is_saved(int minutes)
+    {
+        var (vm, settings) = Build();
+
+        vm.SelectedHiddenRefreshChoice = vm.HiddenRefreshChoices.Single(c => c.Value == minutes);
+
+        Assert.Equal(minutes, vm.HiddenRefreshMinutes);
+        Assert.Equal(minutes, settings.HiddenRefreshMinutes);
+        Assert.Equal(minutes, vm.SelectedHiddenRefreshChoice!.Value);
+    }
+
+    [Fact]
+    public void A_hidden_refresh_value_that_is_not_offered_falls_back_to_the_default()
+    {
+        var (vm, settings) = Build();
+
+        vm.HiddenRefreshMinutes = 7;
+
+        Assert.Equal(10, vm.HiddenRefreshMinutes);
+        Assert.Equal(10, settings.HiddenRefreshMinutes);
+    }
+
+    [Fact]
+    public void A_stored_hidden_refresh_value_is_shown_selected()
+    {
+        var (vm, _) = Build(new AppSettings { HiddenRefreshMinutes = 30 });
+
+        Assert.Equal(30, vm.SelectedHiddenRefreshChoice!.Value);
+    }
+}

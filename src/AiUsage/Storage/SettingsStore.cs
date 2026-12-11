@@ -836,6 +836,7 @@ public sealed partial class SettingsStore : IDisposable
     {
         settings.RefreshSeconds = SettingsRanges.ClampRefreshSeconds(settings.RefreshSeconds);
         settings.RemoteRefreshMinutes = SettingsRanges.ClampRemoteRefreshMinutes(settings.RemoteRefreshMinutes);
+        settings.HiddenRefreshMinutes = HiddenRefresh.Normalize(settings.HiddenRefreshMinutes);
         settings.HistoryRetentionDays = SettingsRanges.SnapRetentionDays(settings.HistoryRetentionDays);
         settings.DefaultThreshold = SettingsRanges.ClampThreshold(settings.DefaultThreshold);
         settings.DefaultThresholdWeekly = SettingsRanges.ClampThreshold(settings.DefaultThresholdWeekly);

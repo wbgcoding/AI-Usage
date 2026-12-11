@@ -100,16 +100,6 @@ public class MainWindowTickTests
         Assert.Contains("_scheduler.RefreshNow(IsTileHidden, RefreshAttended", source, StringComparison.Ordinal);
     }
 
-    [Theory]
-    [InlineData(true, false, false, true)]
-    [InlineData(false, true, false, true)]
-    [InlineData(false, false, false, false)]
-    [InlineData(false, true, true, false)]
-    [InlineData(true, true, true, false)]
-    public void A_tray_number_keeps_the_normal_cadence_while_the_widget_is_hidden(
-        bool windowVisible, bool trayShowsNumber, bool sessionLocked, bool expected) =>
-        Assert.Equal(expected, MainViewModel.IsAttendedForRefresh(windowVisible, trayShowsNumber, sessionLocked));
-
     [Fact]
     public void The_tray_follows_each_applied_snapshot_not_only_the_tick()
     {

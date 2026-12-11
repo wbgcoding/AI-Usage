@@ -310,6 +310,8 @@
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Overlay (click-through)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Hide while a full-screen app runs</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>Size</value></data>
+  <data name="Settings.HiddenRefresh" xml:space="preserve"><value>When AI-Usage is not visible</value></data>
+  <data name="Settings.HiddenRefresh.Same" xml:space="preserve"><value>Same as when visible</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>Notification area</value></data>
   <data name="Settings.Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>Layout</value></data>
@@ -859,6 +861,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Scales the whole widget, text and tiles alike.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>How often at most every source is read while the widget is out of sight: in the tray, minimized, collapsed to the title bar, behind other windows, or with the screen locked or off.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Stacks the tiles one below the other or places them side by side.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Custom keeps the order you set. By usage puts the tile closest to its limit on top.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>How much quota history the chart in the main window shows.</value></data>

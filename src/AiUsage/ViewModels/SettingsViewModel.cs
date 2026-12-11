@@ -747,6 +747,30 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>The fewest minutes between two reads while nobody can see the widget, one of
+    /// <see cref="HiddenRefresh.AllowedMinutes"/>; 0 = the normal pace.</summary>
+    [ObservableProperty]
+    private int hiddenRefreshMinutes;
+
+    /// <summary>The steps of the "when AI-Usage is not visible" picker, labelled in the active language.</summary>
+    public ObservableCollection<Choice<int>> HiddenRefreshChoices { get; } =
+        new(HiddenRefresh.AllowedMinutes.Select(minutes => Choice.WithFixedLabel(HiddenRefreshLabel(minutes), minutes)));
+
+    private static string HiddenRefreshLabel(int minutes) => minutes == HiddenRefresh.SameAsVisible
+        ? LocalizationService.Instance["Settings.HiddenRefresh.Same"]
+        : LocalizationService.Instance.Format("Settings.ProviderRefresh.Minutes", minutes);
+
+    /// <summary>Same shape as <see cref="SelectedZoomChoice"/>, for the hidden pace ComboBox.</summary>
+    public Choice<int>? SelectedHiddenRefreshChoice
+    {
+        get => HiddenRefreshChoices.FirstOrDefault(c => c.IsSelected);
+        set
+        {
+            if (value is not null && value.Value != HiddenRefreshMinutes)
+                HiddenRefreshMinutes = value.Value;
+        }
+    }
+
     [ObservableProperty]
     private bool showTooltips;
 
@@ -1059,6 +1083,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         taskbarButton = TaskbarButtonPolicy.Normalize(settings.TaskbarButton);
         Choice.Select(TaskbarButtonChoices, taskbarButton);
         Choice.Select(ZoomChoices, zoomPercent);
+        hiddenRefreshMinutes = HiddenRefresh.Normalize(settings.HiddenRefreshMinutes);
+        Choice.Select(HiddenRefreshChoices, hiddenRefreshMinutes);
         showTooltips = settings.ShowTooltips;
         defaultThreshold = settings.DefaultThreshold;
         defaultThresholdEnabled = settings.DefaultThresholdEnabled;
@@ -1493,6 +1519,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         RefreshForecastLeadChoices();
         foreach (var choice in ZoomChoices)
             choice.Label = ZoomLabel(choice.Value);
+        foreach (var choice in HiddenRefreshChoices)
+            choice.Label = HiddenRefreshLabel(choice.Value);
         Main.RefreshProviderIntervalLabels();
         foreach (var row in OverrideRows)
             row.RefreshLabels();
@@ -1672,6 +1700,22 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _store.RequestSave(_settings);
         Choice.Select(ZoomChoices, value);
         OnPropertyChanged(nameof(SelectedZoomChoice));
+    }
+
+    partial void OnHiddenRefreshMinutesChanged(int value)
+    {
+        var allowed = HiddenRefresh.Normalize(value);
+        if (allowed != value)
+        {
+            HiddenRefreshMinutes = allowed; // re-enters this handler once more with the allowed value
+            return;
+        }
+
+        _settings.HiddenRefreshMinutes = value;
+        _store.RequestSave(_settings);
+        Choice.Select(HiddenRefreshChoices, value);
+        OnPropertyChanged(nameof(SelectedHiddenRefreshChoice));
+        Main.UpdateHiddenRefresh(value);
     }
 
     partial void OnShowTooltipsChanged(bool value)
@@ -2724,6 +2768,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _settings.CostCurrency = Enum.IsDefined(source.CostCurrency) ? source.CostCurrency : CostCurrency.Usd;
         _settings.HideOnFullscreen = source.HideOnFullscreen;
         _settings.ZoomPercent = source.ZoomPercent;
+        _settings.HiddenRefreshMinutes = HiddenRefresh.Normalize(source.HiddenRefreshMinutes);
         _settings.ShowTooltips = source.ShowTooltips;
         _settings.TileDensity = source.TileDensity;
         _settings.DayGridShownOnce = source.DayGridShownOnce;
@@ -2837,6 +2882,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         SetCostCurrency(_settings.CostCurrency);
         HideOnFullscreen = _settings.HideOnFullscreen;
         ZoomPercent = _settings.ZoomPercent;
+        HiddenRefreshMinutes = _settings.HiddenRefreshMinutes;
         TaskbarButton = _settings.TaskbarButton;
         ShowTooltips = _settings.ShowTooltips;
         DefaultThreshold = _settings.DefaultThreshold;

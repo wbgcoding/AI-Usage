@@ -1431,9 +1431,17 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
 
     internal static readonly TimeSpan OverdueMargin = TimeSpan.FromSeconds(10);
 
+    private DateTimeOffset? _ageLineHeldUntil;
+
+    /// <summary>Keeps the age line quiet until <paramref name="until"/> or the next reading, whichever comes
+    /// first: the widget just turned visible and its catch-up read is about to run.</summary>
+    internal void HoldAgeLine(DateTimeOffset until) => _ageLineHeldUntil = until;
+
     internal bool IsUpdateOverdue(DateTimeOffset now)
     {
         if ((LastFetchAt ?? LastSuccessAt) is not { } at)
+            return false;
+        if (_ageLineHeldUntil is { } heldUntil && now < heldUntil)
             return false;
 
         var cadence = _lastRefreshInterval is { } interval && interval > MinimumOverdueAge ? interval : MinimumOverdueAge;
@@ -1912,6 +1920,7 @@ public partial class ProviderTileViewModel : ObservableObject, ITileRow
             RebuildWindowToggles(snapshot.Windows);
         }
         _lastRefreshInterval = refreshInterval;
+        _ageLineHeldUntil = null;
         IsWaitingForUser = ComputeWaiting(snapshot);
         var statusBefore = Status;
         Status = snapshot.Status;

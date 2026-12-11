@@ -387,9 +387,10 @@ public partial class MainWindow : Window, IDisposable
     }
 
     /// <summary>Also the target of a second start's wake-up signal (<see cref="SingleInstanceService"/>),
-    /// which always wants the window forward regardless of its current state. Coming back from not
-    /// visible refreshes right away, so the first number on screen again is never minutes stale from
-    /// the slower closed-window cadence (<see cref="RefreshScheduler.ResolveInterval"/>).</summary>
+    /// which always wants the window forward regardless of its current state. Once the widget has stayed
+    /// visible for a moment, every source whose last read is older than its normal pace is read at once
+    /// (<see cref="WidgetVisibilityService"/>), so the first numbers on screen are never minutes stale from
+    /// the slower out-of-sight pace.</summary>
     public void ShowAndActivate() => ShowAndActivate(userInitiated: true);
 
     /// <summary>Shows the widget again. Only a direct user action (<paramref name="userInitiated"/>)
@@ -398,8 +399,6 @@ public partial class MainWindow : Window, IDisposable
     /// the taskbar button.</summary>
     private void ShowAndActivate(bool userInitiated)
     {
-        var wasHidden = !ViewModel.WindowVisible;
-
         _showingAndActivating = true;
         try
         {
@@ -452,11 +451,6 @@ public partial class MainWindow : Window, IDisposable
             WindowActivation.TryActivateAutomatic(Activate);
         }
         ViewModel.WindowVisible = true;
-
-        // Below render priority, so the widget paints first: a web read builds its hidden browser on
-        // this thread, and several at once would otherwise hold the window back.
-        if (wasHidden)
-            Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => ViewModel.RefreshNow()));
     }
 
     /// <summary>The tray menu's recovery entry for a window that ended up somewhere it should not have
@@ -1341,6 +1335,7 @@ public partial class MainWindow : Window, IDisposable
 
         _fullscreenWatcher = new FullscreenWatcher(hwndSource.Handle);
         _fullscreenWatcher.FullscreenChanged += FullscreenWatcher_FullscreenChanged;
+        StartVisibilityWatch(hwndSource.Handle);
         ApplyHideOnFullscreen();
 
         _globalHotkey = new GlobalHotkey(hwndSource.Handle);
@@ -1585,6 +1580,9 @@ public partial class MainWindow : Window, IDisposable
     // move. Resizing never reaches it - see the resize Thumbs below for why that runs in managed code.
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        if (DisplayStateWatcher.TryHandle(msg, wParam, lParam, out var displayOn))
+            ViewModel.WidgetVisibility.DisplayOn = displayOn;
+
         if (_globalHotkey is not null && msg == GlobalHotkey.WM_HOTKEY && GlobalHotkey.Matches(wParam))
         {
             // One of the overlay's three ways out: the window is already visible and ignoring the
@@ -1856,6 +1854,7 @@ public partial class MainWindow : Window, IDisposable
         // true at that point, or its own reentrant UpdateDensity() call resolves and reassigns the
         // ordinary automatic height, overwriting the collapse before the method even returns.
         _settings.Window.Collapsed = true;
+        ViewModel.WidgetVisibility.Collapsed = true;
         ContentScroll.Visibility = Visibility.Collapsed;
         // MinHeight must already be 0 before SizeToContent recalculates, or the old floor still
         // applies for one frame and leaves a strip of bare background below the title bar.
@@ -1870,6 +1869,7 @@ public partial class MainWindow : Window, IDisposable
         ContentScroll.Visibility = Visibility.Visible;
         MinHeight = WindowPlacementService.MinHeightFor(collapsed: false, _zoom);
         _settings.Window.Collapsed = false;
+        ViewModel.WidgetVisibility.Collapsed = false;
         TitleBarControl.IsCollapsed = false;
         UpdateCollapsedTitle();
 
@@ -2177,7 +2177,7 @@ public partial class MainWindow : Window, IDisposable
     }
 
     /// <summary>Minimized counts as not visible for the refresh cadence, the same as hidden into the
-    /// tray; restoring from the taskbar makes it visible again and refreshes once, like
+    /// tray; restoring from the taskbar makes it visible again, and the catch-up read follows like
     /// <see cref="ShowAndActivate"/> does for a window coming back from the tray.</summary>
     protected override void OnStateChanged(EventArgs e)
     {
@@ -2194,7 +2194,6 @@ public partial class MainWindow : Window, IDisposable
         {
             ViewModel.WindowVisible = true;
             _tickTimer.Interval = ResolveTickInterval(windowVisible: true);
-            ViewModel.RefreshNow();
         }
     }
 
@@ -2369,6 +2368,7 @@ public partial class MainWindow : Window, IDisposable
         _updateTimer?.Stop();
         _globalHotkey?.Dispose();
         _fullscreenWatcher?.Dispose();
+        StopVisibilityWatch();
         _alerts.FlushAll();
         _tray.Dispose();
         // Blocking is safe here: this only ever runs from MainWindow_Closing on the UI thread, and

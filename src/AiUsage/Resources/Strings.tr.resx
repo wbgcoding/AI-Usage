@@ -304,6 +304,8 @@
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Yer paylaşımı (tıklamaları geçirir)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Tam ekran uygulama çalışırken gizle</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>Boyut</value></data>
+  <data name="Settings.HiddenRefresh" xml:space="preserve"><value>AI-Usage görünür olmadığında</value></data>
+  <data name="Settings.HiddenRefresh.Same" xml:space="preserve"><value>Görünürken olduğu gibi</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>Bildirim alanı</value></data>
   <data name="Settings.Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>Düzen</value></data>
@@ -838,6 +840,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Metin ve kutucuklar dahil tüm widget'ı aynı oranda ölçekler.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Pencere öğesi görünmezken her kaynağın en çok ne sıklıkla okunduğu: tepsideyken, simge durumundayken, başlık çubuğuna daraltılmışken, başka pencerelerin arkasındayken veya ekran kilitliyken ya da kapalıyken.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Kutucukları alt alta dizer veya yan yana koyar.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Özel, belirlediğin sırayı korur. Kullanıma göre, sınırına en yakın kutucuğu en üste koyar.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Ana penceredeki grafiğin ne kadar kota geçmişi gösterdiği.</value></data>

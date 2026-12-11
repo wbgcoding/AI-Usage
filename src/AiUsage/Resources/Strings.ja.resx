@@ -304,6 +304,8 @@
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>オーバーレイ(クリックスルー)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>全画面アプリの実行中は隠す</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>サイズ</value></data>
+  <data name="Settings.HiddenRefresh" xml:space="preserve"><value>AI-Usage が見えないとき</value></data>
+  <data name="Settings.HiddenRefresh.Same" xml:space="preserve"><value>表示中と同じ</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>通知領域</value></data>
   <data name="Settings.Theme" xml:space="preserve"><value>テーマ</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>レイアウト</value></data>
@@ -838,6 +840,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0}{1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>テキストもタイルも含め、ウィジェット全体の大きさを変えます。</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>ウィジェットが見えない間(トレイ内、最小化、タイトルバーへの折りたたみ、他のウィンドウの背後、画面のロック中または消灯中)に、各ソースを読み取る最長の間隔です。</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>タイルを縦に並べるか、横に並べます。</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>カスタムは設定した順序を保ちます。使用量順は上限に最も近いタイルを一番上にします。</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>メインウィンドウのグラフに表示する使用枠の履歴の期間です。</value></data>

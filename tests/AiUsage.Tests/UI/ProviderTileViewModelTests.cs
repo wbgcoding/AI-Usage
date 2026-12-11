@@ -1924,6 +1924,33 @@ public class ProviderTileViewModelTests
     }
 
     [Fact]
+    public void A_held_age_line_stays_quiet_until_the_hold_ends()
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        tile.Apply(Snapshot(ProviderStatus.Ok) with { FetchedAt = Now, DataTimestamp = Now }, Now, refreshInterval: TimeSpan.FromMinutes(10));
+        var later = Now.AddMinutes(40);
+        Assert.True(tile.IsUpdateOverdue(later));
+
+        tile.HoldAgeLine(later.AddSeconds(30));
+
+        Assert.False(tile.IsUpdateOverdue(later.AddSeconds(29)));
+        Assert.True(tile.IsUpdateOverdue(later.AddSeconds(30)));
+    }
+
+    [Fact]
+    public void A_new_reading_ends_the_hold_of_the_age_line()
+    {
+        var tile = new ProviderTileViewModel("claude", "Claude");
+        tile.Apply(Snapshot(ProviderStatus.Ok) with { FetchedAt = Now, DataTimestamp = Now }, Now, refreshInterval: TimeSpan.FromMinutes(10));
+        var later = Now.AddMinutes(40);
+        tile.HoldAgeLine(later.AddMinutes(5));
+
+        tile.Apply(Snapshot(ProviderStatus.Failed) with { FetchedAt = later, DataTimestamp = null }, later, refreshInterval: TimeSpan.FromMinutes(10));
+
+        Assert.True(tile.IsUpdateOverdue(later.AddMinutes(11)));
+    }
+
+    [Fact]
     public void A_provider_that_answers_nothing_usable_for_24_hours_reports_it()
     {
         var tile = new ProviderTileViewModel("claude", "Claude");

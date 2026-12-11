@@ -171,15 +171,15 @@ public class WindowActivationTests : IDisposable
     }
 
     [Fact]
-    public void The_refresh_after_a_show_from_the_tray_waits_for_the_first_frame()
+    public void Showing_from_the_tray_leaves_the_catch_up_read_to_the_scheduler()
     {
         var source = Source("Views", "MainWindow.xaml.cs");
         var start = source.IndexOf("private void ShowAndActivate(bool userInitiated)", StringComparison.Ordinal);
         var body = source[start..source.IndexOf("/// <summary>The tray menu's recovery entry", start, StringComparison.Ordinal)];
 
-        // Before: "ViewModel.RefreshNow();" ran synchronously, ahead of the window's own render.
-        Assert.Contains("Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => ViewModel.RefreshNow()));", body);
-        Assert.DoesNotContain("            ViewModel.RefreshNow();", body);
+        // The due reads follow the visibility service after its hold; a forced read here would ignore
+        // every provider's own spacing and run ahead of the window's own render.
+        Assert.DoesNotContain("RefreshNow", body);
     }
 
     [Fact]

@@ -749,6 +749,23 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Theory]
+    [InlineData("", 10)]
+    [InlineData(",\"hiddenRefreshMinutes\":0", 0)]
+    [InlineData(",\"hiddenRefreshMinutes\":30", 30)]
+    [InlineData(",\"hiddenRefreshMinutes\":7", 10)]
+    [InlineData(",\"hiddenRefreshMinutes\":-4", 10)]
+    public void Load_keeps_an_offered_hidden_refresh_and_defaults_anything_else(string entry, int expected)
+    {
+        var directory = TempDirectory();
+        File.WriteAllText(Path.Combine(directory, "settings.json"), "{\"schemaVersion\":1" + entry + "}");
+        using var store = new SettingsStore(directory);
+
+        var settings = store.Load();
+
+        Assert.Equal(expected, settings.HiddenRefreshMinutes);
+    }
+
+    [Theory]
     [InlineData(0, 1)]
     [InlineData(-3, 1)]
     [InlineData(4, 4)]

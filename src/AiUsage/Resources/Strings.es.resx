@@ -310,6 +310,8 @@
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Superposición (clics a través)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Ocultar con una app a pantalla completa</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="Settings.HiddenRefresh" xml:space="preserve"><value>Cuando AI-Usage no está visible</value></data>
+  <data name="Settings.HiddenRefresh.Same" xml:space="preserve"><value>Igual que cuando es visible</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>Área de notificación</value></data>
   <data name="Settings.Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>Diseño</value></data>
@@ -859,6 +861,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Escala todo el widget, texto y mosaicos por igual.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Con qué frecuencia como máximo se lee cada fuente mientras el widget no se ve: en la bandeja, minimizado, plegado a la barra de título, detrás de otras ventanas o con la pantalla bloqueada o apagada.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Apila los mosaicos uno debajo de otro o los coloca uno al lado de otro.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Personalizado mantiene el orden que definas. Por uso pone arriba el mosaico más cercano a su límite.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Cuánto historial de cuota muestra el gráfico de la ventana principal.</value></data>

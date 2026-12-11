@@ -545,6 +545,13 @@
                                FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
                                Margin="0,4,0,0"/>
 
+                    <!-- One value for every source: how often at most reads happen while nobody can see the widget. -->
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.HiddenRefresh]}" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="HiddenRefreshCombo" ItemsSource="{Binding HiddenRefreshChoices}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.HiddenRefresh]}"
+                              SelectedItem="{Binding SelectedHiddenRefreshChoice, Mode=TwoWay}"
+                              AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.HiddenRefresh]}"
+                              HorizontalAlignment="Left"/>
+
                     <!-- Per account: how often at most it is read. One row of provider name + picker,
                          the pickers lined up on the widest name. -->
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.ProviderRefresh]}" Style="{StaticResource FieldLabel}"/>

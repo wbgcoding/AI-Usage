@@ -304,6 +304,8 @@
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>浮层(鼠标穿透)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>全屏应用运行时隐藏</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>大小</value></data>
+  <data name="Settings.HiddenRefresh" xml:space="preserve"><value>AI-Usage 不可见时</value></data>
+  <data name="Settings.HiddenRefresh.Same" xml:space="preserve"><value>与可见时相同</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>通知区域</value></data>
   <data name="Settings.Theme" xml:space="preserve"><value>主题</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>布局</value></data>
@@ -838,6 +840,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0}{1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>统一缩放整个小组件,文字和磁贴一起变化。</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>小组件不可见期间(在托盘中、已最小化、已折叠到标题栏、被其他窗口遮挡,或屏幕已锁定或关闭)每个数据源最多多久读取一次。</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>把磁贴上下堆叠,或并排放置。</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>自定义保持你设置的顺序。按用量会把最接近上限的磁贴放在最上面。</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>主窗口中的图表显示多长的额度历史。</value></data>

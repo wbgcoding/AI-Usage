@@ -270,33 +270,11 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
     /// lives on the tile, not here.</summary>
     public bool IsAnyFetching => Tiles.Any(t => t.IsFetching);
 
-    /// <summary>Set by MainWindow from its own Visibility/WindowState (hidden into the tray, or
-    /// minimized, both count as not visible) - feeds <see cref="RefreshScheduler.ResolveInterval"/> so
-    /// every provider slows down while nobody can see a tile at all, not only the ones individually
-    /// hidden. Defaults true: a view model with no window wired up yet (every test) polls at the
-    /// normal cadence rather than the closed-window one.</summary>
-    public bool WindowVisible { get; set; } = true;
-
-    /// <summary>Set by MainWindow while the Windows session is locked: nobody can see a tile then,
-    /// whatever the window itself says.</summary>
-    public bool SessionLocked { get; set; }
-
     /// <summary>Whether anyone can actually be looking at the widget: its window is on screen and the
     /// session is not locked. Pulled out as a pure predicate so the decision is testable without a
     /// live window.</summary>
     internal static bool IsAttended(bool windowVisible, bool sessionLocked) =>
         windowVisible && !sessionLocked;
-
-    /// <summary>Whether the refresh scheduler should keep the normal cadence: the widget is watched
-    /// (<see cref="IsAttended"/>), or it is hidden while the tray icon draws a usage number. That number
-    /// is then the one live display left, and the closed-window cadence left it minutes behind the
-    /// widget, which caught up the moment it was opened. The plain program icon shows no number, so
-    /// it keeps the slower cadence.</summary>
-    internal static bool IsAttendedForRefresh(bool windowVisible, bool trayShowsNumber, bool sessionLocked) =>
-        IsAttended(windowVisible || trayShowsNumber, sessionLocked);
-
-    private bool RefreshAttended =>
-        IsAttendedForRefresh(WindowVisible, _settings.TrayProvider != TrayProviderAppIcon, SessionLocked);
 
     public ObservableCollection<Choice<string>> DensityChoices { get; } =
     [
@@ -759,6 +737,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
         _scheduler = new RefreshScheduler(providers, TimeSpan.FromSeconds(settings.RefreshSeconds),
             log: line => (_logService ?? LogService.Shared).LogError(line));
         _scheduler.SetSaveEnergyOnBattery(settings.SaveEnergyOnBattery);
+        _scheduler.SetNotVisibleFloor(HiddenRefresh.FloorOf(settings.HiddenRefreshMinutes));
+        WidgetVisibility = new WidgetVisibilityService(_timeProvider);
+        WidgetVisibility.Pending += OnVisibilityPending;
+        WidgetVisibility.Changed += OnVisibilityChanged;
         Update.NetworkAllowed = () => !_scheduler.NetworkIsOff();
         Update.PropertyChanged += (_, e) => OnUpdateNoticeChanged(e.PropertyName);
         _scheduler.SnapshotReady += OnSnapshotReady;
@@ -2784,6 +2766,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable, 
         // Only cancelled, never disposed: UI and timer callbacks still read its Token for a moment
         // after this, and a disposed source throws from Token.
         _lifetimeCts.Cancel();
+        WidgetVisibility.Dispose();
         StatusFile?.Dispose();
 
         foreach (var runner in _webRunners.Values)

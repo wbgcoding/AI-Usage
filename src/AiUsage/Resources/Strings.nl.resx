@@ -310,6 +310,8 @@
   <data name="WindowLayer.Overlay" xml:space="preserve"><value>Overlay (doorklikken)</value></data>
   <data name="Settings.HideOnFullscreen" xml:space="preserve"><value>Verbergen bij volledig scherm</value></data>
   <data name="Settings.Zoom" xml:space="preserve"><value>Grootte</value></data>
+  <data name="Settings.HiddenRefresh" xml:space="preserve"><value>Wanneer AI-Usage niet zichtbaar is</value></data>
+  <data name="Settings.HiddenRefresh.Same" xml:space="preserve"><value>Zoals wanneer zichtbaar</value></data>
   <data name="Settings.Group.Tray" xml:space="preserve"><value>Systeemvak</value></data>
   <data name="Settings.Theme" xml:space="preserve"><value>Thema</value></data>
   <data name="Settings.Layout" xml:space="preserve"><value>Indeling</value></data>
@@ -859,6 +861,7 @@
   <data name="Text.Sentences" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Text.DateTime" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Tip.Settings.Zoom" xml:space="preserve"><value>Schaalt de hele widget, tekst en tegels in dezelfde mate.</value></data>
+  <data name="Tip.Settings.HiddenRefresh" xml:space="preserve"><value>Hoe vaak elke bron hoogstens wordt gelezen zolang de widget niet te zien is: in het systeemvak, geminimaliseerd, ingeklapt tot de titelbalk, achter andere vensters of bij een vergrendeld of uitgeschakeld scherm.</value></data>
   <data name="Tip.Settings.Layout" xml:space="preserve"><value>Stapelt de tegels onder elkaar of zet ze naast elkaar.</value></data>
   <data name="Tip.Settings.TileOrder" xml:space="preserve"><value>Aangepast behoudt de volgorde die je instelt. Op verbruik zet de tegel die het dichtst bij zijn limiet zit bovenaan.</value></data>
   <data name="Tip.Settings.ChartRange" xml:space="preserve"><value>Hoeveel quotageschiedenis de grafiek in het hoofdvenster toont.</value></data>

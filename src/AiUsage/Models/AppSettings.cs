@@ -64,6 +64,11 @@ public sealed class AppSettings
     /// slowed down by the scheduler's backoff.</summary>
     public int RemoteRefreshMinutes { get; set; } = 5;
 
+    /// <summary>The fewest minutes between two reads of a source while nobody can see the widget (hidden,
+    /// minimized, collapsed, screen locked or off, or fully covered). One of <see cref="HiddenRefresh.AllowedMinutes"/>;
+    /// 0 keeps the normal pace. Never makes a read faster than the normal pace.</summary>
+    public int HiddenRefreshMinutes { get; set; } = HiddenRefresh.DefaultMinutes;
+
     /// <summary>One of <see cref="WindowLayers"/>; null means the file does not say yet (a file from an
     /// older version), which <see cref="Storage.SettingsStore"/> resolves on load.</summary>
     public string? WindowLayer { get; set; }

@@ -26,6 +26,7 @@ internal static class Win32
     internal const int GwlExStyle = -20;
     internal const long WsExTransparent = 0x20;
     internal const long WsExToolWindow = 0x80;
+    internal const long WsExLayered = 0x80000;
     internal const long WsExAppWindow = 0x40000;
     internal const int SwShowNoActivate = 4;
     internal const uint EventSystemForeground = 0x0003;
@@ -55,6 +56,24 @@ internal static class Win32
 
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW", SetLastError = true)]
     internal static extern IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr newValue);
+
+    [DllImport("user32.dll")]
+    internal static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
+
+    [DllImport("user32.dll")]
+    internal static extern IntPtr GetWindow(IntPtr hwnd, uint command);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool IsWindowVisible(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool IsIconic(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool GetLayeredWindowAttributes(IntPtr hwnd, out uint colorKey, out byte alpha, out uint flags);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(IntPtr hwnd, [Out] char[] className, int maxCount);

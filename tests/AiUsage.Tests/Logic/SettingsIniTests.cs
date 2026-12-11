@@ -15,7 +15,7 @@ public class SettingsIniTests
     [
         nameof(AppSettings.StatsWeeklyCopy), nameof(AppSettings.StatsExtraFolders),
         nameof(AppSettings.SharedFolder), nameof(AppSettings.StatsOpenRange), nameof(AppSettings.StatsWeekStart), nameof(AppSettings.StatsHiddenSections),
-        nameof(AppSettings.RefreshSeconds), nameof(AppSettings.RemoteRefreshMinutes), nameof(AppSettings.WindowLayer),
+        nameof(AppSettings.RefreshSeconds), nameof(AppSettings.RemoteRefreshMinutes), nameof(AppSettings.HiddenRefreshMinutes), nameof(AppSettings.WindowLayer),
         nameof(AppSettings.TaskbarButton), nameof(AppSettings.HideProviderAction), nameof(AppSettings.HideOnFullscreen), nameof(AppSettings.ZoomPercent), nameof(AppSettings.Layout), nameof(AppSettings.Theme),
         nameof(AppSettings.MicaEnabled), nameof(AppSettings.Language), nameof(AppSettings.Autostart),
         nameof(AppSettings.HistoryRetentionDays), nameof(AppSettings.ChartRange), nameof(AppSettings.ShowPreviousWeekLine),

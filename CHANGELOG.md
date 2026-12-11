@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Settings > System picks what the copied status line shows: which providers, which parts (5h, week, other windows, reset time, account) and whether everything fits on one line.
 - Settings > Display > Freshness has "Custom values" again, with its own pickers for local files and online sources.
+- Settings > Updates has "When AI-Usage is not visible": while the widget is in the tray, minimized, folded to its title bar, hidden behind other windows, or the screen is locked or off, sources are read at most every 5, 10 (default), 15 or 30 minutes, or at the normal pace; as soon as it is visible again, everything that is due is read at once. This replaces the fixed 5 minutes for a hidden window, which a number in the tray icon used to cancel.
 - The tray icon shows a small dot when a provider needs a sign-in or an agent is waiting for you, and the tooltip names which.
 - With several Claude accounts, the tile of the account Claude Code is signed in with on this PC shows a small "Active" marker next to its name.
 - Settings > Notifications starts with a "Preset" row: "Only the essentials", "Normal" or "Everything" sets all the notification switches below at once; changing a single switch afterwards shows "Custom".
