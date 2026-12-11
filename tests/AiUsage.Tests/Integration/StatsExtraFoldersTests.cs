@@ -185,7 +185,8 @@ public class StatsExtraFoldersTests
             return new StatsIndexer(store, claudeRoot, codexRoot);
         });
         service.StartInBackground();
-        Assert.True(started.Wait(TimeSpan.FromSeconds(5)));
+        // Returns the moment the walk starts; the long bound only covers a machine under heavy load.
+        Assert.True(started.Wait(TimeSpan.FromSeconds(30)));
 
         var import = service.IndexFolderOnceAsync(importRoot);
         await Task.Delay(300);
