@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.6.0] - unreleased
 
 ### Added
+- Settings > System picks what the copied status line shows: which providers, which parts (5h, week, other windows, reset time, account) and whether everything fits on one line.
+- Settings > Display > Freshness has "Custom values" again, with its own pickers for local files and online sources.
 - The tray icon shows a small dot when a provider needs a sign-in or an agent is waiting for you, and the tooltip names which.
 - With several Claude accounts, the tile of the account Claude Code is signed in with on this PC shows a small "Active" marker next to its name.
 - Settings > Notifications starts with a "Preset" row: "Only the essentials", "Normal" or "Everything" sets all the notification switches below at once; changing a single switch afterwards shows "Custom".
@@ -44,6 +46,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > Providers has "Show free credit" under the Claude Console: it hides the free credit row on the tile of that Claude account; the credit is still read and shown in the tile header.
 
 ### Changed
+- The support copy in About no longer holds usage figures, the last update time or the data folder; it lists the recent warnings and errors from the log instead.
+- About is tidier: help, read locations, contacts and support start collapsed, and "MIT" sits next to the copyright under the version.
+- A Claude account without an API organization is no longer asked for API credit at all; a Console sign-in, a manual refresh or signing in again asks once more.
 - Fewer contacts: a Claude account without API access is checked for prepaid credit about every 6 hours instead of every 30 minutes (signing in to the console or a plan change checks at once), the background pages that Cursor, Gemini and the browser fallbacks read no longer load pictures, clips or fonts, and the fallback price table is fetched at most once a week.
 - Settings > Display: arrangement, tile density and tile order sit in one row, and the tray popup list sits right of the tray icon choice.
 - Settings > Providers is more compact: name, source and sign-in share one line, the columns line up across accounts, and the Claude Console credit options sit on one line.
@@ -98,6 +103,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The separate weekday and hour views of the statistics; the weekday by hour grid shows both, and a window left on either opens on it.
 
 ### Fixed
+- Showing or hiding a row (for example the free credit) no longer makes the widget flash too narrow with a scroll bar before it settles.
+- The Gemini plan (Pro, Ultra) is recognized again from the badge on the usage page.
+- The status line keeps the provider name when every window is hidden instead of saying "no data".
 - `AI-Usage.exe --status` no longer crashes when its output goes into a pipe of Git Bash or another MSYS shell; its window names are always English and in the tile's order (5 hours, week, then the rest), and it no longer creates or probes the data folder on each call.
 - The window shrinks again when a tile gets shorter (a hidden notice, a cleared error): before, the automatic height kept the old, taller window.
 - The warning mark beside a percentage sits at the height of the digits instead of slightly above them.
