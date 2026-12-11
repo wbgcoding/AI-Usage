@@ -43,6 +43,10 @@ public sealed class RefreshScheduler
     private readonly Dictionary<string, bool> _hiddenByAccount = [];
     private bool _windowVisible = true;
 
+    /// <summary>The fewest time between two reads while nobody can see the widget (zero = no floor), set by
+    /// <see cref="SetNotVisibleFloor"/>. Only touched under <see cref="_gate"/>.</summary>
+    private TimeSpan _notVisibleFloor = HiddenRefresh.FloorOf(HiddenRefresh.DefaultMinutes);
+
     /// <summary>Same remembered-per-tick pattern as <see cref="_hiddenByAccount"/>: which accounts
     /// the Settings.SignOut action has disconnected, read by <see cref="RunOneCoreAsync"/> to skip a fetch entirely
     /// rather than only lengthen its interval.</summary>
@@ -151,6 +155,15 @@ public sealed class RefreshScheduler
             _baseInterval = interval;
     }
 
+    /// <summary>The "when AI-Usage is not visible" setting: while nobody can see the widget a source is read
+    /// at most this often (never faster than its normal pace); zero keeps the normal pace. Reads already
+    /// waiting keep their wait until they complete, or until the widget's visibility changes.</summary>
+    public void SetNotVisibleFloor(TimeSpan floor)
+    {
+        lock (_gate)
+            _notVisibleFloor = floor < TimeSpan.Zero ? TimeSpan.Zero : floor;
+    }
+
     /// <summary>Tells the scheduler what the machine's power looks like. The interval change shows from
     /// each provider's next completed fetch; the energy-saver skip applies at once.</summary>
     public void SetPower(PowerState power)
@@ -228,6 +241,7 @@ public sealed class RefreshScheduler
                 foreach (var provider in _providers)
                     _hiddenByAccount[provider.AccountKey] = isHidden(provider.AccountKey);
             }
+            var visibilityChanged = _windowVisible != windowVisible;
             _windowVisible = windowVisible;
             _isDisconnected = isDisconnected;
 
@@ -235,8 +249,12 @@ public sealed class RefreshScheduler
             // callers arriving together (the one-second timer and a manual refresh, say) must never
             // both see a provider as due and both start it.
             var now = _timeProvider.GetUtcNow();
+            if (visibilityChanged)
+                ApplyVisibilityChangeLocked(windowVisible);
             due = _providers.FindAll(p => IsDueLocked(p, now, ignoreNetworkSkip));
             notes = DiagnoseLocked(now, due, ignoreNetworkSkip);
+            if (visibilityChanged)
+                (notes ??= []).Insert(0, VisibilityNoteLocked(windowVisible));
             foreach (var provider in due)
             {
                 var claimed = _state[provider.AccountKey];
@@ -257,6 +275,49 @@ public sealed class RefreshScheduler
         }
 
         return due.ConvertAll(provider => RunOneAsync(provider, holdNetwork, ct));
+    }
+
+    /// <summary>The widget just became visible or invisible: re-times every waiting provider once, so the new
+    /// pace shows at once instead of only after its next read. Hidden: a wait grows to the slower pace, counted
+    /// from the last completed read. Visible again: a provider whose last read is older than its normal pace
+    /// becomes due now (one that backed off after a failure keeps its backoff). Caller must already hold <see
+    /// cref="_gate"/>.</summary>
+    private void ApplyVisibilityChangeLocked(bool visible)
+    {
+        foreach (var provider in _providers)
+        {
+            var state = _state[provider.AccountKey];
+            if (state.InFlight || state.LastCompletedAt is not { } completed)
+                continue;
+
+            var resolved = ResolveIntervalLocked(provider);
+            if (visible)
+            {
+                if (state.BackedOff)
+                    continue;
+                state.CurrentInterval = resolved;
+                if (completed + resolved < state.NextDueAt)
+                    state.NextDueAt = completed + resolved;
+            }
+            else
+            {
+                if (resolved > state.CurrentInterval)
+                    state.CurrentInterval = resolved;
+                if (completed + state.CurrentInterval > state.NextDueAt)
+                    state.NextDueAt = completed + state.CurrentInterval;
+            }
+        }
+    }
+
+    /// <summary>The one log line for a change of the widget's visibility. Caller must already hold <see
+    /// cref="_gate"/>.</summary>
+    private string VisibilityNoteLocked(bool visible)
+    {
+        if (visible)
+            return "Refresh: widget visible again";
+        return _notVisibleFloor > TimeSpan.Zero
+            ? $"Refresh: widget not visible, reads every {(int)_notVisibleFloor.TotalMinutes} min"
+            : "Refresh: widget not visible, reads keep the normal pace";
     }
 
     /// <summary>The lines that would explain a refresh that seems to stand still, each once per
@@ -652,9 +713,12 @@ public sealed class RefreshScheduler
                 var baseForProvider = ResolveIntervalLocked(provider);
                 // A shown timeout was already retried once, so the next try follows
                 // the provider's normal cadence; any other failure keeps backing off.
-                state.CurrentInterval = snapshot.Status == ProviderStatus.Failed && !IsTransientFailure(snapshot)
+                var backingOff = snapshot.Status == ProviderStatus.Failed && !IsTransientFailure(snapshot);
+                state.CurrentInterval = backingOff
                     ? Max(baseForProvider, Min(state.CurrentInterval * 2, MaxBackoff))
                     : baseForProvider;
+                state.BackedOff = backingOff && state.CurrentInterval > baseForProvider;
+                state.LastCompletedAt = _timeProvider.GetUtcNow();
                 // From completion, not attemptStartedAt: a fetch that itself took longer than its
                 // own interval must not be immediately due again the moment it finishes.
                 state.NextDueAt = _timeProvider.GetUtcNow() + state.CurrentInterval;
@@ -840,24 +904,25 @@ public sealed class RefreshScheduler
     /// <summary>Caller must already hold <see cref="_gate"/>.</summary>
     private TimeSpan ResolveIntervalLocked(IUsageProvider provider) =>
         ResolveInterval(_baseInterval, provider.MinRefreshInterval, _hiddenByAccount.GetValueOrDefault(provider.AccountKey), _windowVisible,
-            onBattery: _saveEnergyOnBattery && _power.OnBattery);
+            onBattery: _saveEnergyOnBattery && _power.OnBattery, notVisibleFloor: _notVisibleFloor);
 
     /// <summary>
     /// One shared rule for how long to wait before the next fetch, applied in order, each step only
     /// ever lengthening the wait: the base interval (Settings' slider) - a provider's own floor, e.g.
-    /// the Claude web session's 5 min minimum - at least 5 min once the window itself is not visible -
-    /// at least 15 min once the provider's own tile is hidden. A hidden, closed-window provider with a
-    /// 5-minute floor lands on 15 min, not 5+5+15 - the rules raise a shared floor, they never add up.
-    /// On battery (with the saving enabled) the result is then doubled.
+    /// the Claude web session's 5 min minimum - at least <paramref name="notVisibleFloor"/> (the "when AI-Usage
+    /// is not visible" setting, none when zero) once nobody can see the widget - at least 15 min once the
+    /// provider's own tile is hidden. A hidden, out-of-sight provider with a 5-minute floor lands on 15 min,
+    /// not 5+5+15 - the rules raise a shared floor, they never add up. On battery (with the saving enabled)
+    /// the result is then doubled.
     /// </summary>
     internal static TimeSpan ResolveInterval(TimeSpan baseInterval, TimeSpan? providerFloor, bool isHidden, bool windowVisible,
-        bool onBattery = false)
+        bool onBattery = false, TimeSpan notVisibleFloor = default)
     {
         var interval = baseInterval;
         if (providerFloor is { } floor && floor > interval)
             interval = floor;
-        if (!windowVisible && interval < TimeSpan.FromMinutes(5))
-            interval = TimeSpan.FromMinutes(5);
+        if (!windowVisible && interval < notVisibleFloor)
+            interval = notVisibleFloor;
         if (isHidden && interval < TimeSpan.FromMinutes(15))
             interval = TimeSpan.FromMinutes(15);
         return onBattery ? interval * 2 : interval;
@@ -887,6 +952,12 @@ public sealed class RefreshScheduler
 
         // The source of the last reading that had one; null until the first.
         public SourceKind? LastSource;
+
+        // When the last attempt completed with an answer (a failure counts); null until the first.
+        public DateTimeOffset? LastCompletedAt;
+
+        // The wait is stretched beyond its normal length because the last attempts failed.
+        public bool BackedOff;
 
         // Why the last attempt failed; null when it did not fail.
         public FailureKind? LastFailureKind;

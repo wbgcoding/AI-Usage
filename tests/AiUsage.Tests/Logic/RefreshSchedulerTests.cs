@@ -729,11 +729,48 @@ public class RefreshSchedulerTests
     }
 
     [Fact]
-    public void ResolveInterval_raises_to_five_minutes_once_the_window_itself_is_not_visible()
+    public void ResolveInterval_raises_to_the_chosen_floor_once_the_widget_is_not_visible()
     {
-        var result = RefreshScheduler.ResolveInterval(BaseInterval, providerFloor: null, isHidden: false, windowVisible: false);
+        var result = RefreshScheduler.ResolveInterval(BaseInterval, providerFloor: null, isHidden: false, windowVisible: false,
+            notVisibleFloor: TimeSpan.FromMinutes(10));
 
-        Assert.Equal(TimeSpan.FromMinutes(5), result);
+        Assert.Equal(TimeSpan.FromMinutes(10), result);
+    }
+
+    [Fact]
+    public void ResolveInterval_keeps_the_normal_pace_when_the_not_visible_floor_is_zero()
+    {
+        var result = RefreshScheduler.ResolveInterval(BaseInterval, providerFloor: null, isHidden: false, windowVisible: false,
+            notVisibleFloor: TimeSpan.Zero);
+
+        Assert.Equal(BaseInterval, result);
+    }
+
+    [Fact]
+    public void ResolveInterval_never_goes_below_the_normal_interval_for_a_small_not_visible_floor()
+    {
+        var result = RefreshScheduler.ResolveInterval(TimeSpan.FromMinutes(20), TimeSpan.FromMinutes(30), isHidden: false,
+            windowVisible: false, notVisibleFloor: TimeSpan.FromMinutes(5));
+
+        Assert.Equal(TimeSpan.FromMinutes(30), result);
+    }
+
+    [Fact]
+    public void ResolveInterval_ignores_the_not_visible_floor_while_the_widget_is_visible()
+    {
+        var result = RefreshScheduler.ResolveInterval(BaseInterval, providerFloor: null, isHidden: false, windowVisible: true,
+            notVisibleFloor: TimeSpan.FromMinutes(30));
+
+        Assert.Equal(BaseInterval, result);
+    }
+
+    [Fact]
+    public void ResolveInterval_doubles_the_not_visible_floor_on_battery()
+    {
+        var result = RefreshScheduler.ResolveInterval(BaseInterval, providerFloor: null, isHidden: false, windowVisible: false,
+            onBattery: true, notVisibleFloor: TimeSpan.FromMinutes(10));
+
+        Assert.Equal(TimeSpan.FromMinutes(20), result);
     }
 
     [Fact]
@@ -747,7 +784,8 @@ public class RefreshSchedulerTests
     [Fact]
     public void ResolveInterval_combines_a_five_minute_floor_hidden_and_closed_window_into_fifteen_minutes_not_twentyfive()
     {
-        var result = RefreshScheduler.ResolveInterval(BaseInterval, TimeSpan.FromMinutes(5), isHidden: true, windowVisible: false);
+        var result = RefreshScheduler.ResolveInterval(BaseInterval, TimeSpan.FromMinutes(5), isHidden: true, windowVisible: false,
+            notVisibleFloor: TimeSpan.FromMinutes(5));
 
         Assert.Equal(TimeSpan.FromMinutes(15), result);
     }
