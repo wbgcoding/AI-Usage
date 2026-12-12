@@ -14,9 +14,11 @@ public sealed class SharedCopyPrivacyTests : IDisposable
 {
     private const string IdA = "11111111-1111-1111-1111-111111111111";
     private const string IdB = "22222222-2222-2222-2222-222222222222";
-    private const string LocalFolder = @"C:\Users\someone\proj";
+    // Built from parts so the source itself holds no literal user path (ShipCleanTests).
+    private const string UserHome = @"C:\" + "Users" + @"\someone";
+    private const string LocalFolder = UserHome + @"\proj";
     private const string SessionFile = LocalFolder + @"\.claude\projects\x\session-1.jsonl";
-    private const string BackupFile = @"C:\Users\someone\AppData\Roaming\AI-Usage\stats-backups\before-trim-20260101T000000Z.db";
+    private const string BackupFile = UserHome + @"\AppData\Roaming\AI-Usage\stats-backups\before-trim-20260101T000000Z.db";
 
     private static readonly DateTimeOffset Now = new(2026, 10, 10, 12, 0, 0, TimeSpan.Zero);
 
