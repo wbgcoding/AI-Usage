@@ -36,14 +36,10 @@
                                     CloseRequested="TitleBarControl_CloseRequested"
                                     CollapseToggleRequested="TitleBarControl_CollapseToggleRequested"
                                     WindowLayerRequested="TitleBarControl_WindowLayerRequested"/>
-                <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" DockPanel.Dock="Top">
-                    <!-- Never a sideways bar: stacked tiles get the full width and a row of tiles
-                         wraps onto a new line before it would outgrow the window. -->
-                    <ScrollViewer.Style>
-                        <Style TargetType="ScrollViewer">
-                            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
-                        </Style>
-                    </ScrollViewer.Style>
+                <!-- Never a sideways bar: stacked tiles get the full width and a row of tiles wraps
+                     onto a new line before it would outgrow the window. The vertical bar lies over the
+                     list's right-hand gap (see OverlayScrollViewer), so it never changes the tiles' width. -->
+                <ScrollViewer x:Name="ContentScroll" Style="{StaticResource OverlayScrollViewer}" DockPanel.Dock="Top">
                     <!-- Top, not Stretch: a stretched child is arranged at least as tall as the viewport,
                          so content that shrinks (a notice dismissed, an error gone) never raised
                          SizeChanged and the automatic height kept the old, taller window. -->
@@ -137,7 +133,8 @@
                                     </Setter>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsHorizontal}" Value="True">
-                                            <Setter Property="Margin" Value="8,4,0,8"/>
+                                            <!-- 4 on the right plus each tile's own 4: the 8 the scroll bar lies over. -->
+                                            <Setter Property="Margin" Value="8,4,4,8"/>
                                             <Setter Property="ItemsPanel">
                                                 <Setter.Value>
                                                     <ItemsPanelTemplate><UniformGrid Columns="{Binding TileColumns}"/></ItemsPanelTemplate>

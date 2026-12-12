@@ -396,6 +396,34 @@
         </Style.Triggers>
     </Style>
 
+    <!-- The vertical bar lies over the content's own right-hand gap instead of taking width from it.
+         A bar that narrows the content feeds back into anything whose height follows its width (the
+         day grid's cells, wrapped text): narrower content gets shorter, fits, the bar goes, the content
+         widens and grows again, and the window pumps up and down without end. Laid over the gap, the
+         content keeps one width whether the bar shows or not. Content using this style keeps a right
+         margin of at least the bar's width. -->
+    <Style x:Key="OverlayScrollViewer" TargetType="ScrollViewer">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid Background="{TemplateBinding Background}">
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                                CanContentScroll="{TemplateBinding CanContentScroll}"
+                                                Margin="{TemplateBinding Padding}"/>
+                        <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Orientation="Vertical"
+                                   Cursor="Arrow" AutomationProperties.AutomationId="VerticalScrollBar"
+                                   Maximum="{TemplateBinding ScrollableHeight}" Minimum="0"
+                                   ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- The tile's right-click menu (and any future one): the same surface/border tokens as every
          other floating panel in this app, never the native white Windows menu. -->
     <Style TargetType="ContextMenu">

@@ -105,6 +105,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The separate weekday and hour views of the statistics; the weekday by hour grid shows both, and a window left on either opens on it.
 
 ### Fixed
+- At some widget widths the scroll bar kept appearing and disappearing and the widget jumped up and down without end. The bar now lies over the edge of the tile list instead of narrowing it.
 - A provider whose read failed while the widget was out of sight retries within 10 minutes once the widget shows again, instead of keeping the slower hidden pace.
 - After a settings reset or import, the freshness picker shows the matching level instead of staying on "Custom values".
 - The plan forecast leaves out the five-hour card for a plan without that window (Claude Ultra); the week card takes the full width.
