@@ -255,7 +255,11 @@ public static class BackupService
                     // The shared copy is written in the background while the indexer may be busy: in
                     // steps, so the index stays free for a writer in between.
                     if (indexOnly)
+                    {
                         StatsStore.SnapshotIndex(statsPath, snapshot, IndexOnlyPagesPerStep, () => Thread.Sleep(5));
+                        // The copy leaves this PC (a synced folder): no local file paths go along.
+                        StatsStore.StripLocalBookkeeping(snapshot);
+                    }
                     else
                         StatsStore.SnapshotIndex(statsPath, snapshot);
                     using var source = new FileStream(snapshot, FileMode.Open, FileAccess.Read, FileShare.Read);
