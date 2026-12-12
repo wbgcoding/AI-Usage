@@ -83,24 +83,35 @@ history.
   order, and each account can be left out of it
 - Notifications at three default thresholds (5-hour, week, other windows) or your own per
   agent and window, before a window fills, at the limit and when it is free again; quiet hours, Do
-  Not Disturb, and **Pause notifications** for an hour or until tomorrow in the tray menu
-- A waiting mark on Claude, Codex and Gemini when the agent waits for your reply
+  Not Disturb, and **Pause notifications** for an hour or until tomorrow in the tray menu; a
+  **Preset** (Only the essentials, Normal, Everything) sets all notification switches at once
+- Optional alerts when an agent has waited two minutes for your reply, and when an hour's token use
+  is far above your usual for that time of day
+- A waiting mark on Claude, Codex and Gemini when the agent waits for your reply; the tray icon
+  shows a dot when a sign-in is needed or an agent waits
+- With several Claude accounts, an **Active** marker on the one Claude Code uses on this PC
 - Values dim once they are an hour old; errors keep the last numbers and link to the status page
-- Tile menu: token usage of that agent, its status page; a double-click opens its usage page
-- Tiles stacked or side by side (wrapping onto new lines); the window sizes itself
+- Tile menu: token usage of that agent, its status page, its own density; a double-click opens its
+  usage page
+- Tiles stacked or side by side (wrapping onto new lines); the window sizes itself; folded to its
+  title bar it still shows the top value
 - Window level Normal, Always on top or Overlay (click-through); hides during full-screen apps
-- Widget size 90 to 150 %; themes System (with Mica), Nebula, Terminal, Dark, Light, high contrast
+- Widget size 90 to 150 % (also Ctrl + mouse wheel); themes System (with Mica), Nebula, Terminal, Dark, Light, high contrast
 - Per account: **Don't read this provider**, its own refresh interval, **Use local sources only**
   (Codex)
 - Every preference also in `settings.ini` (**Settings > System > Open settings.ini**); edits apply
   within two seconds
 - One backup file for settings, history and token index; a **shared folder** keeps the token history
   of all your PCs in sync
-- **Trim data** in Settings > Token usage deletes stored token history by range, provider, project, model
+- **Trim data** in Settings > Data deletes stored token history by range, provider, project, model
   or PC, with a backup first, an optional rule that keeps new data of that selection out, and an undo
   for the last deletion
-- Light on your PC: slows down while the screen is locked and on battery; hidden browsers start lean
-  and close after 15 idle minutes
+- Light on your PC: reads less often while the widget is not visible (tray, minimized, covered,
+  screen locked) and on battery, and catches up the moment you look again; after the first read,
+  Claude and Codex are read without a browser; hidden browsers start lean and close after 15 idle
+  minutes
+- **Help and FAQ** built into Settings > About, readable offline; **Contacted today** there lists
+  every address the app talked to since midnight
 - 12 languages: English, German, Spanish, French, Italian, Dutch, Polish, Portuguese (Brazil),
   Romanian, Turkish, Japanese and Simplified Chinese
 
@@ -110,7 +121,9 @@ Quotas tell you how much is left; the token usage window shows where it went. It
 session logs of Claude Code, Codex and the Antigravity CLI into its own index and shows any period:
 activity grid, key figures, breakdowns by day, week, model, project or effort, shares, weekday and
 hour patterns, a plan forecast against list prices, limit hits and an optional API cost estimate.
-Filter by agent, model or project, arrange the sections by dragging, and export **CSV or JSON**.
+Filter by agent, model, project or PC, rename or merge projects, arrange or hide the sections, and
+**Export** totals, time series, sessions, single records or the quota history as CSV or JSON. The
+cost estimate can show dollar, euro, pound, yen, yuan, zloty, lira, real or leu.
 Cursor and Copilot keep no token counts on your PC, so the
 window says so instead of guessing.
 
@@ -144,7 +157,8 @@ never an e-mail address. `AI-Usage.exe --status` prints one line per provider an
 { "statusLine": { "type": "command", "command": "C:/path/to/AI-Usage.exe --status" } }
 ```
 
-Settings > System > Copy for the status line puts this entry with the real path on the clipboard.
+**Settings > System > Copy code** puts this entry with the real path on the clipboard. The same
+section picks which providers and parts the line shows, with a live preview.
 
 ```text
 Claude (Work) 42% 5h (2h 14m) · 63% week (3d 4h)

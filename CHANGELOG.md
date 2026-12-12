@@ -4,133 +4,100 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.6.0] - unreleased
+## [1.6.0] - 2026-12-12
+
+A big update: AI-Usage reads less while you are not looking, notifications are easier to set up, the token statistics can be exported and cleaned up, and several PCs can share one token history.
 
 ### Added
-- Settings > System picks what the copied status line shows: which providers, which parts (5h, week, other windows, reset time, account) and whether everything fits on one line. A preview below the choices shows the line with the latest numbers before you copy it.
-- Settings > Display > Freshness has "Custom values" again, with its own pickers for local files and online sources.
-- Settings > Updates has "When AI-Usage is not visible": while the widget is in the tray, minimized, folded to its title bar, hidden behind other windows, or the screen is locked or off, sources are read at most every 5, 10 (default), 15 or 30 minutes, or at the normal pace; as soon as it is visible again, everything that is due is read at once. This replaces the fixed 5 minutes for a hidden window, which a number in the tray icon used to cancel.
-- The tray icon shows a small dot when a provider needs a sign-in or an agent is waiting for you, and the tooltip names which.
-- With several Claude accounts, the tile of the account Claude Code is signed in with on this PC shows a small "Active" marker next to its name.
-- Settings > Notifications starts with a "Preset" row: "Only the essentials", "Normal" or "Everything" sets all the notification switches below at once; changing a single switch afterwards shows "Custom".
-- Settings > Notifications has "Warn about unusually high usage on": per provider with recorded token history (Claude, Codex, Gemini), off by default, one notification per hour when the tokens used in that hour are at least three times the usual for that hour of the day (last 14 days) and clearly high in absolute terms. It needs 14 days of history.
-- Settings > Notifications has "Notify when an agent waits for me, on": per provider (Claude, Codex, Gemini), off by default, one notification once an agent has been waiting for your answer for 2 minutes. It works with the waiting mark switched off.
-- Settings > System has a new button, "Copy code", beside its hint: it puts the ready entry for the `settings.json` of Claude Code on the clipboard, with this program's real path.
-- The statistics window exports through one "Export" button: a small dialog picks CSV or JSON (the same rows; JSON has the numbers as numbers and no columns to guess) and what goes into the file: totals and breakdowns, time series, sessions, single records, and the quota history (every recorded reading of the limit windows; it replaces "Save history as CSV" in Settings). The dialog starts with the range and providers set in the window and can change both for the file (a preset or its own from and to day; all providers or any of them); the model and project filters of the window apply too, except to the quota history. Format and content stay as chosen until the app closes.
-- Every setting is also in `settings.ini` in the data folder, one line each with a short note above it ("Open settings.ini" in Settings). A change saved in any text editor applies within two seconds; a line the app cannot use is named in a notification and the old value stays.
-- The tray popup lists the providers in the same order as the tiles, also when they are sorted by usage. Settings > Display > Notification area has "Tray popup shows", a list to tick the accounts it lists (all by default); one left out still counts for the tray icon.
-- The tile menu has "Token usage of ..." for Claude, Codex and Gemini, which opens the statistics window for that provider only (the saved provider filter stays as it is), and "Open status page" for every provider that has one, not only after a failed read.
-- The tile menu has "Density of this tile": "Like all tiles", "Full" or "Small" for that one tile, kept across restarts; the density of the other tiles and the general setting stay as they are.
-- A double-click on a tile opens the provider's usage page, for a quick cross-check of the numbers.
-- The tray menu has "Pause notifications": for 1 hour or until tomorrow, without stopping the reads. Alerts that fall into the pause are dropped, not shown afterwards; "Resume notifications" ends it early, and a pause survives a restart.
-- Settings > Token usage has "Shared folder for other PCs": pick a synced folder (OneDrive or similar) on each PC, and every PC puts a copy of its token history there once a day and reads in the copies of the others. Re-reading a PC replaces its earlier rows, so nothing is counted twice; "Stop sharing" ends it, the imported histories stay.
-- An account added in Settings is named after its plan on its first read (for example "Claude · Max", "Max 2" for a second one on the same plan) instead of a number. A name you give it is never replaced.
-- Signed updates install on their own right after the screen is unlocked while the daily update check is on: the app checks the signature as for a click, installs, and starts again in the same place. It waits while a backup or import runs, skips an install that would need administrator rights, and tries a failed update only once; the update notice stays for a manual install.
-- Settings > Token usage has "Trim data": delete stored token history by time range, provider, project, model or PC. A live count shows what the selection holds and about how much disk space deleting it frees, the question to confirm appears over the form so the selection stays in view, a backup file is saved first (on by default; nothing is deleted if it fails), and "Also stop recording it from now on" keeps new data of the selection out. Every deletion is listed below with "Revoke" (removes only the rule) and the newest one can be undone.
-- The title bar has a refresh button that spins while a read runs; it hides together with the layout and statistics buttons while the window is collapsed.
-- While the widget is collapsed, the title bar shows the top value, for example the provider, percent, window and time left.
-- Ctrl + mouse wheel over the widget changes its size in the steps of the settings (90, 100, 125, 150 percent).
-- The taskbar button of the widget can be set to Automatic, Show or Hide in Settings. Automatic shows it only while the widget is a normal window; without a button, minimize sends the widget to the tray.
-- Account settings entry in the tile menu: opens the Providers settings and marks that account for a moment
-- Hiding a provider from its tile menu asks once whether to also stop reading it; the answer can be remembered and changed in Settings under Providers
-- Settings > About has a "Show introduction" button that opens the welcome window again
-- The welcome window offers to start AI-Usage with Windows (ticked by default, applied with Done)
-- The plan forecast says whether a smaller or larger plan would fit: only with at least four weeks of history and a clear result, never a guess.
-- Right-clicking a heading in the statistics window offers "Hide section", and "Hidden sections" brings a hidden one back (the Settings switches follow).
-- The statistics can be grouped and filtered by PC (shown once more than one PC's history is imported).
-- Statistics: rename a project or merge two projects from its right-click menu; Settings lists these names and merges next to "Trim data" and lets you take them back. The stored usage stays untouched.
-- The cost estimate can show pound, yen, yuan, zloty, lira, real and leu besides dollar and euro, converted with the European Central Bank's daily rates; Automatic follows the system region when it is one of these.
-- "Help and FAQ" is part of Settings > About: every question is an entry that opens its answer, without any network access, and "More on GitHub" leads to the full page. It is written in English and German; other languages show the English text. The tile menu opens Settings at the answer that fits the tile.
-- Settings > About has "Contacted today": the addresses the app talked to since midnight, how often and when last (host names only, kept in memory, cleared when the program ends), sorted under the provider each contact was made for, with the app's own (updates, price lists, exchange rate) last. "Copy all details" moved into a closed "For support" section there.
-- Screen readers now hear when a provider needs a sign-in or could not be read ("Claude: sign-in needed"), once per provider and at most every ten minutes; quiet states and hidden tiles say nothing.
-- A portable copy keeps its settings and history in a folder named `data` next to the exe when that folder exists, so the copy can move as a whole. Sign-in profiles of the built-in browser stay on the PC; an installed copy ignores the folder.
-- Settings > Providers has "Show free credit" under the Claude Console: it hides the free credit row on the tile of that Claude account; the credit is still read and shown in the tile header.
+
+**Widget and tray**
+- A refresh button in the title bar. While the widget is folded to its title bar, it still shows the most important value there.
+- Ctrl + mouse wheel over the widget changes its size.
+- A double-click on a tile opens the provider's usage page, so you can cross-check the numbers.
+- The tile menu has "Token usage of ..." (statistics for just that provider), "Open status page", "Density of this tile" (full or small for that tile only) and a shortcut to the account's settings.
+- With several Claude accounts, the one Claude Code uses on this PC shows an "Active" marker.
+- New accounts are named after their plan, for example "Claude · Max", instead of a number. A name you gave is never replaced.
+- The tray icon shows a small dot when a provider needs a sign-in or an agent is waiting for you. The tray popup lists the providers in tile order, and you can choose which accounts it shows.
+- The taskbar button can be set to Automatic, Show or Hide.
+- The welcome window offers to start AI-Usage with Windows, and Settings > About can show it again.
+
+**Notifications**
+- A "Preset" (Only the essentials, Normal, Everything) sets all notification switches at once.
+- Optional, per provider: a notice when an agent has been waiting 2 minutes for your answer.
+- Optional, per provider: a warning when one hour's token use is far above your usual for that time of day (needs 14 days of history).
+- "Pause notifications" in the tray menu silences alerts for 1 hour or until tomorrow, while the numbers keep updating.
+- An early notice a few days before the weekly reset when you are on track to leave much of your quota unused.
+- Screen readers announce when a provider needs a sign-in or could not be read.
+
+**Token statistics and your data**
+- One "Export" button saves CSV or JSON: totals, time series, sessions, single records and the quota history, each with its own date range and providers.
+- "Trim data" deletes stored token history by time range, provider, project, model or PC. It shows what the selection holds before you delete, saves a backup first and can undo the last deletion.
+- Rename or merge projects from their right-click menu. The stored data stays untouched, and you can take it back at any time.
+- "Shared folder for other PCs": point every PC at a synced folder (OneDrive or similar) and each one sees the token history of all of them, without counting anything twice. The statistics can then be grouped and filtered by PC.
+- The plan forecast tells you whether a smaller or larger plan would fit, but only with four weeks of history and a clear result.
+- Right-click a statistics heading to hide that section; "Hidden sections" brings it back.
+- The cost estimate can also show pound, yen, yuan, zloty, lira, real and leu, converted with the European Central Bank's daily rates.
+
+**Settings**
+- "When AI-Usage is not visible": while the widget sits in the tray, is minimized, covered by other windows or the screen is locked, AI-Usage checks only every 10 minutes (5, 15, 30 or the normal pace can be picked). As soon as you look again, everything that is due is read at once.
+- A new "Data" page gathers storage location, backup and restore, other PCs and clean-up.
+- Every setting can also be changed in a plain text file ("Open settings.ini" in Settings). A saved change applies within two seconds.
+- Claude Code status line: choose which providers and details it shows, see a live preview, and "Copy code" puts the ready entry on the clipboard.
+- "Don't read this provider" per account stops every check for it until you switch it off again.
+- "Show free credit" can hide the free credit row of a Claude Console account.
+- "Help and FAQ" in Settings > About, readable without internet (English and German).
+- "Contacted today" in Settings > About lists every address the app talked to since midnight.
+- A portable copy keeps its data in a folder named `data` next to the exe when that folder exists, so the whole copy can move to another PC.
+
+**Updates**
+- Signed updates install on their own right after you unlock the screen, as long as the daily update check is on. The signature is checked exactly as for a manual install; an update that needs administrator rights waits for your click.
+- When a provider changes its pages and the numbers may be incomplete, the tile looks for an update at once and offers to install it.
 
 ### Changed
-- The "Last update ... ago" line on a tile only shows once the last fetch is overdue (the refresh interval, at least two minutes, plus ten seconds), so it appears only when a read is stuck.
-- The support copy in About no longer holds usage figures, the last update time or the data folder; it lists the recent warnings and errors from the log instead.
-- About is tidier: help, read locations, contacts and support start collapsed, and "MIT" sits next to the copyright under the version.
-- A Claude account without an API organization is no longer asked for API credit at all; a Console sign-in, a manual refresh or signing in again asks once more.
-- Fewer contacts: a Claude account without API access is checked for prepaid credit about every 6 hours instead of every 30 minutes (signing in to the console or a plan change checks at once), the background pages that Cursor, Gemini and the browser fallbacks read no longer load pictures, clips or fonts, and the fallback price table is fetched at most once a week.
-- Settings > Display: arrangement, tile density and tile order sit in one row, and the tray popup list sits right of the tray icon choice.
-- Settings > Providers is more compact: name, source and sign-in share one line, the columns line up across accounts, and the Claude Console credit options sit on one line.
-- With no internet connection the window shows one line at the top ("No internet connection. Showing the last known values.") and the tiles keep their last values, instead of each tile showing its own network error.
-- The bar colours follow your own notification value: red from the value and yellow 25 points before it. While a window keeps its built-in default value, the bar stays yellow above 60 % and red above 85 % as before.
-- In the small tile, a reset more than 24 hours away shows only the date; the full day and time are in the tooltip.
-- The API balance in the Claude tile header now reads "API balance 18.40 $"; when that no longer fits beside the name, a small wallet icon with the same text in its tooltip stays.
-- The tile chart starts on 7 days instead of 24 hours for new installs; a range you picked stays.
-- Settings has a new "Data" category that gathers everything about stored data: storage location, back up and restore, other PCs (backup import, shared folder, extra folders) and clean up (retention, trim data, reset). These rows moved out of "Token usage" and "System".
-- The Mica switch in Settings now shows only where it has an effect: with the "System" theme, and not in the overlay level or in high-contrast mode. Your choice is kept while it is hidden.
-- The two refresh sliders in Settings are replaced by one "Freshness" choice (High, Normal, Saver); the line under it shows how often local files and online sources are read. Values set in the settings file that match no level show as "Custom values" and stay as they are.
-- The two kinds of history have fixed names everywhere: "Quota history" for the percentages behind the tile charts and "Token history" for the token statistics. The retention setting is now called "Keep quota history" and says the token statistics are not affected.
-- Settings can no longer be exported and imported as a file. Restoring a backup now offers "Only take over the settings": it applies just the settings of the backup and leaves the history and the token index as they are, without a restart.
-- Buttons and menu entries no longer end in "…" (for example "Export" instead of "Export…"); a click simply opens what the label names.
-- Windows 11 (22H2 or later) is now required. The installer checks the Windows version before installing.
-- Claude is read through its signed-in browser session only. The app no longer reads Claude Code's sign-in file on this PC or asks Anthropic's usage address with its token; without a browser sign-in the Claude tile asks you to sign in.
-- Gemini now reads live numbers only through the app's own browser sign-in and no longer uses the Antigravity CLI's sign-in or asks Google for a token; without a browser sign-in the Gemini tile asks you to sign in. Token statistics still come from the local conversation files.
-- The hidden browsers that read your usage start with fewer parts (no graphics acceleration, no extensions, one page process), which lowers their memory use. The log notes the process count and memory of the whole browser for the first reads of each account.
-- Claude and Codex are read without a browser after the first successful read: the app takes the signed-in session's cookies into memory only (never saved, never logged), closes the hidden browser at once and asks the usage addresses directly. A refusal, a challenge page or an answer that is not data drops the cookies and the browser reads again as before.
-- Settings has a new checkbox per provider, "Don't read this provider": while it is on, the app makes no read for that provider and shows no values, notifications or history for it, and its hidden browser is closed at once. Switching it off reads again.
-- The first build of the statistics index runs in Windows' efficiency mode (on the efficient cores), so the fans stay quiet right after the first start.
-- `AI-Usage.exe --status` answers without starting the interface, so the Claude Code status line updates noticeably faster.
-- The window level is one list with Normal, Always on top and Overlay (click-through, slightly transparent, always on top). The separate click-through switch is gone: choosing another level in Settings, the tray or the title bar menu, or pressing the hotkey, ends the overlay. A previous click-through setting opens as Overlay.
-- The notification threshold now comes as three defaults: one for the 5-hour window, one for the week and one for all other windows (model or monthly limits). The per-provider block in Settings became a list of own thresholds: pick an agent and a window (5-hour, week, other windows or all windows) and set a value for it; "All windows" carries that agent's Notifications and Notify on reset switches. An older setup keeps firing at the same values: the single default applies to all three new defaults, and a provider that had own values keeps them as own thresholds.
-- Side-by-side tiles wrap onto a new line once they no longer fit the window or the screen, instead of a row wider than the screen with a sideways scrollbar.
-- In the last five minutes before a reset the countdown also shows the seconds, for example "resets in 4m 32s".
-- The Nebula theme is darker, with a stronger violet accent.
-- A usage bar glides to a new value in a short moment instead of jumping; with Windows animations off or in high contrast it still jumps.
-- A tile dims its values after one hour without a fresh read (later at a long refresh interval: after three missed reads), not only after 12 hours; the age line above them says how old they are.
-- In Settings > Providers, "Don't read this provider" and "Use local sources only" sit side by side in one row; in a narrow window or a long translation they stack.
-- Own thresholds name each account with its sign-in, for example "Claude · user@example", so two accounts of one provider read apart. Each account and window can have only one own threshold: the lists offer only what is still free, "+ Add own threshold" picks the next free one and turns off once every account has one for each window.
-- In Settings > Notifications, the switches for a reached limit, a freed limit and a coming reset stand in two columns; quiet hours stays below them.
-- The line under a tile that names a plan change ("Plan changed: Free → Plus") stays for one day instead of a week, or until you hide it.
-- The plan forecast in the statistics window no longer shows a plan you have left when it has too little data for an estimate; a past plan with enough data stays for comparison.
-- The gap between the title bar and the first tile is smaller.
-- The waiting mark has one switch per provider in Settings > Notifications; the duration choice and the common switch are gone. An agent counts as waiting for up to 8 hours. If you had the mark switched off completely, it stays off for every provider.
-- A failed read no longer shows a status number in its message; the number is still in "Copy details".
-- "Shortly before a reset" is now "Unused quota before a reset" and on by default: 12 hours before the weekly window resets it tells you when at least 40 % is still unused. A new early notice a few days before the reset (2 by default, 1 to 6 per provider in Settings > Notifications) comes when you are on track to use 70 % or less of the week.
-- The button for hiding and ordering providers in the title bar now shows an eye instead of sliders, crossed out while a provider is hidden.
-- When a provider changes something and the values may be incomplete, the tile now looks for an update at once and offers "Install update", or says a fix is in progress; the log opens from the tile details.
-- The tray's pause entry is now a submenu: pause fetching for 1 hour or until tomorrow
-- Settings reopens on the category it was left on until the app is closed
-- The API balance in the tile header shows a wallet icon and the amount instead of the words "API balance"; the tooltip still names it and splits free and bought credit.
-- The eye icon that shows and hides a provider (and the one in the eye menu) is redrawn: an even almond outline with a round pupil, and the crossed-out version has a clear gap around its slash.
-- The arrow of every drop-down list is a thin chevron without the speck at its tip; it darkens on hover and takes the accent colour while the list is open.
+- One simple "Freshness" choice (High, Normal, Saver) replaces the two refresh sliders. "Custom values" keeps your own numbers.
+- Notification thresholds: separate defaults for the 5-hour window, the week and all other windows, plus your own values per account and window. Your existing values keep working.
+- "Unused quota before a reset" is now on by default.
+- The waiting mark has one switch per provider.
+- The window level is one list: Normal, Always on top or Overlay (click-through and slightly transparent).
+- Side-by-side tiles wrap onto a new line instead of growing wider than the screen.
+- The bar colours follow your own notification value.
+- Bars glide to a new value, and the countdown shows seconds in the last five minutes.
+- Values dim after one hour without a fresh read, so outdated numbers are easy to spot. The "Last update" line only appears when a read is stuck.
+- Without internet, one line at the top says so and the tiles keep their last values.
+- Claude and Codex: after the first read through the built-in browser, AI-Usage asks the usage pages directly with that sign-in and closes the hidden browser, which saves memory. The sign-in stays in memory only and is never saved or logged.
+- Claude and Gemini are read only through AI-Usage's own browser sign-in; the app no longer touches the sign-in files of Claude Code or the Antigravity CLI. Token statistics still come from the files on your PC.
+- Fewer network requests, leaner hidden browsers that use less memory, and a quiet first start: the first build of the statistics runs in Windows' efficiency mode.
+- `AI-Usage.exe --status` answers noticeably faster.
+- Restoring a backup can take over only its settings. The separate settings export and import is gone.
+- "Quota history" (the percentages) and "Token history" (the statistics) are named the same way everywhere.
+- The API balance in the Claude tile header shows as a wallet icon with the amount.
+- Tidier settings pages, a darker Nebula theme, a redrawn eye icon and slimmer drop-down arrows. The Mica switch only shows where it has an effect, and Settings reopens on the page you left.
+- The support details in About no longer contain usage figures; they list recent warnings and errors instead.
+- The tile chart starts on 7 days for new installs, and a small tile shows only the date for a reset more than a day away.
+- Windows 11 (22H2 or later) is now required; the installer checks this.
 
 ### Removed
-- The window opacity setting is gone: the widget is always fully opaque. The click-through overlay keeps its own fixed transparency.
-- The window level "On the desktop" is gone; a widget that used it opens as a normal window.
-- The widget no longer remembers a separate place for up to three display setups. It keeps one place and, when its monitor is gone, moves to the main one.
-- "Use local sources only" is gone for Claude: its session files on this PC hold no live percentages, so Claude always reads through its signed-in browser session. Codex keeps the switch. A Claude account that had it on is now set to "Don't read this provider", so it starts no web read on its own.
-- The separate weekday and hour views of the statistics; the weekday by hour grid shows both, and a window left on either opens on it.
+- The window opacity setting. The overlay level keeps its own transparency.
+- The window level "On the desktop"; a widget that used it opens as a normal window.
+- Separate window positions for up to three monitor setups. The widget keeps one place and moves to the main monitor when its monitor is gone.
+- "Use local sources only" for Claude, because Claude's local files hold no live percentages. Codex keeps it. A Claude account that had it on is set to "Don't read this provider".
+- The separate weekday and hour views in the statistics; the weekday by hour grid shows both.
 
 ### Fixed
-- At some widget widths the scroll bar kept appearing and disappearing and the widget jumped up and down without end. The bar now lies over the edge of the tile list instead of narrowing it.
-- A provider whose read failed while the widget was out of sight retries within 10 minutes once the widget shows again, instead of keeping the slower hidden pace.
-- After a settings reset or import, the freshness picker shows the matching level instead of staying on "Custom values".
-- The plan forecast leaves out the five-hour card for a plan without that window (Claude Ultra); the week card takes the full width.
-- Showing or hiding a row (for example the free credit) no longer makes the widget flash too narrow with a scroll bar before it settles.
-- The Gemini plan (Pro, Ultra) is recognized again from the badge on the usage page.
-- The status line keeps the provider name when every window is hidden instead of saying "no data".
-- `AI-Usage.exe --status` no longer crashes when its output goes into a pipe of Git Bash or another MSYS shell; its window names are always English and in the tile's order (5 hours, week, then the rest), and it no longer creates or probes the data folder on each call.
-- The window shrinks again when a tile gets shorter (a hidden notice, a cleared error): before, the automatic height kept the old, taller window.
-- The warning mark beside a percentage sits at the height of the digits instead of slightly above them.
-- Codex Free's 30-day limit is named "Month" instead of "7 days".
-- The Gemini tile shows the subscription ("Pro", "Ultra", "Plus") taken from the signed-in Gemini page; a plan Google adds later shows under its own name, and the plan price of Plus and Pro now applies to the forecast.
-- After a click on install found an even newer release that could not be installed, the update notice still named the older one.
-- A portable copy whose program file cannot be replaced now says so, instead of reporting a failed download.
-- The welcome window and the About page say where the numbers come from: live limits through the sign-in in the built-in browser (Codex also from its session files, Copilot through the GitHub CLI), token statistics from the files the tools keep on this PC.
-- The number icon in the notification area stays sharp after a change of the display scale: it is drawn again in the size the new scale needs, instead of a blurry enlarged copy of the old one.
-- The shared folder for several PCs tries a copy again on the next pass when a sync program held it open, instead of skipping it until that PC writes again; a PC with a clock running ahead no longer blocks its later copies.
-- The history chart and its forecast no longer draw a line for a window you hid on the tile (for example a model window, the 5-hour or the weekly limit); showing it again brings the line back. The previous-week line follows the same rule.
-- A number and the word it counts now agree in every language, for example "1 token" instead of "1 tokens", "1 day" instead of "1 days" and the right Polish and Romanian forms. Texts with two numbers read as labels, for example "Cycles at the limit: 1 of 2".
-- A named window chosen for the tray icon (for example a model limit) no longer shows up as an invalid line of `settings.ini`, and a chart range in `settings.ini` that is longer than the history kept falls back to the longest one that fits.
-- The tray popup no longer cuts off the reset time of a window whose label is shorter than the others.
-- The ring charts in the statistics window show "1M" instead of "1000K" for a value just under one million (and "1B" just under one billion).
-- In the statistics window's project list, the share bar of the "no project" row and of rows without a colour is drawn again instead of staying invisible.
-- Settings > About lists an account added while the window is open the next time the page is opened.
-- A restore that was interrupted and could not be fully undone is no longer overwritten by a waiting restore; a partial copy of a restore backup left by a crash is removed at the next start.
-- "Read session files once" says the folder could not be read when reading it fails, instead of reporting "Session files read: 0, new: 0".
+- The widget no longer jumps up and down at some widths because its scroll bar kept appearing and disappearing.
+- The widget shrinks again when a tile gets shorter, and no longer flashes too narrow when a row appears or disappears.
+- The Gemini plan (Pro, Ultra, Plus) is recognized again, and the Plus and Pro prices count in the forecast.
+- Codex Free's 30-day limit is called "Month" instead of "7 days".
+- `AI-Usage.exe --status` no longer crashes inside Git Bash pipes, always uses English window names, and keeps the provider's name when every window is hidden.
+- The tray icon stays sharp after you change the display scale, and the tray popup no longer cuts off reset times.
+- The history chart no longer draws lines for windows you hid on the tile.
+- Numbers and words agree in every language, for example "1 token" and "1 day".
+- The plan forecast skips the 5-hour card for plans without that window (Claude Ultra) and no longer shows a plan you left that has too little data.
+- Statistics: ring charts show "1M" instead of "1000K", and the share bar of the "no project" row is visible again.
+- The update notice names the right version after a newer release could not be installed, and a portable copy says when it cannot replace its own file.
+- An interrupted backup restore is no longer overwritten by a later one, and its leftovers are removed at the next start.
+- "Read session files once" reports when the folder cannot be read.
+- Settings > About lists an account added while the window is open.
 
 ## [1.5.3] - 2026-11-26
 
