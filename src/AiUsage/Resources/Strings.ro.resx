@@ -405,7 +405,7 @@
   <data name="Settings.ResetShort" xml:space="preserve"><value>Resetează</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Linia de stare din Claude Code</value></data>
   <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Copiază codul</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Lipește intrarea copiată în settings.json din Claude Code. Copiaz-o din nou după ce schimbi ce afișează.</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Lipește în settings.json din Claude Code. Copiază din nou după modificări.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Pune în clipboard intrarea cu calea reală a acestui program. Fișierele altor programe nu sunt modificate.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Șterge și istoricul de cotă înregistrat</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Setările au fost aplicate. Poziția și dimensiunea ferestrei au fost păstrate.</value></data>
@@ -990,8 +990,8 @@
   <data name="Settings.Freshness.Online" xml:space="preserve"><value>Surse online cel mult</value></data>
   <data name="Tip.Settings.Freshness.Local" xml:space="preserve"><value>Cât de des citește AI-Usage fișierele de utilizare ale instrumentelor de pe acest PC.</value></data>
   <data name="Tip.Settings.Freshness.Online" xml:space="preserve"><value>Cât de des cel mult interoghează AI-Usage site-urile furnizorilor. O valoare proprie la Furnizori are prioritate.</value></data>
-  <data name="Settings.StatusLine.Providers" xml:space="preserve"><value>Furnizori în linie</value></data>
-  <data name="Settings.StatusLine.Parts" xml:space="preserve"><value>Afișează per furnizor</value></data>
+  <data name="Settings.StatusLine.Providers" xml:space="preserve"><value>Furnizori</value></data>
+  <data name="Settings.StatusLine.Parts" xml:space="preserve"><value>Conținut</value></data>
   <data name="Settings.StatusLine.Part.FiveHour" xml:space="preserve"><value>Fereastra de 5 ore</value></data>
   <data name="Settings.StatusLine.Part.Weekly" xml:space="preserve"><value>Fereastra săptămânală</value></data>
   <data name="Settings.StatusLine.Part.Other" xml:space="preserve"><value>Alte ferestre</value></data>
@@ -1001,4 +1001,6 @@
   <data name="Tip.Settings.StatusLine.Provider" xml:space="preserve"><value>Afișează acest furnizor în linia de stare copiată.</value></data>
   <data name="Tip.Settings.StatusLine.Part" xml:space="preserve"><value>Afișează această parte pentru fiecare furnizor în linia de stare copiată.</value></data>
   <data name="Tip.Settings.StatusLine.OneLine" xml:space="preserve"><value>Pune toți furnizorii pe o singură linie în loc de câte o linie fiecare.</value></data>
+  <data name="Tip.Settings.StatusLine.Preview" xml:space="preserve"><value>Arată cum arată linia de stare copiată cu alegerile curente, cu ultimele valori.</value></data>
+  <data name="Settings.StatusLine.Preview" xml:space="preserve"><value>Previzualizare</value></data>
 </root>

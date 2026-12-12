@@ -1517,25 +1517,11 @@
                                   HorizontalAlignment="Left"/>
                     </StackPanel>
 
-                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine]}" Style="{StaticResource FieldLabel}"/>
-                    <!-- The hint reads left of the button and takes the free width; the button keeps
-                         its own width at the right edge. -->
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Hint]}" TextWrapping="Wrap"
-                                   FontSize="{StaticResource Font.Size.Body}" Foreground="{DynamicResource Text.Secondary}"
-                                   VerticalAlignment="Center"/>
-                        <Button Grid.Column="1" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Copy]}" Style="{StaticResource SystemAction}"
-                                x:Name="CopyStatusLineButton" Click="CopyStatusLine_Click"
-                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0" MinWidth="110"
-                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.StatusLine.Copy]}"/>
-                    </Grid>
-                    <!-- What the copied line shows: the choices travel as switches on the copied command. -->
+                    <!-- Read top to bottom: pick what the line shows, see it in the preview, copy it. The
+                         choices travel as switches on the copied command. -->
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine]}" Style="{StaticResource GroupHeading}"/>
                     <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Providers]}"
-                               Style="{StaticResource FieldLabel}" Margin="0,8,0,0"/>
+                               Style="{StaticResource FieldLabel}" Margin="0,4,0,0"/>
                     <ItemsControl ItemsSource="{Binding StatusLineProviderToggles}" Focusable="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -1569,6 +1555,31 @@
                     <CheckBox Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.OneLine]}"
                               IsChecked="{Binding StatusLineOneLine, Mode=TwoWay}" Margin="0,8,0,0" HorizontalAlignment="Left"
                               ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.StatusLine.OneLine]}"/>
+                    <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Preview]}"
+                               Style="{StaticResource FieldLabel}"/>
+                    <Border Background="{DynamicResource Bg.Base}" BorderBrush="{DynamicResource Border}" BorderThickness="1"
+                            CornerRadius="{StaticResource Radius.Card}" Padding="8,4">
+                        <TextBox x:Name="StatusLinePreviewBox" Text="{Binding StatusLinePreview, Mode=OneWay}" IsReadOnly="True"
+                                 BorderThickness="0" Background="Transparent" Padding="0" TextWrapping="Wrap"
+                                 FontFamily="{DynamicResource Font.Mono}" FontSize="{StaticResource Font.Size.Small}"
+                                 Foreground="{DynamicResource Text.Primary}"
+                                 AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Preview]}"
+                                 ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.StatusLine.Preview]}"/>
+                    </Border>
+                    <!-- The hint reads right of the button and takes the free width. -->
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Copy]}" Style="{StaticResource SystemAction}"
+                                x:Name="CopyStatusLineButton" Click="CopyStatusLine_Click"
+                                HorizontalAlignment="Left" VerticalAlignment="Center" MinWidth="110"
+                                ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Tip.Settings.StatusLine.Copy]}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[Settings.StatusLine.Hint]}" TextWrapping="Wrap"
+                                   FontSize="{StaticResource Font.Size.Small}" Foreground="{DynamicResource Text.Secondary}"
+                                   VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </Grid>
                 </StackPanel>
             </Border>
         </StackPanel>

@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.6.0] - unreleased
 
 ### Added
-- Settings > System picks what the copied status line shows: which providers, which parts (5h, week, other windows, reset time, account) and whether everything fits on one line.
+- Settings > System picks what the copied status line shows: which providers, which parts (5h, week, other windows, reset time, account) and whether everything fits on one line. A preview below the choices shows the line with the latest numbers before you copy it.
 - Settings > Display > Freshness has "Custom values" again, with its own pickers for local files and online sources.
 - Settings > Updates has "When AI-Usage is not visible": while the widget is in the tray, minimized, folded to its title bar, hidden behind other windows, or the screen is locked or off, sources are read at most every 5, 10 (default), 15 or 30 minutes, or at the normal pace; as soon as it is visible again, everything that is due is read at once. This replaces the fixed 5 minutes for a hidden window, which a number in the tray icon used to cancel.
 - The tray icon shows a small dot when a provider needs a sign-in or an agent is waiting for you, and the tooltip names which.
@@ -105,6 +105,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The separate weekday and hour views of the statistics; the weekday by hour grid shows both, and a window left on either opens on it.
 
 ### Fixed
+- A provider whose read failed while the widget was out of sight retries within 10 minutes once the widget shows again, instead of keeping the slower hidden pace.
+- After a settings reset or import, the freshness picker shows the matching level instead of staying on "Custom values".
 - The plan forecast leaves out the five-hour card for a plan without that window (Claude Ultra); the week card takes the full width.
 - Showing or hiding a row (for example the free credit) no longer makes the widget flash too narrow with a scroll bar before it settles.
 - The Gemini plan (Pro, Ultra) is recognized again from the badge on the usage page.

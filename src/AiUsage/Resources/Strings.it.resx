@@ -399,7 +399,7 @@
   <data name="Settings.ResetShort" xml:space="preserve"><value>Ripristina</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Riga di stato di Claude Code</value></data>
   <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Copia codice</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Incolla la voce copiata nel settings.json di Claude Code. Copiala di nuovo dopo aver cambiato cosa mostra.</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Incollalo nel settings.json di Claude Code. Ricopia dopo ogni modifica.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Mette negli appunti la voce con il percorso reale di questo programma. Nessun file di altri programmi viene modificato.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Elimina anche la cronologia delle quote registrata</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Impostazioni applicate. Posizione e dimensione della finestra sono state mantenute.</value></data>
@@ -967,8 +967,8 @@
   <data name="Settings.Freshness.Online" xml:space="preserve"><value>Fonti online al massimo</value></data>
   <data name="Tip.Settings.Freshness.Local" xml:space="preserve"><value>Ogni quanto AI-Usage legge i file di utilizzo degli strumenti su questo PC.</value></data>
   <data name="Tip.Settings.Freshness.Online" xml:space="preserve"><value>Ogni quanto al massimo AI-Usage interroga i siti dei fornitori. Un valore proprio in Provider ha la precedenza.</value></data>
-  <data name="Settings.StatusLine.Providers" xml:space="preserve"><value>Provider nella riga</value></data>
-  <data name="Settings.StatusLine.Parts" xml:space="preserve"><value>Mostra per provider</value></data>
+  <data name="Settings.StatusLine.Providers" xml:space="preserve"><value>Provider</value></data>
+  <data name="Settings.StatusLine.Parts" xml:space="preserve"><value>Contenuto</value></data>
   <data name="Settings.StatusLine.Part.FiveHour" xml:space="preserve"><value>Finestra di 5 ore</value></data>
   <data name="Settings.StatusLine.Part.Weekly" xml:space="preserve"><value>Finestra settimanale</value></data>
   <data name="Settings.StatusLine.Part.Other" xml:space="preserve"><value>Altre finestre</value></data>
@@ -978,4 +978,6 @@
   <data name="Tip.Settings.StatusLine.Provider" xml:space="preserve"><value>Mostra questo provider nella riga di stato copiata.</value></data>
   <data name="Tip.Settings.StatusLine.Part" xml:space="preserve"><value>Mostra questa parte per ogni provider nella riga di stato copiata.</value></data>
   <data name="Tip.Settings.StatusLine.OneLine" xml:space="preserve"><value>Unisce tutti i provider in una sola riga invece di una riga ciascuno.</value></data>
+  <data name="Tip.Settings.StatusLine.Preview" xml:space="preserve"><value>Mostra come appare la riga di stato copiata con le scelte attuali, con gli ultimi valori.</value></data>
+  <data name="Settings.StatusLine.Preview" xml:space="preserve"><value>Anteprima</value></data>
 </root>

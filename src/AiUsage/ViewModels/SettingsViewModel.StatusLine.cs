@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AiUsage.Models;
 using AiUsage.Services;
+using AiUsage.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AiUsage.ViewModels;
@@ -87,8 +88,47 @@ public partial class SettingsViewModel
                 return;
             _settings.StatusLineOneLine = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(StatusLinePreview));
             _store.RequestSave(_settings);
         }
+    }
+
+    /// <summary>What Claude Code would print with the current choices: the real status file when it
+    /// yields a line, else a sample, so the effect of every switch is visible before copying.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static",
+        Justification = "Bound from XAML against this instance; depends on the instance's settings.")]
+    public string StatusLinePreview => BuildStatusLinePreview(ReadStatusFile(), DateTimeOffset.Now, StatusLineOptions);
+
+    internal static string BuildStatusLinePreview(string? statusJson, DateTimeOffset now, StatusLineOptions options)
+    {
+        if (statusJson is not null && StatusCommand.FormatLines(statusJson, now, options) is { Count: > 0 } real)
+            return string.Join(Environment.NewLine, real);
+        var sample = StatusCommand.FormatLines(SampleStatusJson(now), now, options) ?? [];
+        return string.Join(Environment.NewLine, sample);
+    }
+
+    private static string? ReadStatusFile()
+    {
+        try
+        {
+            return File.ReadAllText(StatusFileWriter.PathIn(AppPaths.DataDirectory));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>A status document with every provider at made-up numbers, for a preview before any read.</summary>
+    internal static string SampleStatusJson(DateTimeOffset now)
+    {
+        var entries = ProviderRegistry.Kinds.Select((kind, i) => new StatusEntry(
+            kind.Id, kind.DisplayName, null, ProviderStatus.Ok,
+            [
+                new UsageWindow("5h", WindowKind.FiveHour, Math.Max(5, 42 - i * 10), now.AddMinutes(134 + i * 40), 300),
+                new UsageWindow("week", WindowKind.Weekly, Math.Max(5, 63 - i * 12), now.AddHours(76 + i * 20), 10080),
+            ]));
+        return StatusFileWriter.BuildJson(entries, now);
     }
 
     /// <summary>The options the copy button puts on the command.</summary>
@@ -132,12 +172,14 @@ public partial class SettingsViewModel
         }
         // All ticked is stored as "all", so a provider added in a later version is shown too.
         _settings.StatusLineProviders = on.Count == StatusLineProviderToggles.Count ? [] : on;
+        OnPropertyChanged(nameof(StatusLinePreview));
         _store.RequestSave(_settings);
     }
 
     private void SaveStatusLineParts()
     {
         _settings.StatusLineHidden = [.. StatusLinePartToggles.Where(t => !t.IsOn).Select(t => t.Key)];
+        OnPropertyChanged(nameof(StatusLinePreview));
         _store.RequestSave(_settings);
     }
 
@@ -153,5 +195,6 @@ public partial class SettingsViewModel
             toggle.RefreshLabel();
         }
         OnPropertyChanged(nameof(StatusLineOneLine));
+        OnPropertyChanged(nameof(StatusLinePreview));
     }
 }

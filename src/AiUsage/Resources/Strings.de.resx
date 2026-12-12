@@ -398,7 +398,7 @@
   <data name="Settings.ResetShort" xml:space="preserve"><value>Zurücksetzen</value></data>
   <data name="Settings.StatusLine" xml:space="preserve"><value>Statuszeile in Claude Code</value></data>
   <data name="Settings.StatusLine.Copy" xml:space="preserve"><value>Code kopieren</value></data>
-  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>Füge den kopierten Eintrag in die settings.json von Claude Code ein. Nach einer Änderung darunter neu kopieren.</value></data>
+  <data name="Settings.StatusLine.Hint" xml:space="preserve"><value>In die settings.json von Claude Code einfügen. Nach Änderungen neu kopieren.</value></data>
   <data name="Tip.Settings.StatusLine.Copy" xml:space="preserve"><value>Legt den Eintrag mit dem echten Pfad dieses Programms in die Zwischenablage. Dateien anderer Programme werden nicht verändert.</value></data>
   <data name="Settings.ResetAlsoHistory" xml:space="preserve"><value>Aufgezeichneten Kontingentverlauf ebenfalls löschen</value></data>
   <data name="Settings.ImportDone" xml:space="preserve"><value>Einstellungen übernommen. Fensterposition und -größe wurden beibehalten.</value></data>
@@ -966,8 +966,8 @@
   <data name="Settings.Freshness.Online" xml:space="preserve"><value>Onlinequellen höchstens</value></data>
   <data name="Tip.Settings.Freshness.Local" xml:space="preserve"><value>Wie oft AI-Usage die Nutzungsdateien der Tools auf diesem PC liest.</value></data>
   <data name="Tip.Settings.Freshness.Online" xml:space="preserve"><value>Wie oft AI-Usage die Webseiten der Anbieter höchstens abfragt. Ein eigener Wert unter Anbieter geht vor.</value></data>
-  <data name="Settings.StatusLine.Providers" xml:space="preserve"><value>Anbieter in der Zeile</value></data>
-  <data name="Settings.StatusLine.Parts" xml:space="preserve"><value>Je Anbieter zeigen</value></data>
+  <data name="Settings.StatusLine.Providers" xml:space="preserve"><value>Anbieter</value></data>
+  <data name="Settings.StatusLine.Parts" xml:space="preserve"><value>Inhalt</value></data>
   <data name="Settings.StatusLine.Part.FiveHour" xml:space="preserve"><value>5-Stunden-Fenster</value></data>
   <data name="Settings.StatusLine.Part.Weekly" xml:space="preserve"><value>Wochenfenster</value></data>
   <data name="Settings.StatusLine.Part.Other" xml:space="preserve"><value>Weitere Fenster</value></data>
@@ -977,4 +977,6 @@
   <data name="Tip.Settings.StatusLine.Provider" xml:space="preserve"><value>Zeigt diesen Anbieter in der kopierten Statuszeile.</value></data>
   <data name="Tip.Settings.StatusLine.Part" xml:space="preserve"><value>Zeigt diesen Teil für jeden Anbieter in der kopierten Statuszeile.</value></data>
   <data name="Tip.Settings.StatusLine.OneLine" xml:space="preserve"><value>Fasst alle Anbieter in einer Zeile zusammen statt einer Zeile je Anbieter.</value></data>
+  <data name="Tip.Settings.StatusLine.Preview" xml:space="preserve"><value>Zeigt, wie die kopierte Statuszeile mit der aktuellen Auswahl aussieht, mit den letzten Werten.</value></data>
+  <data name="Settings.StatusLine.Preview" xml:space="preserve"><value>Vorschau</value></data>
 </root>

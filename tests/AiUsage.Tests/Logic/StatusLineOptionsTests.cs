@@ -96,4 +96,30 @@ public class StatusLineOptionsTests
         Assert.Empty(options.Providers);
         Assert.Equal(["account"], options.Hidden);
     }
+
+    [Fact]
+    public void Preview_shows_the_real_status_with_the_chosen_options()
+    {
+        var options = new StatusLineOptions { Providers = ["codex"], Hidden = [] };
+        Assert.Equal("Codex 5% 5h", SettingsViewModel.BuildStatusLinePreview(Json, Now, options));
+    }
+
+    [Fact]
+    public void Preview_falls_back_to_a_sample_without_a_status_file()
+    {
+        var preview = SettingsViewModel.BuildStatusLinePreview(null, Now, StatusLineOptions.Default);
+        Assert.StartsWith(ProviderRegistry.Kinds[0].DisplayName + " 42% 5h (2h 14m) · 63% week (3d 4h)", preview);
+        Assert.Equal(ProviderRegistry.Kinds.Count, preview.Split(Environment.NewLine).Length);
+
+        var oneLine = SettingsViewModel.BuildStatusLinePreview(null, Now, new StatusLineOptions { OneLine = true, Hidden = [StatusLineOptions.ResetTime] });
+        Assert.DoesNotContain(Environment.NewLine, oneLine);
+        Assert.DoesNotContain("(", oneLine);
+    }
+
+    [Fact]
+    public void Preview_falls_back_to_the_sample_when_the_status_has_no_chosen_provider()
+    {
+        var options = new StatusLineOptions { Providers = ["gemini"] };
+        Assert.StartsWith("Gemini ", SettingsViewModel.BuildStatusLinePreview(Json, Now, options));
+    }
 }
