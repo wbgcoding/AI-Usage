@@ -44,6 +44,18 @@ public partial class SettingsViewModelTests
     }
 
     [Fact]
+    public void A_reset_onto_a_level_closes_the_custom_pickers()
+    {
+        var (vm, _) = Build(new AppSettings { RefreshSeconds = 45, RemoteRefreshMinutes = 9 });
+        Assert.True(vm.IsCustomFreshness);
+
+        vm.ResetToDefaults();
+
+        Assert.False(vm.IsCustomFreshness);
+        Assert.NotEqual(-1, vm.SelectedFreshnessChoice!.Value);
+    }
+
+    [Fact]
     public void Stored_values_of_no_level_show_custom_values_with_their_own_pickers()
     {
         var (vm, settings) = Build(new AppSettings { RefreshSeconds = 45, RemoteRefreshMinutes = 9 });

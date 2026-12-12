@@ -89,6 +89,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string selectedCategory = "Display";
 
+    // The status line preview reads the status file, which changes with every read: opening the
+    // System category shows the newest numbers.
+    partial void OnSelectedCategoryChanged(string value)
+    {
+        if (value == "System")
+            OnPropertyChanged(nameof(StatusLinePreview));
+    }
+
     /// <summary>Opens on <paramref name="category"/> (the one the previous Settings window was left on);
     /// null or a name that is no row any more changes nothing.</summary>
     public void RestoreCategory(string? category)
@@ -2866,8 +2874,13 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         if (Enum.TryParse<AppTheme>(_settings.Theme, ignoreCase: true, out var theme))
             SetThemeCommand.Execute(theme);
 
+        // Loaded values pick their row afresh: a pair that is a level shows that level, not the
+        // "Custom values" row a user may have opened before the reset or import. The flag is cleared
+        // after both values are in, since the first one alone can briefly form a pair of no level.
         RefreshSeconds = _settings.RefreshSeconds;
         RemoteRefreshMinutes = _settings.RemoteRefreshMinutes;
+        SetCustomFreshness(false);
+        RefreshFreshnessChoices();
         Main.RefreshProviderIntervalLabels();
         HistoryRetentionDays = _settings.HistoryRetentionDays;
         MicaEnabled = _settings.MicaEnabled;
