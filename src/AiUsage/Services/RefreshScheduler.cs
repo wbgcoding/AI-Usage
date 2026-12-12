@@ -280,7 +280,7 @@ public sealed class RefreshScheduler
     /// <summary>The widget just became visible or invisible: re-times every waiting provider once, so the new
     /// pace shows at once instead of only after its next read. Hidden: a wait grows to the slower pace, counted
     /// from the last completed read. Visible again: a provider whose last read is older than its normal pace
-    /// becomes due now (one that backed off after a failure keeps its backoff). Caller must already hold <see
+    /// becomes due now (one that backed off after a failure keeps its backoff, capped at <see cref="MaxBackoff"/>). Caller must already hold <see
     /// cref="_gate"/>.</summary>
     private void ApplyVisibilityChangeLocked(bool visible)
     {
@@ -293,11 +293,11 @@ public sealed class RefreshScheduler
             var resolved = ResolveIntervalLocked(provider);
             if (visible)
             {
-                if (state.BackedOff)
-                    continue;
-                state.CurrentInterval = resolved;
-                if (completed + resolved < state.NextDueAt)
-                    state.NextDueAt = completed + resolved;
+                // A failing provider keeps its backoff, but no longer than the backoff cap: the slower
+                // hidden pace it may have taken on while hidden must not outlast the widget showing again.
+                state.CurrentInterval = state.BackedOff ? Max(resolved, Min(state.CurrentInterval, MaxBackoff)) : resolved;
+                if (completed + state.CurrentInterval < state.NextDueAt)
+                    state.NextDueAt = completed + state.CurrentInterval;
             }
             else
             {

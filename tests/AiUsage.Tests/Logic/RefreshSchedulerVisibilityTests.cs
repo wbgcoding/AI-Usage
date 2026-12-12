@@ -140,6 +140,21 @@ public class RefreshSchedulerVisibilityTests
     }
 
     [Fact]
+    public async Task Coming_back_caps_the_hidden_pace_of_a_failing_provider_at_the_backoff_limit()
+    {
+        var provider = new CountingProvider("codex") { Fail = true };
+        var (scheduler, clock, _) = Create([provider], notVisibleMinutes: 30);
+        await Tick(scheduler, visible: true);
+        await Tick(scheduler, visible: false);
+        await Tick(scheduler, visible: true);
+
+        clock.Advance(TimeSpan.FromMinutes(10));
+        await Tick(scheduler, visible: true);
+
+        Assert.Equal(2, provider.FetchCount);
+    }
+
+    [Fact]
     public async Task A_pause_still_holds_the_catch_up_read_back()
     {
         var provider = new CountingProvider("claude") { HasLocalSource = false };
